@@ -5,6 +5,7 @@ TAQ Level1 Data/
 *.parquet
 *.zip
 *.xlsx
+output/
 
 # Python
 __pycache__/
