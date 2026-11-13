@@ -1,0 +1,13 @@
+# Local data — licensed CRSP / TAQ, never commit (also exceeds GitHub size limits)
+Data/
+Data.zip
+TAQ Level1 Data/
+*.parquet
+*.zip
+*.xlsx
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
