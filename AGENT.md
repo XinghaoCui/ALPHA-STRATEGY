@@ -73,8 +73,9 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
 12. 基本面数据接入 + IPCA 风险模型层跑通（2026-11-14，负责人授权 commit）：
     - `data_loader.py` 扩展 Compustat 加载器：`load_comp(freq,columns,start,end,gvkeys)`、`load_comp_link()`、`add_avail()`（固定滞后 PIT）、`attach_permno()`、`crsp_monthend_me()`、`merge_comp_crsp()`（月末 as-of，防前视+防日频爆炸）。验证：merge 0.4s；匹配行 avail≤date 全 True（早前 False 仅为未匹配 NaN）。
     - `characteristics.py`：月频 PIT 特征面板。价格 size/mom/rev + 基本面 bm/gp/ag/accr/lev；按年月 period 对齐 rebal；逐月截面 winsorize(1/99)+z-score（去极值/量纲，防单 outlier 主导载荷）。
-    - `ipca_run.py`：官方 `ipca` 0.5（ALS，portfolio 型）拟合 r_{i,t+1}=z'Γf。top3000、**593,747 完整股-月、299 月、7114 股**、K=4、chars=size,mom,rev,bm,gp；25 步收敛。覆盖率 size 1.00/mom .90/rev .98/bm .66/gp .67（基本面覆盖是约束）。
-    - 结果（**样本内**，仅可行性演示，见第 10 节）：组合 R²=0.84、个股 R²=0.029（月频个股噪声大属正常，手动复核与库一致）；因子年化夏普 F1 .21/F2 .57/F3 .53/F4 .13，近正交。Γ：F2=value+quality(bm .79/gp .49)、F3=reversal(rev -.82)、F1=momentum(mom -.79)、F4=size(size -.80)。输出 `output/ipca/`。
+    - `ipca_run.py`：官方 `ipca` 0.5（ALS，portfolio 型）拟合 r_{i,t+1}=z'Γf。top3000、**829,513 可用股-月、299 月、9397 股**（基本面中位数插补默认）、K=4、chars=size,mom,rev,bm,gp；25 步收敛。原始覆盖率 size 1.00/mom .90/rev .98/bm .66/gp .67。
+    - 结果（**样本内**，仅可行性演示，见第 10/11 节）：组合 R²=0.84、个股 R²=0.031（手动复核与库一致）；因子年化夏普 F1 .44/F2 .84/F3 .68/F4 .38，近正交。Γ：F1=momentum、F2=value+size、F3=reversal、F4=size+bm。输出 `output/ipca/`。
+    - **数据质量 remediation**（负责人授权自行处理）：complete-case 选择偏差→改逐月截面中位数插补仅基本面（n_obs +40%、夏普升）；其余问题登记+处理见第 11 节。
     - **定位**：IPCA 是风险/载荷模型非 alpha 引擎；本次全样本拟合=样本内乐观，交易前须 rolling/expanding OOS + 过第 9 节四关。日频方向：月频估 Γ/F、日频应用载荷 β=Γ'z（z 可日频更新）。
 
 ## 4. 读数据的标准方式
@@ -212,18 +213,36 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 把个股聚合成特征管理组合 Q/L×T 再估，数值稳定）。**它是风险/载荷模型，不是 alpha 引擎**：
 提取的 f_t 是被定价的风险溢价，alpha 仍来自第 9 节检验过的特征/因子。
 
-**本次配置**：top3000、月频、chars=size,mom,rev,bm,gp（L=5）、K=4、intercept=False。
-593,747 完整股-月 / 299 月 / 7114 股；逐月截面 winsorize(1/99)+z-score；25 步收敛。
+**本次配置**：top3000、月频、chars=size,mom,rev,bm,gp（L=5）、K=4、intercept=False、**基本面中位数插补**（默认，见第 11 节）。
+829,513 可用股-月 / 299 月 / 9397 股；逐月截面 winsorize(1/99)+z-score；25 步收敛。
 
 **结果（样本内）**：
-- 组合 R²=0.8408（特征管理组合，噪声被平均掉，故高）；个股 R²=0.0291（月频个股 idio 噪声主导，低属正常；手动 1−SSE/SST 与库 score 一致）。
-- 因子年化夏普：F1 .21 / F2 .57 / F3 .53 / F4 .13；因子间相关≈0（ALS/SVD 正交）。
-- Γ 解读：F2=value+quality（bm .79、gp .49）；F3=reversal（rev −.82、mom .55）；F1=momentum（mom −.79、rev −.52）；F4=size（size −.80）。潜因子是旋转组合，勿把单因子当单一异象。
+- 组合 R²=0.8381（特征管理组合，噪声被平均掉，故高）；个股 R²=0.0311（月频个股 idio 噪声主导，低属正常；手动 1−SSE/SST 与库 score 一致）。
+- 因子年化夏普：F1 .44 / F2 .84 / F3 .68 / F4 .38；因子间相关≈0（ALS/SVD 正交）。
+- Γ 解读：F1=momentum（mom .81、rev .50）；F2=value+size（bm .62、size .68）；F3=reversal（rev −.85）；F4=size+bm（size −.66、bm .74）。潜因子是旋转组合且**符号跨 run 不识别**，勿把单因子当单一异象、勿跨 run 比符号。
+- 对照 complete-case（`--no-impute`）：593,747 股-月、组合 R² .8408、夏普 .21/.57/.53/.13；插补纳入小/年轻股后溢价更强（第 11 节）。
 
 **Caveat（必读）**：
 1. **样本内乐观**：Γ/F 用全样本拟合，R² 与因子夏普偏乐观。交易前必须 rolling/expanding **OOS**（`predictOOS`）重估并过第 9 节四关。
 2. **RESTATED 基本面**：固定滞后 PIT 是缓解而非消除前视；结论注明。
-3. **基本面覆盖 ~0.65** 是 complete-case 的约束（小/年轻股缺 book equity）；扩 ag/accr/lev 会进一步降覆盖，需权衡或改用可得子集。
+3. **基本面覆盖 ~0.65**：已用逐月截面中位数插补缓解选择偏差（第 11 节#1）；插补=中性假设，若缺失非随机（如困境股缺报）仍留偏差，扩 ag/accr/lev 时留意。
 4. **日频应用**：月频估 Γ/F，日频用 β=Γ'z（z 可日频更新）做载荷/风险；不要把日频收益直接喂月频 ALS。
 
 **下一步**：扩特征 + K 敏感性 + OOS 载荷稳定性；与第 9 节四关结合判断能否进组合。结果在 `output/ipca/`（仅本地）。
+
+## 11. 数据质量登记与处理（2026-11-14，负责人授权自行处理并标注）
+
+| # | 问题 | 处理 | 状态 |
+|---|---|---|---|
+| 1 | 基本面覆盖仅 ~0.65；complete-case 剔除使样本偏向大/老公司（选择偏差） | 逐月截面**中位数插补仅基本面**（GKX 2020 式，标准化后≈0 中性）；价格信号/ret 缺失仍剔除（无信号=无仓位，不造假中性）。`build_panel(impute_fund=True)` 默认，`ipca_run.py --no-impute` 回退对比 | **已修**（代码+重跑） |
+| 2 | Compustat 为 RESTATED 非真 PIT（comp_pit 未订阅）→ 轻微前视 | 固定发布滞后（年+6mo/季+4mo）+ stale 剔除，标准缓解；结论注明 | 已缓解；**根治需 comp_pit** |
+| 3 | 极值 outlier（mom max 99、bm max 42，微盘/困境股） | 逐月截面 winsorize(1/99)+z-score | 已修 |
+| 4 | FF 双源：根 ff_factors_daily 与 raw/ff_fivefactors 的 SMB corr .958 不一致 | 统一用根 `load_ff`(FF3) 为 canonical；raw 五因子仅备查 | 已标注 |
+| 5 | Data/CRSP/*.parquet 与根字节相同重复（~1.6GB×2） | 仅存储冗余、不影响结果；**不擅自删**（负责人确认后可清理） | 已标注/待确认 |
+| 6 | raw/crsp_dsi 缺 2025 | 当前未用；若用指数/无风险需补或改用根 FF | 已标注 |
+| 7 | 季报 oancfq/capxq 为单季、saleq 等为 YTD | 现仅用年报；若改季频须对 YTD 差分得单季 | 已标注 |
+| 8 | 负 prc=买卖中点、退市、滞后市值 | 已用 adj* 价、tot_ret、mvel1（前视/退市偏差防护） | 已修（早前） |
+
+**插补效果（重跑对比，样本内）**：n_obs 593,747→829,513（+40%）、n_stocks 7114→9397；个股 R² .0291→.0311、组合 R² .8408→.8381（持平）；因子夏普 F1 .21→.44 / F2 .57→.84 / F3 .53→.68 / F4 .13→.38（纳入小/年轻股后溢价更强）。**潜因子符号/旋转跨 run 不识别**，勿跨 run 比符号，看 Γ 模式+夏普。
+
+**仍需的数据（按价值排序）**：① **comp_pit**（真 point-in-time，根治 restatement 前视）；② WRDS IBES/预计算三件套等扩因子（第 8 节）；③ 若做季频/行业中性：行业分类(SIC/GICS)。其余现有 CRSP+Compustat 已够 IPCA / AP-tree 月频研究。

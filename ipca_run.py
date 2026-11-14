@@ -69,6 +69,9 @@ def main():
     ap.add_argument("--start", default=None)
     ap.add_argument("--end", default=None)
     ap.add_argument("--max-iter", type=int, default=100)
+    ap.add_argument("--no-impute", action="store_true",
+                    help="use complete-case (drop missing fundamentals) instead of "
+                         "cross-sectional median imputation; biases to large/old firms")
     args = ap.parse_args()
     names = [c.strip() for c in args.chars.split(",")]
     OUT.mkdir(parents=True, exist_ok=True)
@@ -82,8 +85,10 @@ def main():
     missing = [c for c in names if c not in chars]
     if missing:
         raise SystemExit(f"unknown chars: {missing}; available {list(chars)}")
-    panel, complete, nm, cov = build_panel(d, fwd, {k: chars[k] for k in names})
-    print(f"    {len(complete):,} complete stock-months, "
+    panel, complete, nm, cov = build_panel(d, fwd, {k: chars[k] for k in names},
+                                           impute_fund=not args.no_impute)
+    mode = "complete-case" if args.no_impute else "median-impute(fund)"
+    print(f"    {len(complete):,} usable stock-months ({mode}), "
           f"{complete['t'].nunique()} months, {complete['permno'].nunique()} stocks")
     print("    coverage:", {k: round(v, 3) for k, v in cov.items()})
 
@@ -122,7 +127,7 @@ def main():
     z.to_parquet(OUT / "panel_standardized.parquet")
     with open(OUT / "summary.txt", "w", encoding="utf-8") as f:
         f.write(f"IPCA in-sample feasibility run\nchars={nm}\nK={args.factors}\n"
-                f"univ=top{args.univ}\nn_obs={len(y)}\nn_months={len(dates)}\n"
+                f"univ=top{args.univ}\nmissing_handling={mode}\nn_obs={len(y)}\nn_months={len(dates)}\n"
                 f"n_stocks={complete['permno'].nunique()}\n"
                 f"r2_panel={r2_panel:.6f}\nr2_panel_manual={r2_manual:.6f}\n"
                 f"r2_portfolio={r2_port:.6f}\n"

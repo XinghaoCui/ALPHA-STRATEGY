@@ -89,14 +89,22 @@ def all_chars(d: FactorData) -> dict[str, pd.DataFrame]:
     return {**price_chars(d), **fundamental_chars(d)}
 
 
-def build_panel(d: FactorData, fwd: pd.DataFrame, chars: dict[str, pd.DataFrame]):
+def build_panel(d: FactorData, fwd: pd.DataFrame, chars: dict[str, pd.DataFrame],
+                impute_fund: bool = True):
     """Stack chars into long format restricted to universe, with forward return.
 
     Returns (panel, complete, names, coverage):
       panel    all universe stock-months (NaN where a char is missing)
-      complete complete-case rows (no NaN in ret or any char) -> IPCA input
+      complete rows usable by IPCA (no NaN in ret or any char) -> IPCA input
       names    char column order
-      coverage per-char non-NaN fraction within universe (before dropping)
+      coverage per-char non-NaN fraction within universe (before imputation)
+
+    DATA-QUALITY (impute_fund): complete-case dropping biases the sample toward
+    large/old firms because fundamental coverage is only ~0.65. We impute missing
+    FUNDAMENTAL chars with the month-t cross-sectional median (GKX 2020 style),
+    which becomes ~0 (neutral) after standardization and keeps the sample. Uses
+    only the month-t cross-section -> no look-ahead. Price chars and ret are NOT
+    imputed: a missing price signal means "no position", not a fake neutral one.
     """
     names = list(chars)
     frames = []
@@ -113,6 +121,10 @@ def build_panel(d: FactorData, fwd: pd.DataFrame, chars: dict[str, pd.DataFrame]
 
     coverage = {nm: float(panel[nm].notna().mean()) for nm in names}
     coverage["ret"] = float(panel["ret"].notna().mean())
+    if impute_fund:
+        for nm in names:
+            if nm in FUND_CHARS:
+                panel[nm] = panel[nm].fillna(panel.groupby("t")[nm].transform("median"))
     complete = panel.dropna(subset=["ret"] + names).reset_index(drop=True)
     return panel, complete, names, coverage
 
