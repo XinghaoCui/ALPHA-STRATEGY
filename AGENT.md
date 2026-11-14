@@ -80,6 +80,12 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
 13. 多空 + 市场对冲回测（idea1，2026-11-14，`backtest_longshort.py`）：美股可做空（Reg SHO locate+borrow）→ 多空组合可行。动量多空（top3000、月调仓、EW 十分位）净夏普 0.56 / MaxDD -73.8%；滚动市场 beta 均值 **-0.39**（空腿=高 beta 输家）→ beta 中性化实为**做多股指期货** overlay：对冲后净夏普 **0.81** / MaxDD -66.6% / Calmar 0.26。对冲改善风险调整收益但**不消除**动量崩溃（空腿反弹是特质风险）→ 仍需 target-vol/崩溃管理。本地无期货/期权价格 → 用 mktrf 做**合成**对冲（proxy）；真衍生品对冲需另购数据。结果 `results/longshort_hedge*`。
 14. 行为金融隔夜/间隔因子（idea2，2026-11-14，`backtest_behavioral.py` + 文献子代理 Crossref/RePEc 核实）：用户「长间隔→价格变化」对应周末/假日效应（French 1980、Ariel 1990，均已衰减）；稳健的截面核心是**隔夜收益反转**（Lou-Polk-Skouras 2019、Bogousslavsky 2021、Akbas 2022）。描述性证实模式存在：长间隔(≥3天)日隔夜 +10.3bp vs 正常 +8.4bp、日内 **-10.6bp vs +4.9bp**（情绪开盘表达、日内套利）。截面 f_on(=-累计隔夜) IC t=+3.83（过 HLZ≥3）、市值中性 IC +0.011；但月频净夏普仅 0.10（换手 81%）、周频净**负**(-4%/yr) → **统计真、成本后经济边际/负**，需日频+便宜开盘执行或作小 tilt；gap-length 单独版更弱(t2.1)。结果 `results/behavioral_gap*`。
 15. 结果入库 + 可视化（2026-11-14）：新建 `results/`（**仅衍生汇总** CSV/PNG/HTML，原始授权数据绝不入库）+ `make_dashboard.py` 生成自包含 `results/dashboard.html`（内联 CSS + base64 图、无 CDN、离线可开；覆盖 T0/IPCA/idea1/idea2，好坏都展示）。官方扩展市场无可用可视化插件 → 自建 HTML。修复 `factor_eval.evaluate` 两处 bug：① ls/ic 序列原为 RangeIndex（改带日期索引，修复对冲窗口对齐与图 x 轴）；② 年化原硬编码 ×12（加 `ppy` 参数，周频=52）。
+16. 基本面常规检验 + IPCA/AP-tree 组合优化 OOS 对比 + 报告中文化（2026-11-14，负责人提问「IPCA/AP-tree 是否优越」）：
+    - `factor_fundamentals.py`：8 特征（size/mom/rev/bm/gp/ag/accr/lev）过常规单因子流水线（掩码 universe、含成本、**Newey-West(6) HAC t**、子时段 IC）。**仅规模+动量过 |NW-t|≥3**；规模中性 IC≈0.001（纯大盘倾斜非 alpha）、动量中性 IC 0.026（真 alpha）；毛利率/杠杆边缘（NW-t 2.7–2.9）；账面市值比 2008 后塌缩；资产增长/应计≈0。结果 `results/fundamentals_*`。
+    - `ipca_portfolio.py`：把 8 特征喂 IPCA，**拆期望收益渠道（μ=β'λ）与协方差渠道（Σ=B cov_f B'+D）**，测试窗逐月切线优化（w∝Σ⁻¹μ，Woodbury 低秩+对角逆，gross=1），对比无约束 OLS（Fama-MacBeth）期望 × IPCA/PCA/FF3 协方差 + 等权/市值权/动量多空基线。**两切分（2015/2010）OOS**。
+    - `aptree.py`：自实现 AP-tree（现代 sklearn，旧 pin 不兼容）——条件排序树（分裂目标=节点切线 Sharpe² 增益、binary median、depth3、min-leaf）+ 弹性网 MV 剪枝（LassoLars 增广）+ 均值收缩 + 深度归一 + 时序 CV；树仅 train_fit 生长、test 应用相对秩（无前视）。两切分 OOS vs 单排序切线/等权/市值权/动量。
+    - **核心结论（详见第 15 节）：IPCA 与 AP-tree 均无稳健 OOS 优越性，简单基线（市值权/动量多空/等权单排序）反而更好**。IPCA 协方差优势仅 2015 略胜、2010 翻车；IPCA 期望换手高被成本吞噬；优化唯一确定好处=压回撤（均值-方差共性，非 IPCA 独有）。AP-tree 被简单单排序压制、2010 val 夏普为负（分裂过拟合）。
+    - **报告中文化 + 去重**：新建 `make_report.py` 统一从各 CSV 重建中文 `RESULTS.md`（单一事实来源）；移除 5 个脚本的 RESULTS.md 追加块（消除 IPCA-2015×3 等重复）；`labels_zh.py` 扩充组合变体/列名映射 + 索引名翻译；`backtest_longshort.py`/`backtest_behavioral.py` 图中文化并重跑。`make_dashboard.py` 重写：核心结论卡置顶 + IPCA/AP-tree OOS 卡（**几何直觉 + MathJax 真渲染公式**，照顾负责人「金融直觉强、线代弱」）+ 基本面卡；base64 嵌图离线、公式 MathJax 需联网。浏览器 DOM 核实：9 卡/9 图/5 公式渲染/12 表。清理 7 个无 tag 陈旧 IPCA 重复文件。
 
 ## 4. 读数据的标准方式
 
@@ -123,7 +129,8 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 - **成本从简**（负责人 2026-11-14）：保留现有简单比例成本（单边 15bp，net=gross−2·c·换手）即可；不做市场冲击/借券/容量等重型建模，第 9 节关 3 降为低优先。
 - **研究员思维**（负责人 2026-11-14）：动手前先质疑任务与假设、评估可行性/效率/有无更优方案，不接到任务就盲目做；不纠结细枝末节，但代码正确性与无前视（point-in-time、无未来函数、退市偏差）零容忍；有疑问主动问或自行验证；决策与理由记录在本文件。
 - **参考文献标注**（负责人 2026-11-14）：研究中参考的**重要论文/研报必须标注参考文献**。正文用「作者(年份)」或编号引用；在相应章节末或文末给完整条目（作者、年份、标题、期刊/工作论文来源、链接或 DOI）；网络来源附 URL。方法/结论若源自某文献，须可追溯。各节现有「来源」行沿用并补全此规范。
-- **回测结果入库 + 可视化**（负责人 2026-11-14）：各类回测**好坏都记录进 repo**——衍生汇总（CSV/PNG/自包含 HTML）放 `results/` 并 commit；**原始授权数据绝不入库**（与第 1 条不冲突：入库的是聚合结果非原始行）。用 `make_dashboard.py` 生成 `results/dashboard.html` 直观展示（内联 CSS+base64 图、无外部依赖、离线可开）；官方市场无现成可视化插件时自建。
+- **回测结果入库 + 可视化**（负责人 2026-11-14）：各类回测**好坏都记录进 repo**——衍生汇总（CSV/PNG/自包含 HTML）放 `results/` 并 commit；**原始授权数据绝不入库**（与第 1 条不冲突：入库的是聚合结果非原始行）。`RESULTS.md` 由 **`make_report.py` 统一从各 CSV 重建**（单一事实来源、去重）；各回测脚本**只写 CSV/PNG，不再追加 RESULTS.md**。`make_dashboard.py` 生成 `results/dashboard.html` 直观展示（内联 CSS + base64 嵌图离线可看；公式用 MathJax 渲染需联网一次）；官方市场无现成可视化插件时自建。
+- **可视化与报告一律中文**（负责人 2026-11-14）：图表标题/图例/轴、表头/行名、报告正文、仪表盘全部中文，**仅参考文献保留原文名**（作者/标题/期刊）。共用 `labels_zh.py`（`zh()` 翻译列名+行标签+索引名）保证一致；matplotlib 设 `font.sans-serif=["Microsoft YaHei",...]`+`axes.unicode_minus=False`。**公式必须真渲染**（负责人线代弱、金融直觉强）：交付自带 MathJax 的 HTML，数学配**几何直觉 + 小实例**，别只写 `$...$` 纯文本。
 - **每次工作结束后更新本文件**：第 3 节追加已完成工作、第 7 节刷新当前状态与下一步（负责人 2026-11-13 明确要求）。
 
 ## 7. 当前状态 / 下一步
@@ -134,12 +141,13 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 - **评价清单已扩充**（第 9 节，2026-11-14）：现有 IC/分组/成本之外，补稳健性/风险/可交易性/组合增量四关；因子采纳与组合回测一律过第 9 节 gate。
 - **成本从简**（2026-11-14 负责人）：仅保留现有比例成本（单边 15bp），不做冲击/借券/容量重型建模；第 9 节关 3 低优先。
 - **IPCA 风险模型层已跑通**（2026-11-14，第 3 节第 12 项 / 第 10 节）：Compustat 加载器 + 月频 PIT 特征面板 + 官方 ipca 0.5 拟合，样本内组合 R²=0.84。属可行性演示，**非可交易结果**；交易前须 OOS/rolling + 四关。
+- **基本面常规检验 + IPCA/AP-tree 组合优化 OOS 对比已完成**（2026-11-14，第 3 节 16 / **第 15 节**）：8 特征仅规模+动量过 NW-t≥3（规模=大盘倾斜非 alpha）。**IPCA 与 AP-tree 均无稳健 OOS 优越性**——IPCA 协方差优势仅 2015 略胜/2010 翻车、期望换手高被成本吞噬；AP-tree 被简单单排序压制。所有优化组合跑不赢市值权/动量多空；优化唯一确定好处=压回撤（均值-方差共性，非 IPCA 独有）。**启示：守住动量 alpha + 波动缩放治崩溃 + 优化压回撤但别指望跑赢简单基线 + 成本第一约束。**
 - **idea1 多空+对冲已回测**（第 3 节 13 / 第 14 节）：做空可行；动量 LS 净夏普 0.56 / -73.8%；beta≈-0.39 → 做多股指期货对冲后 0.81 / -66.6%；崩溃仍需 target-vol；真期权/期货对冲需衍生品数据（本地无，现为 mktrf 合成 proxy）。
 - **idea2 行为隔夜因子已回测**（第 3 节 14 / 第 14 节）：长间隔→开盘情绪/日内反转模式存在；隔夜反转 IC t3.83 过 HLZ 但成本后月频边际(净夏普0.10)/周频负 → 暂不作独立 alpha，可作小 tilt 或日频再试。
-- **结果入库+可视化已建**（第 3 节 15 / 第 14.3 节）：`results/`（衍生汇总）+ `results/dashboard.html`（自包含、离线可开）。好坏结果均记录。
+- **结果入库+可视化已建并中文化**（第 3 节 15–16 / 第 14.3 节）：`results/`（衍生汇总）+ `make_report.py` 统一重建中文 `RESULTS.md`（去重）+ `results/dashboard.html`（核心结论置顶、IPCA/AP-tree OOS 几何直觉+MathJax 真渲染公式、base64 嵌图离线）。好坏结果均记录。
 - 等负责人：① **组合方向决策**——动量单因子+崩溃管理，还是等 WRDS 基本面因子（价值/质量/盈利/投资）做低相关分散；② WRDS 凭证（`pgpass.conf` 本地配置，勿在聊天传密码）+ 第 8 节待确认清单。
-- 下一步：① IPCA 扩特征（ag/accr/lev）+ K 敏感性 + **rolling/expanding OOS**（predictOOS）验证载荷稳定性；② 负责人圈定组合方向后做含成本组合回测（**加 target-vol 崩溃管理**，关2）；③ WRDS 凭证就绪后 `wrds_inspect.py` 核实表名 → 下载 P0/P1 基本面因子扩充因子库 → 多因子合成；④ 若认可，隔夜反转改日频/小 tilt 再试（idea2）。
-- 已提交（2026-11-14，负责人授权）：`data_loader.py`(Compustat 扩展)、`characteristics.py`、`ipca_run.py`、`factors.py`、`factor_eval.py`、`wrds_inspect.py`、AGENT.md。**仅代码+文档，无数据**。
+- 下一步：① **动量 target-vol/崩溃管理**（关2，治 -74%，Barroso-Santa-Clara 2015）——这是把唯一稳健 alpha 变可交易的关键，优先于堆复杂模型；② 负责人圈定组合方向后做含成本组合回测；③ WRDS 凭证就绪后 `wrds_inspect.py` 核实表名 → 下载 P0/P1 基本面因子扩充因子库 → 多因子合成（spanning α + ΔSharpe，关4）；④ 若认可，隔夜反转改日频/小 tilt 再试（idea2）。IPCA/AP-tree 既已证无稳健优越性，**不作为组合主引擎**，IPCA 留作风险/载荷层（第 12 节 A）、AP-tree 留作 test-asset 构造备选。
+- 已提交（2026-11-14，负责人授权）：`data_loader.py`(Compustat 扩展)、`characteristics.py`、`ipca_run.py`、`factors.py`、`factor_eval.py`、`wrds_inspect.py`、AGENT.md。**仅代码+文档，无数据**。本次新增 `factor_fundamentals.py`/`ipca_portfolio.py`/`aptree.py`/`make_report.py`/`labels_zh.py` + 中文化 `make_dashboard.py`/`backtest_*.py` + `results/` 衍生结果待 commit。
 - 接手时先 `git log` 看最新进展，再更新本文件的第 3、7 节。
 
 ## 8. WRDS 订阅因子地图（2026-11-13 核实）
@@ -329,9 +337,69 @@ IPCA 的产出是「条件载荷 β=Γ'z + 潜因子 f + 映射 Γ」。除本�
 
 ### 14.3 结果入库与可视化约定
 
-- `results/` 只放**衍生汇总**（CSV/PNG/HTML），原始授权数据绝不入库（第 6 节）。好坏结果都记录（`RESULTS.md` 为人读日志）。
-- `make_dashboard.py` → `results/dashboard.html`：单文件、内联 CSS、base64 嵌图、无 CDN、离线可开；覆盖 T0/IPCA/idea1/idea2 + 解读 + 参考文献。官方扩展市场无现成可视化插件（enterprise 需 auth）→ 自建。
-- 复跑：`py backtest_longshort.py`、`py backtest_behavioral.py`、`py make_dashboard.py`。
+- `results/` 只放**衍生汇总**（CSV/PNG/HTML），原始授权数据绝不入库（第 6 节）。好坏结果都记录。
+- **`RESULTS.md` 由 `make_report.py` 统一从各 CSV 重建**（单一事实来源、去重、中文）；各回测脚本只写 CSV/PNG，**不再追加 RESULTS.md**（2026-11-14 重构，消除重复追加）。
+- `make_dashboard.py` → `results/dashboard.html`：单文件、内联 CSS、base64 嵌图（离线可看）；**公式用 MathJax 渲染（需联网一次）**；核心结论卡置顶 + IPCA/AP-tree OOS（几何直觉+小实例）+ 基本面/T0/IPCA 风险/idea1/idea2 + 参考文献。官方扩展市场无现成可视化插件（enterprise 需 auth）→ 自建。
+- 复跑：`py backtest_longshort.py`、`py backtest_behavioral.py`、`py factor_fundamentals.py`、`py ipca_portfolio.py --split ...`、`py aptree.py --split ...`、`py make_report.py`、`py make_dashboard.py`。
+
+## 15. IPCA / AP-tree 组合优化 OOS 对比（2026-11-14，回答负责人「是否优越」）
+
+**问题**：把有价值的因子都喂 IPCA / AP-tree 做组合优化，与未用它们的常规方法对比，IPCA/AP-tree 是否优越？
+**口径**：top3000、月频、8 特征（size/mom/rev/bm/gp/ag/accr/lev）、含成本单边 15bp、无前视、tot_ret 含退市。
+**两切分 OOS**（训练窗拟合、测试窗应用）：split=2015-01-01（train 144+val 36 / test 131 月）与 split=2010-01-01（train 84+val 36 / test 191 月）。判优越性看 **OOS 夏普/回撤/净收益**，不看样本内 R²。
+
+### 15.1 关键洞察：IPCA 期望收益 = 秩受限的 Fama-MacBeth
+
+IPCA：r_{i,t+1}=z_{i,t}'Γ f_{t+1}+ε，β_{i,t}=Γ'z_{i,t}。若因子被定价（风险价格 λ），则
+**μ_IPCA = β'λ = (Γ'z)'λ = z'(Γλ) = z'b，其中 b=Γλ**。即 μ 对特征 z **线性**，系数 b 被限制在 Γ 的 K 维列空间（**秩受限**）。
+「常规」无约束 OLS（Fama-MacBeth）给的是任意 b∈R^L。小实例：L=8 特征、K=4 因子 → OLS 每月自由估 8 系数；IPCA 绑到 4 个因子风险价格，b 仅 4 自由度（把乱箭投影到 4 维子空间：结构真则更稳、结构假则有偏）。
+**所以 IPCA 的卖点是低秩条件风险载荷 Σ=B cov(f) B'+D（几个共同冲击+特质对角，Woodbury 稳定求逆），不是更准的期望收益。** 对比时把「期望渠道」（IPCA μ vs OLS μ）与「协方差渠道」（IPCA vs PCA vs FF3）拆开，同一优化器 w∝Σ⁻¹μ（gross=1）。
+**CESifo(2020) 批评**：IPCA 因子由特征本身构造，「零 alpha=风险」部分循环论证，不能干净区分风险 vs 错误定价 → 只能以 OOS 论英雄。
+
+### 15.2 IPCA 组合优化 OOS（`ipca_portfolio.py`，K=4）
+
+毛夏普 / 净夏普（含成本）：
+
+| 变体 | 2015 毛 | 2015 净 | 2010 毛 | 2010 净 |
+|---|---|---|---|---|
+| IPCA期望+IPCA协方差 | 0.67 | 0.40 | 0.02 | **-0.28** |
+| OLS期望+IPCA协方差 | 0.62 | 0.51 | 0.68 | 0.57 |
+| IPCA期望+PCA协方差 | 0.39 | 0.05 | -0.33 | -0.56 |
+| IPCA期望+FF3协方差 | 0.16 | -0.12 | -0.57 | -0.79 |
+| OLS期望+PCA协方差 | **0.79** | 0.52 | 0.05 | -0.21 |
+| OLS期望+FF3协方差 | 0.53 | 0.32 | -0.25 | -0.48 |
+| 等权 | 0.40 | 0.39 | 0.54 | 0.54 |
+| **市值权** | **0.92** | **0.91** | **0.99** | **0.98** |
+| **动量多空** | **1.09** | **1.04** | **1.16** | **1.10** |
+
+- **协方差渠道**：IPCA 仅 2015 略胜 PCA/FF3（0.67 vs 0.39/0.16），2010 翻车（0.02/净-0.28）→ **不稳健**。
+- **期望渠道**：IPCA μ 换手高（2015≈0.47），成本后 0.67→0.40；无约束 OLS μ 更稳（2010 OLS+IPCA 净 0.57 为优化最佳）。
+- **所有优化组合跑不赢市值权/动量多空**。优化唯一确定好处=**压回撤**（优化 MDD −6~−18% vs 基线 −24~−37%），但这是均值-方差共性，PCA/FF3 协方差同样能压，**非 IPCA 独有**。
+- 训练窗 Γ：F1≈动量/反转、F2≈反转/动量、F3≈杠杆/账面市值/规模、F4≈规模（符号/旋转不识别）；训练因子夏普 0.04/0.30/0.55/0.13。
+
+### 15.3 AP-tree OOS（`aptree.py`，depth3，自实现现代 sklearn）
+
+分裂目标=节点切线 Sharpe² 增益（SR²=μ'Σ⁻¹μ），binary median 切点，min-leaf；弹性网 MV 剪枝 min_w w'(Σ+λ₂I)w−2μ̃'w+λ₁‖w‖₁（LassoLars 增广）+均值收缩 μ̃=(1−δ)μ+δμ̄+深度归一 1/√(2^depth)+权重去均值 Σ|w|=1；时序 CV 选 (δ,λ₁)。树仅 train_fit 生长、test 应用相对秩（无前视）。两切分均选 δ=0.3/λ₁=1e-4、非零 15/15 节点。
+
+| 变体 | 2015 夏普 | 2015 MDD | 2010 夏普 | 2010 MDD |
+|---|---|---|---|---|
+| AP-tree SDF | 0.58 | -5.6% | 0.48 | -6.4% |
+| **单排序切线** | **0.90** | **-2.9%** | 0.48 | -6.0% |
+| **等权(单排序)** | **0.85** | -6.4% | **0.72** | -6.4% |
+| 市值权 | 0.78 | -25.3% | 0.88 | -25.3% |
+| 动量多空 | 0.71 | -16.1% | 0.77 | -16.1% |
+
+- 2015 AP-tree 被简单单排序切线（0.90）/等权单排序（0.85）**全面压制**；2010 与单排序切线打平、仍输等权单排序/市值权。
+- 唯一亮点=低回撤（−6%），但等权单排序用更高夏普达到同样低回撤。**2010 val 夏普 −0.66**（所有配置都负、选最不差）=分裂过拟合+多重检验信号（须 deflated Sharpe，Bailey-López de Prado 2014）。
+- 简化偏离论文：binary 切点（非全分位网格）、depth3、等权节点（论文基线权重未核实）。
+
+### 15.4 结论与启示
+
+**IPCA 与 AP-tree 在本数据/口径下均无稳健 OOS 优越性；简单基线（市值权/动量多空/等权单排序）反而更好。**
+复杂模型增加了估计噪声与过拟合面，却没换来样本外风险调整收益。对「可交易策略」目标的启示：
+① 守住唯一稳健 alpha＝动量；② 用 **target-vol/崩溃管理**治其 −74% 回撤（关2，优先于堆模型）；③ 均值-方差优化可压回撤但别指望跑赢简单基线；④ 成本/换手是第一约束。
+**定位**：IPCA 留作风险/载荷层（第 12 节 A：日频条件 beta、因子中性、spanning 检验），AP-tree 留作 test-asset 构造备选；**二者均不作组合主引擎**。
+结果：`results/ipca_portfolio_*_{20150101,20100101}.*`、`results/aptree_*_{20150101,20100101}.*`、`results/fundamentals_*`；中文报告 `RESULTS.md` §0/§4/§5 + 仪表盘 `dashboard.html`（核心结论卡 + 几何直觉 + MathJax 公式）。
 
 ## 参考文献（核心方法，持续补全；规范见第 6 节）
 
@@ -346,4 +414,9 @@ IPCA 的产出是「条件载荷 β=Γ'z + 潜因子 f + 映射 Γ」。除本�
 - [9] French, K. (1980). *Stock returns and the weekend effect*. **Journal of Financial Economics**, 8(1), 55–69. DOI 10.1016/0304-405X(80)90021-5 （第 14.2 节周末效应，用户记忆来源之一）。
 - [10] Ariel, R. (1990). *High Stock Returns before Holidays*. **Journal of Finance**, 45(5), 1611–1626. DOI 10.1111/j.1540-6261.1990.tb03731.x ；Chong, Hudson, Keasey, Littler (2005) *Pre-holiday effects…* **JIMF** 24(8), 1226–1236（已反转/消失）；Hood, Lesseig (2017) *Investor inattention around stock market holidays* **FRL** 23, 217–222 （第 14.2 节假日/在attention）。
 - [11] Barroso, P., Santa-Clara, P. (2015). *Momentum has its moments*. **Journal of Financial Economics**, 116(1), 111–120 ；Daniel, K., Moskowitz, T. (2016). *Momentum crashes*. **Journal of Financial Economics**, 122(2), 221–247 （第 14.1 节崩溃/target-vol；亦见第 9 节）。
+- [12] CESifo (2020). *Are Characteristics Covariances? A Comment on Instrumented Principal Components*. CESifo Working Paper. https://www.ifo.de/en/cesifo/publications/2020/working-paper/are-characteristics-covariances-comment-instrumented-principal （第 15.1 节：IPCA 因子由特征构造，「零 alpha=风险」部分循环论证，不能干净区分风险 vs 错误定价）。
+- [13] Bailey, D., López de Prado, M. (2014). *The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality*. **Journal of Portfolio Management**, 40(5), 94–107 （第 15.3 节 AP-tree 分裂多重检验须 DSR/PBO 折扣；亦见第 9 节关1）。
+- [14] Hou, K., Xue, C., Zhang, L. (2020). *Replicating Anomalies*. **Review of Financial Studies**, 33(5), 2019–2133 （第 15 节：NYSE 断点+市值权+剔微盘下多数异象不显著；价值后 2007 失效）。
+- [15] Novy-Marx, R., Velikov, M. (2016). *A Taxonomy of Anomalies and Their Trading Costs*. **Review of Financial Studies**, 29(1), 104–147 （第 9 节关3 break-even 成本/降换手三件套）。
+- [16] Newey, W., West, K. (1987). *A Simple, Positive Semi-definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix*. **Econometrica**, 55(3), 703–708 （第 15 节 NW-t HAC；`factor_fundamentals.py` lags=6）。
 - 因子评价指标文献清单见第 9 节末「来源」行；WRDS 产品核实来源见第 8 节末。

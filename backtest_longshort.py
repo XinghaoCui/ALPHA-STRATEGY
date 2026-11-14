@@ -27,9 +27,12 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
+plt.rcParams["axes.unicode_minus"] = False
 
 from factors import prepare, raw_momentum, _monthly_factors
 from factor_eval import forward_returns, evaluate, COST
+from labels_zh import ROW_ZH
 
 RESULTS = Path(__file__).resolve().parent / "results"
 
@@ -92,20 +95,16 @@ def main():
     fig, ax = plt.subplots(1, 2, figsize=(14, 4.5))
     for k in ["LS_net", "LS_hedged_net", "market(mktrf)"]:
         c = (1 + variants[k].dropna()).cumprod()
-        ax[0].plot(c.index, c.values, label=k)
-    ax[0].set_yscale("log"); ax[0].legend(); ax[0].set_title("Cumulative (log)")
+        ax[0].plot(c.index, c.values, label=ROW_ZH.get(k, k))
+    ax[0].set_yscale("log"); ax[0].legend(); ax[0].set_title("累计净值（log）")
     for k in ["LS_net", "LS_hedged_net"]:
         c = (1 + variants[k].dropna()).cumprod()
         dd = c / c.cummax() - 1
-        ax[1].plot(dd.index, dd.values, label=k)
-    ax[1].legend(); ax[1].set_title("Drawdown")
+        ax[1].plot(dd.index, dd.values, label=ROW_ZH.get(k, k))
+    ax[1].legend(); ax[1].set_title("回撤")
     fig.tight_layout(); fig.savefig(RESULTS / "longshort_hedge.png", dpi=110); plt.close(fig)
 
-    with open(RESULTS / "RESULTS.md", "a", encoding="utf-8") as f:
-        f.write(f"\n## Long-short + market hedge (top{args.univ}, EW, {pd.Timestamp.now():%Y-%m-%d})\n")
-        f.write("Hedge = synthetic index-futures short (beta rolling %dm, past-only). "
-                "Proxy, not real futures.\n" % args.beta_win)
-        f.write(stats.round(3).to_markdown() + "\n")
+    # RESULTS.md 由 make_report.py 统一从 CSV 生成（避免重复追加）。
     print(f"\nsaved to {RESULTS}")
 
 

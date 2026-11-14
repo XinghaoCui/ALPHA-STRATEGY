@@ -37,10 +37,13 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
+plt.rcParams["axes.unicode_minus"] = False
 
 from data_loader import load_crsp
 from factors import prepare, MIN_PRICE, FactorData
 from factor_eval import forward_returns, evaluate, COST
+from labels_zh import ROW_ZH
 
 RESULTS = Path(__file__).resolve().parent / "results"
 
@@ -143,21 +146,16 @@ def main():
     fig, ax = plt.subplots(1, 2, figsize=(14, 4.5))
     for name in ["f_on", "f_gapw", "f_on_wk", "f_gapw_wk"]:
         c = (1 + series[name]["net_series"]).cumprod()
-        ax[0].plot(c.index, c.values, label=name)
-    ax[0].set_yscale("log"); ax[0].legend(fontsize=8); ax[0].set_title("Net LS cumulative (log)")
+        ax[0].plot(c.index, c.values, label=ROW_ZH.get(name, name))
+    ax[0].set_yscale("log"); ax[0].legend(fontsize=8); ax[0].set_title("净多空累计净值（log）")
     for name in ["f_on", "f_gapw"]:
         icc = series[name]["ic_series"].cumsum()
-        ax[1].plot(icc.index, icc.values, label=name + " cumIC")
-    ax[1].legend(fontsize=8); ax[1].set_title("Cumulative RankIC (monthly)")
+        ax[1].plot(icc.index, icc.values, label=ROW_ZH.get(name, name) + " 累计IC")
+    ax[1].legend(fontsize=8); ax[1].set_title("累计秩IC（月频）")
     fig.tight_layout(); fig.savefig(RESULTS / "behavioral_gap.png", dpi=110); plt.close(fig)
 
     desc.to_csv(RESULTS / "behavioral_gap_descriptive.csv")
-    with open(RESULTS / "RESULTS.md", "a", encoding="utf-8") as f:
-        f.write(f"\n## Behavioral overnight-reversal factors (top{args.univ}, win{args.win}, {pd.Timestamp.now():%Y-%m-%d})\n")
-        f.write("Orientation: factor=-ON (long low-ON/short high-ON); positive IC/LS = anomaly pays. "
-                "M=monthly, W=weekly rebalance. Market-wide mean by calendar gap (bp):\n")
-        f.write(desc.round(2).to_markdown() + "\n\n")
-        f.write(summary.round(3).to_markdown() + "\n")
+    # RESULTS.md 由 make_report.py 统一从 CSV 生成（避免重复追加）。
     print(f"\nsaved to {RESULTS}")
 
 
