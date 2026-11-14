@@ -77,6 +77,9 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
     - 结果（**样本内**，仅可行性演示，见第 10/11 节）：组合 R²=0.84、个股 R²=0.031（手动复核与库一致）；因子年化夏普 F1 .44/F2 .84/F3 .68/F4 .38，近正交。Γ：F1=momentum、F2=value+size、F3=reversal、F4=size+bm。输出 `output/ipca/`。
     - **数据质量 remediation**（负责人授权自行处理）：complete-case 选择偏差→改逐月截面中位数插补仅基本面（n_obs +40%、夏普升）；其余问题登记+处理见第 11 节。
     - **定位**：IPCA 是风险/载荷模型非 alpha 引擎；本次全样本拟合=样本内乐观，交易前须 rolling/expanding OOS + 过第 9 节四关。日频方向：月频估 Γ/F、日频应用载荷 β=Γ'z（z 可日频更新）。
+13. 多空 + 市场对冲回测（idea1，2026-11-14，`backtest_longshort.py`）：美股可做空（Reg SHO locate+borrow）→ 多空组合可行。动量多空（top3000、月调仓、EW 十分位）净夏普 0.56 / MaxDD -73.8%；滚动市场 beta 均值 **-0.39**（空腿=高 beta 输家）→ beta 中性化实为**做多股指期货** overlay：对冲后净夏普 **0.81** / MaxDD -66.6% / Calmar 0.26。对冲改善风险调整收益但**不消除**动量崩溃（空腿反弹是特质风险）→ 仍需 target-vol/崩溃管理。本地无期货/期权价格 → 用 mktrf 做**合成**对冲（proxy）；真衍生品对冲需另购数据。结果 `results/longshort_hedge*`。
+14. 行为金融隔夜/间隔因子（idea2，2026-11-14，`backtest_behavioral.py` + 文献子代理 Crossref/RePEc 核实）：用户「长间隔→价格变化」对应周末/假日效应（French 1980、Ariel 1990，均已衰减）；稳健的截面核心是**隔夜收益反转**（Lou-Polk-Skouras 2019、Bogousslavsky 2021、Akbas 2022）。描述性证实模式存在：长间隔(≥3天)日隔夜 +10.3bp vs 正常 +8.4bp、日内 **-10.6bp vs +4.9bp**（情绪开盘表达、日内套利）。截面 f_on(=-累计隔夜) IC t=+3.83（过 HLZ≥3）、市值中性 IC +0.011；但月频净夏普仅 0.10（换手 81%）、周频净**负**(-4%/yr) → **统计真、成本后经济边际/负**，需日频+便宜开盘执行或作小 tilt；gap-length 单独版更弱(t2.1)。结果 `results/behavioral_gap*`。
+15. 结果入库 + 可视化（2026-11-14）：新建 `results/`（**仅衍生汇总** CSV/PNG/HTML，原始授权数据绝不入库）+ `make_dashboard.py` 生成自包含 `results/dashboard.html`（内联 CSS + base64 图、无 CDN、离线可开；覆盖 T0/IPCA/idea1/idea2，好坏都展示）。官方扩展市场无可用可视化插件 → 自建 HTML。修复 `factor_eval.evaluate` 两处 bug：① ls/ic 序列原为 RangeIndex（改带日期索引，修复对冲窗口对齐与图 x 轴）；② 年化原硬编码 ×12（加 `ppy` 参数，周频=52）。
 
 ## 4. 读数据的标准方式
 
@@ -119,6 +122,8 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 - 因子采纳与组合构建过第 9 节四关清单；单一漂亮 IC / 单一夏普不构成采纳理由（终极目标=可交易策略，见第 1 节）。
 - **成本从简**（负责人 2026-11-14）：保留现有简单比例成本（单边 15bp，net=gross−2·c·换手）即可；不做市场冲击/借券/容量等重型建模，第 9 节关 3 降为低优先。
 - **研究员思维**（负责人 2026-11-14）：动手前先质疑任务与假设、评估可行性/效率/有无更优方案，不接到任务就盲目做；不纠结细枝末节，但代码正确性与无前视（point-in-time、无未来函数、退市偏差）零容忍；有疑问主动问或自行验证；决策与理由记录在本文件。
+- **参考文献标注**（负责人 2026-11-14）：研究中参考的**重要论文/研报必须标注参考文献**。正文用「作者(年份)」或编号引用；在相应章节末或文末给完整条目（作者、年份、标题、期刊/工作论文来源、链接或 DOI）；网络来源附 URL。方法/结论若源自某文献，须可追溯。各节现有「来源」行沿用并补全此规范。
+- **回测结果入库 + 可视化**（负责人 2026-11-14）：各类回测**好坏都记录进 repo**——衍生汇总（CSV/PNG/自包含 HTML）放 `results/` 并 commit；**原始授权数据绝不入库**（与第 1 条不冲突：入库的是聚合结果非原始行）。用 `make_dashboard.py` 生成 `results/dashboard.html` 直观展示（内联 CSS+base64 图、无外部依赖、离线可开）；官方市场无现成可视化插件时自建。
 - **每次工作结束后更新本文件**：第 3 节追加已完成工作、第 7 节刷新当前状态与下一步（负责人 2026-11-13 明确要求）。
 
 ## 7. 当前状态 / 下一步
@@ -129,8 +134,11 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 - **评价清单已扩充**（第 9 节，2026-11-14）：现有 IC/分组/成本之外，补稳健性/风险/可交易性/组合增量四关；因子采纳与组合回测一律过第 9 节 gate。
 - **成本从简**（2026-11-14 负责人）：仅保留现有比例成本（单边 15bp），不做冲击/借券/容量重型建模；第 9 节关 3 低优先。
 - **IPCA 风险模型层已跑通**（2026-11-14，第 3 节第 12 项 / 第 10 节）：Compustat 加载器 + 月频 PIT 特征面板 + 官方 ipca 0.5 拟合，样本内组合 R²=0.84。属可行性演示，**非可交易结果**；交易前须 OOS/rolling + 四关。
+- **idea1 多空+对冲已回测**（第 3 节 13 / 第 14 节）：做空可行；动量 LS 净夏普 0.56 / -73.8%；beta≈-0.39 → 做多股指期货对冲后 0.81 / -66.6%；崩溃仍需 target-vol；真期权/期货对冲需衍生品数据（本地无，现为 mktrf 合成 proxy）。
+- **idea2 行为隔夜因子已回测**（第 3 节 14 / 第 14 节）：长间隔→开盘情绪/日内反转模式存在；隔夜反转 IC t3.83 过 HLZ 但成本后月频边际(净夏普0.10)/周频负 → 暂不作独立 alpha，可作小 tilt 或日频再试。
+- **结果入库+可视化已建**（第 3 节 15 / 第 14.3 节）：`results/`（衍生汇总）+ `results/dashboard.html`（自包含、离线可开）。好坏结果均记录。
 - 等负责人：① **组合方向决策**——动量单因子+崩溃管理，还是等 WRDS 基本面因子（价值/质量/盈利/投资）做低相关分散；② WRDS 凭证（`pgpass.conf` 本地配置，勿在聊天传密码）+ 第 8 节待确认清单。
-- 下一步：① IPCA 扩特征（ag/accr/lev）+ K 敏感性 + **rolling/expanding OOS**（predictOOS）验证载荷稳定性；② 负责人圈定组合方向后做含成本组合回测；③ WRDS 凭证就绪后 `wrds_inspect.py` 核实表名 → 下载 P0/P1 基本面因子扩充因子库 → 多因子合成。
+- 下一步：① IPCA 扩特征（ag/accr/lev）+ K 敏感性 + **rolling/expanding OOS**（predictOOS）验证载荷稳定性；② 负责人圈定组合方向后做含成本组合回测（**加 target-vol 崩溃管理**，关2）；③ WRDS 凭证就绪后 `wrds_inspect.py` 核实表名 → 下载 P0/P1 基本面因子扩充因子库 → 多因子合成；④ 若认可，隔夜反转改日频/小 tilt 再试（idea2）。
 - 已提交（2026-11-14，负责人授权）：`data_loader.py`(Compustat 扩展)、`characteristics.py`、`ipca_run.py`、`factors.py`、`factor_eval.py`、`wrds_inspect.py`、AGENT.md。**仅代码+文档，无数据**。
 - 接手时先 `git log` 看最新进展，再更新本文件的第 3、7 节。
 
@@ -246,3 +254,96 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 **插补效果（重跑对比，样本内）**：n_obs 593,747→829,513（+40%）、n_stocks 7114→9397；个股 R² .0291→.0311、组合 R² .8408→.8381（持平）；因子夏普 F1 .21→.44 / F2 .57→.84 / F3 .53→.68 / F4 .13→.38（纳入小/年轻股后溢价更强）。**潜因子符号/旋转跨 run 不识别**，勿跨 run 比符号，看 Γ 模式+夏普。
 
 **仍需的数据（按价值排序）**：① **comp_pit**（真 point-in-time，根治 restatement 前视）；② WRDS IBES/预计算三件套等扩因子（第 8 节）；③ 若做季频/行业中性：行业分类(SIC/GICS)。其余现有 CRSP+Compustat 已够 IPCA / AP-tree 月频研究。
+
+## 12. IPCA 还能做什么（应用方向，绑定可交易目标与第 9 节四关）
+
+IPCA 的产出是「条件载荷 β=Γ'z + 潜因子 f + 映射 Γ」。除本次可行性演示外，可用方向：
+
+**A. 风险 / 载荷层（日频策略的本行）**
+1. **日频条件 beta**：月频估 Γ/F，日频更新 z → 日频 β_{i,t}。用于风险暴露监控、对冲（市场/size/value 中性）、组合风险分解。这是「日频交易策略用 IPCA 处理载荷」的正确落地方式。
+2. **组合构建**：用 IPCA 载荷做因子中性 / 因子倾斜组合；潜因子风险平价；对冲掉不想要的暴露、保留选股 alpha。
+
+**B. 因子检验 / 发现**
+3. **spanning / 冗余检验（关4）**：新异象收益对 IPCA 因子集回归，α 的 NW-t 显著才未被张成 → 判新因子是否真增量，避免重复造因子。
+4. **特征重要性 / 筛选**：Γ 幅度+显著性显示哪些特征驱动载荷 → 特征选择、剔冗余。
+5. **特征管理组合 = 强 test assets**：比单排序组合更有效的检验资产（与 AP-tree 互补，见第 13 节）。
+
+**C. 预测 / 样本外（把"描述"变"可交易"的关键）**
+6. **predictOOS / rolling 重估**：样本外收益预测 R²、载荷稳定性。本次全样本拟合偏乐观，**这一步是交易前必做**。
+7. **条件期望收益 E[r]=β'λ**：若因子被定价，可作风险溢价视图的预期收益（注意：是风险溢价，不是选股 alpha）。
+
+**D. 资产定价检验**
+8. **GRS / HJ-distance** 检验 IPCA 因子是否张成截面；Fama-MacBeth 估因子价格 λ 的 t。
+
+**E. 与崩溃管理结合**
+9. 日频 β + 已实现波动 → target-vol 仓位缩放（关2），改造动量 -74% 崩溃。
+
+**统一 caveat**：以上全部需 OOS 验证 + 过第 9 节四关；IPCA 给的是风险/载荷与风险溢价，**选股 alpha 仍来自检验过的特征/因子**。
+
+## 13. Asset Pricing Tree（AP-tree）可行性与操作（2026-11-14 调研）
+
+**方法**：Bryzgalova, Pelger, Zhu (2025) *Forest through the Trees: Building Cross-Sections of Stock Returns*, **Journal of Finance** 80(5):2447–2506（DOI 10.1111/jofi.13477；SSRN 3493458）。用决策树按特征**内生分组**股票，选最优组合分裂以**张成投影到个股上的 SDF**，产出低维、可解释、分散的 test assets/因子；OOS Sharpe/alpha 可达单/双排序或 ML 组合的 ~3 倍。特色：elastic-net 均值-方差剪枝 + 均值收缩 + 时序 CV。**与 IPCA 互补：IPCA 从给定截面提取潜因子；AP-tree 构建更好的截面供 IPCA 加载**。注意区别于 "Panel Trees"（Cong-Feng-He-He 2025, arXiv 2501.16730，另一方法）。
+
+**可行性：现有数据足够**。月频 PIT 特征面板 + 月收益 + 市值即 AP-tree 输入；8 特征×3000 股×300 月够（depth 3–5、min-leaf ≥50–100 股）。300 月 < 论文 ~650 → 用 rolling/expanding train/val/test。32GB 分钟级。
+
+**代码**：官方 **R** 原型+数据+预构建组合（Pelger Stanford 页/Dropbox）；Python 移植 `jsliu/asset_pricing_trees`（维护中）、`Fernando-Urbano/forest-through-the-trees`。**移植 pin 旧依赖(numpy1.21/sklearn0.24) 与本机 Py3.14 不兼容** → 适配现代 sklearn 或自实现（特征回归树 + elastic-net 均值方差，现实可行）。
+
+**操作清单**：① 特征滞后 t−1 对 t 超额收益（PIT）+rf；② depth 3–5、2 splits/node、min-leaf ≥50–100；③ 训练窗长树，节点(中间+叶)等权/市值权组合；④ elastic-net 均值方差剪枝+均值收缩，时序 CV 调参；⑤ OOS 评 Sharpe/alpha t/截面 R² vs FF3/FF5/q/IPCA；⑥ 读选中分裂/交互 → 候选因子；⑦ 与 IPCA 耦合：AP-tree 组合作 test assets、spanning 检验 IPCA 因子；⑧ roll forward + 分裂稳定性 + 换手/成本。
+
+**Caveat**：分裂过拟合（depth/min-leaf/剪枝）、前视（滞后+仅时序 CV）、特征组合多重检验（deflated Sharpe）、均值方差噪声（收缩）、OOS 样本短、交易成本。更多特征更能利用交互。
+
+**数据需求**：现有已够；可选更多特征 + 免费 FF/q 基准（Ken French 库）。
+
+## 14. 新增回测：多空对冲（idea1）与行为隔夜因子（idea2）（2026-11-14）
+
+### 14.1 做空与对冲可行性（idea1）
+
+- **做空**：美股允许（Reg SHO：locate + borrow；动量空腿常为 specials，借券成本/召回风险使 LS 净值偏乐观，见第 9 节关 3）。多空组合可行，`backtest_longshort.py` 已回测。
+- **对冲**：本地**无期货/期权价格** → 真衍生品对冲不可回测；用 **mktrf 合成股指期货** proxy：`hedged_t = LS_t − β_{t−1}·mktrf_t`，β 为滚动 36 月、**仅用过去**（shift(1)）估计，无前视。
+- **关键发现**：动量 LS 的市场 beta 均值 **−0.39**（空腿=高 beta 输家），故 beta 中性化=**做多**股指期货（+0.39），而非做空。
+
+| 变体 | 年化 | 夏普 | MaxDD | Calmar |
+|---|---|---|---|---|
+| LS_gross | 14.3% | 0.61 | -73.4% | 0.20 |
+| LS_net(15bp) | 13.2% | 0.56 | -73.8% | 0.18 |
+| **LS_hedged_net** | **17.2%** | **0.81** | **-66.6%** | **0.26** |
+| market(mktrf) | 8.2% | 0.53 | -51.4% | 0.16 |
+
+- **结论**：对冲提升夏普(+0.24)与收益(+4pp)、略降回撤，但**不消除**动量崩溃（-66.6% 仍不可投）——崩溃源于空腿特质反弹，非纯市场 beta。**target-vol/崩溃管理（关2）仍是必需**（Barroso-Santa-Clara 2015）。真期权/期货对冲需另购衍生品数据。
+
+### 14.2 行为隔夜/间隔因子（idea2）
+
+- **文献定位**：用户记忆=周末/假日效应（French 1980；Ariel 1990；Chong 2005 已反转/消失；Hood-Lesseig 2017 假日在attention）。稳健截面核心=**隔夜收益反转**（Lou-Polk-Skouras 2019；Bogousslavsky 2021；Akbas 2022）；机制=零售情绪/attention 在非交易间隔累积、开盘表达、日内套利（Berkman 2012；Aboody 2018）。
+- **描述性证实**（top3000 全样本日均）：长间隔(≥3天)隔夜 **+10.33bp** vs 正常 +8.42bp；长间隔日内 **−10.61bp** vs 正常 +4.91bp → 「长间隔→价格变化」确实存在（开盘情绪/日内反转的 tug-of-war）。
+- **因子**（反转取向，factor=−ON，正 IC/LS=异象赚钱）：ON=过去21日累计隔夜收益；f_gapw=按日历间隔天数加权（子代理推荐）；f_lg=仅长间隔隔夜；f_it=日内反转对照；f_oni=隔夜−日内差。
+
+| 因子 | 频率 | IC | IC_t | 净年化 | 净夏普 | 换手 |
+|---|---|---|---|---|---|---|
+| f_on | M | 0.016 | **3.83** | +1.4% | 0.10 | 81% |
+| f_gapw | M | 0.015 | 3.55 | +1.4% | 0.11 | 81% |
+| f_lg | M | 0.010 | 2.12 | -0.6% | -0.05 | 82% |
+| f_on_wk | W | 0.007 | 3.66 | -4.0% | -0.28 | 36%/周 |
+| f_gapw_wk | W | 0.006 | 2.70 | -4.8% | -0.33 | 38%/周 |
+
+- **结论**：隔夜反转**统计真**（|t|>3 月/周频、市值中性后仍正），但**成本后经济边际/负**：月频净夏普仅 0.10、周频净负（15bp×高换手吃掉小价差）。gap-length 单独条件更弱（t2.1，与文献「无高引论文直接定价截面间隔长度」一致）。**暂不作独立 alpha**；可作小 tilt、或改日频+便宜开盘执行再试。与短期反转重叠，需控制。累计 IC 稳步上升而净 LS 走平=「信号真、钱不真」的直观例证（见 dashboard）。
+
+### 14.3 结果入库与可视化约定
+
+- `results/` 只放**衍生汇总**（CSV/PNG/HTML），原始授权数据绝不入库（第 6 节）。好坏结果都记录（`RESULTS.md` 为人读日志）。
+- `make_dashboard.py` → `results/dashboard.html`：单文件、内联 CSS、base64 嵌图、无 CDN、离线可开；覆盖 T0/IPCA/idea1/idea2 + 解读 + 参考文献。官方扩展市场无现成可视化插件（enterprise 需 auth）→ 自建。
+- 复跑：`py backtest_longshort.py`、`py backtest_behavioral.py`、`py make_dashboard.py`。
+
+## 参考文献（核心方法，持续补全；规范见第 6 节）
+
+- [1] Kelly, B., Pruitt, S., Su, Y. (2019). *Characteristics are covariances: A unified model of risk and return*. **Journal of Financial Economics**, 134(3), 501–524. 工作论文 SSRN: https://ssrn.com/abstract=2983919 ；官方代码: https://github.com/bkelly-lab/ipca （`ipca_run.py` 所用；第 10/12 节 IPCA）。
+- [2] Gu, S., Kelly, B., Xiu, D. (2020). *Empirical Asset Pricing via Machine Learning*. **Review of Financial Studies**, 33(5), 2223–2273. （ML 资产定价/特征处理参照；第 11 节中位数插补沿用其惯例）。
+- [3] Bryzgalova, S., Pelger, M., Zhu, J. (2025). *Forest through the Trees: Building Cross-Sections of Stock Returns*. **Journal of Finance**, 80(5), 2447–2506. DOI 10.1111/jofi.13477；SSRN 3493458；官方代码(R): https://mpelger.people.stanford.edu/data-and-code ；Python 移植: https://github.com/jsliu/asset_pricing_trees （第 13 节 AP-tree）。
+- [4] Lou, D., Polk, C., Skouras, S. (2019). *A tug of war: Overnight versus intraday expected returns*. **Journal of Financial Economics**, 134(1), 192–213. DOI 10.1016/j.jfineco.2019.03.011 （第 14.2 节隔夜/日内反转核心）。
+- [5] Bogousslavsky, V. (2021). *The cross-section of intraday and overnight returns*. **Journal of Financial Economics**, 141(1), 172–194. DOI 10.1016/j.jfineco.2020.07.020 （第 14.2 节）。
+- [6] Akbas, M., Boehmer, E., Jiang, C., Koch, P. (2022). *Overnight returns, daytime reversals, and future stock returns*. **Journal of Financial Economics**, 145(3), 850–875 （第 14.2 节）。
+- [7] Berkman, H., Koch, P., Tuttle, L., Zhang, Y. (2012). *Paying Attention: Overnight Returns and the Hidden Cost of Buying at the Open*. **Journal of Financial and Quantitative Analysis**, 47(4), 715–741. DOI 10.1017/S0022109012000270 （第 14.2 节开盘执行成本/attention）。
+- [8] Aboody, D., Even-Tov, R., Lehavy, R., Trueman, B. (2018). *Overnight Returns and Firm-Specific Investor Sentiment*. **Journal of Financial and Quantitative Analysis**, 53(2), 485–505. DOI 10.1017/S0022109017000989 （第 14.2 节情绪机制）。
+- [9] French, K. (1980). *Stock returns and the weekend effect*. **Journal of Financial Economics**, 8(1), 55–69. DOI 10.1016/0304-405X(80)90021-5 （第 14.2 节周末效应，用户记忆来源之一）。
+- [10] Ariel, R. (1990). *High Stock Returns before Holidays*. **Journal of Finance**, 45(5), 1611–1626. DOI 10.1111/j.1540-6261.1990.tb03731.x ；Chong, Hudson, Keasey, Littler (2005) *Pre-holiday effects…* **JIMF** 24(8), 1226–1236（已反转/消失）；Hood, Lesseig (2017) *Investor inattention around stock market holidays* **FRL** 23, 217–222 （第 14.2 节假日/在attention）。
+- [11] Barroso, P., Santa-Clara, P. (2015). *Momentum has its moments*. **Journal of Financial Economics**, 116(1), 111–120 ；Daniel, K., Moskowitz, T. (2016). *Momentum crashes*. **Journal of Financial Economics**, 122(2), 221–247 （第 14.1 节崩溃/target-vol；亦见第 9 节）。
+- 因子评价指标文献清单见第 9 节末「来源」行；WRDS 产品核实来源见第 8 节末。

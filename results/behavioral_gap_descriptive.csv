@@ -1,0 +1,3 @@
+,mean_overnight_bp,mean_intraday_bp
+long_gap(>=3d),10.332409,-10.607218
+normal(1d),8.423207,4.913163

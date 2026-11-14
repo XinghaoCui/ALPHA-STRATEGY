@@ -53,8 +53,10 @@ def monthly_rf(d) -> pd.Series:
     return pd.Series(out, name="rf_fwd")
 
 
-def evaluate(sig, d, fwd, name, cost=COST, nq=NQ):
+def evaluate(sig, d, fwd, name, cost=COST, nq=NQ, ppy=12):
+    """ppy = rebalance periods per year (12 monthly, 52 weekly) for annualization."""
     ics, ics_neu, ls_list, to_list = [], [], [], []
+    dates = []
     dec_ew, dec_vw = [], []
     prev_long = None
     for t in sig.index:
@@ -65,6 +67,7 @@ def evaluate(sig, d, fwd, name, cost=COST, nq=NQ):
         df = df[df["m"] > 0]
         if len(df) < nq * 5:
             continue
+        dates.append(t)
         ics.append(df["s"].corr(df["f"], method="spearman"))
         # 市值中性：截面回归 s ~ 1 + log(mcap)，取残差
         X = np.column_stack([np.ones(len(df)), np.log(df["m"].values)])
@@ -85,9 +88,9 @@ def evaluate(sig, d, fwd, name, cost=COST, nq=NQ):
             to_list.append(1 - len(long_names & prev_long) / max(len(prev_long), 1))
         prev_long = long_names
 
-    ic = pd.Series(ics, name="IC")
-    ic_neu = pd.Series(ics_neu, name="IC_neu")
-    ls = pd.Series(ls_list, name="LS")
+    ic = pd.Series(ics, index=pd.DatetimeIndex(dates), name="IC")
+    ic_neu = pd.Series(ics_neu, index=pd.DatetimeIndex(dates), name="IC_neu")
+    ls = pd.Series(ls_list, index=pd.DatetimeIndex(dates), name="LS")
     dec_ew_m = pd.DataFrame(dec_ew).mean()
     dec_vw_m = pd.DataFrame(dec_vw).mean()
     to = float(np.mean(to_list)) if to_list else np.nan
@@ -102,10 +105,10 @@ def evaluate(sig, d, fwd, name, cost=COST, nq=NQ):
     res = dict(
         name=name, n_months=len(ic),
         ic=icstat(ic), ic_neutral=icstat(ic_neu),
-        ls_ann=ls.mean() * 12, ls_sharpe=ls.mean() / ls.std() * np.sqrt(12) if ls.std() else np.nan,
+        ls_ann=ls.mean() * ppy, ls_sharpe=ls.mean() / ls.std() * np.sqrt(ppy) if ls.std() else np.nan,
         ls_tstat=ls.mean() / ls.std() * np.sqrt(len(ls)) if ls.std() else np.nan,
-        net_ann=net.mean() * 12, net_sharpe=net.mean() / net.std() * np.sqrt(12) if net.std() else np.nan,
-        turnover=to, decile_ew_ann=(dec_ew_m * 12), decile_vw_ann=(dec_vw_m * 12),
+        net_ann=net.mean() * ppy, net_sharpe=net.mean() / net.std() * np.sqrt(ppy) if net.std() else np.nan,
+        turnover=to, decile_ew_ann=(dec_ew_m * ppy), decile_vw_ann=(dec_vw_m * ppy),
         ic_series=ic, ls_series=ls, net_series=net,
     )
     return res

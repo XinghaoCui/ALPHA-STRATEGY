@@ -1,0 +1,12 @@
+IPCA in-sample feasibility run
+chars=['size', 'mom', 'rev', 'bm', 'gp']
+K=4
+univ=top3000
+missing_handling=median-impute(fund)
+n_obs=829513
+n_months=299
+n_stocks=9397
+r2_panel=0.031094
+r2_panel_manual=0.031094
+r2_portfolio=0.838116
+date_range=2001-01-31..2025-11-28
