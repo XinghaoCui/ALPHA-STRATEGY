@@ -23,6 +23,8 @@ SPLITS = ["2015-01-01", "2010-01-01"]
 
 def _fmt(col, v):
     if isinstance(v, float):
+        if pd.isna(v):
+            return ""
         if any(t in col for t in ("ann", "mdd", "vol", "turnover")):
             return f"{v*100:.1f}%"
         if col.endswith("_bp"):
@@ -74,9 +76,15 @@ CRSP 美股 2000–2025 · top3000 股票池 · 除注明外月频调仓 · 成�
     syn = raw(RESULTS / "portfolio_multifactor_stats.csv")
     synf = syn[syn["overlay"] == "+目标波动+对冲"]
     k15, k10 = int(pm15["Kstar_valsharpe"]), int(pm10["Kstar_valsharpe"])
+    # alpha 候选筛选 / 正式关4 / 隔夜反转专项 / batch-2（2026-11-14 第 14–17 节）
+    g4 = raw(RESULTS / "portfolio_gate4_stats_u3000.csv")
+    g4f = g4[g4["overlay"] == "+目标波动+对冲"]
+    ov = raw(RESULTS / "on_mom_verify_summary.csv")
+    ovd = raw(RESULTS / "on_mom_verify_diag.csv")
+    a2 = raw(RESULTS / "alpha2_summary.csv")
     S.append(f"""## 0. 核心结论：IPCA / AP-tree 是否优越？+ 可交易组合（负责人本次提问）
 
-**结论（本次更新，诚实分四层）：**
+**结论（本次更新，诚实分五层）：**
 
 **① 预测判据不变**：IPCA 的 μ 在**所有 K、所有切分**的样本外预测 R² **仍全为负**（−0.10~−0.23），
 AP-tree 仍无稳健 OOS 优越性。**IPCA 不是阿尔法引擎**这一判定没有被推翻。
@@ -94,6 +102,16 @@ IPCA 切线组合的 OOS 净夏普**首次稳定跑赢市值权/动量多空基�
 
 **④ 多因子合成关4失败**：把基本面（EP/CFO）掺进动量，**所有复合 Δ净夏普为负**
 （全组合 {synf.loc['动量+EP+CFO','Δ净夏普']:.2f}~{synf.loc['动量倾斜','Δ净夏普']:.2f}）——弱阿尔法稀释强阿尔法（§13）。
+
+**⑤ 新 alpha 筛选：唯一真增强＝隔夜反转，但容量受限；盈利因子（含季度版）正式关4 仍稀释**（§14–17）：
+以 Chen-Welch(2026) 幸存者为筛子测 10+9 个本地候选。**正式关4（真实组合权重+target-vol+对冲）推翻 naive 粗筛**——
+年报 cash_op naive Δ+0.02 → 正式 **{g4f.loc['动量+cash_op','Δ净夏普']:.2f}**；batch-2 唯一 ★ 候选季度 cash_op_q
+（单因子 NW-t {a2.loc['cash_op_q','IC_t_NW']:.2f}、净夏普 {a2.loc['cash_op_q','net_sharpe']:.2f}）naive Δ+0.05 → 正式 **{g4f.loc['动量+cash_op_q','Δ净夏普']:.2f}**，
+仍稀释（但降尾部风险：MDD {g4f.loc['动量+cash_op_q','净_mdd']*100:.1f}% 优于纯动量 {g4f.loc['动量','净_mdd']*100:.1f}%）。
+**唯一正增强＝隔夜反转**：正式 Δ净夏普 **{g4f.loc['动量+隔夜反转','Δ净夏普']:+.2f}**（全组合净夏普 {g4f.loc['动量+隔夜反转','净_sharpe']:.2f}）。
+专项验证（§16）证实它**真且稳健**（残差化后定向净夏普 {ov.loc['对rev+mom残差','定向净夏普']:.2f}、开盘执行保留 95%、行业中性反升），
+**但容量受限小盘**——top1000 净夏普 {ov.loc['top1000','定向净夏普']:.2f}、top500 {ov.loc['top500','定向净夏普']:.2f}（消失）。
+**结论：核心可交易腿仍是方向A（动量+target-vol+对冲）；隔夜反转可作小盘分散腿（须容量约束），盈利因子只作降尾部风险 tilt 不作夏普增强。**
 
 ---
 
@@ -131,6 +149,7 @@ IPCA 切线组合的 OOS 净夏普**首次稳定跑赢市值权/动量多空基�
 K* 跨切分不稳定（2015→3 / 2010→7）、所有 K 的 OOS 预测 R² 均为负，确认 L=8 口径无优越性；
 ② 动量 target-vol 崩溃管理——净夏普 0.53→0.78、MDD −74%→−39%、偏度由负转正（Barroso-Santa-Clara 2015；Moreira-Muir 2017）。
 **本次新增四项见 §10（方向A 组合）/ §11（方向B 扩展基本面）/ §12（方向C 完整 IPCA L=18 K 扫描）/ §13（多因子合成关4）。**
+**最新 alpha 筛选见 §14（10 候选单因子）/ §15（正式关4：真实组合重测）/ §16（隔夜反转专项验证）/ §17（batch-2 季频字段 + 期限修正）。**
 """)
 
     # ---- T0 ----
@@ -350,8 +369,107 @@ ep/cfo_at 即 §13 合成的候选成分。图：fundamentals_ext_ls.png（18因
 图：portfolio_multifactor.png。结论印证 §0：**动量是唯一稳健阿尔法，别用弱基本面稀释它**；基本面的价值在风险渠道（降回撤）不在夏普。
 """)
 
+    # ---- alpha 候选筛选（AGENT.md 第 17 节）----
+    S.append("## 14. 新一批 alpha 候选筛选 + 单因子回测（Chen-Welch 幸存者为筛子）\n")
+    S.append("不撒网。以 Chen & Welch(2026)《What Useful Alphas?》为筛子——约 200 个已发表多空异象 2005 后、"
+             "top-90% 市值池内中位月收益从 48bp 塌到 7bp（~85% 消失），仅 7 个幸存者。据此 + 正交性 + 本地数据"
+             "可行性选 10 个零 WRDS 下载候选：6 年报（op/cash_op/rd_op/debt_iss/dgp/droa）+ 1 季报（sue）+ "
+             "3 价量（seas_mom/on_mom/oi_tug）。`characteristics_alpha.py` 复用固定滞后 PIT（年+6mo/季+4mo）、"
+             "NW-t(6)、行业中性（2 位 SIC 76 行业逐月去均值）、三段子时段、含成本 15bp。经济方向按先验定向"
+             "（不用实现 IC 挑向）；on_mom 先验为负（隔夜反转，idea2 已验证）。\n")
+    S.append(md(RESULTS / "alpha_factors_summary.csv"))
+    S.append("行业中性前后对比（IC_indneu_NW = 行业中性 IC 的 NW-t）：\n")
+    S.append(md(RESULTS / "alpha_factors_indneutral.csv"))
+    S.append("关1 + 经济方向 + 与动量分散度 + 简易关4（等权 50/50 两个净收益序列，粗筛）：\n")
+    S.append(md(RESULTS / "alpha_factors_gate.csv"))
+    S.append("""**正面：cash_op/rd_op 为真个股阿尔法**——行业中性后 NW-t **上升**（4.34→5.84 / 3.89→5.74），
+低换手（~5%）、净夏普 0.39/0.40、与动量低相关、3/3 子时段同号、简易关4 Δ+0.02/+0.04（首批对动量有正边际的基本面，
+区别于方向B 的 ep/cfo 全稀释）。Ball et al.(2020)：把经营盈利分解为现金 OP + 应计，现金 OP 预测更强。
+**意外：on_mom 实为隔夜反转**（IC −0.020、NW-t −4.60、3/3 同号），独立复刻 idea2；按反转定向后净夏普 0.57、
+与动量相关 0.06、简易关4 Δ+0.20＝最强分散候选，但行业中性削弱（−4.60→−2.49）+ 隔夜微观结构噪声 → **须专项验证（§16）**。
+**负面/诚实**：sue 统计真（NW-t 3.49）但换手 22.7% 成本后净夏普仅 0.09、与动量相关 0.47 → 不采纳；
+debt_iss/dgp/droa/seas_mom/oi_tug 无稳健阿尔法。盈利因子累计收益集中 2000–2012、2012 后走平（发表后衰减，McLean-Pontiff 2016）。
+**方法学修复**：简易关4 翻转信号必须翻 gross 照扣成本（翻 net 会把成本变补贴、虚增夏普）；已修。sanity mom IC +0.0292 逐位对齐基线。
+**定位：本批为单因子粗筛；简易关4 仅等权 50/50，正式采纳须方向A 式真实组合（§15）。** 图：alpha_factors_ls.png。
+""")
+
+    # ---- 正式关4（AGENT.md 第 18 节 ①）----
+    S.append("## 15. 正式关4 · 候选进方向A 式真实组合（信号级复合 + target-vol + 对冲）\n")
+    S.append("回答：单因子粗筛的「简易关4」正边际（等权 50/50 两个净收益序列相加）在**真实组合权重 + 含成本 + 控风险**下"
+             "是否扛得住。`portfolio_gate4.py` 复用 portfolio_multifactor / momentum_targetvol 已验证机器：逐月截面 z 得分复合"
+             "（动量保留 NaN＝缺失无头寸，与方向A 同口径；其余缺失填 0＝中性 tilt）→ 十分位等权多空 → target-vol(σ12%/帽1.5) → "
+             "合成股指对冲。**严格无前视**：σ̂ 仅 ≤t 过去 126 日、beta=rolling.shift(1)、前向收益 t→t+1。"
+             "**隔夜反转定向翻原始信号(−on_mom)再 z-score，绝不翻净收益序列**（翻 net 会把成本变补贴）。\n")
+    S.append("成分多空相关（分散度证据）：\n")
+    S.append(md(RESULTS / "portfolio_gate4_corr_u3000.csv"))
+    S.append("逐复合 × 3 overlay（含成本，净=毛−2·15bp·换手）：\n")
+    S.append(md(RESULTS / "portfolio_gate4_stats_u3000.csv"))
+    S.append(f"""**正式关4 推翻 naive 粗筛（盈利因子）：**
+- **动量+cash_op（年报）** 全组合 Δ净夏普 **{g4f.loc['动量+cash_op','Δ净夏普']:.2f}**（naive +0.02）；
+  **动量+rd_op** **{g4f.loc['动量+rd_op','Δ净夏普']:.2f}**（naive +0.04）；
+  **动量+cash_op+rd_op** **{g4f.loc['动量+cash_op+rd_op','Δ净夏普']:.2f}**（两者相关 0.819 冗余，叠加最差）。
+  弱阿尔法（独立净夏普 0.39/0.40）稀释强阿尔法（动量 0.53），低相关也救不了——与 §13 的 ep/cfo 同结论。
+- **动量+cash_op_q（季度，batch-2 唯一 ★）** 全组合 Δ净夏普 **{g4f.loc['动量+cash_op_q','Δ净夏普']:.2f}**（naive +0.05）：
+  季度版单因子更强（NW-t 6.01>年报 4.34、净夏普 0.46>0.39），正式关4 稀释更轻但**仍为负**；与年报 cash_op 相关 0.859（近乎冗余）。
+- **唯一正增强＝动量+隔夜反转** 全组合 Δ净夏普 **{g4f.loc['动量+隔夜反转','Δ净夏普']:+.2f}**、净夏普 **{g4f.loc['动量+隔夜反转','净_sharpe']:.2f}**、
+  净年化 {g4f.loc['动量+隔夜反转','净_ann']*100:.1f}%（与动量相关仅 0.100，真分散）。动量+三候选 Δ{g4f.loc['动量+三候选','Δ净夏普']:+.2f}、
+  动量倾斜0.6 Δ{g4f.loc['动量倾斜0.6','Δ净夏普']:+.2f} 的小正边际**主要由隔夜反转贡献**（掺入盈利因子即被拉低）。
+**诚实细节（风险渠道仍有价值）**：盈利因子虽稀释夏普，却**降尾部风险**——动量+cash_op_q 净 MDD {g4f.loc['动量+cash_op_q','净_mdd']*100:.1f}%
+（优于纯动量 {g4f.loc['动量','净_mdd']*100:.1f}%）、2009 崩溃窗 −16.4%（优于纯动量 −26.4%）；动量+cash_op+rd_op 崩溃窗仅 −2.9%。
+**关4 以夏普为准 → 盈利因子不作夏普增强采纳，只可作降尾部风险 tilt。**
+**sanity**：纯动量各 overlay 净夏普 0.534/0.779/1.038 与方向A（§10）逐位相等（相关 1.000）。图：portfolio_gate4_u3000.png。
+""")
+
+    # ---- 隔夜反转专项验证（AGENT.md 第 18 节 ②）----
+    S.append("## 16. 隔夜反转专项验证（on_mom：真阿尔法还是微观结构假象？）\n")
+    S.append("§14 发现 on_mom 实为隔夜反转、§15 显示它是唯一正增强候选，但行业中性削弱 + 隔夜微观结构噪声（stale open / "
+             "买卖价差 bounce）须排除。`on_mom_verify.py` 做 7 组稳健性检验（全样本 298 月，定向净夏普=按反转翻 gross 照扣成本）："
+             "① 容量（top1000/top500）② 剔低价股（≥$10）③ 剔疑似无交易（stale>20%）④ 行业中性 ⑤ 对标准反转+动量残差化 "
+             "⑥ 现实开盘执行（t+1 开盘建仓 open→open）⑦ 隔离股息（close→close 价格收益）。\n")
+    S.append(md(RESULTS / "on_mom_verify_summary.csv"))
+    S.append("微观结构诊断：\n")
+    S.append(md(RESULTS / "on_mom_verify_diag.csv", decimals=4))
+    S.append(f"""**判定：隔夜反转真且稳健，不是微观结构假象——但容量受限小盘。**
+- **稳健**：基线定向净夏普 **{ov.loc['基线top3000','定向净夏普']:.3f}**（NW-t {ov.loc['基线top3000','NW_t']:.2f}）；剔低价股≥$10 保留 100%
+  （{ov.loc['股价≥$10','定向净夏普']:.3f}）、剔 stale 保留 105%（{ov.loc['剔stale>20%','定向净夏普']:.3f}）、现实开盘执行保留 95%（{ov.loc['开盘执行open→open','定向净夏普']:.3f}）、
+  隔离股息保留 90%（{ov.loc['close→close价格','定向净夏普']:.3f}）→ **不是低价股/无交易/开盘价差/股息假象**。
+- **提纯**：行业中性后净夏普**升**至 {ov.loc['行业中性','定向净夏普']:.3f}（119%）；对标准 1 月反转+动量残差化后**升至 {ov.loc['对rev+mom残差','定向净夏普']:.3f}**（197%，NW-t {ov.loc['对rev+mom残差','NW_t']:.2f}）
+  → 是**独立于标准反转/动量/行业**的真个股信号（与 1 月反转截面相关仅 {ovd.loc['on_mom与1月反转截面相关','value']:.3f}）。3/3 子时段同号。
+- **硬保留（容量）**：top1000 净夏普 **{ov.loc['top1000','定向净夏普']:.3f}**、top500 **{ov.loc['top500','定向净夏普']:.3f}**（IC 翻到 ~−0.004、NW-t 不显著）→ **大盘股里消失**。
+  微观结构诊断：universe 内中点价比例 {ovd.loc['universe内中点价比例中位(逐月)','value']:.4f}（top3000 已流动）、stale 中位 {ovd.loc['universe内stale比例中位(逐月)','value']*100:.2f}%、隔夜收益恰为 0 占 {ovd.loc['全样本隔夜收益=0占比','value']*100:.1f}%。
+**结论：隔夜反转可作小盘分散腿（与动量近零相关、正式关4 Δ+0.49），但须容量约束（top3000 而非 top500/1000）+ 便宜开盘执行；
+不能外推到大盘。日频化 / 更小池 / 执行成本敏感性是后续方向。** 图：on_mom_verify.png。
+""")
+
+    # ---- batch-2（AGENT.md 第 18 节 ③）----
+    S.append("## 17. batch-2 · 季频新字段 + 季节性动量期限修正 + SUE 季末调仓\n")
+    S.append("解锁剩余 Compustat 字段：6 季频（roe_q/roa_q/op_q/cash_op_q/rd_q/accr_bs_q，固定滞后 +4mo PIT）+ "
+             "1 年报精修账面市值比 bm_p（优先股按赎回 pstkrv>清算 pstkl>账面 pstk 扣，Davis-Fama-French 2000）+ "
+             "季节性动量期限修正 seas_mom_hs + SUE 季末调仓 sue_q。**季报字段语义先经 `verify_q_fields.py` 实测**"
+             "（四季和/年报≈1.000 判为季度流量、Q4/年报≈1 判为 YTD 累计）：xrdq/dpq/oibdpq 等歧义字段全部确认为**季度流量**"
+             "（无需去累计），ibq/oancfq/capxq 锚定流量、niy/oancfy/capxy 锚定 YTD。\n")
+    S.append("季报字段语义实测（QA 证据）：\n")
+    S.append(md(RESULTS / "q_field_semantics.csv"))
+    S.append(md(RESULTS / "alpha2_summary.csv"))
+    S.append("行业中性前后对比：\n")
+    S.append(md(RESULTS / "alpha2_indneutral.csv"))
+    S.append("关1 + 方向 + 分散度 + 简易关4：\n")
+    S.append(md(RESULTS / "alpha2_gate.csv"))
+    S.append(f"""**唯一 ★ 候选＝季度现金经营盈利 cash_op_q**：NW-t **{a2.loc['cash_op_q','IC_t_NW']:.2f}**、行业中性 **{raw(RESULTS/'alpha2_indneutral.csv').loc['cash_op_q','IC_indneu_NW']:.2f}（提纯）**、
+净夏普 {a2.loc['cash_op_q','net_sharpe']:.2f}、十分组单调（D1 0.065→D10 0.141）、与动量相关 0.22、3/3 子时段同号、naive Δ+0.05。
+**比年报版更强**（NW-t 6.01>4.34、净夏普 0.46>0.39）——季频更及时（Novy-Marx 2013 / Ball 2020）。
+**但正式关4（§15）Δ净夏普 {g4f.loc['动量+cash_op_q','Δ净夏普']:.2f} 仍稀释** → 不作夏普增强采纳，只作降尾部风险 tilt（MDD/2009 崩溃均改善）。
+**方法学修正对照（诚实）：**
+- **季节性动量期限修正有效**：Heston-Sadka(2008) 应预测**同日历月明年**收益。原版 seas_mom 用「当前日历月」历史预测下月（期限错配）→
+  全样本 NW-t 仅 {a2.loc['seas_mom','IC_t_NW']:.2f}、净夏普 {a2.loc['seas_mom','net_sharpe']:.2f}；修正版 seas_mom_hs 用「下一日历月」历史（滞后 j−11/−23/−35/−47/−59，均≥11mo 无前视）→
+  NW-t **{a2.loc['seas_mom_hs','IC_t_NW']:.2f}（过关1）**、净夏普 {a2.loc['seas_mom_hs','net_sharpe']:.2f}。**修正在全样本验证有效**（修正>原版），但换手 0.852 太高 → 成本后净收益仍弱。
+- **SUE 季末调仓不救成本**：sue_q 换手仅比 sue 降 4.1%（0.227→0.218），净夏普反而略差（{a2.loc['sue_q','net_sharpe']:.2f} vs {a2.loc['sue','net_sharpe']:.2f}）——SUE 本就是慢信号，季内持有 stale 损失 PEAD 时机。
+- **不过关**：rd_q（IC 方向错、NW-t {a2.loc['rd_q','IC_t_NW']:.2f}、65.1% 零值＝缺失 R&D 零填有偏，Koh-Reeb 2015）、accr_bs_q（NW-t {a2.loc['accr_bs_q','IC_t_NW']:.2f}、覆盖仅 0.458）、bm_p（NW-t {a2.loc['bm_p','IC_t_NW']:.2f} 不显著，精修优先股救不了 2008 后塌缩的价值）。
+**sanity**：mom IC +0.0292 逐位对齐基线。图：alpha2_ls.png。
+""")
+
     # ---- 参考文献 ----
-    S.append("""## 14. 参考文献（保留原文名）
+    S.append("""## 18. 参考文献（保留原文名）
 
 - Kelly, B., Pruitt, S., Su, Y. (2019). Characteristics are covariances: A unified model of risk and return. *Journal of Financial Economics* 134(3):501–524. [IPCA]
 - CESifo (2020). Are Characteristics Covariances? A Comment on Instrumented Principal Components. Working Paper. https://www.ifo.de/en/cesifo/publications/2020/working-paper/are-characteristics-covariances-comment-instrumented-principal [IPCA 循环论证批评]
@@ -383,8 +501,14 @@ ep/cfo_at 即 §13 合成的候选成分。图：fundamentals_ext_ls.png（18因
 - Green, J., Hand, J., Zhang, X. (2017). The Characteristics that Provide Independent Information about Average U.S. Monthly Stock Returns. *RFS* 30(12):4382–4436. [特征独立信息]
 - Ball, R., Gerakos, J., Linnainmaa, J., Nikolaev, V. (2015). Deflating Profitability. *JFE* 116(2):227–248. [盈利能力/应计]
 - Koh, P.-S., Reeb, D. (2015). Missing R&D. *Journal of Accounting and Economics* 60(1):73–94. [rd_at 零填缺失 R&D 有偏]
+- Chen, Q., Welch, I. (2026). What Useful Alphas? Working Paper arXiv:2607.06502. [§14 筛选筛子：约 200 异象 2005 后大市值池几乎全灭，仅 7 幸存者]
+- Ball, R., Gerakos, J., Linnainmaa, J., Nikolaev, V. (2020). Cash-based operating profitability and the cross-section of stock returns. *Journal of Financial Economics* 136(2):331–352. [§14/§17 cash_op：现金 OP 预测更强]
+- Foster, G., Olsen, C., Shevlin, T. (1984). Earnings Releases, Anomalies, and the Behavior of Security Returns. *Accounting Review* 59(4):574–603. [§14 sue 标准化意外盈余]
+- Bernard, V., Thomas, J. (1989). Post-Earnings-Announcement Drift: Delayed Price Response or Risk Premium? *Journal of Accounting Research* 27:1–36. [§14/§17 sue/PEAD]
+- Heston, S., Sadka, R. (2008). Seasonality in the Cross-Section of Stock Returns. *Journal of Financial Economics* 87(2):418–445. [§17 seas_mom 同日历月季节动量期限修正]
+- Davis, J., Fama, E., French, K. (2000). Characteristics, Covariances, and Average Returns: 1929 to 1997. *Journal of Finance* 55(1):389–406. [§17 bm_p 优先股按赎回/清算价值精修账面权益]
 
-## 15. 复现命令
+## 19. 复现命令
 
 ```
 py factor_fundamentals.py --univ 3000                 # §2 基本面常规检验（L=8）
@@ -398,6 +522,11 @@ py portfolio_momentum.py --univ 3000                  # §10 方向A 可交易�
 py factor_fundamentals_ext.py --univ 3000             # §11 方向B 扩展基本面 L=18 + 行业中性
 py ipca_full.py --univ 3000                           # §12 方向C 完整 IPCA L=18 K 全扫描（两切分）
 py portfolio_multifactor.py --univ 3000               # §13 多因子合成（关4 ΔSharpe）
+py factor_alpha.py --univ 3000                        # §14 新 alpha 候选 10 个单因子粗筛
+py portfolio_gate4.py --univ 3000                     # §15 正式关4（含 cash_op_q，真实组合+target-vol+对冲）
+py on_mom_verify.py --univ 3000                       # §16 隔夜反转专项验证（7 组稳健性）
+py verify_q_fields.py                                 # §17 季报字段语义 QA（流量 vs YTD）
+py factor_alpha2.py --univ 3000                       # §17 batch-2 季频字段+期限修正+SUE季末调仓
 py make_report.py                                     # 重建本 RESULTS.md
 py make_dashboard.py                                  # 重建中文仪表盘 dashboard.html
 ```
