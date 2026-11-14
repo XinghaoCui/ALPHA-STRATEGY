@@ -153,6 +153,12 @@ g4_full = g4[g4["overlay"] == "+目标波动+对冲"]      # 复合 在此子集
 ov = pd.read_csv(RESULTS / "on_mom_verify_summary.csv", index_col=0)
 a2_sum = pd.read_csv(RESULTS / "alpha2_summary.csv").set_index("factor")
 a2_ind = pd.read_csv(RESULTS / "alpha2_indneutral.csv").set_index("factor")
+# 隔夜反转小盘分散腿（2026-11-14 第七节）：四轴 pool/cost/freq/leg + meta
+scp = pd.read_csv(RESULTS / "overnight_smallcap_pool.csv").set_index(["池", "前向"])
+scc = pd.read_csv(RESULTS / "overnight_smallcap_cost.csv").set_index(["池", "单边bp"])
+scf = pd.read_csv(RESULTS / "overnight_smallcap_freq.csv").set_index("频率")
+scl = pd.read_csv(RESULTS / "overnight_smallcap_leg.csv").set_index(["成本bp", "小盘权重"])
+scm = pd.to_numeric(pd.read_csv(RESULTS / "overnight_smallcap_meta.csv", index_col=0)["value"], errors="coerce")
 
 def pct(x, d=1):
     return f"{x*100:.{d}f}%"
@@ -187,13 +193,20 @@ crd_d = g4_full.loc["动量+cash_op+rd_op", "Δ净夏普"]
 k15 = int(meta["20150101"]["Kstar_valsharpe"]); k10 = int(meta["20100101"]["Kstar_valsharpe"])
 ip15 = choice["20150101"].loc[f"IPCA_K{k15}", "净_sharpe"]
 ip10 = choice["20100101"].loc[f"IPCA_K{k10}", "净_sharpe"]
+# 小盘分散腿 @20% 资本权重（现实增量，远低于信号级关4 上界）
+leg_d15 = scl.loc[(15, 0.2), "Δ净夏普"]
+leg_d50 = scl.loc[(50, 0.2), "Δ净夏普"]
+leg_sr15 = scl.loc[(15, 0.2), "净夏普"]
+leg_mdd15 = scl.loc[(15, 0.2), "净MDD"]
+leg_corr = scm["核心vs小盘腿相关"]
+leg_peak = scp.loc[("小盘1000-3000", "开盘open→open"), "净夏普"]
 
 exec_rows = [
     ["① 唯一稳健阿尔法", "动量（12-1）。其余信号或为行业/大盘倾斜，或成本后为负；新 alpha 三路深化未找到新的可投夏普增强阿尔法。"],
     ["② 动量可投化（关键正面）", f"目标波动缩放 + 合成股指对冲把动量多空净夏普 {pure_sr:.2f}→{full_sr:.2f}、最大回撤 −74%→{pct(full_mdd)}、偏度由负转近对称，2009 崩溃腰斩。核心可交易腿。"],
     ["③ IPCA 是风险模型非阿尔法引擎", f"L=18 + 验证选 K 后，协方差渠道净夏普首次稳定跑赢基线（{ip15:.2f}/{ip10:.2f}）；但所有 K 的 OOS 预测 R² 全负，高夏普来自极端分散 + 低波（净年化仅 5.0%/2.7%）。"],
     ["④ 基本面不硬加（正式关 4）", f"信号级真实组合下盈利因子（年 cash_op/rd_op + 季 cash_op_q）边际净夏普全负（{cq_d:.2f}~{crd_d:.2f}）→ 稀释动量；只作降尾部 tilt（cash_op_q 回撤 −28.8%/2009 崩溃 −16.4% 优于纯动量）。"],
-    ["⑤ 隔夜反转唯一增强但容量受限", f"正式关 4 Δ+{onrev_d:.2f}（净夏普 {onrev_sr:.2f}）＝唯一正增强；专项验证真且稳健（独立于标准反转/动量/行业），但 top1000/top500 消失 → 只作小盘分散腿。"],
+    ["⑤ 隔夜反转：唯一增强，已落地小盘分散腿", f"信号级正式关 4 Δ+{onrev_d:.2f}（净夏普 {onrev_sr:.2f}）＝理想上界；<b>容量约束资金权重腿</b>（月频/带1000-3000/@20%资本）现实 Δ+{leg_d15:.2f}(15bp)/+{leg_d50:.2f}(50bp)、降 MDD/CVaR（第七节）。真且稳健但 top1000/500 消失、不能提频 → 分散增强非新主引擎。"],
 ]
 story.append(make_table(["结论", "要点"], exec_rows, [118, CW - 118],
                         aligns=[TA_LEFT, TA_LEFT], fontsize=8.6))
@@ -412,13 +425,77 @@ story.append(P(f"（a）守住唯一稳健阿尔法 = 动量；（b）用目标�
                "反而强化「简单基线 + 风险管理」的可投定位。复杂模型（IPCA/AP-tree）与新一批基本面候选均未展现稳健的样本外阿尔法优越性。", "body"))
 story.append(PageBreak())
 
+# ---------- 第 7b 页：隔夜反转小盘分散腿（容量约束落地） ----------
+story.append(P("七、隔夜反转小盘分散腿（容量约束落地）", "h1"))
+story.append(P("第六节判定隔夜反转真且稳健但容量受限小盘（top1000/500 消失）。本节把负责人「作小盘分散腿试试」落地为"
+               "<b>容量约束的小盘分散腿</b>，与方向A核心按<b>资金权重</b>组合（≠信号级关4）。四轴：① 更小盘池 ② 执行成本敏感性 "
+               "③ 日频化 ④ 资金权重混合腿。<b>主带 1000–3000 先验选定</b>（由 top1000 消失 motivate，避免事后选带偏差）；"
+               "严格无前视（信号 ≤t、t+1 开盘执行、市值滞后、tot_ret 含退市）。", "body"))
+
+story.append(P("① 更小盘池：standalone 定向净夏普（月频，开盘 open→open，15bp）", "h2"))
+pool_order = ["全top3000", "中盘500-3000", "小盘1000-3000", "小盘1500-3000"]
+pool_rows = []
+for k in pool_order:
+    r = scp.loc[(k, "开盘open→open")]
+    pool_rows.append([k, num(r["IC"], 4), num(r["NW_t"], 2), num(r["净夏普"], 3),
+                      pct(r["换手"]), num(r["成交额中位百万"], 1), f'{r["名数"]:.0f}'])
+story.append(make_table(["池", "秩IC", "NW-t", "净夏普", "换手", "成交额$M/日", "名数"],
+                        pool_rows, [104, 54, 48, 60, 54, 78, CW - 398],
+                        aligns=[TA_LEFT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_RIGHT],
+                        highlight=[3]))
+story.append(Spacer(1, 3))
+story.append(P(f"IC/NW-t 随市值下沉<b>单调升</b>（阿尔法住在小盘段），但<b>净夏普在 1000–3000 见顶（{leg_peak:.3f}）</b>而非最小带"
+               "（1500-3000 反降）——更小带换手更高 + 名数更少 → 分散不足 + 成本侵蚀。开盘 vs 收盘仅小幅折价（0.617 vs 0.621）＝非 bounce 假象。", "small"))
+
+story.append(P("② 执行成本敏感性 + ③ 日频化（关键负面）", "h2"))
+c15 = scc.loc[("小盘1000-3000", 15), "净夏普"]; c50 = scc.loc[("小盘1000-3000", 50), "净夏普"]
+c75 = scc.loc[("小盘1000-3000", 75), "净夏普"]; gross = scp.loc[("小盘1000-3000", "开盘open→open"), "毛夏普"]
+story.append(P(f"<b>② 成本</b>：主带毛夏普 {gross:.3f}、<b>盈亏平衡≈194bp</b>；净@15bp {c15:.3f} / @50bp {c50:.3f} / @75bp {c75:.3f} 仍正"
+               "→ 月频换手仅 0.236，<b>成本不是杀手</b>（break-even 远高于现实小盘开盘冲击）。", "body"))
+freq_order = ["月频(12-1月)", "周频(过去21日)", "日频(过去5日)"]
+freq_rows = []
+for k in freq_order:
+    r = scf.loc[k]
+    freq_rows.append([k, f'{r["期数"]:.0f}', num(r["毛夏普"], 3), num(r["净夏普15bp"], 3),
+                      num(r["净夏普50bp"], 3), num(r["年化换手"], 1)])
+story.append(make_table(["频率", "期数", "毛夏普", "净@15bp", "净@50bp", "年化换手"],
+                        freq_rows, [128, 56, 66, 72, 72, CW - 394],
+                        aligns=[TA_LEFT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_RIGHT],
+                        highlight=[1]))
+story.append(Spacer(1, 3))
+story.append(P("<b>③ 日频化</b>：月频净@50bp +0.496（年化换手 2.8）→ 周频 −1.019（换手 18.9）→ 日频 −3.673（换手 82.8）。"
+               "周频毛夏普也仅 0.136（短窗信号本身弱）。<b>高频被换手/成本杀掉，月频是唯一可行频率。</b>", "small"))
+
+story.append(P("④ 方向A核心 + 小盘隔夜腿（资金权重混合，月频净收益）", "h2"))
+story.append(P(f"comb=(1−w)·核心净 + w·小盘腿净（<b>腿本身无 overlay</b>），w∈{{0,10,20,30}}%。核心 vs 腿月净收益相关 "
+               f"<b>{leg_corr:.3f}</b>（近零略负=真分散）；Δ基线=核心同对齐窗口（w=0→Δ=0）。", "body"))
+leg_rows = []
+for w in [0.0, 0.1, 0.2, 0.3]:
+    r15 = scl.loc[(15, w)]; r50 = scl.loc[(50, w)]
+    d15 = "—(基线)" if w == 0 else f'+{r15["Δ净夏普"]:.3f}'
+    d50 = "—(基线)" if w == 0 else f'+{r50["Δ净夏普"]:.3f}'
+    leg_rows.append([f'{w*100:.0f}%', num(r15["净夏普"], 3), d15, num(r50["净夏普"], 3), d50, pct(r15["净MDD"])])
+story.append(make_table(["资本权重", "净夏普15bp", "Δ15bp", "净夏普50bp", "Δ50bp", "净MDD15bp"],
+                        leg_rows, [70, 88, 72, 88, 72, CW - 390],
+                        aligns=[TA_CENTER, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_RIGHT],
+                        highlight=[3]))
+story.append(Spacer(1, 4))
+story.append(chart("overnight_smallcap.png", width=CW * 0.82))
+story.append(Spacer(1, 4))
+story.append(P(f"<b>结论：可行但温和的分散增强。</b>@20% 资本权重 Δ净夏普 <b>+{leg_d15:.3f}(15bp)/+{leg_d50:.3f}(50bp)</b>，"
+               f"净夏普 {pa.loc['动量+目标波动+对冲','净_sharpe']:.2f}→{leg_sr15:.2f}、MDD −35.2%→{pct(leg_mdd15)}、CVaR95 −7.06%→−6.09% 均改善。"
+               f"<b>诚实落差</b>：远低于信号级 50/50 关4 的 +{onrev_d:.2f}（容量约束 + 真实开盘 + 腿无 overlay）。"
+               "<b>硬保留</b>：容量受限（成交额中位 $1.9M/日、1983 名），不能外推大盘（top1000/500 消失）、不能提频（③净负）。"
+               "<b>核心可交易腿仍是方向A</b>；本腿是分散增强非新主引擎。", "body"))
+story.append(PageBreak())
+
 # ---------- 第 8 页：局限 + 参考文献 ----------
-story.append(P("七、局限与参考文献", "h1"))
+story.append(P("八、局限与参考文献", "h1"))
 story.append(P("主要局限", "h2"))
 story.append(P("① 静态参数 OOS：Γ/λ/Σ 在 train 冻结、不滚动重估，长测试窗下参数可能陈旧（部分解释负 R²）；可投前须升级 walk-forward。"
                "② 成本简化：比例 15bp，未含市场冲击 / 融券费 / 容量约束。③ 合成对冲为 mktrf 代理，非真实期权/期货（本地无衍生品价格）。"
                "④ top3000 月频口径，与全市场/日频文献幅度不同。⑤ K 网格与因子搜索 = 多重检验，须 deflated Sharpe / PBO 折扣，并考虑发表后衰减。"
-               "⑥ <b>隔夜反转容量受限</b>：top1000/top500 消失，只可作小盘分散腿；日频化 / 更小池 / 执行成本敏感性是后续，未做真实开盘冲击建模。"
+               "⑥ <b>隔夜反转容量受限</b>：top1000/top500 消失，小盘分散腿已落地（第七节：月频 / 带1000-3000 / @20%资本 Δ+0.11~0.15、降 MDD/CVaR）；不能外推大盘 / 提频，未做真实开盘冲击建模。"
                "⑦ <b>naive 关 4 会骗人</b>：等权两个净收益序列的粗筛给盈利因子正边际，正式关 4（信号级真实组合权重）全部翻负——采纳须以正式关 4 为准。", "body"))
 story.append(P("参考文献（保留原文名）", "h2"))
 refs = [
@@ -449,7 +526,7 @@ refs = [
 for r in refs:
     story.append(P("• " + r, "ref"))
 story.append(Spacer(1, 6))
-story.append(P("完整 19 节报告见 results/RESULTS.md；交互式中文仪表盘见 results/dashboard.html（19 卡 / 17 MathJax 公式 / 21 图）。"
+story.append(P("完整 20 节报告见 results/RESULTS.md；交互式中文仪表盘见 results/dashboard.html（20 卡 / 18 MathJax 公式 / 22 图）。"
                "本 PDF 为简练提炼版，所有数字源自 results/ 衍生 CSV，仅衍生结果入库、原始授权数据绝不入库。", "small"))
 
 # ---------- 生成 ----------

@@ -112,6 +112,8 @@ IPCA 切线组合的 OOS 净夏普**首次稳定跑赢市值权/动量多空基�
 专项验证（§16）证实它**真且稳健**（残差化后定向净夏普 {ov.loc['对rev+mom残差','定向净夏普']:.2f}、开盘执行保留 95%、行业中性反升），
 **但容量受限小盘**——top1000 净夏普 {ov.loc['top1000','定向净夏普']:.2f}、top500 {ov.loc['top500','定向净夏普']:.2f}（消失）。
 **结论：核心可交易腿仍是方向A（动量+target-vol+对冲）；隔夜反转可作小盘分散腿（须容量约束），盈利因子只作降尾部风险 tilt 不作夏普增强。**
+**小盘分散腿已落地（§18）**：月频+开盘执行+1000–3000 带、≤20–30% 资本权重混入方向A核心，Δ净夏普 **+0.11~+0.19（15bp）/+0.06~+0.13（50bp）**、
+核心 vs 腿相关 **−0.036**（真分散）、MDD −35.2%→−32.7%；但**日频/周频被换手杀掉**（日频净@50bp −3.67）、**不能外推大盘**。现实增量远小于正式关4 的 +0.49（容量约束+真实开盘+腿无 overlay）。
 
 ---
 
@@ -149,7 +151,7 @@ IPCA 切线组合的 OOS 净夏普**首次稳定跑赢市值权/动量多空基�
 K* 跨切分不稳定（2015→3 / 2010→7）、所有 K 的 OOS 预测 R² 均为负，确认 L=8 口径无优越性；
 ② 动量 target-vol 崩溃管理——净夏普 0.53→0.78、MDD −74%→−39%、偏度由负转正（Barroso-Santa-Clara 2015；Moreira-Muir 2017）。
 **本次新增四项见 §10（方向A 组合）/ §11（方向B 扩展基本面）/ §12（方向C 完整 IPCA L=18 K 扫描）/ §13（多因子合成关4）。**
-**最新 alpha 筛选见 §14（10 候选单因子）/ §15（正式关4：真实组合重测）/ §16（隔夜反转专项验证）/ §17（batch-2 季频字段 + 期限修正）。**
+**最新 alpha 筛选见 §14（10 候选单因子）/ §15（正式关4：真实组合重测）/ §16（隔夜反转专项验证）/ §17（batch-2 季频字段 + 期限修正）/ §18（隔夜反转小盘分散腿落地）。**
 """)
 
     # ---- T0 ----
@@ -468,8 +470,81 @@ debt_iss/dgp/droa/seas_mom/oi_tug 无稳健阿尔法。盈利因子累计收益�
 **sanity**：mom IC +0.0292 逐位对齐基线。图：alpha2_ls.png。
 """)
 
+    # ---- 隔夜反转小盘分散腿（AGENT.md 第 19 节）----
+    scp = pd.read_csv(RESULTS / "overnight_smallcap_pool.csv").set_index(["池", "前向"])
+    scc = pd.read_csv(RESULTS / "overnight_smallcap_cost.csv").set_index(["池", "单边bp"])
+    scf = pd.read_csv(RESULTS / "overnight_smallcap_freq.csv").set_index("频率")
+    scl = pd.read_csv(RESULTS / "overnight_smallcap_leg.csv").set_index(["成本bp", "小盘权重"])
+    scm = pd.to_numeric(raw(RESULTS / "overnight_smallcap_meta.csv")["value"], errors="coerce")
+    S.append("## 18. 隔夜反转小盘分散腿 · 与方向A核心组合（容量约束落地）\n")
+    S.append("§16 判定隔夜反转真且稳健但容量受限小盘（top1000/500 消失）。本节把负责人「作小盘分散腿试试」落地，四个轴："
+             "① 更小盘池（市值秩分带）② 执行成本敏感性（真实开盘 open→open）③ 日频化（月→周→日）④ 与方向A核心的资本权重混合腿。"
+             "`overnight_smallcap_leg.py` 全样本 2000–2025（297–298 月），含成本，严格无前视（信号 ≤t、t+1 开盘执行、市值=mvel1 滞后、"
+             "σ̂≤t、beta shift(1)、tot_ret 含退市）。**主带先验选定 1000–3000**（由 §16 top1000 消失 motivate，避免事后选带偏差）。"
+             "sanity：band(0,3000)==univ True；核心净夏普 1.038 逐位对齐方向A；top3000 收盘定向 0.561/开盘 0.533 ≈ §16 的 0.566/0.538。\n")
+    pool_open = scp.xs("开盘open→open", level="前向")
+    pool_tbl = pd.DataFrame({
+        "IC": pool_open["IC"].map(lambda v: f"{v:.4f}"),
+        "NW-t": pool_open["NW_t"].map(lambda v: f"{v:.2f}"),
+        "净夏普": pool_open["净夏普"].map(lambda v: f"{v:.3f}"),
+        "换手": pool_open["换手"].map(lambda v: f"{v*100:.1f}%"),
+        "成交额中位($M/日)": pool_open["成交额中位百万"].map(lambda v: f"{v:.1f}"),
+        "名数": pool_open["名数"].map(lambda v: f"{v:.0f}"),
+    })
+    S.append("### 18.1 ① 更小盘池：隔夜反转 standalone（定向，月频，开盘执行，含成本15bp）\n")
+    S.append(zh(pool_tbl).to_markdown() + "\n")
+    S.append(f"""读：IC 与 NW-t 随市值下沉**单调升**（top3000 {scp.loc[('全top3000','开盘open→open'),'IC']:.4f}/{scp.loc[('全top3000','开盘open→open'),'NW_t']:.2f} → 1500-3000 {scp.loc[('小盘1500-3000','开盘open→open'),'IC']:.4f}/{scp.loc[('小盘1500-3000','开盘open→open'),'NW_t']:.2f}），证实阿尔法住在小盘段。
+但**净夏普在 1000–3000 见顶（{scp.loc[('小盘1000-3000','开盘open→open'),'净夏普']:.3f}）**而非最小带（1500-3000 {scp.loc[('小盘1500-3000','开盘open→open'),'净夏普']:.3f}）——更小带换手更高（{scp.loc[('小盘1500-3000','开盘open→open'),'换手']:.3f} vs {scp.loc[('小盘1000-3000','开盘open→open'),'换手']:.3f}）+名数更少（1483 vs 1983）→分散不足+成本侵蚀。
+**先验主带 1000–3000 恰为净夏普甜点（非事后挑选）**。三子时段 IC 同号且逐段上升（00-07<08-15<16-25）→近年增强而非衰减。
+开盘执行相对收盘仅小幅折价（{scp.loc[('小盘1000-3000','开盘open→open'),'净夏普']:.3f} vs {scp.loc[('小盘1000-3000','收盘tot_ret'),'净夏普']:.3f}）→非昨收 bounce 假象（与 §16 一致）。
+""")
+    cost_tbl = scc["净夏普"].unstack("单边bp").map(lambda v: f"{v:.3f}")
+    cost_tbl.columns = [f"{int(c)}bp" for c in cost_tbl.columns]
+    S.append("### 18.2 ② 执行成本敏感性（开盘执行，定向净夏普 vs 单边bp）\n")
+    S.append(zh(cost_tbl).to_markdown() + "\n")
+    S.append(f"""读：主带 1000–3000 毛夏普 {scp.loc[('小盘1000-3000','开盘open→open'),'毛夏普']:.3f}、**盈亏平衡≈194bp**；净@15bp {scc.loc[('小盘1000-3000',15),'净夏普']:.3f}、@50bp {scc.loc[('小盘1000-3000',50),'净夏普']:.3f}、@75bp {scc.loc[('小盘1000-3000',75),'净夏普']:.3f} 仍正。
+→ **月频下成本不是杀手**（真实小盘开盘冲击 15–50bp 区间仍稳健；break-even 远高于现实成本，Novy-Marx-Velikov 2016）。
+""")
+    freq_tbl = pd.DataFrame({
+        "期数": scf["期数"].map(lambda v: f"{int(v)}"),
+        "毛夏普": scf["毛夏普"].map(lambda v: f"{v:.3f}"),
+        "净@15bp": scf["净夏普15bp"].map(lambda v: f"{v:.3f}"),
+        "净@50bp": scf["净夏普50bp"].map(lambda v: f"{v:.3f}"),
+        "换手/期": scf["换手"].map(lambda v: f"{v:.3f}"),
+        "年化换手": scf["年化换手"].map(lambda v: f"{v:.1f}"),
+    })
+    S.append("### 18.3 ③ 日频化：月→周→日（小盘1000–3000，开盘执行；关键负面）\n")
+    S.append(zh(freq_tbl).to_markdown() + "\n")
+    S.append(f"""读：月频净@50bp **{scf.loc['月频(12-1月)','净夏普50bp']:+.3f}**（年化换手 {scf.loc['月频(12-1月)','年化换手']:.1f}）→ 周频 **{scf.loc['周频(过去21日)','净夏普50bp']:+.3f}**（换手 {scf.loc['周频(过去21日)','年化换手']:.1f}）→ 日频 **{scf.loc['日频(过去5日)','净夏普50bp']:+.3f}**（换手 {scf.loc['日频(过去5日)','年化换手']:.1f}）。
+周频毛夏普也仅 {scf.loc['周频(过去21日)','毛夏普']:.3f}（短窗信号本身弱）；日频毛 {scf.loc['日频(过去5日)','毛夏普']:.3f} 尚可但净负。**高频被换手/成本杀掉，月频是唯一可行频率。**
+""")
+    S.append("### 18.4 ④ 方向A核心 + 小盘隔夜腿（资本权重混合，月频净收益）\n")
+    S.append(f"核心=动量+target-vol+对冲（净夏普 {scm['核心净夏普']:.3f}/MDD {scm['核心净MDD']*100:.1f}%）；腿=小盘1000–3000 开盘定向月频净收益（**腿本身无 overlay**）。"
+             f"comb=(1−w)·core + w·sleeve，w∈{{0,10,20,30}}%。核心 vs 腿月净收益相关 **{scm['核心vs小盘腿相关']:.3f}**（近零略负=真分散）。Δ 基线=核心在**同对齐窗口**（w=0→Δ=0）。\n")
+    for cb in (15, 50):
+        L = scl.xs(cb, level="成本bp")
+        leg_tbl = pd.DataFrame({
+            "小盘腿资本权重": [f"{w*100:.0f}%" for w in L.index],
+            "净夏普": L["净夏普"].map(lambda v: f"{v:.3f}"),
+            "净MDD": L["净MDD"].map(lambda v: f"{v*100:.1f}%"),
+            "净CVaR95": L["净CVaR95"].map(lambda v: f"{v*100:.2f}%"),
+            "Δ净夏普(vs核心)": L["Δ净夏普"].map(lambda v: f"{v:+.3f}"),
+        }).set_index("小盘腿资本权重")
+        S.append(f"成本 {cb}bp/边：\n")
+        S.append(zh(leg_tbl).to_markdown() + "\n")
+    S.append(f"""读：@20% 权重 Δ净夏普 **{scl.loc[(15,0.2),'Δ净夏普']:+.3f}(15bp)/{scl.loc[(50,0.2),'Δ净夏普']:+.3f}(50bp)**，净夏普 {scl.loc[(15,0.0),'净夏普']:.3f}→{scl.loc[(15,0.2),'净夏普']:.3f}/{scl.loc[(50,0.2),'净夏普']:.3f}，
+MDD {scl.loc[(15,0.0),'净MDD']*100:.1f}%→{scl.loc[(15,0.2),'净MDD']*100:.1f}%/{scl.loc[(50,0.2),'净MDD']*100:.1f}%，CVaR95 {scl.loc[(15,0.0),'净CVaR95']*100:.2f}%→{scl.loc[(15,0.2),'净CVaR95']*100:.2f}%。
+**诚实对照**：正式关4（§15）的 50/50 **信号级**复合 Δ+0.49 带全 overlay；本腿是**容量约束下仅 20% 资本+真实开盘+腿无 overlay** → 现实增量 +0.11~+0.15，远小于 +0.49 但**为正且稳健**，并改善尾部风险。
+**硬保留**：腿容量受限（成交额中位 ${scm['小盘腿成交额中位百万']:.1f}M/日、{scm['小盘腿名数']:.0f} 名），20% 资本在小盘带的真实冲击成本可能高于 15bp（故同时报 50bp 仍 {scl.loc[(50,0.2),'Δ净夏普']:+.3f}）；不能外推大盘（§16 top1000/500 消失）；不能提频（③）。
+""")
+    S.append(f"""### 18.5 判定
+隔夜反转可作**容量约束的小盘分散腿**：月频、开盘执行、1000–3000 带、≤20–30% 资本权重，对方向A核心 Δ净夏普 +0.11~+0.19（15bp）/+0.06~+0.13（50bp），近零相关（{scm['核心vs小盘腿相关']:.3f}）+降 MDD/CVaR。
+**不改变核心定位**：方向A 仍是主腿；本腿是分散增强而非新主引擎。**日频化/更小带/大盘外推均被否定**（③净负、①净夏普见顶、§16 大盘消失）。
+图：overnight_smallcap.png（4 panel：池/成本/频率/组合净值）。
+""")
+
     # ---- 参考文献 ----
-    S.append("""## 18. 参考文献（保留原文名）
+    S.append("""## 19. 参考文献（保留原文名）
 
 - Kelly, B., Pruitt, S., Su, Y. (2019). Characteristics are covariances: A unified model of risk and return. *Journal of Financial Economics* 134(3):501–524. [IPCA]
 - CESifo (2020). Are Characteristics Covariances? A Comment on Instrumented Principal Components. Working Paper. https://www.ifo.de/en/cesifo/publications/2020/working-paper/are-characteristics-covariances-comment-instrumented-principal [IPCA 循环论证批评]
@@ -508,7 +583,7 @@ debt_iss/dgp/droa/seas_mom/oi_tug 无稳健阿尔法。盈利因子累计收益�
 - Heston, S., Sadka, R. (2008). Seasonality in the Cross-Section of Stock Returns. *Journal of Financial Economics* 87(2):418–445. [§17 seas_mom 同日历月季节动量期限修正]
 - Davis, J., Fama, E., French, K. (2000). Characteristics, Covariances, and Average Returns: 1929 to 1997. *Journal of Finance* 55(1):389–406. [§17 bm_p 优先股按赎回/清算价值精修账面权益]
 
-## 19. 复现命令
+## 20. 复现命令
 
 ```
 py factor_fundamentals.py --univ 3000                 # §2 基本面常规检验（L=8）
@@ -527,6 +602,7 @@ py portfolio_gate4.py --univ 3000                     # §15 正式关4（含 ca
 py on_mom_verify.py --univ 3000                       # §16 隔夜反转专项验证（7 组稳健性）
 py verify_q_fields.py                                 # §17 季报字段语义 QA（流量 vs YTD）
 py factor_alpha2.py --univ 3000                       # §17 batch-2 季频字段+期限修正+SUE季末调仓
+py overnight_smallcap_leg.py                          # §18 隔夜反转小盘分散腿（池/成本/频率/组合四轴）
 py make_report.py                                     # 重建本 RESULTS.md
 py make_dashboard.py                                  # 重建中文仪表盘 dashboard.html
 ```
