@@ -49,7 +49,7 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
 - 日历月末（crsp_monthend_me）≠ 最后交易日（FactorData.rebal）→ 按**年月 period** 对齐，勿按精确时间戳。
 
 **新数据能力清单（2026-11-14 详读 Manual_v4 + 逐一核对磁盘 parquet，全部 verified）：**
-- 现状：`characteristics.py` 只用年报 40 列里的 **12 列**（FUND_COLS）→ 5 基本面因子(bm/gp/ag/accr/lev)+3 价格(size/mom/rev)=IPCA L=8。clean 年报 40 列 / 季报 44 列，**还有 28 个字段未用**。
+- 现状（2026-11-14 更新）：`characteristics.py` 已从年报 12 列扩到 **23 列**（`FUND_COLS` 12 + `EXT_FUND_COLS` 11，新增 ib/capx/xrd/act/che/lct/txp/dlc/dp/csho/ajex）→ 构造 ep/roe/roa/cfo_at/ato/pm/capx_at/issuance/accr_bs/rd_at 共 **10 个新 Compustat 特征** → 5+3 旧 + 10 新 = **IPCA L=18**（`EXT_FUND_CHARS`，见第 3 节 18 / 第 16 节）。clean 年报 40 列 / 季报 44 列，**仍有 ~17 个字段未用**（季频 ibq/ceqq/atq、真 PIT rdq、pstkrv/pstkl 等，下列 T1 候选）。
 - 核对结论：手册描述与磁盘完全一致（clean 年报 239,331×40、季报 968,997×44、link 21,636×8 LC16711/LU4925 全 cusip8+date）。`data_loader.load_comp` 读 **clean** 版（非 `_old`）。清洗去重：年报删 62,783(20.8%)、季报删 243,367(20.1%)；季报清洗新增 `oancfq`/`capxq`（YTD 差分单季）。
 - **未用字段 → 候选因子（T1 小下载·强证据，不需新订阅）：**
   - `ibq`/`ceqq`/`atq`(缺 5.2%) → **季频 ROE/ROA**（Novy-Marx 2013 盈利；季频比年报及时）。
@@ -103,6 +103,14 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
     - `ipca_kselect.py`：三分切分 [train_fit | val 36月 | test]，K=1..8 网格（**K=8 因 Γ 方阵奇异失败，有效 1..7**），**只在验证集选 K**（净夏普 + 手动 OOS 预测 R²），测试集诚实评估 K*。**OOS R² 用手动实现**避开包 predictOOS 的 np.diag 维度 bug（第 5 节）。结果：**K=4 非最优、K* 跨切分不稳定（2015→3 / 2010→7）、所有 K 的 OOS 预测 R² 均负（−0.10~−0.22）**；2010 K=1 测试净夏普最高(1.26)但验证最差(−0.96)＝测试陷阱，验证纪律避开它；即便最优 K* 仍输市值权(净0.91/0.98)/动量多空(净0.99/1.04)；IPCA 家族 OLS期望+IPCA协方差最好(净0.39/0.83)→**协方差有用、秩受限 μ 没用**。**确认而非推翻第 16 项无优越性结论**。结果 `results/ipca_kselect_*`。
     - `momentum_targetvol.py`：Barroso-Santa-Clara(2015) 目标波动缩放 w_t=min(σ_target/σ̂_t,cap)，σ̂=过去126交易日LS日收益std·√252（**严格无前视**）。**关键正面结果**：未缩放净夏普 0.534/MDD −74.3%/偏度−0.30 → **目标12%帽1.5 净夏普 0.779/MDD −39.3%/偏度+0.49**；2009崩溃窗 −64.1%→−30.6%、最差月2009-03 −30.5%→−11.6%(杠杆0.38)；机制=最差月前σ̂ 31.7% vs 中位16.2%（波动飙升→自动减仓）。15%帽2.0净夏普略高(0.79)但MDD更深(−46.7%)→12%帽1.5更平衡。复刻BSC方向(文献夏普0.53→0.97/MDD−88.41%→−49.37%)，幅度较小因池/样本/成本/频率不同。交叉校验vs factor_eval.ls_series相关0.9804(口径差异非bug)、未缩放0.579/−73.8%与已知动量0.56/−74%一致＝外部验证通过。**把唯一稳健alpha从「不可投」变「可上组合」**。结果 `results/momentum_targetvol_*`。
     - 整合：`make_report.py` 新增 §5(K选择)/§8(target-vol)、§0 核心结论补两项、参考文献加 Moreira-Muir(2017)；`make_dashboard.py` 新增 kselect_card/targetvol_card（F_KRANK/F_OOSR2/F_TVOL/F_SCALED 公式）+ verdict 补两项；`labels_zh.py` 补 K选择/target-vol 列名行名。RESULTS.md 368行/11节、dashboard 11卡。**详读 Manual_v4.pdf 全55页 + 逐一核对磁盘 Compustat parquet（第2节新数据能力清单）**；后台子代理核实 KPS/BSC/GKX 文献 + ipca 版本(0.6.7分发/0.5字符串)。
+18. 扩展面板 L=18 + 可交易组合 + 完整 IPCA K 全扫描 + 多因子合成（2026-11-14，负责人「两个方向都做 + 完整 IPCA + K 从小到大 + 多路并行」，四路后台子代理 A/B/C/R + 合成）：
+    - **特征扩展**（`characteristics.py`）：年报 12→23 列，新增 10 个 Compustat 特征（ep/roe/roa/cfo_at/ato/pm/capx_at/issuance/accr_bs/rd_at），L=8→**18**，全部走原固定滞后 PIT（年报+6mo）同一防前视口径。
+    - **方向A**（`portfolio_momentum.py`）：动量多空 + target-vol(12%/帽1.5) + 合成股指对冲，5 策略对比（含市场基准）。**关键正面结果**：全组合净夏普 **1.038** / MDD **−35.2%** / 卡玛 0.40，全面优于市场基准（净 0.526 / −51.4%）；分解 纯动量 0.534→+target-vol 0.779→+对冲 0.725→全组合 1.038；2009 崩溃窗 −64.8%→−26.4%。**四道关里唯一干净通关的可交易策略**。结果 `results/portfolio_momentum_*`。
+    - **方向B**（`factor_fundamentals_ext.py`）：18 因子过常规单因子流水线 + **行业中性**（crsp_secinfo siccd//100，2 位 SIC 76 行业，逐月截面去均值，无前视）。**行业中性＝诚实照妖镜**：ep/cfo_at/gp/lev/ato/mom 中性后 NW-t **上升**（真个股阿尔法：ep 4.16→5.70、cfo 4.68→5.51、gp 2.70→5.25），roe/roa/issuance/pm **塌缩**（行业押注：roe 4.67→2.80、issuance −3.13→0.35）；rd_at/accr_bs/capx_at 不过关（rd_at 零填缺失 R&D 有偏，Koh-Reeb 2015）。净夏普 gp 0.44≈ato 0.43>cfo 0.34>lev 0.28>ep 0.17。结果 `results/fundamentals_ext_*`。
+    - **方向C**（`ipca_full.py`）：完整 IPCA L=18，**K=1..18 全扫描**（K=14..18 因 Γ 方阵奇异失败，有效 1..13），三分切分**只在验证集选 K***、测试集诚实评估，手动 OOS R²（避开包 predictOOS bug）。**决策判据部分翻案**：K* 切线组合 OOS 净夏普 2015 K=6 **1.73** / 2010 K=9 **1.12**，**首次稳定跑赢市值权(0.91/0.98)/动量多空(0.99/1.04)**；旧硬编码 K=4 在新面板也翻车(净−0.15/−0.13)→是 L 扩展+K 调优解锁。**三条保留**：① 所有 K 的 OOS 预测 R² **仍全为负**(−0.10~−0.23)→高夏普来自极低波动(2~3%)+极端分散(effN~1185)的**协方差渠道**非阿尔法预测，净年化仅 5.0%/2.7%；② K* 跨切分不稳(6 vs 9)、μ 渠道翻转(2015 IPCA μ 胜/2010 OLS μ 胜)；③ 26 次试验须 deflated Sharpe。**预测判据不变（IPCA 非阿尔法引擎），决策判据部分翻案**。sanity 锚：基线净夏普与旧 L=8 逐位相等(差 0)。结果 `results/ipca_full_*`。
+    - **多因子合成**（`portfolio_multifactor.py`）：动量 + 方向B 选出的 ep/cfo_at，5 复合 × 3 overlay，**关4 Δ净夏普检验**。**关键 bug 修复**：复合信号保留动量 NaN（缺失→无头寸，与方向A 同口径），只对 ep/cfo 填 0；早期对动量也填 0 会把 ~11% 中性股塞进中间十分位、稀释基线(纯动量 0.385≠A 的 0.534)，修复后逐位对齐 A(corr 1.000/差 0)。**关4失败**：所有复合 Δ净夏普为负（全组合 动量+EP −0.21 / 动量+CFO −0.18 / 动量+EP+CFO −0.46 / 动量倾斜 −0.17）——弱阿尔法(ep 0.17/cfo 0.34)稀释强阿尔法(动量 0.53)，低相关(mom-ep 0.082)也救不了。**诚实细节**：动量+CFO 全组合 MDD −29.1%(优于纯动量 −35.2%)、2009 崩溃 −17.9%(优于 −26.4%)→CFO 降尾部风险但代价是夏普；关4 以夏普为准→不采纳。结果 `results/portfolio_multifactor_*`。
+    - **文献核实**（后台子代理 R，Crossref/RePEc）：新增 13 条参考文献（Basu 1977 EP、FF 1992、Novy-Marx 2013 盈利、AFP 2019 QMJ、Sloan 1996 应计、Richardson 2005、HXZ 2015 q因子、Pontiff-Woodgate 2008 发行、Cooper-Gulen-Schill 2008 资产增长、Moskowitz-Grinblatt 1999 行业中性、Green-Hand-Zhang 2017、Ball 2015、Koh-Reeb 2015 Missing R&D）。
+    - **整合**：`labels_zh.py` 补 cov_indneu/换手/overlay/q/Δ净夏普 + F5–F18 + 10 新特征行名；`make_report.py` §0 改四层结论 + 新增 §10(方向A)/§11(方向B)/§12(方向C)/§13(合成)、参考文献§14(30条)、复现命令§15(12脚本)；`make_dashboard.py` verdict 改四层 + 新增 4 卡（momentum_portfolio/fundamentals_ext/ipca_full/multifactor，F_INDNEU/F_COMPOSITE 公式）+ 13 新参考文献。**浏览器 DOM 核实：15 卡 / 26 表 / 17 图(0 broken) / 13 MathJax 公式渲染为 SVG(0 残留定界符)**。RESULTS.md 614 行/15 节、dashboard 3.5MB。修复 dashboard verdict ④ Δ范围误含基线 0（−0.46~0.00→**−0.46~−0.17**，排除纯动量基线行）。
 
 ## 4. 读数据的标准方式
 
@@ -165,10 +173,15 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 - **结果入库+可视化已建并中文化**（第 3 节 15–16 / 第 14.3 节）：`results/`（衍生汇总）+ `make_report.py` 统一重建中文 `RESULTS.md`（去重）+ `results/dashboard.html`（核心结论置顶、IPCA/AP-tree OOS 几何直觉+MathJax 真渲染公式、base64 嵌图离线）。好坏结果均记录。
 - **IPCA 因子数 K 选择已完成**（2026-11-14，第 3 节 17 / RESULTS.md §5 / 仪表盘 kselect 卡）：回答负责人「预设 K 是多少、能否用训练/测试集找最优 K」——原 K=4 **硬编码从未调优**。`ipca_kselect.py` 三段切分 [train_fit | val 36mo | test]，K=1..8 网格（**K=8 因 Γ 方阵奇异失败，有效 1..7**），**仅在 val 选 K、test 诚实评估**，OOS R² **手动实现**（绕过包 predictOOS 维度 bug，见第 5 节）。结论：**K=4 非最优、K\* 不稳（2015→3 / 2010→7）、所有 K 的 OOS R² 均为负（−0.10~−0.22）**；2010 test 最优 K1（净夏普 1.261）恰是 val 最差（−0.960）＝**val 纪律避开的 test 陷阱**；即便最优 K\* 仍输市值权（净 0.912/0.982）与动量多空（净 0.994/1.044）；IPCA 族最佳＝**OLS 期望+IPCA 协方差**（净 0.388/0.830）→ **协方差渠道有用、秩受限 μ 无用**。**强化（非推翻）无优越性结论**。网格搜索＝多重检验，须 deflated Sharpe。
 - **动量 target-vol 崩溃管理已完成——本次关键正向结果**（2026-11-14，第 3 节 17 / RESULTS.md §8 / 仪表盘 targetvol 卡）：`momentum_targetvol.py`（Barroso-Santa-Clara 2015；Moreira-Muir 2017 推广）。w_t=min(σ_target/σ̂_t, cap)，σ̂_t=std(过去 126 日 LS 收益 ≤t)×√252，**严格无前视**。**未缩放净夏普 0.534 / MDD −74.3% / 偏度 −0.303 → 目标 12% 帽 1.5 净夏普 0.779 / MDD −39.3% / 偏度 +0.495**；2009 崩溃 −64.1%→−30.6%，最差月 2009-03 −30.5%→−11.6%（当月杠杆 0.38）；机制＝崩溃前 σ̂ 31.7% vs 中位 16.2% → 自动去杠杆。15% 帽 2.0 净 0.790 但 MDD −46.7% → **12%/1.5 更均衡**。交叉校验 corr 0.9804（口径差非 bug）；未缩放 0.579/−73.8% 与已知动量 0.56/−74% 吻合＝**外部验证通过**。**把唯一稳健 alpha 从「不可投资」变「组合可用」**——这是把动量变可交易的关键一步，已落地。
-- **新数据能力已详读核实**（2026-11-14，第 2 节能力清单）：详读 `Data/Manual_v4.pdf`（55 页）+ 逐一核对磁盘 parquet（clean 年报 239,331×40 / 季报 968,997×44 / link 21,636×8，全部 verified）。`characteristics.py` 仅用 12/40 年报列（L=8），**28 个未用字段**可解锁：季频 ROE/ROA（ibq/ceqq/atq）、资产负债表应计（actq/cheq/lctq/dlcq/txpq/dpq）、研发强度（xrd/xrdq）、更优 BE（pstkrv/pstkl）、真 PIT（rdq）、行业中性化（sic/naics/siccd）、FF5 基准（rmw/cma）。**属 T1 方向，待负责人圈定后启动**。
-- 等负责人：① **组合方向决策**——动量单因子+崩溃管理（**target-vol 已就绪**），还是用新数据基本面因子（季频 ROE/ROA、应计、行业中性）做低相关分散；② WRDS 凭证（`pgpass.conf` 本地配置，勿在聊天传密码）+ 第 8 节待确认清单。
-- 下一步：① ~~动量 target-vol/崩溃管理~~ **已完成（见上，净夏普 0.534→0.779、MDD −74%→−39%）**；② 负责人圈定组合方向后做**含成本组合回测**（动量+target-vol 为现成核心腿；可叠加合成市场对冲进一步压回撤）；③ 用**新数据未用字段**扩因子库（季频 ROE/ROA、资产负债表应计、行业中性化——T1，强证据小改动）→ 多因子合成（spanning α + ΔSharpe，关4）；④ WRDS 凭证就绪后 `wrds_inspect.py` 核实表名 → 下载 IBES SUE/PEAD 等 P0/P1；⑤ 若认可，隔夜反转改日频/小 tilt 再试（idea2）。IPCA/AP-tree 既已证无稳健优越性（K 选择再次确认），**不作为组合主引擎**，IPCA 留作风险/载荷层（第 12 节 A）、AP-tree 留作 test-asset 构造备选。
-- 已提交（2026-11-14，负责人授权）：`data_loader.py`(Compustat 扩展)、`characteristics.py`、`ipca_run.py`、`factors.py`、`factor_eval.py`、`wrds_inspect.py`、AGENT.md。**仅代码+文档，无数据**。本次新增 `factor_fundamentals.py`/`ipca_portfolio.py`/`aptree.py`/`ipca_kselect.py`/`momentum_targetvol.py`/`make_report.py`/`labels_zh.py` + 中文化 `make_dashboard.py`/`backtest_*.py` + `results/` 衍生结果（含 K 选择/target-vol 新 CSV/PNG、重建的 RESULTS.md 368 行/dashboard.html 11 卡）待 commit。
+- **新数据能力已详读核实 + 首批已解锁**（2026-11-14，第 2 节能力清单 / 第 3 节 18）：详读 `Data/Manual_v4.pdf`（55 页）+ 逐一核对磁盘 parquet（clean 年报 239,331×40 / 季报 968,997×44 / link 21,636×8，全部 verified）。`characteristics.py` 已从 12 列扩到 **23 列（L=8→18）**，解锁 10 个新基本面特征（ep/roe/roa/cfo_at/ato/pm/capx_at/issuance/accr_bs/rd_at）+ 行业中性化（siccd）。**仍有 ~17 个未用字段**可继续解锁：季频 ROE/ROA（ibq/ceqq/atq）、真 PIT（rdq）、更优 BE（pstkrv/pstkl）、FF5 基准（rmw/cma）——属 T1 方向，待负责人圈定后启动。
+- **组合方向已定并落地**（2026-11-14 负责人「两个方向都做」，第 3 节 18 / **第 16 节**）：A（动量+target-vol+对冲）与 B（扩展基本面分散）**都做**，并完整 IPCA L=18 K 全扫描（C）+ 多因子合成关4。四路后台子代理并行 + 合成。
+- **方向A 可交易组合已完成——本次关键正向结果**（第 3 节 18 / RESULTS.md §10 / 仪表盘方向A 卡）：`portfolio_momentum.py` 动量多空 + target-vol(12%/帽1.5) + 合成股指对冲。**全组合净夏普 1.038 / MDD −35.2% / 卡玛 0.40**，全面优于市场基准（净 0.526 / −51.4%）；分解 纯动量 0.534→+target-vol 0.779→+对冲 0.725→全组合 1.038；2009 崩溃窗 −64.8%→−26.4%。**四道关里唯一干净通关的可交易策略**（关1 动量 NW-t 3.64 稳健、关2 target-vol 治崩溃、关3 成本已扣、关4 见合成）。
+- **方向B 扩展基本面 + 行业中性已完成**（第 3 节 18 / RESULTS.md §11 / 仪表盘方向B 卡）：`factor_fundamentals_ext.py` L=8→18（10 新 Compustat 特征）+ 行业中性（2 位 SIC 76 行业逐月去均值）。**行业中性＝诚实照妖镜**：ep/cfo_at/gp/lev/ato/mom 中性后 NW-t **上升**（真个股阿尔法），roe/roa/issuance/pm **塌缩**（行业押注）；rd_at/accr_bs/capx_at 不过关。净夏普 gp 0.44≈ato 0.43>cfo 0.34>lev 0.28>ep 0.17（显著≠可投资再次印证）。
+- **方向C 完整 IPCA L=18 K 全扫描已完成——决策判据部分翻案**（第 3 节 18 / RESULTS.md §12 / 仪表盘方向C 卡）：`ipca_full.py` K=1..18（有效 1..13），只在验证集选 K*。**K* 切线组合 OOS 净夏普 2015 K=6 1.73 / 2010 K=9 1.12，首次稳定跑赢市值权/动量多空基线**（旧 L=8/K=4 口径「无优越性」被部分翻案）。**但三条保留**：① 所有 K 的 OOS 预测 R² **仍全为负**→高夏普来自极低波动+极端分散(effN~1185)的**协方差渠道**非阿尔法，净年化仅 5.0%/2.7%；② K* 不稳(6 vs 9)、μ 渠道翻转；③ 26 试验须 deflated Sharpe。**预测判据不变（IPCA 非阿尔法引擎），决策判据部分翻案**——旧结论是 L=8/K=4 的条件结论非普适。
+- **多因子合成关4已完成——负面结果（诚实记录）**（第 3 节 18 / RESULTS.md §13 / 仪表盘合成卡）：`portfolio_multifactor.py` 动量+ep/cfo_at，5 复合×3 overlay。**关4失败：所有复合 Δ净夏普为负**（全组合 −0.46~−0.17）——弱阿尔法稀释强阿尔法，低相关(mom-ep 0.082)也救不了。**诚实细节**：动量+CFO 全组合 MDD −29.1%/2009 崩溃 −17.9%（均优于纯动量）→CFO 降尾部风险但代价是夏普；关4 以夏普为准→**不采纳基本面掺入**。修复复合信号动量 NaN 保留 bug（修复后纯动量逐位对齐方向A，corr 1.000）。
+- 等负责人：① WRDS 凭证（`pgpass.conf` 本地配置，勿在聊天传密码）+ 第 8 节待确认清单；② 是否认可方向A 全组合（净夏普 1.04）作为**核心可交易腿**进入实盘模拟/纸面交易；③ 方向C 高夏普虽部分翻案但净年化仅 5%/2.7%+极端分散+多重检验，**是否值得作低波分散腿**（须先过 deflated Sharpe）。
+- 下一步：① ~~动量 target-vol/崩溃管理~~ **已完成**；② ~~负责人圈定组合方向 + 含成本组合回测~~ **已完成（A/B/C/合成全做，方向A 全组合净夏普 1.04 为唯一干净通关可交易腿）**；③ ~~用新数据扩因子库 + 多因子合成~~ **已完成（L=18 + 行业中性 + 关4，合成证弱基本面稀释动量→不采纳）**；④ **方向C 高夏普须过 deflated Sharpe**（26 试验多重检验）+ 评估极端分散(effN~1185)/低净年化(5%/2.7%)是否值得作低波分散腿——待负责人拍板；⑤ WRDS 凭证就绪后 `wrds_inspect.py` 核实表名 → 下载 IBES SUE/PEAD 等 P0/P1；⑥ 继续解锁 ~17 个未用字段（季频 ROE/ROA、真 PIT rdq、更优 BE）；⑦ 若认可，隔夜反转改日频/小 tilt 再试（idea2）。**定位更新**：IPCA 预测判据仍无优越性（非阿尔法引擎），但 L=18+验证选 K 的**协方差/分散渠道**决策判据部分翻案→IPCA 可留作**低波风险/分散层**（第 12 节 A），不作主引擎；AP-tree 仍无优越性，留作 test-asset 备选。**核心可交易腿＝方向A（动量+target-vol+对冲）**。
+- 已提交（2026-11-14，负责人授权「各类回测结果好坏都记录进 repo」）：`data_loader.py`(Compustat 扩展)、`characteristics.py`(L=18)、`ipca_run.py`、`factors.py`、`factor_eval.py`、`wrds_inspect.py`、`factor_fundamentals.py`/`ipca_portfolio.py`/`aptree.py`/`ipca_kselect.py`/`momentum_targetvol.py`/`make_report.py`/`labels_zh.py` + 中文化 `make_dashboard.py`/`backtest_*.py` + `results/` 衍生结果。**仅代码+文档+衍生汇总，无原始授权数据**。本次新增 `portfolio_momentum.py`/`factor_fundamentals_ext.py`/`ipca_full.py`/`portfolio_multifactor.py` + `results/` 新 CSV/PNG（A/B/C/合成）+ 重建 RESULTS.md（614 行/15 节）/dashboard.html（15 卡/3.5MB）+ AGENT.md（§2/§3/§7/§16 + 参考文献）待 commit。**不 push（负责人未明确要求）**。
 - 接手时先 `git log` 看最新进展，再更新本文件的第 3、7 节。
 
 ## 8. WRDS 订阅因子地图（2026-11-13 核实）
@@ -422,6 +435,77 @@ IPCA：r_{i,t+1}=z_{i,t}'Γ f_{t+1}+ε，β_{i,t}=Γ'z_{i,t}。若因子被定�
 **定位**：IPCA 留作风险/载荷层（第 12 节 A：日频条件 beta、因子中性、spanning 检验），AP-tree 留作 test-asset 构造备选；**二者均不作组合主引擎**。
 结果：`results/ipca_portfolio_*_{20150101,20100101}.*`、`results/aptree_*_{20150101,20100101}.*`、`results/fundamentals_*`；中文报告 `RESULTS.md` §0/§4/§5 + 仪表盘 `dashboard.html`（核心结论卡 + 几何直觉 + MathJax 公式）。
 
+> **2026-11-14 更新（重要）**：本节「无优越性」是 **L=8 / K=4 旧口径的条件结论，非普适**。把特征面板扩到 **L=18** 并**只在验证集选 K**（K=1..13 全扫描）后，IPCA 切线组合的 OOS 净夏普**首次稳定跑赢基线**（2015 K=6 净 1.73 / 2010 K=9 净 1.12）——**决策判据部分翻案**，详见**第 16 节**。但**预测判据不变**：所有 K 的 OOS 预测 R² 仍全为负，高夏普来自极低波动+极端分散的**协方差渠道**而非阿尔法预测，IPCA 仍非阿尔法引擎。AP-tree 判定不变。
+
+## 16. 扩展面板 L=18 + 可交易组合 + 完整 IPCA K 全扫描 + 多因子合成（2026-11-14，负责人「两个方向都做」）
+
+**背景**：负责人拍板 A（动量+崩溃管理）与 B（基本面分散）**都做**，并「编写完整 IPCA 代码、K 从小到大全测试、多路并行」。四路后台子代理 A/B/C/R + 合成。特征面板 L=8→18（`characteristics.py` 年报 12→23 列，10 新 Compustat 特征，同一固定滞后 PIT 防前视）。
+
+### 16.1 方向A：动量 + target-vol + 合成股指对冲（`portfolio_momentum.py`，唯一干净通关可交易腿）
+
+把第 3 节 17 验证过的 target-vol(σ_target=12%/帽1.5) 与第 14.1 节合成对冲叠加到动量多空，5 策略对比（日频等权再平衡复利，含成本，无前视）：
+
+| 策略 | 净夏普 | 净 MDD | 净卡玛 | 净偏度 |
+|---|---|---|---|---|
+| 动量多空（纯） | 0.534 | −74.3% | 0.172 | −0.303 |
+| 动量+目标波动 | 0.779 | −39.3% | 0.288 | +0.495 |
+| 动量+对冲 | 0.725 | −68.4% | 0.226 | −0.475 |
+| **动量+目标波动+对冲** | **1.038** | **−35.2%** | **0.401** | −0.032 |
+| 市场基准 | 0.526 | −51.4% | 0.159 | −0.510 |
+
+- **全组合净夏普 1.04 / MDD −35.2% / 卡玛 0.40**，全面优于市场基准；2009 崩溃窗 −64.8%→−26.4%。
+- 两层正交：target-vol 治**特质**崩溃（波动缩放），对冲剥**系统**风险（beta≈−0.41→实为做多股指）。
+- **交叉验证**：纯动量净夏普 0.534 与合成脚本（16.4）独立实现逐位相等（corr 1.000 / 差 0）＝口径正确。
+- 四道关：关1 动量 NW-t 3.64 稳健、关2 target-vol 治崩溃、关3 成本已扣、关4 见 16.4。**这是终极目标「可交易策略」的落地。**
+
+### 16.2 方向B：扩展基本面 L=18 + 行业中性（`factor_fundamentals_ext.py`，照妖镜）
+
+10 新特征：ep=ib/ME[Basu 1977,FF 1992]、roe/roa[Novy-Marx 2013,AFP QMJ 2019]、cfo_at=oancf/at[Sloan 1996,Richardson 2005]、ato/pm/capx_at[HXZ 2015]、issuance[Pontiff-Woodgate 2008]、accr_bs[Sloan 1996]、rd_at[Koh-Reeb 2015]。行业=crsp_secinfo siccd//100（2 位 SIC 76 行业），逐月截面去均值（无前视）。
+
+**行业中性＝诚实照妖镜（Moskowitz-Grinblatt 1999 行业动量教训用于基本面）**：
+
+| 类别 | 因子 | 原始 NW-t → 行业中性 NW-t | 判定 |
+|---|---|---|---|
+| 真个股阿尔法（上升） | ep | 4.16 → **5.70** | 剥离行业后更强 |
+| | cfo_at | 4.68 → **5.51** | |
+| | gp | 2.70 → **5.25** | |
+| | lev / ato / mom | 2.89→4.61 / 2.81→4.28 / 3.64→4.13 | |
+| 行业押注（塌缩） | roe | 4.67 → **2.80** | 原来 largely 行业暴露 |
+| | roa / issuance / pm | 4.26→2.71 / −3.13→0.35 / 2.59→0.66 | |
+| 不过关 | rd_at / accr_bs / capx_at | −1.54 / −0.14 / 0.91 | rd_at 零填缺失 R&D 有偏[Koh-Reeb 2015] |
+
+- **净夏普排序**：gp 0.44 ≈ ato 0.43 > cfo_at 0.34 > lev 0.28 > ep 0.17；roe/roa 净≈0（显著≠可投资再次印证）。
+- ep/cfo_at 即 16.4 合成的候选成分。
+
+### 16.3 方向C：完整 IPCA L=18 + K 从小到大全扫描（`ipca_full.py`，决策判据部分翻案）
+
+K=1..18 全扫描（K=14..18 因 Γ 方阵奇异失败，有效 1..13），三分切分 [train_fit | val 36月 | test]，**只在验证集选 K***（净夏普 + 手动 OOS 预测 R²，避开包 predictOOS bug），测试集诚实评估。切线优化 w∝Σ⁻¹μ，Σ=B·cov(f)·B'+D（Woodbury），gross=1。
+
+| split | 验证选 K* | K* 测试净夏普 | 市值权净 | 动量多空净 | OLS期望+IPCA协方差净 | 所有 K 的 OOS R² |
+|---|---|---|---|---|---|---|
+| 2015 | **6** | **1.73** | 0.91 | 0.99 | 0.88 | 全负(−0.10~−0.14) |
+| 2010 | **9** | **1.12** | 0.98 | 1.04 | 1.57 | 全负(−0.12~−0.23) |
+
+- **翻案**：L=18+验证选 K 后 K* 切线组合**首次稳定跑赢市值权/动量多空基线**；旧硬编码 K=4 在新面板也翻车（净 −0.15/−0.13）→是 L 扩展+K 调优解锁，不是 K=4。
+- **三条保留（不能当可投阿尔法）**：① **预测判据不变**——所有 K 的 OOS 预测 R² 仍全为负，高夏普来自**极低波动(2~3%)+极端分散(effN~1185、最大权重 0.46%)的协方差渠道**，净年化仅 5.0%/2.7%；② **不稳健**——K* 跨切分不稳(6 vs 9)、μ 渠道翻转(2015 IPCA μ 胜 / 2010 OLS μ 胜)；③ **多重检验**——13 K×2 切分=26 试验，须 deflated Sharpe[Bailey-López de Prado 2014]，CESifo[2020] alpha/beta-eating + McLean-Pontiff[2016] 发表后衰减都适用。
+- **sanity 锚**：等权/市值权/动量多空基线净夏普与旧 L=8 逐位相等（差 0）＝基线不依赖 L，验证通过。
+- **定位更新**：IPCA 预测判据仍无优越性（非阿尔法引擎），但协方差/分散渠道决策判据部分翻案→可留作**低波风险/分散层**，不作主引擎。
+
+### 16.4 多因子合成：动量 + 最优基本面 + target-vol（`portfolio_multifactor.py`，关4 负面结果）
+
+关4（第 9 节）：新成分须对组合净夏普有**正边际贡献**（Δ净夏普>0）。把 16.2 选出的 ep/cfo_at 按 z 得分掺进动量，5 复合 × 3 overlay（未缩放/+目标波动/+目标波动+对冲），含成本。
+
+- **关键 bug 修复**：复合信号**保留动量 NaN**（缺失→无头寸，与方向A 同口径），只对 ep/cfo 填 0；早期对动量也填 0 会把 ~11% 中性股塞进中间十分位、稀释基线（纯动量 0.385≠A 的 0.534），修复后逐位对齐 A。
+- **关4失败：所有复合 Δ净夏普为负**（全组合：动量+EP −0.21 / 动量+CFO −0.18 / 动量+EP+CFO −0.46 / 动量倾斜 −0.17）。
+- **为什么低相关却仍稀释**：mom-EP 相关仅 0.082、mom-CFO 0.281（真分散），但 EP/CFO 独立十分位净夏普太弱（0.17/0.34 vs 动量 0.53）→等权掺入拉低均值、方差降幅不足以补偿。**关4 以夏普为准，不以相关为准。**
+- **诚实细节（风险渠道仍有价值）**：动量+CFO 全组合 MDD −29.1%（优于纯动量 −35.2%）、2009 崩溃 −17.9%（优于 −26.4%）→CFO 倾斜**降尾部风险**但代价是净夏普。**关4 以夏普为准→不采纳基本面掺入。**
+- **结论印证**：动量是唯一稳健阿尔法，别用弱基本面稀释它；基本面的价值在风险渠道（降回撤）不在夏普。
+
+### 16.5 整合与验证
+
+`labels_zh.py` 补 cov_indneu/换手/overlay/q/Δ净夏普 + F5–F18 + 10 新特征行名；`make_report.py` §0 改**四层结论**（①预测判据不变 ②决策判据部分翻案 ③方向A 可交易 ④合成关4失败）+ 新增 §10–13、参考文献§14(30条)、复现命令§15(12脚本)；`make_dashboard.py` verdict 改四层 + 新增 4 卡（F_INDNEU/F_COMPOSITE 公式）+ 13 新参考文献。**浏览器 DOM 核实：15 卡 / 26 表 / 17 图(0 broken) / 13 MathJax 公式渲染为 SVG(0 残留定界符)**；RESULTS.md 614 行/15 节、dashboard 3.5MB。修复 dashboard verdict ④ Δ范围误含基线 0（→−0.46~−0.17）。
+结果：`results/portfolio_momentum_*`、`results/fundamentals_ext_*`、`results/ipca_full_*_{20150101,20100101}.*`、`results/portfolio_multifactor_*`；中文报告 `RESULTS.md` §10–13 + 仪表盘方向A/B/C/合成卡。
+
 ## 参考文献（核心方法，持续补全；规范见第 6 节）
 
 - [1] Kelly, B., Pruitt, S., Su, Y. (2019). *Characteristics are covariances: A unified model of risk and return*. **Journal of Financial Economics**, 134(3), 501–524. 工作论文 SSRN: https://ssrn.com/abstract=2983919 ；官方代码: https://github.com/bkelly-lab/ipca （`ipca_run.py` 所用；第 10/12 节 IPCA）。
@@ -440,4 +524,17 @@ IPCA：r_{i,t+1}=z_{i,t}'Γ f_{t+1}+ε，β_{i,t}=Γ'z_{i,t}。若因子被定�
 - [14] Hou, K., Xue, C., Zhang, L. (2020). *Replicating Anomalies*. **Review of Financial Studies**, 33(5), 2019–2133 （第 15 节：NYSE 断点+市值权+剔微盘下多数异象不显著；价值后 2007 失效）。
 - [15] Novy-Marx, R., Velikov, M. (2016). *A Taxonomy of Anomalies and Their Trading Costs*. **Review of Financial Studies**, 29(1), 104–147 （第 9 节关3 break-even 成本/降换手三件套）。
 - [16] Newey, W., West, K. (1987). *A Simple, Positive Semi-definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix*. **Econometrica**, 55(3), 703–708 （第 15 节 NW-t HAC；`factor_fundamentals.py` lags=6）。
+- [17] Basu, S. (1977). *Investment Performance of Common Stocks in Relation to Their Price-Earnings Ratios: A Test of the Efficient Market Hypothesis*. **Journal of Finance**, 32(3), 663–682 （第 16.2 节 ep 盈利收益率）。
+- [18] Fama, E., French, K. (1992). *The Cross-Section of Expected Stock Returns*. **Journal of Finance**, 47(2), 427–465 （第 16.2 节 EP/账面市值比）。
+- [19] Novy-Marx, R. (2013). *The Other Side of Value: The Gross Profitability Premium*. **Journal of Financial Economics**, 108(1), 1–28 （第 16.2 节 roe/roa 盈利能力）。
+- [20] Asness, C., Frazzini, A., Pedersen, L. (2019). *Quality Minus Junk*. **Review of Accounting Studies**, 24(1), 34–112 （第 16.2 节 QMJ 质量因子）。
+- [21] Sloan, R. (1996). *Do Stock Prices Fully Reflect Information in Accruals and Cash Flows about Future Earnings?* **Accounting Review**, 71(3), 289–315 （第 16.2 节应计/CFO 现金流）。
+- [22] Richardson, S., Sloan, R., Soliman, M., Tuna, I. (2005). *Accrual Reliability, Earnings Persistence and Stock Prices*. **Journal of Accounting and Economics**, 39(3), 437–485 （第 16.2 节资产负债表应计）。
+- [23] Hou, K., Xue, C., Zhang, L. (2015). *Digesting Anomalies: An Investment Approach*. **Review of Financial Studies**, 28(3), 650–705 （第 16.2 节 q 因子/投资/盈利）。
+- [24] Pontiff, J., Woodgate, A. (2008). *Share Issuance and Cross-Sectional Returns*. **Journal of Finance**, 63(4), 1653–1685 （第 16.2 节净股票发行）。
+- [25] Cooper, M., Gulen, H., Schill, M. (2008). *Asset Growth and the Cross-Section of Stock Returns*. **Journal of Finance**, 63(4), 1609–1651 （第 16.2 节资产增长）。
+- [26] Moskowitz, T., Grinblatt, M. (1999). *Do Industries Explain Momentum?* **Journal of Finance**, 54(4), 1249–1290 （第 16.2 节行业中性照妖镜）。
+- [27] Green, J., Hand, J., Zhang, X. (2017). *The Characteristics that Provide Independent Information about Average U.S. Monthly Stock Returns*. **Review of Financial Studies**, 30(12), 4382–4436 （第 16.2 节特征独立信息）。
+- [28] Ball, R., Gerakos, J., Linnainmaa, J., Nikolaev, V. (2015). *Deflating Profitability*. **Journal of Financial Economics**, 116(2), 227–248 （第 16.2 节盈利能力/应计）。
+- [29] Koh, P.-S., Reeb, D. (2015). *Missing R&D*. **Journal of Accounting and Economics**, 60(1), 73–94 （第 16.2 节 rd_at 零填缺失 R&D 有偏，建议市值分母+不零填）。
 - 因子评价指标文献清单见第 9 节末「来源」行；WRDS 产品核实来源见第 8 节末。

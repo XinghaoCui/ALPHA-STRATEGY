@@ -12,6 +12,8 @@ COL_ZH = {
     "factor": "因子", "freq": "频率", "months": "月数",
     "IC": "秩IC均值", "ICIR": "IC信息比", "IC_t": "IC t值",
     "IC_neu": "市值中性IC", "ICIR_neu": "中性IC信息比",
+    "IC_indneu": "行业中性IC", "IC_indneu_NW": "行业中性IC NW-t",
+    "coverage": "覆盖率", "cov_indneu": "行业中性覆盖率",
     "LS_ann": "多空年化", "LS_sharpe": "多空夏普",
     "net_ann": "净年化", "net_sharpe": "净夏普", "turnover": "换手率",
     "ann": "年化", "sharpe": "夏普", "mdd": "最大回撤", "calmar": "卡玛比",
@@ -33,6 +35,9 @@ COL_ZH = {
     "净_ann": "净年化", "净_sharpe": "净夏普", "净_mdd": "净最大回撤",
     "净_calmar": "净卡玛比", "净_skew": "净偏度", "净_kurt": "净峰度",
     "净_cvar95": "净CVaR95",
+    # 完整 IPCA / 多因子合成（2026-11-14 扩展）
+    "换手": "换手率", "overlay": "叠加", "q": "十分位",
+    "Δ净夏普": "Δ净夏普(关4)",
 }
 
 # 行名（因子 / 变体 / 分组）-> 中文
@@ -49,10 +54,19 @@ ROW_ZH = {
     "LS_hedged_net": "多空+对冲(净)", "market(mktrf)": "市场基准",
     "long_gap(>=3d)": "长间隔(≥3天)", "normal(1d)": "正常(1天)",
     "F1": "潜因子F1", "F2": "潜因子F2", "F3": "潜因子F3", "F4": "潜因子F4",
+    "F5": "潜因子F5", "F6": "潜因子F6", "F7": "潜因子F7", "F8": "潜因子F8",
+    "F9": "潜因子F9", "F10": "潜因子F10", "F11": "潜因子F11", "F12": "潜因子F12",
+    "F13": "潜因子F13", "F14": "潜因子F14", "F15": "潜因子F15", "F16": "潜因子F16",
+    "F17": "潜因子F17", "F18": "潜因子F18",
     # 特征短名（characteristics.py）-> 中文
     "size": "规模(对数市值)", "bm": "账面市值比", "gp": "毛利率",
     "ag": "资产增长", "accr": "应计利润", "lev": "杠杆",
     "mom": "动量(12-1)", "rev": "短期反转(1月)",
+    # 扩展基本面特征（characteristics.py EXT_FUND_CHARS，2026-11-14，L=8→18）-> 中文
+    "ep": "盈利收益率(EP)", "roe": "净资产收益率(ROE)", "roa": "总资产收益率(ROA)",
+    "cfo_at": "现金流盈利(CFO/资产)", "ato": "资产周转率", "pm": "利润率",
+    "capx_at": "资本开支强度", "issuance": "净股票发行", "accr_bs": "资产负债表应计",
+    "rd_at": "研发强度(R&D/资产)",
     # IPCA 组合优化变体（期望收益渠道 + 协方差渠道）-> 中文
     "IPCA_mu+IPCA_cov": "IPCA期望+IPCA协方差",
     "OLS_mu+IPCA_cov": "OLS期望+IPCA协方差",
@@ -65,6 +79,14 @@ ROW_ZH = {
     "IPCA_K1": "IPCA·K=1", "IPCA_K2": "IPCA·K=2", "IPCA_K3": "IPCA·K=3",
     "IPCA_K4": "IPCA·K=4", "IPCA_K5": "IPCA·K=5", "IPCA_K6": "IPCA·K=6",
     "IPCA_K7": "IPCA·K=7", "IPCA_K8": "IPCA·K=8",
+    "IPCA_K9": "IPCA·K=9", "IPCA_K10": "IPCA·K=10", "IPCA_K11": "IPCA·K=11",
+    "IPCA_K12": "IPCA·K=12", "IPCA_K13": "IPCA·K=13", "IPCA_K14": "IPCA·K=14",
+    "IPCA_K15": "IPCA·K=15", "IPCA_K16": "IPCA·K=16", "IPCA_K17": "IPCA·K=17",
+    "IPCA_K18": "IPCA·K=18",
+    # 完整 IPCA / 多因子组合变体（2026-11-14 扩展）
+    "IPCA期望+IPCA协方差": "IPCA期望+IPCA协方差",
+    "OLS期望+IPCA协方差": "OLS期望+IPCA协方差",
+    "动量多空": "动量多空", "市值权": "市值权", "等权": "等权",
 }
 
 
