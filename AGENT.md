@@ -9,6 +9,12 @@
 策略方向尚未定（候选：动量 / 反转 / 量价 / 基本面因子），由项目负责人决定后再开工。
 路线预期：因子构建 → 单因子检验（IC、分组回测）→ 多因子合成 → 含成本的组合回测。
 
+**终极目标 = 一个可投资的交易策略**（含成本、控风险、可实盘），因子研究与评分只是手段。
+任何因子 / 指标的价值，最终以「能否提升组合的风险调整后净收益与稳健性」判定；
+不为 IC 而 IC、不为显著而显著。单因子漂亮 IC 不构成采纳理由，必须过四关：
+风险（回撤/尾部）、可交易性（容量/冲击/借券/成本后）、稳健性（多重检验/样本外/子时段）、
+对组合的边际贡献（与现有因子低相关、能提升组合夏普）。
+
 ## 2. 数据清单（全部只存本地，绝不入库）
 
 | 路径 | 内容 |
@@ -19,6 +25,11 @@
 | `Data/CRSP_Daily_Manual_v2.pdf` | CRSP 官方字段手册，字段含义拿不准时查它 |
 | `TAQ Level1 Data/export.xlsx` | TAQ 一级报价样本（443KB），尚未使用 |
 | `Data.zip` | Data 目录的压缩包（1.66GB） |
+| `Data/Compustat/clean/comp_funda.parquet` | 年报基本面 239,331×40；gvkey 字符串带前导零；(gvkey,datadate) 唯一；**无 rdq** |
+| `Data/Compustat/clean/comp_fundq.parquet` | 季报 968,997×44；**有 rdq**（8.8% 缺失）；oancfq/capxq 为单季（YTD 需差分） |
+| `Data/Compustat/link.parquet` | gvkey↔permno 21,636×8；linkdt/linkenddt=首/末匹配报告日（**非上市日**）；LC 16711 / LU 4925 |
+| `Data/Compustat/raw/` | comp_company、crsp_secinfo、crsp_dsi(缺2025)、ff_fivefactors(SMB 与根 FF3 corr .958)、comp_*_old |
+| `Data/Manual_v4.pdf` | 55 页中文手册；Compustat §7–11 p21–32，代码 p48–55 |
 
 主数据 schema：`permno`(int64), `date`(timestamp[ns]), `ticker`/`primaryexch`/`prcflg`(string)，其余 22 列 float64：
 prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, adjclose, ret, delret, tot_ret, rf, exret, vol, turnover, shrout, mktcap, mvel1。
@@ -28,6 +39,14 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
 - `prc` 为负 = 当日无成交、取买卖报价中点；价格类信号一律用 `adj*` 复权价。
 - `ret` 为含分红的日小数收益；`delret` 为退市收益；`tot_ret` 是补全退市收益后的总收益（回测用它，避免退市偏差）；`exret = tot_ret - rf`。
 - `mktcap` 单位是千美元；`mvel1` 是前一日市值、单位百万美元；`shrout` 单位千股。
+
+**Compustat 关键惯例（写基本面因子必须知道）：**
+- `gvkey` 是字符串且带前导零，**绝不转 int**；跨表/跨时间关联用 (gvkey, datadate)。
+- 年报无 `rdq` → 用固定发布滞后做 point-in-time（年报 +6mo、季报 +4mo，snap 到月末）；这是保守近似（实际 ~97% 在 +4mo 内公布）。
+- 数据为 **RESTATED**（非真 PIT，comp_pit 未订阅）→ 固定滞后是标准缓解，仍留轻微前视 caveat，结论须注明。
+- 财务单位**百万美元**，与 ME=mktcap/1000 一致；bm/gp 等比率无量纲。
+- **绝不把基本面 join 到日频行**（~100x 行数爆炸）；只在月末做 as-of merge（`merge_comp_crsp`），再 pivot 成 (rebal×permno)。
+- 日历月末（crsp_monthend_me）≠ 最后交易日（FactorData.rebal）→ 按**年月 period** 对齐，勿按精确时间戳。
 
 ## 3. 已经做了什么（2026-11-13）
 
@@ -41,6 +60,22 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
 5. 安装 vectorbt 1.2.1（Python 3.14 兼容）；`backtest_momentum.py` 示例回测跑通：12-1 动量、月调仓、top1000 池选 top100 等权、费 10bp+滑点 5bp。2000–2025 成本后：年化 5.71% / 夏普 0.49 / 最大回撤 -35.2%；市场基准 8.32% / 0.51 / -54.6%。全流程 94 秒，结果在 output/（仅本地）。
 6. 因子调研三轮完成（12 个研究子代理）：常规四家族 22 方向；美国一手来源（复制/衰减证据、买方实践、流动性/低波、ML 前沿）；非常规因子约 30 方向（文本/情绪/期权/做空/内部人/事件/网络/另类数据）+ 数据获取清单（P0 免费 / P1 WRDS / P2 商业放弃）。关键外部资源：openassetpricing.com（212 因子公开收益，可对照）、jkpfactors.com（153 因子 93 国）。
 7. 本文件（AGENT.md）创建。
+8. WRDS 订阅清单确认（2026-11-13 负责人提供）+ 三个子智能体核实产品内容，因子可行性地图见第 8 节。关键纠正：US Patents≠KPSS（仅 2011–2019，改用免费 KPSS GitHub）；Historical SPDJI 仅道琼斯点位（非 S&P 成分股）；Blockholders 是 1996–2001 静态库；Intraday Indicators 需 TAQ 订阅；Cboe IV/greeks、Transcripts、CRSP Mutual Funds、CCM 是否含在订阅需登录确认。
+9. T0 单因子检验流水线建成并跑通（`factors.py` + `factor_eval.py`，2026-11-13）：RankIC/ICIR/t、十分组（等权+市值权）、市值中性化 IC、换手、含成本多空；Comomentum 单独做动量择时。top3000 池（均 2983 只、312 月、2000–2025、单边 15bp）结果：
+   - **raw_momentum(12-1)**：IC 0.029 / t 3.82 / 净夏普 0.56 / 净年化 +13.2%，十分组单调（D1 -4.6% → D10 +9.7%）。唯一强显著 alpha；但多空最大回撤 **-74%**（2009 动量崩溃，见 output/univ3000 图）。
+   - **residual_momentum 月频**(36月估beta/11月形成)：IC 0.005 / t 1.21 / 净夏普 0.20，弱且不显著；日频版 IC≈0 无信号。Blitz「残差优于原始」在本时段/池**不成立**（残差剥离了崩溃空腿，故 LS 弱）。
+   - **ps_liquidity_beta**：IC 0.002 / t 0.45，十分组驼峰非单调，2000 后无干净溢价，弃作独立 alpha。
+   - **short_term_reversal**：IC -0.010（负号正确，流水线 sanity 通过）但换手 86% → 成本后净负，月频不可用。
+   - **Comomentum**：与下月动量 LS 相关 -0.087（符号正确），低拥挤月 +15.5% vs 高拥挤 +7.7%，有择时内容；但二元「高拥挤空仓」反降夏普（0.53→0.45），需改连续 tilt / 崩溃 overlay。
+   结论：T0 只产出 1 个可用 alpha（原始动量）+ 1 个择时 overlay（Comomentum）；动量 -74% 崩溃是核心风险，组合阶段必须处理（波动缩放 / 崩溃管理 / 与低相关因子分散）。
+10. 补充因子评价指标调研（2026-11-14，3 个并行子代理上网核实）：统计稳健性（Newey-West t、Harvey-Liu-Zhu t≥3 + BH-FDR、Deflated Sharpe、purged CV/预留 holdout、子时段/滚动 IC、因子衰减、block bootstrap）；风险与可交易性（Calmar/Sortino/回撤时长、CVaR/崩溃 beta/downside capture、target-vol、ADV 参与率/冲击/借券/break-even cost、降换手三件套）；经济增量（spanning α + GRS/HJ、Fama-MacBeth 加控制、独立/条件双排序、相关 + ΔSharpe、long-only 拆分、因子择时稳健性、买方 gate 顺序）。汇总为第 9 节评价清单；「终极目标=可交易策略」写入第 1 节。关键发现：target-vol 可几乎消除动量崩溃（Barroso & Santa-Clara 2015：夏普 0.53→0.97、回撤 -88%→-49%）。
+11. 负责人决定（2026-11-14）：交易成本从简，保留现有比例成本模型即可、不重型建模（第 6 节规则、第 9 节关 3 低优先）。本日收尾：T0 检验（第 3 节第 9 项）+ 评价清单（第 9 节）+ 终极目标（第 1 节）均已落地；组合方向（A 动量+target-vol / B 基本面分散）仍待负责人下次拍板。
+12. 基本面数据接入 + IPCA 风险模型层跑通（2026-11-14，负责人授权 commit）：
+    - `data_loader.py` 扩展 Compustat 加载器：`load_comp(freq,columns,start,end,gvkeys)`、`load_comp_link()`、`add_avail()`（固定滞后 PIT）、`attach_permno()`、`crsp_monthend_me()`、`merge_comp_crsp()`（月末 as-of，防前视+防日频爆炸）。验证：merge 0.4s；匹配行 avail≤date 全 True（早前 False 仅为未匹配 NaN）。
+    - `characteristics.py`：月频 PIT 特征面板。价格 size/mom/rev + 基本面 bm/gp/ag/accr/lev；按年月 period 对齐 rebal；逐月截面 winsorize(1/99)+z-score（去极值/量纲，防单 outlier 主导载荷）。
+    - `ipca_run.py`：官方 `ipca` 0.5（ALS，portfolio 型）拟合 r_{i,t+1}=z'Γf。top3000、**593,747 完整股-月、299 月、7114 股**、K=4、chars=size,mom,rev,bm,gp；25 步收敛。覆盖率 size 1.00/mom .90/rev .98/bm .66/gp .67（基本面覆盖是约束）。
+    - 结果（**样本内**，仅可行性演示，见第 10 节）：组合 R²=0.84、个股 R²=0.029（月频个股噪声大属正常，手动复核与库一致）；因子年化夏普 F1 .21/F2 .57/F3 .53/F4 .13，近正交。Γ：F2=value+quality(bm .79/gp .49)、F3=reversal(rev -.82)、F1=momentum(mom -.79)、F4=size(size -.80)。输出 `output/ipca/`。
+    - **定位**：IPCA 是风险/载荷模型非 alpha 引擎；本次全样本拟合=样本内乐观，交易前须 rolling/expanding OOS + 过第 9 节四关。日频方向：月频估 Γ/F、日频应用载荷 β=Γ'z（z 可日频更新）。
 
 ## 4. 读数据的标准方式
 
@@ -56,10 +91,21 @@ for batch in iter_crsp(batch_size=2_000_000):   # 内存受限时的全量扫描
 
 不要自己写 CSV/parquet 解析逻辑，一律走 data_loader；需要新能力就扩展它。
 
+Compustat 基本面（point-in-time，防前视）：
+
+```python
+from data_loader import load_comp, crsp_monthend_me, merge_comp_crsp
+fa = load_comp("a", columns=["gvkey","datadate","ceq","at","sale","cogs"])  # 年报
+me = crsp_monthend_me()                       # 月末市值 ($M)
+m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,月末) 取 avail<=t 的最新报告
+# m 含 ceq/at/... + ME；stale(>549d) 已置 NaN。再 pivot 成 (rebal×permno)，见 characteristics.py
+```
+
 ## 5. 环境
 
 - Windows + Git Bash。**Python 用 `py` 命令**（3.14.4）；`python` 是 Microsoft Store 别名，不可用。
-- 已装：pandas 3.x、pyarrow、numpy、openpyxl；未装 polars。pip 安装无需确认，npm 安装需先征得负责人同意。
+- 已装：pandas 3.x、pyarrow、numpy、openpyxl、scikit-learn、numba、matplotlib(Agg)、vectorbt 1.2.1、**ipca 0.5**（+progressbar，`pip install --no-deps`）；未装 polars。pip 安装无需确认，npm 安装需先征得负责人同意。
+- ipca 0.5 API：`InstrumentedPCA(n_factors,intercept,max_iter).fit(X,y,indices,data_type="portfolio")`；indices 须 2 列 (entity,time)；y 须 1-D；`get_factors()`→(Gamma L×K, Factors K×T)；`score(data_type=...)`→R²。
 - pandas 3.x 注意：字符串列 dtype 不再是 `object`，判断用 `dtype.kind` 而非 `== object`。
 - 内存 32GB：全列 float64 加载约 7GB 可行，但日常优先列裁剪 + `float32=True`。
 
@@ -69,13 +115,115 @@ for batch in iter_crsp(batch_size=2_000_000):   # 内存受限时的全量扫描
 - 回测严防前视：t 日收盘生成的信号只能用到 ≤ t 的数据，收益从 t 持有到 t+1；用 `tot_ret` 计入退市。
 - 提交信息用简洁英文祈使句；只提交代码与文档，提交前 `git status` 确认没有数据文件混入。
 - 重大方向性决定（策略类型、调仓频率、股票池、成本假设）先问负责人，不要擅自定。
+- 因子采纳与组合构建过第 9 节四关清单；单一漂亮 IC / 单一夏普不构成采纳理由（终极目标=可交易策略，见第 1 节）。
+- **成本从简**（负责人 2026-11-14）：保留现有简单比例成本（单边 15bp，net=gross−2·c·换手）即可；不做市场冲击/借券/容量等重型建模，第 9 节关 3 降为低优先。
+- **研究员思维**（负责人 2026-11-14）：动手前先质疑任务与假设、评估可行性/效率/有无更优方案，不接到任务就盲目做；不纠结细枝末节，但代码正确性与无前视（point-in-time、无未来函数、退市偏差）零容忍；有疑问主动问或自行验证；决策与理由记录在本文件。
 - **每次工作结束后更新本文件**：第 3 节追加已完成工作、第 7 节刷新当前状态与下一步（负责人 2026-11-13 明确要求）。
 
 ## 7. 当前状态 / 下一步
 
 - 数据加载与 vectorbt 回测流水线已跑通（动量示例，结果见第 3 节）。
-- 因子调研三轮完成；数据获取清单已交负责人（P0 免费 / P1 WRDS / P2 放弃）。
-- 等负责人确认：① WRDS 订阅清单；② 第一批因子圈定（未圈定则按「零数据+免费」组合开工：残差动量/Comomentum/行业领先滞后/PS 流动性 beta + Lazy Prices/内部人/短仓/SVI）。
-- 下一步：搭单因子检验流水线（RankIC/ICIR、十分组、市值中性化、含成本）→ 组合回测。
-- AGENT.md、backtest_momentum.py、.gitignore 已提交并推送（2026-11-13，负责人确认）。
+- 因子调研三轮完成；WRDS 订阅已确认并核实产品内容（第 8 节地图）。
+- **T0 单因子检验已完成**（第 3 节第 9 项）：仅原始动量强显著（t 3.82、净夏普 0.56）但多空 -74% 崩溃；残差动量月频弱（t 1.21）、日频无信号；PS beta 无溢价；Comomentum 有择时内容但二元实现欠佳。结果与图在 `output/univ3000/`（仅本地）。
+- **评价清单已扩充**（第 9 节，2026-11-14）：现有 IC/分组/成本之外，补稳健性/风险/可交易性/组合增量四关；因子采纳与组合回测一律过第 9 节 gate。
+- **成本从简**（2026-11-14 负责人）：仅保留现有比例成本（单边 15bp），不做冲击/借券/容量重型建模；第 9 节关 3 低优先。
+- **IPCA 风险模型层已跑通**（2026-11-14，第 3 节第 12 项 / 第 10 节）：Compustat 加载器 + 月频 PIT 特征面板 + 官方 ipca 0.5 拟合，样本内组合 R²=0.84。属可行性演示，**非可交易结果**；交易前须 OOS/rolling + 四关。
+- 等负责人：① **组合方向决策**——动量单因子+崩溃管理，还是等 WRDS 基本面因子（价值/质量/盈利/投资）做低相关分散；② WRDS 凭证（`pgpass.conf` 本地配置，勿在聊天传密码）+ 第 8 节待确认清单。
+- 下一步：① IPCA 扩特征（ag/accr/lev）+ K 敏感性 + **rolling/expanding OOS**（predictOOS）验证载荷稳定性；② 负责人圈定组合方向后做含成本组合回测；③ WRDS 凭证就绪后 `wrds_inspect.py` 核实表名 → 下载 P0/P1 基本面因子扩充因子库 → 多因子合成。
+- 已提交（2026-11-14，负责人授权）：`data_loader.py`(Compustat 扩展)、`characteristics.py`、`ipca_run.py`、`factors.py`、`factor_eval.py`、`wrds_inspect.py`、AGENT.md。**仅代码+文档，无数据**。
 - 接手时先 `git log` 看最新进展，再更新本文件的第 3、7 节。
+
+## 8. WRDS 订阅因子地图（2026-11-13 核实）
+
+订阅含：Compustat-Capital IQ、LSEG IBES、FactSet（Revere 供应链/RBICS/LionShares）、Thomson/Refinitiv（tr_insiders/tr_13f/tr_mutualfunds/SDC）、CRSP、TRACE、Cboe Options、US Patents、Subsidiary、BoardEx、Audit Analytics、RepRisk、Linking Suite、预计算因子（PS 流动性/Total Q/70+ 财务比率）等。
+
+**按「 effort × 证据」分层：**
+
+| 层 | 因子 | 数据源 | 额外下载 |
+|---|---|---|---|
+| T0 立即 | 残差动量、Comomentum、PS 流动性 beta | 现有 CRSP+FF | 无（PS gamma 亦可用 WRDS 预计算） |
+| T1 小下载·强证据 | IBES SUE/PEAD、预期修正、分歧度；Compustat 应计/投资/资产增长/毛利；预计算三件套（PS gamma、Total Q、70+ 比率）；TRACE 债-股领先滞后/信用利差 | IBES detail(1983+)、Compustat、Contributed、TRACE(2002+) | 是 |
+| T2 中等·特色 | 客户-供应商动量（Segments+Supply Chain 或 FactSet Revere 2003+）；机会型内部人（tr_insiders）；13F 持仓拥挤（tr_13f）；子公司网络（EX-21 1995+）；董事网络（BoardEx 2001+）；重述/持续经营风险（Audit Analytics）；KPSS 专利价值（免费 GitHub，非 WRDS） | 各库 | 是 |
+| T3 有条件 | Cboe 期权 skew/ΔIV（需确认 IV 字段+起始年，疑 2012+）；电话会语调（需确认 Transcripts 是否含）；日内已实现波动/流动性（Intraday Indicators 需 TAQ 订阅）；基金流量（需确认 CRSP MF）；RepRisk ESG（年频 2007+）；RQ（年频至 2021） | 各库 | 是+待确认 |
+| 放弃/低价值 | Blockholders（1996–2001 静态）、Historical SPDJI（仅道琼斯点位 1896–2008）、PHLX（遗留货币期权）、SEC Order Execution（仅 TCA 用，疑 2000–2005）、US Patents by WRDS（2011–2019，用免费 KPSS 替代）、IRI/DMEF（营销） | — | — |
+
+**待登录确认清单（公开页无法判定订阅是否包含）：**
+- Capital IQ Transcripts 是否含在「Compustat-Capital IQ」内（通常独立加购）。
+- CRSP 订阅是否含 US Mutual Funds、Indices、dsenames(SIC)；CCM 合并库是否需另订。
+- Cboe Options 起始年 + IV/greeks 是否默认含（DataShop 列为加购）。
+- 是否有 TAQ 订阅（Intraday Indicators 前置必需）。
+- LSEG（非 IBES 标签）具体指向 Datastream/ESG/其他。
+- Audit Analytics 各模块、RepRisk 日/月频 RRI、BoardEx 网络表、各 Contributed 因子是否需单独订阅。
+- S&P 500/400/600 历史成分股归属库（Historical SPDJI 不含；可用免费 Wikipedia 成分变动替代）。
+
+来源：WRDS 官方 data-vendors 页 + NYU/Berkeley/Columbia/Tulane 订阅指南（详见调研记录）。
+
+## 9. 因子评价清单（面向可交易策略，2026-11-14 调研补充）
+
+**现有**（`factor_eval.py`）：RankIC/ICIR/t、十分组 EW+VW、市值中性 IC、换手、成本后多空夏普、Comomentum 择时。
+**缺口**按第 1 节四关组织；★ = 优先先加。所有 t 值默认应换 Newey-West。
+
+### 关 1 稳健性（判真 / 防数据挖掘）
+- ★ Newey-West / HAC t：t_NW=mean/SE_NW，滞后 L≈4–6（月频）；现 t=ICIR·√N 因自相关偏乐观。
+- ★ 多重检验：Harvey-Liu-Zhu(2016) 新因子 **t≥3**；BH-FDR（`scipy.stats.false_discovery_control`），m 计入所有被丢弃的尝试。
+- ★ 子时段 / 滚动 IC：36–60 月滚动同号窗口 >60–70%；2000–07/08–15/16–25 各段 IC 与多空均正；单段贡献 <50% 累计 PnL。
+- 样本外 / walk-forward + 预留 2020–2025 作研究不碰的 holdout；purged K-fold（日频重叠标签才必需）。
+- Deflated Sharpe：DSR≥0.95（成本后 LS），诚实记录试验数 N 与试验间 Sharpe 方差。
+- 因子衰减：IC(h) 曲线 h=1,3,6,12,24；信号 AR(1)→half-life=−ln2/lnρ；近 5 年 vs 早期。McLean-Pontiff(2016) 发表后衰减 ~58%。
+- block bootstrap 95% CI：mean IC 与净 Sharpe 的 CI 均不含 0。
+
+### 关 2 风险（回撤 / 尾部）
+- ★ MaxDD + Calmar(=年化/|MaxDD|) + 回撤持续时间：动量 Calmar≈0.08，机构不可投。
+- ★ Sortino / 下行偏差（只罚下行，适合负偏动量）。
+- ★ CVaR95/99、skew/kurtosis（夏普系统性低估负偏肥尾风险）。
+- ★ 崩溃 beta / 状态依赖：分恐慌态滚动 WML 对 MKT 的 beta（Daniel-Moskowitz 2016）；downside capture<1。
+- ★ **波动缩放 target-vol**：w=σ_target/σ̂(60日已实现)，杠杆帽 1.5–2x。Barroso-Santa-Clara(2015) 夏普 0.53→0.97、MaxDD -88%→-49%；Moreira-Muir(2017)、Harvey(2018) 佐证。改造 -74% 的核心手段。
+
+### 关 3 可交易性（容量 / 成本）——从简 / 低优先（负责人 2026-11-14：成本不必考虑很多）
+- 成本后夏普：保留现有比例成本（net=gross−2·c·换手）即可；break-even cost 可选（Novy-Marx-Velikov 2016）。
+- 降换手三件套（可选）：buffer zone（不交易带）、价值加权、剔微盘。
+- ADV 参与率 <1–5%；容量=冲击吃掉一半 α 时的 AUM；平方根冲击律 impact≈Y·σ·√(Q/ADV)。
+- 做空借券成本 + 召回风险（动量空腿常 specials）→ LS 净值偏乐观，**多头腿须单独检验**。
+- 滑点 / implementation shortfall：月调仓用 VWAP / 次日开盘保守假设。
+
+### 关 4 组合增量（spanning / 分散）
+- ★ spanning 回归：新因子收益对已有因子集 (MKT/SMB/HML/UMD) 回归，α 的 NW-t 显著才未被张成；GRS / HJ-distance 可选。
+- ★ Fama-MacBeth 加控制（size/BM/12-1 动量/Amihud/asset growth）→ price of risk λ 的 t>3。
+- ★ 相关矩阵 + 加入后 **ΔSharpe**（ρ>0.7 增量小；低/负相关即使 α 平庸也显著提升 Sharpe）。
+- 独立 + 条件双排序（NYSE 断点 + 市值加权 + 剔微盘）。
+- long-only vs long-short 拆分：若产品 long-only 必须重测多头超额 + 融券约束。
+- 因子择时稳健性：静态权重与因子动量加权下都稳健；买方主流=战略分散 + 温和估值倾斜，不激进择时（Asness 2016）。
+
+### 买方 gate 顺序（**加粗=一票否决**）
+① 先验经济机制 → ② **t>3 + 多重校正** → ③ **NYSE 断点/市值权/剔微盘稳健** → ④ 样本外 + 跨市场 → ⑤ spanning α 显著 → ⑥ **成本后 + 容量** → ⑦ 衰减 haircut → ⑧ ΔSharpe/相关门槛。
+
+### 当前最该先加（结合 T0 结果）
+1. 关 2：target-vol + 崩溃/尾部指标 → 直接决定动量能否上组合（-74%）。
+2. 关 1：NW-t + 子时段稳定性 → 复核动量 t3.82 是否稳健、残差动量是否真弱。
+3. 关 4：spanning α + ΔSharpe → 为多因子合成做准备（等 WRDS 基本面因子）。
+（关 3 成本/容量已按负责人 2026-11-14 决定从简，仅保留现有比例成本，不列入优先。）
+
+来源：Newey-West(1987)、Harvey-Liu-Zhu(2016 RFS)、Bailey-López de Prado(2012/2014)、López de Prado(2018)、McLean-Pontiff(2016 JF)、Daniel-Moskowitz(2016 JFE)、Barroso-Santa-Clara(2015 JFE)、Moreira-Muir(2017 JF)、Novy-Marx-Velikov(2016 RFS)、Fama-MacBeth(1973)、Gibbons-Ross-Shanken(1989)、Hansen-Jagannathan(1997)、Feng-Giglio-Xiu(2020)、Hou-Xue-Zhang(2020 RFS)、Asness-Moskowitz-Pedersen(2013)。
+
+## 10. IPCA 风险模型层（2026-11-14，可行性演示）
+
+**模型**（Kelly-Pruitt-Su 2019 JFE）：r_{i,t+1} = z_{i,t}'Γ f_{t+1} + ε，条件载荷 β_{i,t}=Γ'z_{i,t}。
+特征 z instrument 时变载荷；ALS 交替「截面 F-step」与「池化 Γ-step」。用官方 `ipca` 0.5（portfolio 型，
+把个股聚合成特征管理组合 Q/L×T 再估，数值稳定）。**它是风险/载荷模型，不是 alpha 引擎**：
+提取的 f_t 是被定价的风险溢价，alpha 仍来自第 9 节检验过的特征/因子。
+
+**本次配置**：top3000、月频、chars=size,mom,rev,bm,gp（L=5）、K=4、intercept=False。
+593,747 完整股-月 / 299 月 / 7114 股；逐月截面 winsorize(1/99)+z-score；25 步收敛。
+
+**结果（样本内）**：
+- 组合 R²=0.8408（特征管理组合，噪声被平均掉，故高）；个股 R²=0.0291（月频个股 idio 噪声主导，低属正常；手动 1−SSE/SST 与库 score 一致）。
+- 因子年化夏普：F1 .21 / F2 .57 / F3 .53 / F4 .13；因子间相关≈0（ALS/SVD 正交）。
+- Γ 解读：F2=value+quality（bm .79、gp .49）；F3=reversal（rev −.82、mom .55）；F1=momentum（mom −.79、rev −.52）；F4=size（size −.80）。潜因子是旋转组合，勿把单因子当单一异象。
+
+**Caveat（必读）**：
+1. **样本内乐观**：Γ/F 用全样本拟合，R² 与因子夏普偏乐观。交易前必须 rolling/expanding **OOS**（`predictOOS`）重估并过第 9 节四关。
+2. **RESTATED 基本面**：固定滞后 PIT 是缓解而非消除前视；结论注明。
+3. **基本面覆盖 ~0.65** 是 complete-case 的约束（小/年轻股缺 book equity）；扩 ag/accr/lev 会进一步降覆盖，需权衡或改用可得子集。
+4. **日频应用**：月频估 Γ/F，日频用 β=Γ'z（z 可日频更新）做载荷/风险；不要把日频收益直接喂月频 ALS。
+
+**下一步**：扩特征 + K 敏感性 + OOS 载荷稳定性；与第 9 节四关结合判断能否进组合。结果在 `output/ipca/`（仅本地）。

@@ -30,6 +30,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Iterator, Sequence
 
+import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -142,6 +143,128 @@ def crsp_info() -> None:
     print(f"{CRSP_PATH.name}: {m.num_rows:,} rows x {m.num_columns} cols, "
           f"{m.num_row_groups} row groups, {lo:%Y-%m-%d} .. {hi:%Y-%m-%d}")
     print("columns:", ", ".join(m.schema.names))
+
+
+# ---------------------------------------------------------------------------
+# Compustat fundamentals (annual / quarterly) + CRSP link
+# ---------------------------------------------------------------------------
+COMP_DIR = DATA_DIR / "Compustat"
+COMP_FUNDA_PATH = COMP_DIR / "clean" / "comp_funda.parquet"
+COMP_FUNDQ_PATH = COMP_DIR / "clean" / "comp_fundq.parquet"
+COMP_LINK_PATH = COMP_DIR / "link.parquet"
+COMP_COMPANY_PATH = COMP_DIR / "raw" / "comp_company.parquet"
+
+_COMP_STRING_COLS = ("gvkey", "tic", "conm", "cusip", "fic",
+                     "linktype", "linkprim", "match_method")
+# point-in-time availability lag (manual / GKX 2020): fiscal period end + lag,
+# snapped to month end. Annual +6mo, quarterly +4mo. NOT the report date rdq
+# (annual table lacks rdq); conservative vs actual publication (~97% by +4mo).
+COMP_AVAIL_LAG_MONTHS = {"a": 6, "q": 4}
+# staleness: drop fundamentals older than this (days) at the as-of date.
+COMP_MAX_AGE_DAYS = {"a": 549, "q": 274}
+
+
+def _read_comp(path, columns, expr, float32, categorize):
+    table = ds.dataset(path, format="parquet").to_table(
+        columns=list(columns) if columns is not None else None, filter=expr)
+    if float32:
+        for i, f in enumerate(table.schema):
+            if f.type == pa.float64():
+                table = table.set_column(i, f.name, table.column(i).cast(pa.float32()))
+    df = table.to_pandas(self_destruct=True, split_blocks=True)
+    if categorize:
+        for c in _COMP_STRING_COLS:
+            if c in df.columns:
+                df[c] = df[c].astype("category")
+    return df
+
+
+def load_comp_link() -> pd.DataFrame:
+    """CRSP<->Compustat link (gvkey string w/ leading zeros <-> permno int).
+
+    linkdt/linkenddt = first/last matched report datadate (NOT listing dates);
+    only keep reports with datadate inside [linkdt, linkenddt].
+    """
+    df = pd.read_parquet(COMP_LINK_PATH)
+    for c in ("gvkey", "linktype", "linkprim", "match_method"):
+        if c in df.columns:
+            df[c] = df[c].astype("category")
+    return df
+
+
+def load_comp(freq: str = "a", columns: Sequence[str] | None = None, *,
+              start=None, end=None, gvkeys: Sequence[str] | None = None,
+              float32: bool = True, categorize: bool = True) -> pd.DataFrame:
+    """Load Compustat fundamentals ('a' annual / 'q' quarterly) with pushdown.
+
+    gvkey stays string (leading zeros matter). start/end bound datadate.
+    """
+    path = COMP_FUNDA_PATH if freq == "a" else COMP_FUNDQ_PATH
+    expr = None
+    if start is not None:
+        expr = pc.field("datadate") >= pd.Timestamp(start).to_pydatetime()
+    if end is not None:
+        e = pc.field("datadate") <= pd.Timestamp(end).to_pydatetime()
+        expr = e if expr is None else expr & e
+    if gvkeys is not None:
+        e = pc.field("gvkey").isin(list(gvkeys))
+        expr = e if expr is None else expr & e
+    return _read_comp(path, columns, expr, float32, categorize)
+
+
+def add_avail(df: pd.DataFrame, freq: str = "a") -> pd.DataFrame:
+    """Point-in-time availability date = month_end(datadate + lag). No look-ahead."""
+    df = df.copy()
+    lag = COMP_AVAIL_LAG_MONTHS[freq]
+    df["avail"] = ((df["datadate"] + pd.DateOffset(months=lag))
+                   .dt.to_period("M").dt.to_timestamp(how="end").dt.normalize())
+    return df
+
+
+def attach_permno(comp: pd.DataFrame, link: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Map gvkey->permno via link, keeping only reports inside the link window."""
+    if link is None:
+        link = load_comp_link()
+    lk = link[["gvkey", "permno", "linkdt", "linkenddt"]].copy()
+    lk["gvkey"] = lk["gvkey"].astype(str)
+    lk = lk.drop_duplicates("gvkey")           # each gvkey -> one permno
+    df = comp.copy()
+    df["gvkey"] = df["gvkey"].astype(str)
+    df = df.merge(lk, on="gvkey", how="inner")
+    return df[(df["datadate"] >= df["linkdt"]) & (df["datadate"] <= df["linkenddt"])]
+
+
+def crsp_monthend_me(start=None, end=None) -> pd.DataFrame:
+    """Month-end market equity ($ millions) per permno from CRSP mktcap ($ thousands)."""
+    df = load_crsp(columns=["permno", "date", "mktcap"], start=start, end=end, float32=True)
+    df = df[df["mktcap"].notna()]
+    df["month"] = df["date"].dt.to_period("M")
+    me = df.sort_values("date").groupby(["permno", "month"], as_index=False).last()
+    me["date"] = me["month"].dt.to_timestamp(how="end").dt.normalize()
+    me["ME"] = me["mktcap"] / 1000.0
+    return me[["permno", "date", "ME"]]
+
+
+def merge_comp_crsp(comp: pd.DataFrame, me: pd.DataFrame, freq: str = "a",
+                    link: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Month-end as-of merge: each CRSP month-end t gets latest report with avail<=t.
+
+    Avoids joining fundamentals to daily rows (would explode ~100x). Stale
+    reports (older than COMP_MAX_AGE_DAYS) are set to NaN.
+    """
+    df = attach_permno(comp, link)
+    if "avail" not in df.columns:
+        df = add_avail(df, freq)
+    df = df.sort_values(["avail", "permno"])
+    me = me.sort_values(["date", "permno"])
+    out = pd.merge_asof(me, df, left_on="date", right_on="avail",
+                        by="permno", direction="backward")
+    age = (out["date"] - out["datadate"]).dt.days
+    stale = age > COMP_MAX_AGE_DAYS[freq]
+    feat = [c for c in df.columns
+            if c not in ("gvkey", "permno", "datadate", "avail", "linkdt", "linkenddt")]
+    out.loc[stale, feat] = np.nan
+    return out
 
 
 if __name__ == "__main__":
