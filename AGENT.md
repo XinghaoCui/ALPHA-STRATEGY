@@ -48,6 +48,19 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
 - **绝不把基本面 join 到日频行**（~100x 行数爆炸）；只在月末做 as-of merge（`merge_comp_crsp`），再 pivot 成 (rebal×permno)。
 - 日历月末（crsp_monthend_me）≠ 最后交易日（FactorData.rebal）→ 按**年月 period** 对齐，勿按精确时间戳。
 
+**新数据能力清单（2026-11-14 详读 Manual_v4 + 逐一核对磁盘 parquet，全部 verified）：**
+- 现状：`characteristics.py` 只用年报 40 列里的 **12 列**（FUND_COLS）→ 5 基本面因子(bm/gp/ag/accr/lev)+3 价格(size/mom/rev)=IPCA L=8。clean 年报 40 列 / 季报 44 列，**还有 28 个字段未用**。
+- 核对结论：手册描述与磁盘完全一致（clean 年报 239,331×40、季报 968,997×44、link 21,636×8 LC16711/LU4925 全 cusip8+date）。`data_loader.load_comp` 读 **clean** 版（非 `_old`）。清洗去重：年报删 62,783(20.8%)、季报删 243,367(20.1%)；季报清洗新增 `oancfq`/`capxq`（YTD 差分单季）。
+- **未用字段 → 候选因子（T1 小下载·强证据，不需新订阅）：**
+  - `ibq`/`ceqq`/`atq`(缺 5.2%) → **季频 ROE/ROA**（Novy-Marx 2013 盈利；季频比年报及时）。
+  - `actq`,`cheq`,`lctq`,`dlcq`,`txpq`,`dpq`(缺 14–24%) → **资产负债表应计**（Sloan 1996/Richardson 2005，比现现金流应计 (ni-oancf)/at 更稳健）。
+  - `xrd`/`xrdq`(缺 **55.8%/62.6%**) → 研发强度 R&D/ME（Chan-Lakonishok 2001）；**缺失高，不能简单中位数插补**。
+  - `pstkrv`/`pstkl`(缺 4.1%) → 更准 BE（赎回/清算值替代 pstk carrying，Davis-Fama-French 2000）。
+  - 季报全字段 + `rdq`(缺 8.8%) → 季频因子 + 真实发布日 PIT（不再靠固定滞后近似）。
+  - `comp_company.sic/naics`(sic 97.7% 非缺，**字符串需转数值**) + `crsp_secinfo.siccd`(100% 覆盖，25,331 permno，int64) → **行业中性化**（剥离行业 beta）。
+  - `ff_fivefactors.rmw/cma` → 盈利/投资因子基准（检验是否只是 FF5 复刻）；**SMB 与根 FF3 corr .958，根目录 canonical**。
+- 坑：RESTATED 非真 PIT；手册称池覆盖 89.5% 股-月、金融(SIC6000-6499)占池 19.5%、2025H2 覆盖低（手册数字，未重算合并）；`crsp_dsi` 缺 2025（旧格式只到 2024-12-31）。
+
 ## 3. 已经做了什么（2026-11-13）
 
 1. 创建私有仓库 ALPHA-STRATEGY，本地 `git init`，remote origin 已关联，main 分支已推送。
@@ -86,6 +99,10 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
     - `aptree.py`：自实现 AP-tree（现代 sklearn，旧 pin 不兼容）——条件排序树（分裂目标=节点切线 Sharpe² 增益、binary median、depth3、min-leaf）+ 弹性网 MV 剪枝（LassoLars 增广）+ 均值收缩 + 深度归一 + 时序 CV；树仅 train_fit 生长、test 应用相对秩（无前视）。两切分 OOS vs 单排序切线/等权/市值权/动量。
     - **核心结论（详见第 15 节）：IPCA 与 AP-tree 均无稳健 OOS 优越性，简单基线（市值权/动量多空/等权单排序）反而更好**。IPCA 协方差优势仅 2015 略胜、2010 翻车；IPCA 期望换手高被成本吞噬；优化唯一确定好处=压回撤（均值-方差共性，非 IPCA 独有）。AP-tree 被简单单排序压制、2010 val 夏普为负（分裂过拟合）。
     - **报告中文化 + 去重**：新建 `make_report.py` 统一从各 CSV 重建中文 `RESULTS.md`（单一事实来源）；移除 5 个脚本的 RESULTS.md 追加块（消除 IPCA-2015×3 等重复）；`labels_zh.py` 扩充组合变体/列名映射 + 索引名翻译；`backtest_longshort.py`/`backtest_behavioral.py` 图中文化并重跑。`make_dashboard.py` 重写：核心结论卡置顶 + IPCA/AP-tree OOS 卡（**几何直觉 + MathJax 真渲染公式**，照顾负责人「金融直觉强、线代弱」）+ 基本面卡；base64 嵌图离线、公式 MathJax 需联网。浏览器 DOM 核实：9 卡/9 图/5 公式渲染/12 表。清理 7 个无 tag 陈旧 IPCA 重复文件。
+17. IPCA 因子数 K 选择 + 动量 target-vol 崩溃管理（2026-11-14，负责人「用 IPCA + 找最优 K + 治崩溃，多路并行」）：
+    - `ipca_kselect.py`：三分切分 [train_fit | val 36月 | test]，K=1..8 网格（**K=8 因 Γ 方阵奇异失败，有效 1..7**），**只在验证集选 K**（净夏普 + 手动 OOS 预测 R²），测试集诚实评估 K*。**OOS R² 用手动实现**避开包 predictOOS 的 np.diag 维度 bug（第 5 节）。结果：**K=4 非最优、K* 跨切分不稳定（2015→3 / 2010→7）、所有 K 的 OOS 预测 R² 均负（−0.10~−0.22）**；2010 K=1 测试净夏普最高(1.26)但验证最差(−0.96)＝测试陷阱，验证纪律避开它；即便最优 K* 仍输市值权(净0.91/0.98)/动量多空(净0.99/1.04)；IPCA 家族 OLS期望+IPCA协方差最好(净0.39/0.83)→**协方差有用、秩受限 μ 没用**。**确认而非推翻第 16 项无优越性结论**。结果 `results/ipca_kselect_*`。
+    - `momentum_targetvol.py`：Barroso-Santa-Clara(2015) 目标波动缩放 w_t=min(σ_target/σ̂_t,cap)，σ̂=过去126交易日LS日收益std·√252（**严格无前视**）。**关键正面结果**：未缩放净夏普 0.534/MDD −74.3%/偏度−0.30 → **目标12%帽1.5 净夏普 0.779/MDD −39.3%/偏度+0.49**；2009崩溃窗 −64.1%→−30.6%、最差月2009-03 −30.5%→−11.6%(杠杆0.38)；机制=最差月前σ̂ 31.7% vs 中位16.2%（波动飙升→自动减仓）。15%帽2.0净夏普略高(0.79)但MDD更深(−46.7%)→12%帽1.5更平衡。复刻BSC方向(文献夏普0.53→0.97/MDD−88.41%→−49.37%)，幅度较小因池/样本/成本/频率不同。交叉校验vs factor_eval.ls_series相关0.9804(口径差异非bug)、未缩放0.579/−73.8%与已知动量0.56/−74%一致＝外部验证通过。**把唯一稳健alpha从「不可投」变「可上组合」**。结果 `results/momentum_targetvol_*`。
+    - 整合：`make_report.py` 新增 §5(K选择)/§8(target-vol)、§0 核心结论补两项、参考文献加 Moreira-Muir(2017)；`make_dashboard.py` 新增 kselect_card/targetvol_card（F_KRANK/F_OOSR2/F_TVOL/F_SCALED 公式）+ verdict 补两项；`labels_zh.py` 补 K选择/target-vol 列名行名。RESULTS.md 368行/11节、dashboard 11卡。**详读 Manual_v4.pdf 全55页 + 逐一核对磁盘 Compustat parquet（第2节新数据能力清单）**；后台子代理核实 KPS/BSC/GKX 文献 + ipca 版本(0.6.7分发/0.5字符串)。
 
 ## 4. 读数据的标准方式
 
@@ -114,8 +131,9 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 ## 5. 环境
 
 - Windows + Git Bash。**Python 用 `py` 命令**（3.14.4）；`python` 是 Microsoft Store 别名，不可用。
-- 已装：pandas 3.x、pyarrow、numpy、openpyxl、scikit-learn、numba、matplotlib(Agg)、vectorbt 1.2.1、**ipca 0.5**（+progressbar，`pip install --no-deps`）；未装 polars。pip 安装无需确认，npm 安装需先征得负责人同意。
-- ipca 0.5 API：`InstrumentedPCA(n_factors,intercept,max_iter).fit(X,y,indices,data_type="portfolio")`；indices 须 2 列 (entity,time)；y 须 1-D；`get_factors()`→(Gamma L×K, Factors K×T)；`score(data_type=...)`→R²。
+- 已装：pandas 3.x、pyarrow、numpy、openpyxl、scikit-learn、numba、matplotlib(Agg)、vectorbt 1.2.1、**ipca**（pip 分发版 **0.6.7**，但包内 `__version__` 字符串仍停在 "0.5" 未 bump——2026-11-14 核实；+progressbar，`pip install --no-deps`）；未装 polars。pip 安装无需确认，npm 安装需先征得负责人同意。
+- ipca API（0.6.7 分发 / `__version__`="0.5"）：`InstrumentedPCA(n_factors,intercept,max_iter).fit(X,y,indices,data_type="portfolio")`；indices 须 2 列 (entity,time)；y 须 1-D；`get_factors()`→(Gamma L×K, Factors K×T)；`score(data_type=...)`→R²。
+- **predictOOS 维度 bug（2026-11-14 逐字核对 ipca.py:909 确证）**：默认分支 `ypred=np.diag(X·Γ·Factor_OOS)`，其中 X·Γ·Factor_OOS 是 (N,1)，`np.diag` 只取 [0,0] → N 个预测塌缩成长度 1（与 docstring "length matches data" 矛盾）。`mean_factor=True` 分支用 `np.squeeze` 反而正确。**OOS R² 一律用手动实现** `f_OOS=solve(Γ'Z'ZΓ, Γ'Z'y); ŷ=(ZΓ)f_OOS`（见 `ipca_kselect.py`），包 predictOOS 仅作交叉校验记录。Numer/Denom/solve 数学本身正确。
 - pandas 3.x 注意：字符串列 dtype 不再是 `object`，判断用 `dtype.kind` 而非 `== object`。
 - 内存 32GB：全列 float64 加载约 7GB 可行，但日常优先列裁剪 + `float32=True`。
 
@@ -145,9 +163,12 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 - **idea1 多空+对冲已回测**（第 3 节 13 / 第 14 节）：做空可行；动量 LS 净夏普 0.56 / -73.8%；beta≈-0.39 → 做多股指期货对冲后 0.81 / -66.6%；崩溃仍需 target-vol；真期权/期货对冲需衍生品数据（本地无，现为 mktrf 合成 proxy）。
 - **idea2 行为隔夜因子已回测**（第 3 节 14 / 第 14 节）：长间隔→开盘情绪/日内反转模式存在；隔夜反转 IC t3.83 过 HLZ 但成本后月频边际(净夏普0.10)/周频负 → 暂不作独立 alpha，可作小 tilt 或日频再试。
 - **结果入库+可视化已建并中文化**（第 3 节 15–16 / 第 14.3 节）：`results/`（衍生汇总）+ `make_report.py` 统一重建中文 `RESULTS.md`（去重）+ `results/dashboard.html`（核心结论置顶、IPCA/AP-tree OOS 几何直觉+MathJax 真渲染公式、base64 嵌图离线）。好坏结果均记录。
-- 等负责人：① **组合方向决策**——动量单因子+崩溃管理，还是等 WRDS 基本面因子（价值/质量/盈利/投资）做低相关分散；② WRDS 凭证（`pgpass.conf` 本地配置，勿在聊天传密码）+ 第 8 节待确认清单。
-- 下一步：① **动量 target-vol/崩溃管理**（关2，治 -74%，Barroso-Santa-Clara 2015）——这是把唯一稳健 alpha 变可交易的关键，优先于堆复杂模型；② 负责人圈定组合方向后做含成本组合回测；③ WRDS 凭证就绪后 `wrds_inspect.py` 核实表名 → 下载 P0/P1 基本面因子扩充因子库 → 多因子合成（spanning α + ΔSharpe，关4）；④ 若认可，隔夜反转改日频/小 tilt 再试（idea2）。IPCA/AP-tree 既已证无稳健优越性，**不作为组合主引擎**，IPCA 留作风险/载荷层（第 12 节 A）、AP-tree 留作 test-asset 构造备选。
-- 已提交（2026-11-14，负责人授权）：`data_loader.py`(Compustat 扩展)、`characteristics.py`、`ipca_run.py`、`factors.py`、`factor_eval.py`、`wrds_inspect.py`、AGENT.md。**仅代码+文档，无数据**。本次新增 `factor_fundamentals.py`/`ipca_portfolio.py`/`aptree.py`/`make_report.py`/`labels_zh.py` + 中文化 `make_dashboard.py`/`backtest_*.py` + `results/` 衍生结果待 commit。
+- **IPCA 因子数 K 选择已完成**（2026-11-14，第 3 节 17 / RESULTS.md §5 / 仪表盘 kselect 卡）：回答负责人「预设 K 是多少、能否用训练/测试集找最优 K」——原 K=4 **硬编码从未调优**。`ipca_kselect.py` 三段切分 [train_fit | val 36mo | test]，K=1..8 网格（**K=8 因 Γ 方阵奇异失败，有效 1..7**），**仅在 val 选 K、test 诚实评估**，OOS R² **手动实现**（绕过包 predictOOS 维度 bug，见第 5 节）。结论：**K=4 非最优、K\* 不稳（2015→3 / 2010→7）、所有 K 的 OOS R² 均为负（−0.10~−0.22）**；2010 test 最优 K1（净夏普 1.261）恰是 val 最差（−0.960）＝**val 纪律避开的 test 陷阱**；即便最优 K\* 仍输市值权（净 0.912/0.982）与动量多空（净 0.994/1.044）；IPCA 族最佳＝**OLS 期望+IPCA 协方差**（净 0.388/0.830）→ **协方差渠道有用、秩受限 μ 无用**。**强化（非推翻）无优越性结论**。网格搜索＝多重检验，须 deflated Sharpe。
+- **动量 target-vol 崩溃管理已完成——本次关键正向结果**（2026-11-14，第 3 节 17 / RESULTS.md §8 / 仪表盘 targetvol 卡）：`momentum_targetvol.py`（Barroso-Santa-Clara 2015；Moreira-Muir 2017 推广）。w_t=min(σ_target/σ̂_t, cap)，σ̂_t=std(过去 126 日 LS 收益 ≤t)×√252，**严格无前视**。**未缩放净夏普 0.534 / MDD −74.3% / 偏度 −0.303 → 目标 12% 帽 1.5 净夏普 0.779 / MDD −39.3% / 偏度 +0.495**；2009 崩溃 −64.1%→−30.6%，最差月 2009-03 −30.5%→−11.6%（当月杠杆 0.38）；机制＝崩溃前 σ̂ 31.7% vs 中位 16.2% → 自动去杠杆。15% 帽 2.0 净 0.790 但 MDD −46.7% → **12%/1.5 更均衡**。交叉校验 corr 0.9804（口径差非 bug）；未缩放 0.579/−73.8% 与已知动量 0.56/−74% 吻合＝**外部验证通过**。**把唯一稳健 alpha 从「不可投资」变「组合可用」**——这是把动量变可交易的关键一步，已落地。
+- **新数据能力已详读核实**（2026-11-14，第 2 节能力清单）：详读 `Data/Manual_v4.pdf`（55 页）+ 逐一核对磁盘 parquet（clean 年报 239,331×40 / 季报 968,997×44 / link 21,636×8，全部 verified）。`characteristics.py` 仅用 12/40 年报列（L=8），**28 个未用字段**可解锁：季频 ROE/ROA（ibq/ceqq/atq）、资产负债表应计（actq/cheq/lctq/dlcq/txpq/dpq）、研发强度（xrd/xrdq）、更优 BE（pstkrv/pstkl）、真 PIT（rdq）、行业中性化（sic/naics/siccd）、FF5 基准（rmw/cma）。**属 T1 方向，待负责人圈定后启动**。
+- 等负责人：① **组合方向决策**——动量单因子+崩溃管理（**target-vol 已就绪**），还是用新数据基本面因子（季频 ROE/ROA、应计、行业中性）做低相关分散；② WRDS 凭证（`pgpass.conf` 本地配置，勿在聊天传密码）+ 第 8 节待确认清单。
+- 下一步：① ~~动量 target-vol/崩溃管理~~ **已完成（见上，净夏普 0.534→0.779、MDD −74%→−39%）**；② 负责人圈定组合方向后做**含成本组合回测**（动量+target-vol 为现成核心腿；可叠加合成市场对冲进一步压回撤）；③ 用**新数据未用字段**扩因子库（季频 ROE/ROA、资产负债表应计、行业中性化——T1，强证据小改动）→ 多因子合成（spanning α + ΔSharpe，关4）；④ WRDS 凭证就绪后 `wrds_inspect.py` 核实表名 → 下载 IBES SUE/PEAD 等 P0/P1；⑤ 若认可，隔夜反转改日频/小 tilt 再试（idea2）。IPCA/AP-tree 既已证无稳健优越性（K 选择再次确认），**不作为组合主引擎**，IPCA 留作风险/载荷层（第 12 节 A）、AP-tree 留作 test-asset 构造备选。
+- 已提交（2026-11-14，负责人授权）：`data_loader.py`(Compustat 扩展)、`characteristics.py`、`ipca_run.py`、`factors.py`、`factor_eval.py`、`wrds_inspect.py`、AGENT.md。**仅代码+文档，无数据**。本次新增 `factor_fundamentals.py`/`ipca_portfolio.py`/`aptree.py`/`ipca_kselect.py`/`momentum_targetvol.py`/`make_report.py`/`labels_zh.py` + 中文化 `make_dashboard.py`/`backtest_*.py` + `results/` 衍生结果（含 K 选择/target-vol 新 CSV/PNG、重建的 RESULTS.md 368 行/dashboard.html 11 卡）待 commit。
 - 接手时先 `git log` 看最新进展，再更新本文件的第 3、7 节。
 
 ## 8. WRDS 订阅因子地图（2026-11-13 核实）

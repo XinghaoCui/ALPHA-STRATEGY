@@ -1,0 +1,328 @@
+"""IPCA 因子数 K 选择：训练/验证/测试三段，验证集选 K，测试集诚实评估。
+
+回答负责人："你做 IPCA 时预设因子数是多少？能否用恰当的训练/测试集找到最好的 K？"
+  - 旧代码 K=4 硬编码（ipca_run.py / ipca_portfolio.py），从未调过。
+  - 本脚本：K=1..L 网格（L=8 特征）。在 VALIDATION 上选 K（OOS 切线净夏普 + 预测 R²），
+    在 TEST 上评估选中的 K*。**不在 test 上选 K**（否则=数据窥探）。
+
+关键洞察（为什么 K 网格有意义）：
+  μ_IPCA = β'λ = (Γ'z)'λ = z'(Γλ) = z'b，对特征 z 线性，b=Γλ 的秩 ≤ min(K,L)。
+  K=L 时 Γ 方阵 → b 无约束 → μ 退化为常规 OLS/Fama-MacBeth。K 网格从秩1 插值到无约束，
+  正好检验"低秩限制"是否带来样本外好处（IPCA 卖点是低秩条件【风险】载荷，不是更准的 μ）。
+
+两个 OOS 判据（都用 train 拟合的 Γ，测试月截面重估因子）：
+  1) 决策判据：验证集切线组合净夏普（max-Sharpe 多空，含成本）→ 选 K*。
+  2) 风险模型判据：验证集预测 R²。手动实现 f_OOS=solve(Γ'Z'ZΓ, Γ'Z'y), ŷ=(ZΓ)f_OOS，
+     R²=1−SSE/SST；并与库 predictOOS 交叉校验（库用 np.diag 对 (n,1) 可能退化，故以手动为准）。
+
+三段：[train_fit …… | val 36mo | test ……]。网格搜索本身是多重检验 → 见 deflated Sharpe
+（Bailey-López de Prado 2014）；K* 的测试夏普是诚实 OOS 估计，但仍须过 AGENT.md §9 四关。
+
+用法：py ipca_kselect.py [--univ 3000] [--splits 2015-01-01 2010-01-01] [--val 36] [--kmax 8]
+结果（派生，无原始授权数据）-> results/ipca_kselect_*。中文标签。
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
+plt.rcParams["axes.unicode_minus"] = False
+
+from ipca import InstrumentedPCA
+from ipca_portfolio import (tangency_ls, clean_D, fm_ols_b, perf, CHARS, RESULTS)
+from factors import prepare
+from factor_eval import forward_returns, COST
+from characteristics import all_chars, build_panel, standardize
+from labels_zh import zh
+
+
+def fit_ipca(train, nm, K, max_iter):
+    """在 train_fit 上拟合 IPCA(K)，返回 model/Γ/λ/cov_f/每股 idio 方差 Ds。"""
+    pc, _ = pd.factorize(train["permno"], sort=True)
+    tc, _ = pd.factorize(train["t"], sort=True)
+    X = train[nm].to_numpy(float)
+    y = train["ret"].to_numpy(float)
+    idx = np.column_stack([pc, tc])
+    model = InstrumentedPCA(n_factors=K, intercept=False, max_iter=max_iter)
+    model.fit(X=X, y=y, indices=idx, data_type="portfolio", quiet=True)
+    Gamma, Factors = model.get_factors()
+    lam = Factors.mean(axis=1)
+    covf = np.atleast_2d(np.cov(Factors))   # K=1 时 np.cov 返回 0 维标量，须升为 (1,1)
+    fit = np.einsum("nk,kn->n", X @ Gamma, Factors[:, tc])
+    eps = y - fit
+    Ds = pd.DataFrame({"p": train["permno"].values, "e": eps}).groupby("p")["e"].var()
+    return model, Gamma, lam, covf, Ds
+
+
+def d_to_master(Ds, master, mpos):
+    D = np.full(len(master), np.nan)
+    for p, v in Ds.items():
+        if p in mpos:
+            D[mpos[p]] = v
+    return clean_D(D)
+
+
+def oos_eval(zsub, months, Gamma, lam, covf, D_master, mpos, nm, model=None,
+             crosscheck=False):
+    """逐月 OOS：切线组合收益/换手/集中度 + 手动预测 R²。严格用 train 的 Γ/λ/cov_f/D。"""
+    rets, tos, conc, used = [], [], [], []
+    sse, sst = 0.0, 0.0
+    prev = None
+    checked = False
+    for t in months:
+        g = zsub[zsub["t"] == t]
+        if len(g) < 100:
+            continue
+        used.append(t)
+        p_t = g["permno"].to_numpy()
+        it = np.array([mpos[p] for p in p_t])
+        z_t = g[nm].to_numpy(float)
+        y_t = g["ret"].to_numpy(float)
+        beta = z_t @ Gamma
+        mu = beta @ lam
+        w = tangency_ls(mu, beta, covf, D_master[it])
+        rets.append(float(w @ y_t))
+        conc.append((float(np.abs(w).max()), float(1 / np.sum(w ** 2))))
+        cur = pd.Series(w, index=p_t)
+        if prev is not None:
+            union = cur.index.union(prev.index)
+            a = cur.reindex(union).fillna(0.0)
+            b = prev.reindex(union).fillna(0.0)
+            tos.append(float(np.abs(a - b).sum() / 2))
+        prev = cur
+        # 手动 OOS 预测 R²：测试月截面用 train Γ 重估因子
+        ZG = z_t @ Gamma
+        Denom = Gamma.T @ (z_t.T @ z_t) @ Gamma
+        Numer = Gamma.T @ (z_t.T @ y_t)
+        f_oos = np.linalg.solve(Denom + 1e-10 * np.eye(Gamma.shape[1]), Numer)
+        ypred = ZG @ f_oos
+        ok = np.isfinite(ypred) & np.isfinite(y_t)
+        sse += float(np.sum((y_t[ok] - ypred[ok]) ** 2))
+        sst += float(np.sum((y_t[ok] - y_t[ok].mean()) ** 2))
+        if crosscheck and not checked and model is not None:
+            checked = True
+            try:
+                idx_t = np.column_stack([np.arange(len(g)), np.zeros(len(g), int)])
+                pkg = model.predictOOS(X=z_t.copy(), y=y_t.copy(),
+                                       indices=idx_t, mean_factor=False)
+                pkg = np.asarray(pkg).ravel()
+                print(f"    [R²交叉校验 {t.date()}] 手动 ŷ 长度={len(ypred)} "
+                      f"均值={ypred.mean():.5f} / 库 predictOOS 长度={len(pkg)} "
+                      f"均值={np.nanmean(pkg) if len(pkg) else float('nan'):.5f}",
+                      flush=True)
+            except Exception as e:
+                print(f"    [R²交叉校验] 库 predictOOS 异常：{e}（以手动为准）", flush=True)
+    r = pd.Series(rets, index=pd.DatetimeIndex(used), name="ret")
+    to_mean = float(np.mean(tos)) if tos else np.nan
+    r2 = 1 - sse / sst if sst > 0 else np.nan
+    cm = np.mean(conc, axis=0) if conc else (np.nan, np.nan)
+    return r, to_mean, r2, cm
+
+
+def baselines_test(test, months_test, d, chars):
+    """测试月简单基线：等权/市值权/动量多空（毛+净，含实际换手）。"""
+    keys = ["等权", "市值权", "动量多空"]
+    series = {k: [] for k in keys}
+    tos = {k: [] for k in keys}
+    prev = {k: None for k in keys}
+    used = []
+    for t in months_test:
+        g = test[test["t"] == t]
+        if len(g) < 100:
+            continue
+        used.append(t)
+        p_t = g["permno"].to_numpy()
+        y_t = g["ret"].to_numpy(float)
+        mc = d.mcap.loc[t].reindex(p_t).to_numpy(float)
+        mom_t = chars["mom"].loc[t].reindex(p_t).to_numpy(float)
+        q = pd.qcut(pd.Series(mom_t).rank(method="first"), 10, labels=False).to_numpy()
+        wdict = {"等权": np.ones(len(g)) / len(g),
+                 "市值权": mc / np.nansum(mc),
+                 "动量多空": None}
+        series["等权"].append(float(y_t.mean()))
+        series["市值权"].append(float(wdict["市值权"] @ y_t))
+        lw = np.where(q == 9, 1.0 / max((q == 9).sum(), 1), 0.0)
+        sw = np.where(q == 0, -1.0 / max((q == 0).sum(), 1), 0.0)
+        wdict["动量多空"] = lw + sw
+        series["动量多空"].append(float(wdict["动量多空"] @ y_t))
+        for k in keys:
+            cur = pd.Series(wdict[k], index=p_t)
+            if prev[k] is not None:
+                union = cur.index.union(prev[k].index)
+                a = cur.reindex(union).fillna(0.0)
+                b = prev[k].reindex(union).fillna(0.0)
+                tos[k].append(float(np.abs(a - b).sum() / 2))
+            prev[k] = cur
+    idx = pd.DatetimeIndex(used)
+    rets = pd.DataFrame({k: pd.Series(v, index=idx) for k, v in series.items()})
+    to_mean = {k: float(np.mean(v)) if v else np.nan for k, v in tos.items()}
+    return rets, to_mean
+
+
+def run_split(z, nm, master, mpos, d, chars, split, args):
+    split_ts = pd.Timestamp(split)
+    val_start = split_ts - pd.DateOffset(months=args.val)
+    train_fit = z[z["t"] < val_start].reset_index(drop=True)
+    val = z[(z["t"] >= val_start) & (z["t"] < split_ts)].reset_index(drop=True)
+    test = z[z["t"] >= split_ts].reset_index(drop=True)
+    months_val = sorted(val["t"].unique())
+    months_test = sorted(test["t"].unique())
+    tag = split.replace("-", "")
+    print(f"\n========== 切分 {split}：train_fit {train_fit['t'].nunique()} 月 "
+          f"(<{val_start.date()}) | val {len(months_val)} 月 | test {len(months_test)} 月 "
+          f"==========", flush=True)
+    b_ols = fm_ols_b(train_fit, nm)
+
+    grid, test_rets, models = [], {}, {}
+    for K in range(1, args.kmax + 1):
+        try:
+            model, Gamma, lam, covf, Ds = fit_ipca(train_fit, nm, K, args.max_iter)
+        except Exception as e:
+            print(f"  K={K} 拟合失败：{e}", flush=True)
+            continue
+        D_master = d_to_master(Ds, master, mpos)
+        vr, vto, vr2, vcm = oos_eval(val, months_val, Gamma, lam, covf, D_master,
+                                     mpos, nm, model=model, crosscheck=(K == 1))
+        tr, tto, tr2, tcm = oos_eval(test, months_test, Gamma, lam, covf, D_master,
+                                     mpos, nm)
+        vs, vns = perf(vr), perf(vr - 2 * COST * (vto if np.isfinite(vto) else 0))
+        ts, tns = perf(tr), perf(tr - 2 * COST * (tto if np.isfinite(tto) else 0))
+        grid.append(dict(K=K, val_sharpe=vs["sharpe"], val_netsharpe=vns["sharpe"],
+                         val_r2=vr2, val_to=vto,
+                         test_sharpe=ts["sharpe"], test_netsharpe=tns["sharpe"],
+                         test_r2=tr2, test_ann=ts["ann"], test_mdd=ts["mdd"],
+                         test_to=tto, test_maxw=tcm[0], test_effN=tcm[1]))
+        test_rets[K] = tr
+        models[K] = (Gamma, lam, covf, D_master)
+        print(f"  K={K}: 验证夏普 {vs['sharpe']:.3f}/净 {vns['sharpe']:.3f} "
+              f"R² {vr2:.4f} | 测试夏普 {ts['sharpe']:.3f}/净 {tns['sharpe']:.3f} "
+              f"R² {tr2:.4f}", flush=True)
+    gdf = pd.DataFrame(grid).set_index("K")
+    if gdf.empty:
+        print("  所有 K 拟合失败，跳过。", flush=True)
+        return
+    Kstar = int(gdf["val_netsharpe"].idxmax())          # 验证集净夏普选 K（决策判据）
+    Kstar_r2 = int(gdf["val_r2"].idxmax())              # 验证集预测 R² 选 K（风险判据）
+    print(f"  → 验证集选 K*={Kstar}（净夏普）/ K*_R²={Kstar_r2}（预测R²）；"
+          f"旧硬编码 K=4", flush=True)
+
+    # 测试集诚实评估：K* vs K=4 vs OLS期望(同协方差) vs 基线
+    base_rets, base_to = baselines_test(test, months_test, d, chars)
+    choice = {}
+    for K in sorted(set([Kstar, Kstar_r2, 4]) & set(test_rets)):
+        tr = test_rets[K]
+        to = float(gdf.loc[K, "test_to"])
+        choice[f"IPCA_K{K}"] = (tr, to)
+    # OLS 期望 + IPCA(K*) 协方差（无约束 μ 对照，检验秩限制）
+    if Kstar in models:
+        Gamma, lam, covf, D_master = models[Kstar]
+        ols_rets, ols_tos, used = [], [], []
+        prev = None
+        for t in months_test:
+            g = test[test["t"] == t]
+            if len(g) < 100:
+                continue
+            used.append(t)
+            p_t = g["permno"].to_numpy()
+            it = np.array([mpos[p] for p in p_t])
+            z_t = g[nm].to_numpy(float)
+            y_t = g["ret"].to_numpy(float)
+            beta = z_t @ Gamma
+            w = tangency_ls(z_t @ b_ols, beta, covf, D_master[it])
+            ols_rets.append(float(w @ y_t))
+            cur = pd.Series(w, index=p_t)
+            if prev is not None:
+                union = cur.index.union(prev.index)
+                a = cur.reindex(union).fillna(0.0)
+                b = prev.reindex(union).fillna(0.0)
+                ols_tos.append(float(np.abs(a - b).sum() / 2))
+            prev = cur
+        choice["OLS期望+IPCA协方差"] = (pd.Series(ols_rets, index=pd.DatetimeIndex(used)),
+                                       float(np.mean(ols_tos)) if ols_tos else np.nan)
+    for k in base_rets:
+        choice[k] = (base_rets[k], base_to[k])
+
+    rows = []
+    for name, (r, to) in choice.items():
+        s, ns = perf(r), perf(r - 2 * COST * (to if np.isfinite(to) else 0))
+        rows.append(dict(策略=name, 换手=to, **s,
+                         **{f"净_{k}": v for k, v in ns.items()}))
+    cdf = pd.DataFrame(rows).set_index("策略")
+    print(f"\n===== 测试集诚实对比（切分 {split}，毛）=====", flush=True)
+    print(zh(cdf[["ann", "sharpe", "mdd", "calmar", "换手"]]).round(3).to_string())
+    print(f"\n===== 测试集诚实对比（含成本）=====", flush=True)
+    netcols = [c for c in cdf.columns if c.startswith("净_")]
+    print(zh(cdf[netcols].rename(columns=lambda c: c[2:])).round(3).to_string())
+
+    # 输出
+    gdf.to_csv(RESULTS / f"ipca_kselect_grid_{tag}.csv")
+    cdf.to_csv(RESULTS / f"ipca_kselect_choice_{tag}.csv")
+    ret_df = pd.DataFrame({name: r for name, (r, _) in choice.items()})
+    ret_df.to_csv(RESULTS / f"ipca_kselect_returns_{tag}.csv")
+    pd.Series({"Kstar_valsharpe": Kstar, "Kstar_valr2": Kstar_r2,
+               "val_months": len(months_val), "test_months": len(months_test),
+               "train_months": train_fit["t"].nunique()},
+              name="choice").to_csv(RESULTS / f"ipca_kselect_meta_{tag}.csv")
+
+    fig, ax = plt.subplots(1, 3, figsize=(18, 5))
+    ax[0].plot(gdf.index, gdf["val_netsharpe"], "o-", label="验证净夏普（选K）")
+    ax[0].plot(gdf.index, gdf["test_netsharpe"], "s--", label="测试净夏普（诚实）")
+    ax[0].axvline(Kstar, color="tab:green", ls=":", label=f"K*={Kstar}")
+    ax[0].axvline(4, color="grey", ls=":", label="旧K=4")
+    ax[0].set_xlabel("因子数 K"); ax[0].set_ylabel("净夏普"); ax[0].legend(fontsize=8)
+    ax[0].set_title(f"K 网格（切分 {split}）")
+    ax[1].plot(gdf.index, gdf["val_r2"], "o-", label="验证预测R²")
+    ax[1].plot(gdf.index, gdf["test_r2"], "s--", label="测试预测R²")
+    ax[1].axvline(Kstar_r2, color="tab:green", ls=":", label=f"K*_R²={Kstar_r2}")
+    ax[1].set_xlabel("因子数 K"); ax[1].set_ylabel("OOS 预测R²"); ax[1].legend(fontsize=8)
+    ax[1].set_title("预测 R²（风险模型判据）")
+    for name, color in [(f"IPCA_K{Kstar}", "tab:blue"), ("IPCA_K4", "tab:orange"),
+                        ("市值权", "tab:green"), ("动量多空", "tab:red")]:
+        if name in ret_df:
+            c = (1 + ret_df[name].dropna()).cumprod()
+            ax[2].plot(c.index, c.values, label=name, color=color)
+    ax[2].set_yscale("log"); ax[2].legend(fontsize=8)
+    ax[2].set_title("测试集累计净值（毛，log）")
+    fig.tight_layout()
+    fig.savefig(RESULTS / f"ipca_kselect_{tag}.png", dpi=110)
+    plt.close(fig)
+    print(f"  已存 results/ipca_kselect_*_{tag}.*", flush=True)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--univ", type=int, default=3000)
+    ap.add_argument("--splits", nargs="+", default=["2015-01-01", "2010-01-01"])
+    ap.add_argument("--val", type=int, default=36)
+    ap.add_argument("--kmax", type=int, default=8)
+    ap.add_argument("--max-iter", type=int, default=100)
+    args = ap.parse_args()
+    RESULTS.mkdir(parents=True, exist_ok=True)
+
+    print("[1/2] 准备 PIT 面板（一次性，供所有切分复用）...", flush=True)
+    d = prepare(top_univ=args.univ)
+    fwd = forward_returns(d)
+    chars = all_chars(d)
+    panel, complete, nm, cov = build_panel(d, fwd, {k: chars[k] for k in CHARS},
+                                           impute_fund=True)
+    z = standardize(complete, nm)
+    master = np.sort(z["permno"].unique())
+    mpos = {p: i for i, p in enumerate(master)}
+    print(f"    {len(master)} 股 / {z['t'].nunique()} 月 / L={len(nm)} / "
+          f"K 网格 1..{args.kmax}", flush=True)
+
+    print("[2/2] 逐切分 K 网格 ...", flush=True)
+    for split in args.splits:
+        run_split(z, nm, master, mpos, d, chars, split, args)
+    print(f"\n全部完成，结果在 {RESULTS}")
+
+
+if __name__ == "__main__":
+    main()

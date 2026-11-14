@@ -93,6 +93,13 @@ CRSP 美股 2000–2025 · top3000 股票池 · 除注明外月频调仓 · 成�
 
 **对策略的启示**：与其堆复杂模型，不如（a）守住唯一稳健阿尔法＝动量，（b）用波动缩放/崩溃管理治其 −74% 回撤，
 （c）用均值-方差优化压回撤但别指望它跑赢市值权/动量多空，（d）成本与换手是第一约束。
+
+**本次新增两项（§5 / §8）**：① **IPCA 因子数 K 选择**——训练/验证/测试三分、只在验证集选 K，发现 K=4 并非最优、
+K* 跨切分不稳定（2015→3 / 2010→7）、所有 K 的样本外预测 R² 均为负（−0.10~−0.22），**确认而非推翻** IPCA 无优越性；
+验证纪律还避开了「2010 K=1 测试净夏普最高 1.26 但验证最差 −0.96」的测试陷阱。IPCA 家族里 OLS期望+IPCA协方差最好
+（2015 净 0.39 / 2010 净 0.83）→ **协方差有用、秩受限的 μ 没用**。② **动量 target-vol 崩溃管理**——**关键正面结果**：
+目标波动缩放（Barroso-Santa-Clara 2015）把动量多空净夏普 0.53→0.78、最大回撤 −74%→−39%、偏度由负转正，
+2009 崩溃窗 −64%→−31%，把唯一稳健阿尔法从「不可投」变「可上组合」（Moreira-Muir 2017 一般化佐证）。
 """)
 
     # ---- T0 ----
@@ -139,8 +146,35 @@ CRSP 美股 2000–2025 · top3000 股票池 · 除注明外月频调仓 · 成�
         S.append(f"图：ipca_portfolio_oos_{tag}.png（累计+回撤）。Γ 载荷见 ipca8_gamma_{tag}.csv"
                  f"（F1≈动量/反转，F2≈反转/动量，F3≈杠杆/账面市值/规模，F4≈规模；符号不识别）。\n")
 
+    # ---- IPCA 因子数 K 选择 ----
+    S.append("## 5. IPCA 因子数 K 选择（训练/验证/测试，两切分）\n")
+    S.append("早先硬编码 K=4 从未调过。本节用三分切分 [train_fit | val 36月 | test]，在 K=1..8 网格上"
+             "（K=8 因 Γ 方阵奇异拟合失败，有效网格 1..7）**只在验证集选 K**（净夏普 + 样本外预测 R²），"
+             "再在预留测试集诚实评估 K*——在测试集上选 K＝数据窥探。"
+             "网格搜索是多重检验，须 deflated Sharpe（Bailey-López de Prado 2014）。\n")
+    S.append("**为什么 K 是旋钮不是定值**：μ_IPCA=z'(Γλ)=z'b，rank(b)≤min(K,L)。K 小→b 自由度少→结构真则稳、假则偏；"
+             "K=L=8→Γ 方阵→b 无约束→退化 OLS（但 K=8 数值失败：Γ 奇异）。KPS 2019 发表版用 5 因子、工作论文版用 4，"
+             "足见 K 是经验选择。样本外预测 R² 用训练期 Γ 在测试截面重估因子 f_OOS=(Γ'Z'ZΓ)⁻¹Γ'Z'y、ŷ=(ZΓ)f_OOS"
+             "（手动实现，避开包 predictOOS 的 np.diag 维度 bug：ipca.py:909 把 (N,1) 塌缩成长度 1）。\n")
+    for sp in SPLITS:
+        tag = sp.replace("-", "")
+        meta = raw(RESULTS / f"ipca_kselect_meta_{tag}.csv")["choice"]
+        S.append(f"### 5.{SPLITS.index(sp)+1} split={sp} · train {int(meta['train_months'])}月 / val {int(meta['val_months'])} / test {int(meta['test_months'])}\n")
+        S.append(f"验证集选出 K*：净夏普→**K={int(meta['Kstar_valsharpe'])}**、预测R²→K={int(meta['Kstar_valr2'])}。K 网格（验证选 K，测试诚实评估）：\n")
+        S.append(md(RESULTS / f"ipca_kselect_grid_{tag}.csv"))
+        S.append(f"选中 K* vs 基线（测试窗，含成本）：\n")
+        S.append(md(RESULTS / f"ipca_kselect_choice_{tag}.csv"))
+        S.append(f"图：ipca_kselect_{tag}.png。\n")
+    S.append("""**诚实结论：K 选择确认（而非推翻）IPCA 无优越性。**
+① 所有 K 的**样本外预测 R² 均为负**（−0.10~−0.22）→ IPCA 的 μ 不能样本外预测收益；
+② **验证/测试纪律是关键**：2010 切分 K=1 测试净夏普最高（1.26）但验证最差（−0.96）＝典型测试陷阱，按验证选 K 正好避开；
+③ 即便最优 K* 也**跑不赢市值权（净 0.91/0.98）/动量多空（净 0.99/1.04）**基线；
+④ IPCA 家族里 **OLS期望+IPCA协方差**最好（2015 净 0.39 / 2010 净 0.83）→ **IPCA 协方差有用、秩受限的 μ 没用**。
+K* 跨切分不稳定（3 vs 7）说明低秩结构本身不稳健，与 §4「协方差优势仅 2015 略胜」一致。
+""")
+
     # ---- AP-tree ----
-    S.append("## 5. AP-tree vs 常规排序（OOS，top3000，两切分）\n")
+    S.append("## 6. AP-tree vs 常规排序（OOS，top3000，两切分）\n")
     S.append("Bryzgalova-Pelger-Zhu(2025 JF)。阶段1 生长条件排序树：分裂目标=最大化节点组合切线 Sharpe²"
              "（SR²=μ'Σ⁻¹μ），增益=SR²(基差∪子)−SR²(基差)，候选=逐月截面秩中位数二分，贪心，depth=3，min-leaf 约束。"
              "阶段2 弹性网均值-方差剪枝 min_w w'(Σ+λ₂I)w−2μ̃'w+λ₁‖w‖₁（LassoLars 增广），均值收缩 μ̃=(1−δ)μ+δ·grand_mean，"
@@ -148,12 +182,12 @@ CRSP 美股 2000–2025 · top3000 股票池 · 除注明外月频调仓 · 成�
              "test 应用相对秩规则（无前视）。简化偏离论文：binary 切点/depth3/等权节点；须 deflated Sharpe 防分裂多重检验。\n")
     for sp in SPLITS:
         tag = sp.replace("-", "")
-        S.append(f"### 5.{SPLITS.index(sp)+1} split={sp}\n")
+        S.append(f"### 6.{SPLITS.index(sp)+1} split={sp}\n")
         S.append(md(RESULTS / f"aptree_stats_{tag}.csv"))
         S.append(f"图：aptree_oos_{tag}.png。节点与剪枝权重见 aptree_nodes_{tag}.csv。\n")
 
     # ---- 想法1 ----
-    S.append("## 6. 想法1 · 动量多空 + 合成股指期货市场对冲\n")
+    S.append("## 7. 想法1 · 动量多空 + 合成股指期货市场对冲\n")
     S.append("美股可做空（Reg SHO 融券）。对冲=合成股指期货空头：hedged_t=LS_t−beta_{t-1}·mktrf_t，"
              "beta 滚动仅用过去月（无前视）。**代理**对冲，非真实期货/期权（本地无衍生品价格）。\n")
     S.append(md(RESULTS / "longshort_hedge_stats.csv"))
@@ -162,8 +196,26 @@ CRSP 美股 2000–2025 · top3000 股票池 · 除注明外月频调仓 · 成�
 仍需目标波动缩放/崩溃管理（Barroso-Santa-Clara 2015；Daniel-Moskowitz 2016）。图：longshort_hedge.png。
 """)
 
+    # ---- 动量 target-vol 崩溃管理 ----
+    S.append("## 8. 动量多空 + 目标波动缩放（治 −74% 崩溃，关键正面结果）\n")
+    tv_meta = raw(RESULTS / "momentum_targetvol_meta_u3000.csv")["meta"]
+    S.append(f"Barroso-Santa-Clara(2015)。w_t=min(σ_target/σ̂_t, cap)，σ̂_t=std(过去{int(tv_meta['window'])}个交易日LS日收益)·√252，"
+             "**严格只用 ≤t 的过去日收益（无前视）**。机制：崩溃生于恐慌态（市场大跌后高波动期，Daniel-Moskowitz 2016），"
+             "崩溃前波动先飙升→σ̂ 大→w 自动减仓。日频等权再平衡复利，"
+             f"{int(tv_meta['n_monthly'])} 月（2001-01..2025-11）。含成本（净=毛−2·15bp·换手）：\n")
+    S.append(md(RESULTS / "momentum_targetvol_stats_u3000.csv"))
+    S.append("""**关键正面结果：target-vol 把动量从「不可投」变「可上组合」。**
+未缩放净夏普 **0.534** / MDD **−74.3%** / 偏度 −0.30 → 目标12%帽1.5 净夏普 **0.779** / MDD **−39.3%** / 偏度 **+0.49**。
+2009 崩溃窗（2008-09..2009-12）累计 −64.1%→−30.6%；最差月 2009-03 −30.5%→−11.6%（当月杠杆 0.38）。
+机制验证：最差月前已实现波动 31.7% vs 全样本中位 16.2%（波动飙升→自动减仓）。
+15%帽2.0 净夏普略高（0.79）但 MDD 更深（−46.7%）→ **12%帽1.5 是更平衡的选择**。
+方向/幅度复刻 BSC（文献夏普 0.53→0.97、MDD −88.41%→−49.37%、年化 9.24%→17.87%）；本数据幅度较小因池/样本/成本/频率不同。
+交叉校验：日频等权再平衡复利 vs factor_eval.ls_series 月内买入持有，相关 0.9804、平均|差| 0.78bp（口径差异非 bug）；
+未缩放夏普 0.579/MDD −73.8% 与已知动量多空 0.56/−74% 一致＝外部验证通过。Moreira-Muir(2017) 一般化佐证。图：momentum_targetvol_u3000.png。
+""")
+
     # ---- 想法2 ----
-    S.append("## 7. 想法2 · 隔夜/交易间隔反转（行为金融）\n")
+    S.append("## 9. 想法2 · 隔夜/交易间隔反转（行为金融）\n")
     S.append("取向：因子=−ON（做多低隔夜/做空高隔夜），正 IC/LS=异象赚钱。M=月频，W=周频。"
              "全市场按日历间隔的隔夜/日内均值(bp)：\n")
     S.append(md(RESULTS / "behavioral_gap_descriptive.csv", decimals=2))
@@ -175,7 +227,7 @@ CRSP 美股 2000–2025 · top3000 股票池 · 除注明外月频调仓 · 成�
 """)
 
     # ---- 参考文献 ----
-    S.append("""## 8. 参考文献（保留原文名）
+    S.append("""## 10. 参考文献（保留原文名）
 
 - Kelly, B., Pruitt, S., Su, Y. (2019). Characteristics are covariances: A unified model of risk and return. *Journal of Financial Economics* 134(3):501–524. [IPCA]
 - CESifo (2020). Are Characteristics Covariances? A Comment on Instrumented Principal Components. Working Paper. https://www.ifo.de/en/cesifo/publications/2020/working-paper/are-characteristics-covariances-comment-instrumented-principal [IPCA 循环论证批评]
@@ -189,19 +241,22 @@ CRSP 美股 2000–2025 · top3000 股票池 · 除注明外月频调仓 · 成�
 - Novy-Marx, R., Velikov, M. (2016). A Taxonomy of Anomalies and Their Trading Costs. *RFS* 29(1):104–147. [break-even 成本/降换手]
 - Barroso, P., Santa-Clara, P. (2015). Momentum has its moments. *JFE* 116(1):111–120. [波动缩放治崩溃]
 - Daniel, K., Moskowitz, T. (2016). Momentum crashes. *JFE* 122(2):221–247. [恐慌态条件 beta 对冲]
+- Moreira, A., Muir, T. (2017). Volatility-Managed Portfolios. *Journal of Finance* 72(4):1611–1644. [波动缩放一般化]
 - Lou, D., Polk, C., Skouras, S. (2019). A tug of war: Overnight versus intraday expected returns. *JFE* 134(1):192–213. [想法2]
 - Berkman, H., Koch, P., Tuttle, L., Zhang, Y. (2012). Paying Attention: Overnight Returns and the Hidden Cost of Buying at the Open. *JFQA* 47(4):715–41. [想法2 情绪]
 - Blitz, D., Huij, J., Martens, M. (2011). Residual momentum. *Journal of Empirical Finance* 18(3):506–521. [残差动量]
 - Pástor, L., Stambaugh, R. (2003). Liquidity Risk and Expected Stock Returns. *JPE* 111(3):642–685. [PS 流动性]
 
-## 9. 复现命令
+## 11. 复现命令
 
 ```
 py factor_fundamentals.py --univ 3000                 # §2 基本面常规检验
 py ipca_portfolio.py --univ 3000 --split 2015-01-01   # §4 IPCA OOS（另跑 --split 2010-01-01）
-py aptree.py --univ 3000 --split 2015-01-01 --depth 3 # §5 AP-tree OOS（另跑 --split 2010-01-01）
-py backtest_longshort.py --univ 3000                  # §6 多空+对冲
-py backtest_behavioral.py --univ 3000 --win 21        # §7 行为隔夜反转
+py ipca_kselect.py --univ 3000                        # §5 IPCA 因子数 K 选择（两切分）
+py aptree.py --univ 3000 --split 2015-01-01 --depth 3 # §6 AP-tree OOS（另跑 --split 2010-01-01）
+py backtest_longshort.py --univ 3000                  # §7 多空+对冲
+py momentum_targetvol.py --univ 3000 --cap 1.5        # §8 动量 target-vol 崩溃管理
+py backtest_behavioral.py --univ 3000 --win 21        # §9 行为隔夜反转
 py make_report.py                                     # 重建本 RESULTS.md
 py make_dashboard.py                                  # 重建中文仪表盘 dashboard.html
 ```

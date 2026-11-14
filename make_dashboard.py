@@ -57,16 +57,30 @@ F_MU = r"\[ \mu_{i,t}^{\text{IPCA}}=\beta_{i,t}'\lambda=(\Gamma' z_{i,t})'\lambd
 F_TANGENCY = r"\[ w\ \propto\ \Sigma^{-1}\mu,\qquad \Sigma=B\,\mathrm{cov}(f)\,B'+D \quad(\text{低秩}+\text{对角，Woodbury 求逆}) \]"
 F_SR2 = r"\[ \mathrm{SR}^2=\mu'\Sigma^{-1}\mu,\qquad \text{增益}=\mathrm{SR}^2(\text{基差}\cup\text{子节点})-\mathrm{SR}^2(\text{基差}) \]"
 F_PRUNE = r"\[ \min_{w}\; w'(\Sigma+\lambda_2 I)w-2\tilde\mu'w+\lambda_1\lVert w\rVert_1,\qquad \tilde\mu=(1-\delta)\mu+\delta\,\bar\mu \]"
+F_TVOL = r"\[ w_t=\min\!\left(\frac{\sigma_{\text{target}}}{\hat\sigma_t},\ \text{cap}\right),\qquad \hat\sigma_t=\mathrm{std}\big(r^{\text{LS}}_{t-126:t}\big)\cdot\sqrt{252}\ \ (\text{仅用}\le t\text{的过去日收益}) \]"
+F_SCALED = r"\[ r^{\text{scaled}}_{t\to t+1}=w_t\cdot r^{\text{LS}}_{t\to t+1}\qquad(\text{LS 为零投资多空超额收益流，缩放即杠杆/去杠杆}) \]"
+F_KRANK = r"\[ b=\Gamma\lambda\in\mathbb{R}^{L},\quad \mathrm{rank}(b)\le\min(K,L);\qquad K=L\Rightarrow \Gamma\text{ 方阵}\Rightarrow b\text{ 无约束（退化为 OLS）} \]"
+F_OOSR2 = r"\[ \hat f_{t}^{\text{OOS}}=(\Gamma'Z_t'Z_t\Gamma)^{-1}\Gamma'Z_t'y_t,\qquad \hat y_{i,t}=z_{i,t}'\Gamma\,\hat f_t^{\text{OOS}},\qquad R^2_{\text{OOS}}=1-\frac{\sum(y-\hat y)^2}{\sum(y-\bar y)^2} \]"
 
 
 def _fmt(col, v):
     if isinstance(v, float):
-        if any(t in col for t in ("ann", "mdd", "vol", "turnover")):
+        if any(t in col for t in ("ann", "mdd", "vol", "turnover", "换手")):
             return f"{v*100:.1f}%"
         if col.endswith("_bp"):
             return f"{v:.2f}"
         return f"{v:.3f}"
     return str(v)
+
+
+def _render(fmt: pd.DataFrame) -> str:
+    fmt = zh(fmt)
+    head = "".join(f"<th>{c}</th>" for c in fmt.columns)
+    rows = []
+    for idx, r in fmt.iterrows():
+        cells = "".join(f"<td>{r[c]}</td>" for c in fmt.columns)
+        rows.append(f"<tr><td>{idx}</td>{cells}</tr>")
+    return f"<table><tr><th></th>{head}</tr>{''.join(rows)}</table>"
 
 
 def table(csv: Path, index_col=0) -> str:
@@ -75,13 +89,14 @@ def table(csv: Path, index_col=0) -> str:
     df = pd.read_csv(csv, index_col=index_col)
     fmt = pd.DataFrame({c: df[c].map(lambda v, c=c: _fmt(c, v)) for c in df.columns},
                        index=df.index)
-    fmt = zh(fmt)
-    head = "".join(f"<th>{c}</th>" for c in fmt.columns)
-    rows = []
-    for idx, r in fmt.iterrows():
-        cells = "".join(f"<td>{r[c]}</td>" for c in fmt.columns)
-        rows.append(f"<tr><td>{idx}</td>{cells}</tr>")
-    return f"<table><tr><th></th>{head}</tr>{''.join(rows)}</table>"
+    return _render(fmt)
+
+
+def table_df(df: pd.DataFrame) -> str:
+    """直接渲染一个 DataFrame（用于挑选列/重命名后的聚焦视图）。"""
+    fmt = pd.DataFrame({c: df[c].map(lambda v, c=c: _fmt(c, v)) for c in df.columns},
+                       index=df.index)
+    return _render(fmt)
 
 
 def img(png: Path) -> str:
@@ -122,6 +137,11 @@ IPCA 低秩条件协方差仅在 2015 切分略胜 PCA/FF3（毛夏普 {g15.loc[
 2010 切分 val 夏普为负——分裂过拟合 + 多重检验的典型症状（须 deflated Sharpe）。</p>
 <p class="note"><b>对策略的启示</b>：与其堆复杂模型，不如（a）守住唯一稳健阿尔法＝动量，（b）用波动缩放/崩溃管理治其
 −74% 回撤，（c）用均值-方差优化压回撤但别指望跑赢市值权/动量多空，（d）成本与换手是第一约束。</p>
+<p class="note"><b>本次新增两项（见下方专卡）</b>：① <b>IPCA 因子数 K 选择</b>——训练/验证/测试三分、只在验证集选 K，
+发现 K=4 并非最优、K* 跨切分不稳定（3 vs 7）、所有 K 的样本外预测 R² 均为负，<b>确认而非推翻</b> IPCA 无优越性；
+验证纪律还避开了「K=1 测试最好但验证最差」的测试陷阱。② <b>动量 target-vol 崩溃管理</b>——这是<b>关键正面结果</b>：
+目标波动缩放把动量多空净夏普 0.53→0.78、最大回撤 −74%→−39%、偏度由负转正，2009 崩溃腰斩，
+把唯一稳健阿尔法从「不可投」变「可上组合」（Barroso-Santa-Clara 2015；Moreira-Muir 2017）。</p>
 """
     return card("核心结论", "bad", "IPCA / AP-tree 是否优越？（本次提问的直接回答）", body)
 
@@ -185,8 +205,73 @@ def fundamentals_card():
         '短期反转 NW-t−2.06 但换手 0.86 → 净负。这 8 个特征即 §IPCA/AP-tree 的输入。</p>')
 
 
+def kselect_card():
+    m15 = pd.read_csv(RESULTS / "ipca_kselect_meta_20150101.csv", index_col=0)["choice"]
+    m10 = pd.read_csv(RESULTS / "ipca_kselect_meta_20100101.csv", index_col=0)["choice"]
+    body = f"""
+<p class="note">早先 IPCA 硬编码 <b>K=4</b> 从未调过。本卡用<b>训练/验证/测试</b>三分，在 K=1..8 网格上
+（K=8 因 Γ 方阵奇异失败，有效 1..7）<b>只在验证集选 K</b>（净夏普 + 样本外预测 R²），再在预留测试集诚实评估选中的 K*——在测试集上选 K＝数据窥探。
+网格搜索本身是多重检验，须 deflated Sharpe（Bailey-López de Prado 2014）。</p>
+{intuition("<b>为什么 K 不能随便定（秩受限的几何）</b>：IPCA 期望 μ=z'b，b=Γλ 被限制在 Γ 的 K 维列空间："
+           + F_KRANK +
+           "K 越小→b 自由度越少→结构若真则更稳、若假则有偏；K=L=8→Γ 方阵→b 无约束→退化成 OLS。"
+           "所以 K 是<b>偏差-方差权衡</b>的旋钮，不是理论定值（KPS 2019 发表版用 5 因子、工作论文版用 4）。"
+           "样本外预测 R² 用训练期 Γ 在测试截面重估因子（手动实现，避开包 predictOOS 的 np.diag 维度 bug）："
+           + F_OOSR2)}
+<p class="note"><b>切分</b>：2015 切分 train {int(m15['train_months'])} 月 / val {int(m15['val_months'])} / test {int(m15['test_months'])}；
+2010 切分 train {int(m10['train_months'])} / val {int(m10['val_months'])} / test {int(m10['test_months'])}。
+验证集选出的 K*：2015 净夏普→<b>K={int(m15['Kstar_valsharpe'])}</b>、R²→K={int(m15['Kstar_valr2'])}；
+2010 两者均→<b>K={int(m10['Kstar_valsharpe'])}</b>。<b>K* 跨切分不稳定（3 vs 7），K=4 并非最优。</b></p>
+"""
+    for sp in SPLITS:
+        tag = sp.replace("-", "")
+        body += f"<h3>split={sp} · K 网格（验证选 K，测试诚实评估）</h3>"
+        grid = pd.read_csv(RESULTS / f"ipca_kselect_grid_{tag}.csv", index_col=0)
+        body += table_df(grid[["val_netsharpe", "val_r2", "test_netsharpe", "test_r2"]])
+        body += f"<h3>split={sp} · 选中 K* vs 基线（测试窗，含成本）</h3>"
+        body += table(RESULTS / f"ipca_kselect_choice_{tag}.csv")
+        body += img(RESULTS / f"ipca_kselect_{tag}.png")
+    body += ('<div class="verdict"><b>诚实结论：K 选择确认（而非推翻）IPCA 无优越性。</b>'
+             '① 所有 K 的<b>样本外预测 R² 均为负</b>（−0.10~−0.22）→ IPCA 的 μ 不能样本外预测收益；'
+             '② <b>验证/测试纪律是关键</b>：2010 切分 K=1 测试净夏普最高（1.26）但验证最差（−0.96）'
+             '＝典型测试陷阱，按验证选 K 正好避开它；③ 即便最优 K* 也<b>跑不赢市值权/动量多空</b>基线；'
+             '④ IPCA 家族里 <b>OLS期望+IPCA协方差</b>最好（2015 净 0.39 / 2010 净 0.83）→ '
+             '<b>IPCA 协方差有用、秩受限的 μ 没用</b>。K=8 数值失败（Γ 方阵奇异），OLS μ 代表无约束端点。</div>')
+    return card("IPCA 因子数 K", "info", "IPCA 因子数 K 选择（训练/验证/测试，两切分）", body)
+
+
+def targetvol_card():
+    stats = pd.read_csv(RESULTS / "momentum_targetvol_stats_u3000.csv", index_col=0)
+    meta = pd.read_csv(RESULTS / "momentum_targetvol_meta_u3000.csv", index_col=0)["meta"]
+    uns = stats.loc["未缩放"]
+    best = stats.loc["目标12%_帽1.5"]
+    body = f"""
+<p class="note">动量多空是唯一稳健阿尔法，但承受 <b>−74% 崩溃</b>（2009）。本卡用 Barroso-Santa-Clara(2015)
+<b>目标波动缩放</b>治崩溃：按过去 {int(meta['window'])} 个交易日已实现波动动态调杠杆，波动飙升→自动减仓。
+严格只用 ≤t 的过去日收益（无前视）。日频等权再平衡复利，{int(meta['n_monthly'])} 月（2001-01..2025-11）。</p>
+{intuition("<b>几何直觉（为什么波动缩放能治崩溃）</b>：动量崩溃生于「恐慌态」——市场大跌后的高波动期"
+           "（Daniel-Moskowitz 2016）。崩溃<b>前</b>已实现波动往往先飙升，于是缩放公式在崩溃前就把杠杆降下来："
+           + F_TVOL +
+           "缩放后的多空收益流：" + F_SCALED +
+           "好比开车遇暴雨（高波动）自动减速——不是预测暴雨，而是<b>对已发生的波动做反应</b>，故可实时实现、无前视。")}
+<h3>未缩放 vs 目标波动（含成本，净=毛−2·15bp·换手）</h3>
+{table_df(stats[["平均杠杆", "换手", "净_ann", "净_sharpe", "净_mdd", "净_calmar", "净_skew", "净_cvar95"]])}
+{img(RESULTS / "momentum_targetvol_u3000.png")}
+<div class="verdict"><b>关键正面结果：target-vol 把动量从「不可投」变「可上组合」。</b>
+未缩放净夏普 <b>{uns['净_sharpe']:.3f}</b> / MDD <b>{uns['净_mdd']*100:.1f}%</b> / 偏度 {uns['净_skew']:.2f}
+→ 目标12%帽1.5 净夏普 <b>{best['净_sharpe']:.3f}</b> / MDD <b>{best['净_mdd']*100:.1f}%</b> / 偏度 <b>+{best['净_skew']:.2f}</b>。
+2009 崩溃窗（2008-09..2009-12）累计 −64.1%→−30.6%；最差月 2009-03 −30.5%→−11.6%（当月杠杆 0.38）。
+机制：最差月前已实现波动 31.7% vs 全样本中位 16.2%（波动飙升→自动减仓）。
+方向/幅度复刻 BSC（文献夏普 0.53→0.97、MDD −88.41%→−49.37%）；本数据幅度较小因池/样本/成本/频率不同。
+15%帽2.0 净夏普略高（0.79）但 MDD 更深（−46.7%）→ 12%帽1.5 是更平衡的选择。Moreira-Muir(2017) 一般化佐证。</div>
+<p class="note">交叉校验：本脚本日频等权再平衡复利 vs factor_eval.ls_series 月内买入持有，相关 0.9804、
+平均|差| 0.78bp（口径差异非 bug）；未缩放夏普 0.579/MDD −73.8% 与已知动量多空 0.56/−74% 一致＝外部验证通过。</p>
+"""
+    return card("动量崩溃管理", "good", "动量多空 + 目标波动缩放（治 −74% 崩溃）", body)
+
+
 def main():
-    cards = [verdict_card(), ipca_oos_card(), aptree_card(), fundamentals_card()]
+    cards = [verdict_card(), ipca_oos_card(), kselect_card(), aptree_card(), fundamentals_card()]
 
     cards.append(card("T0 单因子", "mix", "单因子检验（top3000，月频，单边15bp）",
         table(RESULTS / "t0_factor_summary.csv") + img(RESULTS / "t0_raw_momentum.png") +
@@ -208,6 +293,8 @@ def main():
         '期货</b>：对冲后净夏普 <b>0.81</b>、最大回撤 -66.6%、卡玛 0.26。对冲改善风险调整收益但<b>不消除'
         '</b>动量崩溃（空腿反弹是特质风险）——仍需目标波动缩放/崩溃管理。此为<b>代理</b>对冲（mktrf）；'
         '真期权/期货对冲需本地没有的衍生品价格数据。</p>'))
+
+    cards.append(targetvol_card())
 
     cards.append(card("想法2 · 行为", "mix", "隔夜 / 交易间隔反转（行为金融）",
         table(RESULTS / "behavioral_gap_descriptive.csv") +
@@ -232,6 +319,7 @@ def main():
 <li>McLean, R., Pontiff, J. (2016). Does Academic Research Destroy Stock Return Predictability? JF 71(1):5–32. [发表后衰减]</li>
 <li>Novy-Marx, R., Velikov, M. (2016). A Taxonomy of Anomalies and Their Trading Costs. RFS 29(1):104–147. [交易成本/降换手]</li>
 <li>Barroso, P., Santa-Clara, P. (2015). Momentum has its moments. JFE 116(1):111–120；Daniel, K., Moskowitz, T. (2016). Momentum crashes. JFE 122(2):221–247. [崩溃/target-vol]</li>
+<li>Moreira, A., Muir, T. (2017). Volatility-Managed Portfolios. Journal of Finance 72(4):1611–1644. [波动缩放一般化]</li>
 <li>Lou, D., Polk, C., Skouras, S. (2019). A tug of war: Overnight versus intraday expected returns. JFE 134(1):192–213. [想法2]</li>
 <li>Berkman, H., Koch, P., Tuttle, L., Zhang, Y. (2012). Paying Attention: Overnight Returns and the Hidden Cost of Buying at the Open. JFQA 47(4):715–41. [想法2 情绪]</li>
 <li>Blitz, D., Huij, J., Martens, M. (2011). Residual momentum. Journal of Empirical Finance 18(3):506–521；Pástor, L., Stambaugh, R. (2003). Liquidity Risk and Expected Stock Returns. JPE 111(3):642–685. [T0]</li>
