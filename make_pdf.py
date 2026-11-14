@@ -147,6 +147,12 @@ mf_corr = pd.read_csv(RESULTS / "portfolio_multifactor_corr.csv", index_col=0)
 SPLITS = [("2015-01-01", "20150101"), ("2010-01-01", "20100101")]
 choice = {tag: pd.read_csv(RESULTS / f"ipca_full_choice_{tag}.csv", index_col=0) for _, tag in SPLITS}
 meta = {tag: pd.read_csv(RESULTS / f"ipca_full_meta_{tag}.csv", index_col=0)["choice"] for _, tag in SPLITS}
+# 新 alpha 三路深化 capstone（2026-11-14）：正式关4 / 隔夜反转验证 / batch-2
+g4 = pd.read_csv(RESULTS / "portfolio_gate4_stats_u3000.csv", index_col=0)
+g4_full = g4[g4["overlay"] == "+目标波动+对冲"]      # 复合 在此子集唯一
+ov = pd.read_csv(RESULTS / "on_mom_verify_summary.csv", index_col=0)
+a2_sum = pd.read_csv(RESULTS / "alpha2_summary.csv").set_index("factor")
+a2_ind = pd.read_csv(RESULTS / "alpha2_indneutral.csv").set_index("factor")
 
 def pct(x, d=1):
     return f"{x*100:.{d}f}%"
@@ -167,15 +173,27 @@ story.append(P("CRSP 美股 2000–2025 · top3000 股票池 · 月频检验 · 
 story.append(rule())
 
 story.append(P("执行摘要", "h1"))
-story.append(P("本研究在本地授权 CRSP 日频 + Compustat 年报数据上，系统检验了动量、基本面分散、"
-               "IPCA 条件因子模型与多因子合成四条路径，全部以<b>样本外（OOS）</b>与<b>含成本净收益</b>论英雄，"
-               "好坏结果均记录。核心结论四层：", "body"))
+story.append(P("本研究在本地授权 CRSP 日频 + Compustat 年报/季报数据上，系统检验了动量、基本面分散、"
+               "IPCA 条件因子模型、多因子合成与新 alpha 候选深化五条路径，全部以<b>样本外（OOS）</b>与<b>含成本净收益</b>论英雄，"
+               "好坏结果均记录。核心结论五层：", "body"))
+
+pure_sr = pa.loc["动量多空", "净_sharpe"]
+full_sr = pa.loc["动量+目标波动+对冲", "净_sharpe"]
+full_mdd = pa.loc["动量+目标波动+对冲", "净_mdd"]
+onrev_d = g4_full.loc["动量+隔夜反转", "Δ净夏普"]
+onrev_sr = g4_full.loc["动量+隔夜反转", "净_sharpe"]
+cq_d = g4_full.loc["动量+cash_op_q", "Δ净夏普"]
+crd_d = g4_full.loc["动量+cash_op+rd_op", "Δ净夏普"]
+k15 = int(meta["20150101"]["Kstar_valsharpe"]); k10 = int(meta["20100101"]["Kstar_valsharpe"])
+ip15 = choice["20150101"].loc[f"IPCA_K{k15}", "净_sharpe"]
+ip10 = choice["20100101"].loc[f"IPCA_K{k10}", "净_sharpe"]
 
 exec_rows = [
-    ["① 唯一稳健阿尔法", "动量（12-1）。其余信号或为行业/大盘倾斜，或成本后为负；短期反转、隔夜反转统计真但换手过高、净收益边际/负。"],
-    ["② 动量可投化（关键正面）", "目标波动缩放 + 合成股指对冲把动量多空净夏普 0.53→1.04、最大回撤 −74%→−35%、偏度由负转近对称，2009 崩溃腰斩。"],
-    ["③ IPCA 是风险模型非阿尔法引擎", "L=18 + 验证选 K 后，协方差渠道净夏普首次稳定跑赢基线（1.73/1.12）；但所有 K 的 OOS 预测 R² 全负，高夏普来自极端分散 + 低波（净年化仅 5.0%/2.7%）。"],
-    ["④ 基本面不硬加（关 4）", "动量 + 最优基本面的边际净夏普全负（−0.17~−0.46）→ 稀释动量；唯一亮点是动量+CFO 把回撤压到 −29%（风险改善非收益改善）。"],
+    ["① 唯一稳健阿尔法", "动量（12-1）。其余信号或为行业/大盘倾斜，或成本后为负；新 alpha 三路深化未找到新的可投夏普增强阿尔法。"],
+    ["② 动量可投化（关键正面）", f"目标波动缩放 + 合成股指对冲把动量多空净夏普 {pure_sr:.2f}→{full_sr:.2f}、最大回撤 −74%→{pct(full_mdd)}、偏度由负转近对称，2009 崩溃腰斩。核心可交易腿。"],
+    ["③ IPCA 是风险模型非阿尔法引擎", f"L=18 + 验证选 K 后，协方差渠道净夏普首次稳定跑赢基线（{ip15:.2f}/{ip10:.2f}）；但所有 K 的 OOS 预测 R² 全负，高夏普来自极端分散 + 低波（净年化仅 5.0%/2.7%）。"],
+    ["④ 基本面不硬加（正式关 4）", f"信号级真实组合下盈利因子（年 cash_op/rd_op + 季 cash_op_q）边际净夏普全负（{cq_d:.2f}~{crd_d:.2f}）→ 稀释动量；只作降尾部 tilt（cash_op_q 回撤 −28.8%/2009 崩溃 −16.4% 优于纯动量）。"],
+    ["⑤ 隔夜反转唯一增强但容量受限", f"正式关 4 Δ+{onrev_d:.2f}（净夏普 {onrev_sr:.2f}）＝唯一正增强；专项验证真且稳健（独立于标准反转/动量/行业），但 top1000/top500 消失 → 只作小盘分散腿。"],
 ]
 story.append(make_table(["结论", "要点"], exec_rows, [118, CW - 118],
                         aligns=[TA_LEFT, TA_LEFT], fontsize=8.6))
@@ -183,11 +201,11 @@ story.append(Spacer(1, 8))
 
 story.append(P("关键指标速览", "h2"))
 kpi = [
-    ("1.04", "完整动量组合\n净夏普"),
-    ("−35.2%", "完整动量组合\n最大回撤"),
-    ("1.73 / 1.12", "IPCA K* 测试净夏普\n(2015 / 2010)"),
+    (f"{full_sr:.2f}", "完整动量组合\n净夏普"),
+    (pct(full_mdd), "完整动量组合\n最大回撤"),
+    (f"+{onrev_d:.2f}", "隔夜反转关 4\nΔ净夏普(唯一增强)"),
     ("全负", "IPCA 所有 K\nOOS 预测 R²"),
-    ("−0.17~−0.46", "合成关 4\n边际净夏普"),
+    (f"{cq_d:.2f}~{crd_d:.2f}", "盈利因子正式关 4\nΔ净夏普(全稀释)"),
 ]
 kpi_cells = [[Paragraph(v, S["kpi_num"]) for v, _ in kpi],
              [Paragraph(l.replace("\n", "<br/>"), S["kpi_lab"]) for _, l in kpi]]
@@ -308,8 +326,8 @@ story.append(P("<b>结论：部分翻案 + 三条保留。</b>翻案——L=18 +
                "③<b>多重检验</b>：13 K × 2 切分 = 26 试验，须 deflated Sharpe。<b>定位：低波风险/分散层，非主引擎</b>——与 KPS(2019)「特征即协方差」及 CESifo(2020) 循环论证批评一致。", "body"))
 story.append(PageBreak())
 
-# ---------- 第 6 页：合成 + 总结论 ----------
-story.append(P("五、多因子合成（关 4：边际贡献）+ 总结论", "h1"))
+# ---------- 第 6 页：多因子合成（首批关 4：EP/CFO） ----------
+story.append(P("五、多因子合成（首批关 4：EP/CFO 边际贡献）", "h1"))
 story.append(P("动量 + 最优基本面（EP / CFO）+ 目标波动 + 对冲。<b>关 4</b>：新成分对组合净夏普的边际贡献 Δ 必须 > 0，否则稀释。"
                "相关性：mom-EP 0.08、mom-CFO 0.28、EP-CFO 0.75（EP/CFO 高度相关 → 冗余）。", "body"))
 mf_full = mf[mf["overlay"] == "+目标波动+对冲"].set_index("复合")
@@ -326,19 +344,82 @@ story.append(Spacer(1, 6))
 story.append(chart("portfolio_multifactor.png"))
 story.append(Spacer(1, 4))
 story.append(P("<b>结论</b>：关 4 边际净夏普<b>全负</b>（−0.17~−0.46）→ 基本面在夏普维度稀释动量，不硬加。"
-               "唯一亮点：动量+CFO 完整组合回撤 −29.1%（优于纯动量 −35.2%）= 风险改善而非收益改善。", "body"))
-story.append(P("总结论与策略启示", "h2"))
-story.append(P("（a）守住唯一稳健阿尔法 = 动量；（b）用目标波动缩放 / 崩溃管理治其 −74% 回撤（优先于堆模型）；"
-               "（c）IPCA 可留作低波风险 / 分散层，但别当主引擎（预测 R² 全负）；（d）基本面不硬加稀释动量（关 4）；"
-               "（e）成本与换手是第一约束。复杂模型（IPCA/AP-tree）未展现稳健的样本外阿尔法优越性，简单基线 + 风险管理反而更可投。", "body"))
+               "唯一亮点：动量+CFO 完整组合回撤 −29.1%（优于纯动量 −35.2%）= 风险改善而非收益改善。"
+               "这是首批 EP/CFO 合成；新 alpha 候选（cash_op/rd_op/隔夜反转/季频）的<b>正式关 4</b> 见第六节。", "body"))
 story.append(PageBreak())
 
-# ---------- 第 7 页：局限 + 参考文献 ----------
-story.append(P("六、局限与参考文献", "h1"))
+# ---------- 第 7 页：新 alpha 三路深化 capstone ----------
+story.append(P("六、新 alpha 三路深化：正式关 4 + 隔夜反转验证 + batch-2", "h1"))
+story.append(P("以 Chen-Welch(2026)《What Useful Alphas?》为筛子选新候选，<b>串行</b>全量回测（及时释放内存）。"
+               "三路：① 正式关 4（信号级真实组合权重，非 naive 等权净收益序列）；② 隔夜反转专项验证（排除微观结构 + 容量分层）；"
+               "③ batch-2 季频字段 + 期限修正。sanity 锚：mom IC +0.0292、纯动量净夏普 0.534/0.779/1.038 逐位对齐方向 A。", "body"))
+
+story.append(P("① 正式关 4：真实组合推翻 naive 粗筛", "h2"))
+story.append(P("信号层 z 得分复合 → 十分位等权多空 → 目标波动(σ12%/帽1.5) → 合成股指对冲，Δ净夏普 vs 纯动量<b>同 overlay</b>。"
+               "隔夜反转翻<b>原始信号 −on_mom</b> 再 z-score（翻 net 会把成本变补贴）。成分相关：mom–隔夜反转 0.10（真分散）、cash_op–rd_op 0.82（冗余）。", "body"))
+g4_order = ["动量", "动量+cash_op", "动量+cash_op_q", "动量+rd_op", "动量+cash_op+rd_op", "动量+隔夜反转", "动量+三候选", "动量倾斜0.6"]
+g4_rows = []
+for k in g4_order:
+    r = g4_full.loc[k]
+    delta = "—（基线）" if k == "动量" else num(r["Δ净夏普"], 2)
+    g4_rows.append([k, num(r["净_sharpe"], 2), pct(r["净_mdd"]), pct(r["净_ann"]), delta])
+story.append(make_table(["复合（完整组合）", "净夏普", "净回撤", "净年化", "Δ净夏普（关 4）"],
+                        g4_rows, [150, 66, 70, 66, CW - 352],
+                        aligns=[TA_LEFT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_RIGHT], highlight=[1, 6]))
+story.append(Spacer(1, 4))
+story.append(P(f"<b>结论</b>：盈利因子（年 cash_op/rd_op + 季 cash_op_q）naive 正边际<b>全部翻负</b>（弱阿尔法稀释强阿尔法，低相关也救不了）；"
+               f"<b>唯一正增强＝动量+隔夜反转 Δ+{onrev_d:.2f}</b>（净夏普 {onrev_sr:.2f}）。盈利因子虽稀释夏普却降尾部风险"
+               "（cash_op_q 回撤 −28.8%/2009 崩溃 −16.4% 优于纯动量）→ 只作降尾部 tilt。", "body"))
+story.append(Spacer(1, 4))
+story.append(chart("portfolio_gate4_u3000.png"))
+
+story.append(P("② 隔夜反转专项验证：真且稳健，但容量受限小盘", "h2"))
+ov_order = ["基线top3000", "股价≥$10", "剔stale>20%", "开盘执行open→open", "close→close价格", "行业中性", "对rev+mom残差", "top1000", "top500"]
+ov_rows = []
+for k in ov_order:
+    r = ov.loc[k]
+    note = r["备注"] if isinstance(r["备注"], str) else ""
+    ov_rows.append([k, num(r["定向净夏普"], 2), num(r["NW_t"], 2), pct(r["换手"]), note])
+story.append(make_table(["条件（298 月）", "定向净夏普", "NW-t", "换手", "含义"],
+                        ov_rows, [128, 72, 58, 58, CW - 316],
+                        aligns=[TA_LEFT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_LEFT], highlight=[7, 8, 9]))
+story.append(Spacer(1, 4))
+story.append(P("<b>判定</b>：剔低价/stale/开盘执行/隔离股息全存活（90~105%），行业中性反升 119%、对 rev+mom 残差化升 197%"
+               "（与 1 月反转截面相关仅 0.020）＝独立真个股信号、3/3 子时段同号。<b>硬保留（容量）</b>：top1000/top500 净夏普≈0 → "
+               "大盘股里消失，只能作<b>小盘分散腿</b>（容量约束 top3000 + 便宜开盘执行，不能外推大盘）。", "body"))
+
+story.append(P("③ batch-2：季频字段 + 期限修正（无新增可投阿尔法）", "h2"))
+story.append(P("季报歧义字段（xrdq/dpq/oibdpq）<b>先实测全为季度流量</b>（四季和/年报=1.000、Q4/年报≈0.26）→ 无需去累计。"
+               "下表列关键因子（原始 NW-t → 行业中性 NW-t → 净夏普）。", "body"))
+a2_order = ["cash_op_q", "roe_q", "roa_q", "op_q", "seas_mom_hs", "sue_q", "rd_q", "accr_bs_q", "bm_p", "seas_mom"]
+a2_rows = []
+for k in a2_order:
+    s = a2_sum.loc[k]; ind = a2_ind.loc[k]
+    a2_rows.append([zh_name(k), num(s["IC_t_NW"], 2), num(ind["IC_indneu_NW"], 2), num(s["net_sharpe"], 2), pct(s["turnover"])])
+story.append(make_table(["因子", "原始 NW-t", "行业中性 NW-t", "净夏普", "换手"],
+                        a2_rows, [150, 80, 92, 70, CW - 392],
+                        aligns=[TA_LEFT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_RIGHT], highlight=[1]))
+story.append(Spacer(1, 4))
+story.append(P("<b>结论</b>：唯一 ★ cash_op_q（NW-t 6.01>年报 4.34、行业中性 7.40 提纯）<b>正式关 4 仍稀释 Δ−0.12</b>；"
+               "seas_mom 同日历月期限修正全样本验证有效（3.42>原版 1.48）但换手 0.85 杀；sue_q 季末调仓不救成本；"
+               "rd_q（方向错/65% 零）/accr_bs_q（覆盖 0.46）/bm_p（NW-t 1.51 不显著）不过关。<b>batch-2 无新增可投夏普增强阿尔法</b>。", "body"))
+
+story.append(P("总结论与策略启示", "h2"))
+story.append(P(f"（a）守住唯一稳健阿尔法 = 动量；（b）用目标波动缩放 / 对冲治其 −74% 回撤（优先于堆模型）；"
+               "（c）IPCA 可留作低波风险 / 分散层，别当主引擎（预测 R² 全负）；（d）盈利因子（年/季）不硬加稀释动量，只作降尾部 tilt；"
+               "（e）隔夜反转可作小盘分散腿（容量受限，须便宜开盘执行）；（f）成本与换手是第一约束。"
+               f"<b>核心可交易腿仍是方向 A（动量+目标波动+对冲，净夏普 {full_sr:.2f}）</b>——三路深化没有动摇它，"
+               "反而强化「简单基线 + 风险管理」的可投定位。复杂模型（IPCA/AP-tree）与新一批基本面候选均未展现稳健的样本外阿尔法优越性。", "body"))
+story.append(PageBreak())
+
+# ---------- 第 8 页：局限 + 参考文献 ----------
+story.append(P("七、局限与参考文献", "h1"))
 story.append(P("主要局限", "h2"))
 story.append(P("① 静态参数 OOS：Γ/λ/Σ 在 train 冻结、不滚动重估，长测试窗下参数可能陈旧（部分解释负 R²）；可投前须升级 walk-forward。"
                "② 成本简化：比例 15bp，未含市场冲击 / 融券费 / 容量约束。③ 合成对冲为 mktrf 代理，非真实期权/期货（本地无衍生品价格）。"
-               "④ top3000 月频口径，与全市场/日频文献幅度不同。⑤ K 网格与因子搜索 = 多重检验，须 deflated Sharpe / PBO 折扣，并考虑发表后衰减。", "body"))
+               "④ top3000 月频口径，与全市场/日频文献幅度不同。⑤ K 网格与因子搜索 = 多重检验，须 deflated Sharpe / PBO 折扣，并考虑发表后衰减。"
+               "⑥ <b>隔夜反转容量受限</b>：top1000/top500 消失，只可作小盘分散腿；日频化 / 更小池 / 执行成本敏感性是后续，未做真实开盘冲击建模。"
+               "⑦ <b>naive 关 4 会骗人</b>：等权两个净收益序列的粗筛给盈利因子正边际，正式关 4（信号级真实组合权重）全部翻负——采纳须以正式关 4 为准。", "body"))
 story.append(P("参考文献（保留原文名）", "h2"))
 refs = [
     "Kelly, B., Pruitt, S., Su, Y. (2019). Characteristics are covariances: A unified model of risk and return. Journal of Financial Economics 134(3):501–524. [IPCA]",
@@ -358,11 +439,17 @@ refs = [
     "Pontiff, J., Woodgate, A. (2008). Share Issuance and Cross-Sectional Returns. JF 63(4):1653–1685. [净股票发行]",
     "Cooper, M., Gulen, H., Schill, M. (2008). Asset Growth and the Cross-Section of Stock Returns. JF 63(4):1609–1651. [资产增长]",
     "Newey, W., West, K. (1987). A Simple, Positive Semi-definite, HAC Consistent Covariance Matrix. Econometrica 55(3):703–708. [NW-t]",
+    "Chen, Q., Welch, I. (2026). What Useful Alphas? Working Paper arXiv:2607.06502. [新 alpha 筛子：约 200 异象 2005 后大市值池几乎全灭]",
+    "Ball, R., Gerakos, J., Linnainmaa, J., Nikolaev, V. (2020). Cash-based operating profitability and the cross-section of stock returns. JFE 136(2):331–352. [cash_op 现金经营盈利]",
+    "Lou, D., Polk, C., Skouras, S. (2019). A tug of war: Overnight versus intraday expected returns. JFE 134(1):192–213. [隔夜反转]",
+    "Heston, S., Sadka, R. (2008). Seasonality in the Cross-Section of Stock Returns. JFE 87(2):418–445. [季节动量同日历月期限]",
+    "Davis, J., Fama, E., French, K. (2000). Characteristics, Covariances, and Average Returns: 1929 to 1997. JF 55(1):389–406. [bm_p 优先股精修账面权益]",
+    "Foster, G., Olsen, C., Shevlin, T. (1984). Earnings Releases, Anomalies, and the Behavior of Security Returns. Accounting Review 59(4):574–603. [SUE 标准化意外盈余]",
 ]
 for r in refs:
     story.append(P("• " + r, "ref"))
 story.append(Spacer(1, 6))
-story.append(P("完整 15 节报告见 results/RESULTS.md；交互式中文仪表盘见 results/dashboard.html（15 卡 / 13 MathJax 公式 / 17 图）。"
+story.append(P("完整 19 节报告见 results/RESULTS.md；交互式中文仪表盘见 results/dashboard.html（19 卡 / 17 MathJax 公式 / 21 图）。"
                "本 PDF 为简练提炼版，所有数字源自 results/ 衍生 CSV，仅衍生结果入库、原始授权数据绝不入库。", "small"))
 
 # ---------- 生成 ----------
