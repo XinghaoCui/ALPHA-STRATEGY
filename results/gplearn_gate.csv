@@ -1,0 +1,6 @@
+﻿因子,来源,表达式,折,NW-t,子时段同号,关1(|NW-t|≥3),多重检验关(|NW-t|≥4.36),行业中性NW-t,定向净夏普,Δ净夏普,DSR,严格关,候选
+gp_e1,ML gplearn,"min(neg(low_vol20), sub(high52w, ts_rank_close60))",2,5.14,3/3,过,过,6.07,0.51,-0.06,0.0,不过,
+gp_e2,ML gplearn,"min(min(neg(low_vol20), sub(high52w, ts_rank_close60)), sub(high52w, ts_rank_close60))",2,5.14,3/3,过,过,6.07,0.51,-0.06,0.0,不过,
+gp_e3,ML gplearn,"min(neg(low_vol20), sub(high52w, ts_rank_close60))",2,5.14,3/3,过,过,6.07,0.51,-0.06,0.0,不过,
+gp_e4,ML gplearn,"min(neg(low_vol20), sub(high52w, ts_rank_close60))",2,5.14,3/3,过,过,6.07,0.51,-0.06,0.0,不过,
+gp_e5,ML gplearn,"min(neg(low_vol20), sub(high52w, ts_rank_close60))",2,5.14,3/3,过,过,6.07,0.51,-0.06,0.0,不过,
