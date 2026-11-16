@@ -1,0 +1,4 @@
+,value
+近年改善候选,"raw_momentum,net_equity_iss,idio_vol,high52w,low_vol,wq_alpha12,range_vol,fip_id,pv_diverge,quiet_mom,intra_mom,rd_q,seas_mom_hs,seas_mom"
+成本单边,0.001
+窗口,"全样本,2011起15年,2016起10年,2021起5年"

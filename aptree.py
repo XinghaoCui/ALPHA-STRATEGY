@@ -151,12 +151,13 @@ def main():
     ap.add_argument("--split", default="2015-01-01")
     ap.add_argument("--depth", type=int, default=3)
     ap.add_argument("--val", type=int, default=36)
+    ap.add_argument("--start", default=None, help="样本起始（近年窗重测，负责人2026-11-17）")
     args = ap.parse_args()
     RESULTS.mkdir(parents=True, exist_ok=True)
-    tag = args.split.replace("-", "")
+    tag = args.split.replace("-", "") + (f"_s{args.start[:4]}" if args.start else "")
 
     print("[1/4] 面板 + 秩 + 超额收益 ...", flush=True)
-    d = prepare(top_univ=args.univ)
+    d = prepare(args.start, top_univ=args.univ)
     fwd = forward_returns(d)
     rf = monthly_rf(d)
     chars = all_chars(d)
@@ -247,6 +248,8 @@ def main():
     ax[1].legend(fontsize=8); ax[1].set_title("OOS 回撤")
     fig.tight_layout(); fig.savefig(RESULTS / f"aptree_oos_{tag}.png", dpi=110); plt.close(fig)
     stats.to_csv(RESULTS / f"aptree_stats_{tag}.csv")
+    pd.DataFrame(baselines, index=pd.DatetimeIndex(te)).to_csv(
+        RESULTS / f"aptree_series_{tag}.csv")   # OOS 月收益序列（供组合层拼腿）
     pd.DataFrame({"node": ["/".join(f"{CHARS[c]}{s}" for c, s in n.path) or "root" for n in nodes],
                   "depth": depths, "weight": w}).to_csv(RESULTS / f"aptree_nodes_{tag}.csv")
     # RESULTS.md 由 make_report.py 统一从 CSV 生成（避免重复追加）。
