@@ -198,7 +198,14 @@ def main():
             vsh = perf(R_val @ w)["sharpe"]
             if best is None or vsh > best[0]:
                 best = (vsh, delta, lam1, w, nz)
-    vsh, delta, lam1, w, nz = best
+    if best is None:
+        # 所有剪枝都 <2 非零节点：退化为等权全节点 SDF（明确告警，不静默崩溃）
+        w = np.ones(len(nodes)) / max(len(nodes), 1)
+        nz, delta, lam1 = len(nodes), float("nan"), float("nan")
+        vsh = perf(R_val @ w)["sharpe"]
+        print("    [警告] 弹性网剪枝无≥2非零节点解，AP-tree 退化为等权全节点", flush=True)
+    else:
+        vsh, delta, lam1, w, nz = best
     ap_te = R_te @ w
     print(f"    选 δ={delta}, λ₁={lam1}, 非零节点 {nz}/{len(nodes)}, val夏普 {vsh:.2f}", flush=True)
 

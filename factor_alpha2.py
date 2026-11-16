@@ -98,9 +98,9 @@ def main():
     print(f"    {len(d.rebal)} 月, top{args.univ}, 平均 {d.univ.sum(axis=1).mean():.0f} 只",
           flush=True)
 
-    ind = load_industry_map(d.close.columns)
+    ind = load_industry_map(d.close.columns, d.rebal)
     cov_ind = float((d.univ.values & ind.notna().values).sum() / univ_n)
-    print(f"    行业映射：{int(ind.nunique())} 个 2 位 SIC；universe 内覆盖 {cov_ind:.4f}",
+    print(f"    行业映射：{int(ind.stack().nunique())} 个 2 位 SIC；universe 内覆盖 {cov_ind:.4f}",
           flush=True)
 
     print("[2/5] 常规单因子检验 + 行业中性化（各 %d 个）..." % len(CHARS), flush=True)

@@ -1,7 +1,10 @@
 """轻量核验（只读 FF，不重载 CRSP）：batch-3 正式关4 的大 Δ 是否来自对冲/beta 渠道？
-假设：低波动族 raw LS 结构性做空市场（long 低 beta / short 高 beta），
+假设：低波动族未缩放 LS 结构性做空市场（long 低 beta / short 高 beta），
 对冲=减去 beta×mk → 对负 beta 组合等于做多市场，收割股权溢价；
 故 Δ 在 +对冲 overlay 才暴涨，而非选股 alpha。用真实数据验证。
+注：series 的「_未缩放」列是未缩放【净】LS（已扣 15bp 成本，见 portfolio_gate4_alpha3
+series_store=net），非毛收益；beta 回归用此列＝组合真实市场 beta（成本为近常数小额
+拖累，不改 beta 符号/量级）。结论（对冲渠道占比）由 stats 的 Δ 差分得到，与此标签无关。
 """
 from __future__ import annotations
 import numpy as np
@@ -31,12 +34,12 @@ comps = ["动量", "动量+净股权融资", "动量+特质波动", "动量+MAX�
 
 rows = []
 for c in comps:
-    raw = ser[f"{c}_未缩放"]
+    unscaled = ser[f"{c}_未缩放"]          # 未缩放净 LS（含成本），非毛收益
     tv = ser[f"{c}_+目标波动"]
     hd = ser[f"{c}_+目标波动+对冲"]
-    m = raw.notna() & mk_align.notna()
+    m = unscaled.notna() & mk_align.notna()
     x = mk_align[m].values
-    y = raw[m].values
+    y = unscaled[m].values
     X = np.column_stack([np.ones(len(x)), x])
     b = np.linalg.lstsq(X, y, rcond=None)[0]
     beta = b[1]
@@ -46,9 +49,9 @@ for c in comps:
     hedge_pnl = (hd - tv).dropna()
     rows.append({
         "复合": c,
-        "rawLS_beta": round(beta, 3),
-        "rawLS_R2": round(r2, 3),
-        "rawLS_ann": round(raw.mean() * 12, 4),
+        "未缩放LS_beta": round(beta, 3),
+        "未缩放LS_R2": round(r2, 3),
+        "未缩放LS_ann": round(unscaled.mean() * 12, 4),
         "对冲贡献_ann": round(hedge_pnl.mean() * 12, 4),
         "对冲贡献_corr_mk": round(hedge_pnl.corr(mk_align.reindex(hedge_pnl.index)), 3),
     })
@@ -66,12 +69,12 @@ with np.errstate(divide="ignore", invalid="ignore"):
 df["对冲渠道占比"] = share.where(df["Δ_加对冲"] > 0).round(3)
 
 pd.set_option("display.width", 240, "display.unicode.east_asian_width", True)
-print("===== batch-3 正式关4：beta 渠道核验（raw LS 对市场回归 + 对冲贡献分解）=====")
+print("===== batch-3 正式关4：beta 渠道核验（未缩放净 LS 对市场回归 + 对冲贡献分解）=====")
 print(df.to_string())
 print("\n判读：")
-print("· rawLS_beta 越负 = 组合越结构性做空市场；对冲(−beta×mk)对负beta组合=做多市场。")
-print("· 大Δ低波动族 rawLS_beta≈−0.7~−1.0、对冲贡献_ann≈+6~7%、corr_mk≈0.74 → Δ 主要来自市场beta渠道。")
+print("· 未缩放LS_beta 越负 = 组合越结构性做空市场；对冲(−beta×mk)对负beta组合=做多市场。")
+print("· 大Δ低波动族 未缩放LS_beta≈−0.7~−1.0、对冲贡献_ann≈+5.2~7.0%、corr_mk≈0.71~0.74 → Δ 主要来自市场beta渠道。")
 print("· 对冲渠道占比 = (Δ加对冲 − Δ仅目标波动)/Δ加对冲：低波动族 71~90% 的 Δ 来自对冲交互，非选股alpha。")
-print("· 对照：纯动量 rawLS_beta=−0.587（核心本身已净做空beta，对冲贡献+3.7%）。")
+print("· 对照：纯动量 未缩放LS_beta=−0.587（核心本身已净做空beta，对冲贡献+3.7%）。")
 df.to_csv(R / "alpha3_beta_verify.csv", encoding="utf-8-sig")
 print("\n已存 results/alpha3_beta_verify.csv")

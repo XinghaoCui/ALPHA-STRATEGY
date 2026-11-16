@@ -110,22 +110,19 @@ def fundamental_chars_alpha3(d: FactorData) -> dict[str, pd.DataFrame]:
         turn = fa["sale"] / at
         turn_lag = fa["sale_lag"] / at_lag
         f = pd.DataFrame(index=fa.index)
-        f["roa"] = (roa > 0).astype(float)
-        f["droa"] = (roa > roa_lag).astype(float)
-        f["cfo"] = (cfo > 0).astype(float)
-        f["accr"] = (cfo > roa).astype(float)
-        f["dlever"] = (lever < lever_lag).astype(float)
-        f["dliquid"] = (liquid > liquid_lag).astype(float)
-        f["eq"] = (fa["csho"] <= fa["csho_lag"]).astype(float)
-        f["dmargin"] = (margin > margin_lag).astype(float)
-        f["dturn"] = (turn > turn_lag).astype(float)
-        fscore = f.sum(axis=1)
-        # 基础数据齐全才计分（否则 NaN）：at>0、ni/oancf 非缺、关键 lag 非缺
-        base_ok = (at.notna() & fa["ni"].notna() & fa["oancf"].notna()
-                   & fa["at_lag"].notna() & fa["csho_lag"].notna()
-                   & fa["dltt_lag"].notna() & fa["lct_lag"].notna()
-                   & fa["sale_lag"].notna() & fa["cogs_lag"].notna())
-        fa["f_score"] = fscore.where(base_ok)
+        # 每个分量仅在其全部输入非缺时计分，否则 NaN（缺失≠0分，避免 F 分数被系统性低估）
+        f["roa"] = (roa > 0).astype(float).where(roa.notna())
+        f["droa"] = (roa > roa_lag).astype(float).where(roa.notna() & roa_lag.notna())
+        f["cfo"] = (cfo > 0).astype(float).where(cfo.notna())
+        f["accr"] = (cfo > roa).astype(float).where(cfo.notna() & roa.notna())
+        f["dlever"] = (lever < lever_lag).astype(float).where(lever.notna() & lever_lag.notna())
+        f["dliquid"] = (liquid > liquid_lag).astype(float).where(liquid.notna() & liquid_lag.notna())
+        f["eq"] = (fa["csho"] <= fa["csho_lag"]).astype(float).where(
+            fa["csho"].notna() & fa["csho_lag"].notna())
+        f["dmargin"] = (margin > margin_lag).astype(float).where(margin.notna() & margin_lag.notna())
+        f["dturn"] = (turn > turn_lag).astype(float).where(turn.notna() & turn_lag.notna())
+        # 9 项齐全才给总分（min_count=9）；任一分量输入缺失 → NaN，绝不以 0 分混入
+        fa["f_score"] = f.sum(axis=1, min_count=9)
 
     me = crsp_monthend_me()
     m = merge_comp_crsp(fa, me, freq="a")

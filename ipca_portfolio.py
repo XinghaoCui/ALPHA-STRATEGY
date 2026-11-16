@@ -140,7 +140,7 @@ def main():
     model.fit(X=Xtr, y=ytr, indices=idxtr, data_type="portfolio")
     Gamma, Factors = model.get_factors()
     lam = Factors.mean(axis=1)
-    cov_ipca = np.cov(Factors)
+    cov_ipca = np.atleast_2d(np.cov(Factors))        # K=1 时 np.cov 返回标量→升为(1,1)
     fit_tr = np.einsum("nk,kn->n", Xtr @ Gamma, Factors[:, tc])
     eps = ytr - fit_tr
     D_ipca_s = pd.DataFrame({"p": train["permno"].values, "e": eps}).groupby("p")["e"].var()
@@ -174,7 +174,7 @@ def main():
     pca = PCA(n_components=K).fit(Rf)
     B_pca = pca.components_.T
     scores = pca.transform(Rf)
-    cov_pca = np.cov(scores.T)
+    cov_pca = np.atleast_2d(np.cov(scores.T))        # K=1 时升为(1,1)，防下游矩阵运算崩溃
     D_pca = np.nanvar(Rf - scores @ pca.components_, axis=0)
     D_pca[nobs < 24] = np.nan
     D_pca = clean_D(D_pca)

@@ -128,7 +128,7 @@ def main():
     # --- 基准信号 + 行业映射 ---
     mom = raw_momentum(d)
     rev = short_term_reversal(d, 21)
-    ind = load_industry_map(d.close.columns)
+    ind = load_industry_map(d.close.columns, d.rebal)
 
     print("[2/6] 基线 sanity（raw on_mom 应 IC≈−0.020 / NW-t≈−4.60）...", flush=True)
     base = evaluate(on_mom, d, fwd, "on_mom")

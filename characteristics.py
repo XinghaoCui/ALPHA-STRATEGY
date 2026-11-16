@@ -87,12 +87,14 @@ def fundamental_chars(d: FactorData) -> dict[str, pd.DataFrame]:
 
     be = m["ceq"].fillna(m["seq"]) + m["txditc"].fillna(0) - m["pstk"].fillna(0)
     be = be.where(be > 0)                               # non-positive book equity -> NaN
+    at = m["at"].where(m["at"] > 0)                     # at<=0 -> NaN（防 inf，与 ext 版一致）
+    at_lag = m["at_lag"].where(m["at_lag"] > 0)
     with np.errstate(divide="ignore", invalid="ignore"):
-        m["bm"] = be / m["ME"]
-        m["gp"] = (m["sale"] - m["cogs"]) / m["at"]
-        m["ag"] = m["at"] / m["at_lag"] - 1.0
-        m["accr"] = (m["ni"] - m["oancf"]) / m["at"]
-        m["lev"] = m["lt"] / m["at"]
+        m["bm"] = be / m["ME"].where(m["ME"] > 0)
+        m["gp"] = (m["sale"] - m["cogs"]) / at
+        m["ag"] = at / at_lag - 1.0
+        m["accr"] = (m["ni"] - m["oancf"]) / at
+        m["lev"] = m["lt"] / at
 
     out = {}
     for nm in FUND_CHARS:

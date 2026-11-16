@@ -139,7 +139,10 @@ def comomentum_timing(d, fwd, mom_sig, comom, cost=COST):
     weight = (cm <= thr).astype(float)            # 低拥挤满仓，高拥挤空仓
     timed = weight * ls + (1 - weight) * rf.reindex(ls.index)
     net_ls = ls - 2 * cost * 0.5                   # 动量月换手约 50%（粗略）
-    net_timed = timed - 2 * cost * 0.5 * weight.diff().abs().fillna(0)
+    # 对称成本：投入部分每月承担动量组合换手成本（与 net_ls 同口径），overlay 切换
+    # 额外承担 |Δweight| 调仓成本。修复旧版「稳态投入月零成本」对择时净收益的低估。
+    net_timed = (timed - 2 * cost * 0.5 * weight
+                 - 2 * cost * 0.5 * weight.diff().abs().fillna(0))
 
     def perf(x):
         c = (1 + x).cumprod()

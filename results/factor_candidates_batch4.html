@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALPHA STRATEGY — 第四批因子候选提案（直接复用 + 自有构造 + 轻量 ML）</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  svg: { fontCache: 'global' },
+  options: { skipHtmlTags: ['script','noscript','style','textarea','pre','code'] }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+<style>
+:root{--bg:#0f1420;--card:#171e2e;--ink:#e8edf6;--mut:#9fb0c8;--acc:#5aa9ff;--good:#3ddc97;--bad:#ff6b6b;--warn:#ffcc66;--line:#26314a;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.7;font-size:15px}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:25px;margin:0 0 6px;line-height:1.35}
+h2{font-size:20px;margin:34px 0 10px;padding-bottom:7px;border-bottom:2px solid var(--acc)}
+h3{font-size:16.5px;margin:22px 0 8px;color:var(--acc)}
+.sub{color:var(--mut);font-size:13.5px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0}
+.note{color:var(--mut);font-size:13.5px}
+p{margin:9px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#1d2740;color:var(--ink);font-weight:600}
+tr:nth-child(even) td{background:#141b29}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600;margin-right:5px}
+.tA{background:#2a3f63;color:#9cc4ff}.tB{background:#234a3a;color:#7fe0b0}.tC{background:#4a3a23;color:#ffcf87}.tD{background:#432a4a;color:#e3a9ff}.tE{background:#3a3a3a;color:#cfcfcf}
+.pos{color:var(--good);font-weight:600}.neg{color:var(--bad);font-weight:600}.warn{color:var(--warn);font-weight:600}
+.intuition{background:#12203a;border-left:3px solid var(--acc);padding:10px 14px;margin:10px 0;border-radius:0 8px 8px 0;font-size:13.5px;color:#cfe0f5}
+.verdict{background:#16281f;border:1px solid #2c5a40;border-left:4px solid var(--good);padding:14px 18px;margin:16px 0;border-radius:0 10px 10px 0}
+.caution{background:#2a2013;border:1px solid #5a4526;border-left:4px solid var(--warn);padding:14px 18px;margin:16px 0;border-radius:0 10px 10px 0}
+code{background:#0c1120;padding:1px 6px;border-radius:5px;font-size:12.5px;color:#a9d3ff;font-family:Consolas,monospace}
+.formula{overflow-x:auto;padding:4px 0}
+ul{margin:8px 0;padding-left:22px}li{margin:5px 0}
+.pill{font-size:11.5px;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:1px 7px;margin-left:6px}
+.rec{background:#1a2f4a;border:1px solid #2f5a8a}
+hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+.small{font-size:12.5px;color:var(--mut)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>第四批因子候选提案：直接复用 + 自有构造 + 轻量机器学习</h1>
+<div class="sub">ALPHA STRATEGY · 2026-11-16 · 供负责人圈定首批后方可回测 · 运行前可信性闸门（代码审计）已通过</div>
+
+<div class="verdict">
+<b>本提案的定位（先读这段）</b>：负责人要求「读论文/研报/竞赛，<b>一方面直接复用因子，另一方面学习构造方法、找到属于我们自己的因子</b>；ML 可纳入但不大规模」。四路并行调研（学术论文 / 机构研报 / 量化竞赛 / 机器学习）已返回。本文把发现整理成 <b>① 可直接复用清单</b>、<b>② 自有新因子候选（构造方法学创新）</b>、<b>③ 轻量 ML 路线</b>，每个都给出<b>公式 + 经济逻辑 + 预期符号 + 本地数据可行性 + 无前视实现要点</b>。<br><br>
+<b>三条硬纪律（继承前三批的血泪教训）</b>：<br>
+（1）<b>全部已核实本地数据可实现</b>——CRSP 日频含完整 OHLC（open/high/low/close + 复权）、vol/turnover/shrout/mvel1；Compustat 年报含 <code>cogs/xsga/xrd/oibdp/oiadp</code>、季报含 <code>rdq</code>（真 PIT）。<b>本批不需 WRDS 补数据</b>。<br>
+（2）<b>每个候选都走既有四关流水线</b>（关1 |NW-t(6)|≥3 + 3 子时段同号 → 行业中性照妖镜 → 定向净夏普（按先验符号翻 <b>gross</b> 绝不翻 net）→ 正式关4 真实组合权重 + target-vol + 对冲的 Δ净夏普）。<b>统计显著 ≠ 可投资</b>（皮氏 F 分数 NW-t 4.57 但净夏普 0.06 的教训）。<br>
+（3）<b>任何「低波/低 beta 样」候选必须过 beta 渠道证伪</b>（<code>verify_alpha3_beta</code> 式）——batch-3 已证低波族大 Δ 的 71~90% 来自对冲做多市场收割股权溢价，<b>不是选股 alpha</b>。本提案对 Salience/MAX/Jumpiness 等预先标注此风险。
+</div>
+
+<div class="caution">
+<b>诚实预期管理（不夸大）</b>：前三批的结论是——<b>唯一稳健选股 alpha 仍是动量</b>（方向A 净夏普 1.04），唯一真独立分散腿是隔夜反转小盘腿。学术异象在 2005 后大市值池大量衰减（Chen-Welch 2026：约 200 异象中位 48bp→7bp/月、仅 7 幸存）；ML 月频 OOS R² 天花板仅 ~0.2–0.4%（Gu-Kelly-Xiu 2020），多数挖掘出的表达式过不了成本与多重检验。<b>本批的现实目标不是「推翻动量」，而是争取 1–2 个换手可控、与动量正交、过得了正式关4 的增量信号或条件器</b>。若全部失败，也是有价值的诚实负结果（继续记录入库）。<b>是否回测、回测哪些，由负责人圈定，agent 不擅自跑。</b>
+</div>
+
+<h2>① 可直接复用因子清单（论文 / 研报 / 竞赛）</h2>
+<p class="note">下表 11 个候选均<b>本地日频可实现</b>。「与动量关系」列预判分散度（正式以回测为准）；「优先级」★＝建议首批。公式中数学标签用国际记号（MathJax 真渲染），中文解释在 prose。</p>
+
+<table>
+<tr><th>编号</th><th>因子 / 来源</th><th>预期符号</th><th>核心构造</th><th>数据</th><th>与动量关系</th><th>优先级</th></tr>
+<tr><td><span class="tag tA">A1</span></td><td><b>经营杠杆 Operating Leverage</b><br><span class="small">Novy-Marx (2011)</span></td><td class="pos">正 (+)</td><td>\(OL=\frac{\text{cogs}+\text{xsga}}{\text{at}}\)，成本刚性→盈利对营收弹性大→风险溢价</td><td>年报全有 ✓</td><td>低（基本面，预期低相关）</td><td>★★★</td></tr>
+<tr><td><span class="tag tA">A2</span></td><td><b>价格延迟 Price Delay</b><br><span class="small">Hou-Moskowitz (2005)</span></td><td class="pos">正 (+)</td><td>个股日收益对市场滞后回归，\(D=1-\frac{R^2_{\text{contemp}}}{R^2_{\text{+lags}}}\)，信息扩散慢→补偿</td><td>日 ret + 市场 ✓</td><td>中低</td><td>★★</td></tr>
+<tr><td><span class="tag tA">A3</span></td><td><b>显著性理论 Salience</b><br><span class="small">Cosemans-Frehen (2021)</span></td><td class="neg">负 (−)</td><td>日收益按显著性函数 \(\sigma(r,\bar r)\) 加权求和，突出收益被高估→未来反转</td><td>日 ret ✓</td><td><span class="warn">须对 MAX 正交化</span></td><td>★（警惕 beta 渠道）</td></tr>
+<tr><td><span class="tag tA">A4</span></td><td><b>信息离散度 Frog-in-Pan</b><br><span class="small">Da-Liu-Schaumburg (2014)</span></td><td>动量条件器</td><td>\(ID=\text{sgn}(PR)\cdot(\%neg-\%pos)\)，连续小步路径→动量持续，离散跳跃→反转</td><td>日 ret ✓</td><td>条件化动量（非独立腿）</td><td>★★</td></tr>
+<tr><td><span class="tag tB">B1</span></td><td><b>量价背离</b><br><span class="small">国金证券 (2025)</span></td><td class="neg">负 (−)</td><td>\(\text{corr}(r_t,\Delta\text{turnover}_t)\) 滚动窗，价涨量缩→背离→反转</td><td>ret + turnover ✓</td><td>低（量价微观）</td><td>★★★</td></tr>
+<tr><td><span class="tag tB">B2</span></td><td><b>异常换手 Abnormal Turnover</b><br><span class="small">华泰证券</span></td><td class="neg">负 (−)</td><td>\(AT=\frac{\overline{TO}_{20}}{\overline{TO}_{240}}\)，对 size 残差化，过度关注→反转</td><td>turnover ✓</td><td>低</td><td>★★★</td></tr>
+<tr><td><span class="tag tB">B3</span></td><td><b>换手拆分理想反转 / 振幅</b><br><span class="small">开源证券 魏建榕</span></td><td class="neg">负 (−)</td><td>按换手高低拆分日，高换手日收益−低换手日收益（理想反转）；原版需成交笔数 CRSP 缺→<b>用 vol/shrout 拆分版</b></td><td>vol/shrout ✓</td><td>与隔夜反转腿可能重叠</td><td>★★</td></tr>
+<tr><td><span class="tag tB">B4</span></td><td><b>波动管理动量 Vol-managed Momentum</b><br><span class="small">Moreira-Muir (2017)</span></td><td>缩放器</td><td>因子级 \(w_t=c/\hat\sigma_t^2\)（区别于方向A 组合级 target-vol \(c/\hat\sigma_t\)）</td><td>已有机器 ✓</td><td>动量增强（非新腿）</td><td>★（已有近亲）</td></tr>
+<tr><td><span class="tag tC">C1</span></td><td><b>WorldQuant Alpha#40</b><br><span class="small">101 Formulaic Alphas</span></td><td class="neg">负 (−)</td><td>\(-\text{ts\_corr}(\text{rank}(H),\text{rank}(V),10)\)，高价高量相关→反转</td><td>high + vol ✓</td><td>低</td><td>★★</td></tr>
+<tr><td><span class="tag tC">C2</span></td><td><b>CLV 动量</b><br><span class="small">因子库 / 竞赛</span></td><td class="pos">正 (+)</td><td>\(CLV=\frac{2C-H-L}{H-L}\)，\(\text{ts\_decay\_linear}(\text{ts\_delta}(CLV,9),5)\)，收盘位置动量</td><td>OHLC ✓</td><td>中（动量表亲）</td><td>★</td></tr>
+<tr><td><span class="tag tC">C3</span></td><td><b>异常换手 z-score</b><br><span class="small">竞赛 / 因子库</span></td><td class="neg">负 (−)</td><td>\(\text{ts\_zscore}(V/\text{shrout},60)\)，与 B2 同族不同窗</td><td>vol/shrout ✓</td><td>低（与 B2 冗余）</td><td>★（与 B2 二选一）</td></tr>
+</table>
+
+<div class="intuition">
+<b>为什么 A1 经营杠杆排第一（几何直觉）</b>：把公司想成一根杠杆——固定成本（cogs+xsga 里的刚性部分）是支点，营收是力臂。经营杠杆高的公司，营收小幅波动→盈利大幅波动→股票风险高→投资者要求更高预期收益（Novy-Marx 2011 的「另一面」：高 OL 既是风险也是 alpha 来源）。<b>小实例</b>：两家营收都 100，A 成本 90（OL 高）、B 成本 50（OL 低）；营收涨 10%→A 盈利从 10→20（翻倍）、B 从 50→60（+20%）。A 的盈利弹性大→风险溢价高。<b>关键优势</b>：纯基本面、低换手、与动量逻辑正交，且 <code>cogs/xsga/at</code> 本地全有——是少数「数据零缺口 + 经济逻辑硬 + 预期低换手」的候选。<b>但须警惕</b>：它与已测的盈利族（gp/cash_op）可能相关，正式关4 要验证是否重蹈「弱基本面稀释动量」。
+</div>
+
+<h3>A3 Salience 的 beta 渠道预警（必读）</h3>
+<div class="caution">
+Salience 与 MAX 效应高度同源（都偏好「突出/彩票型」收益），而 batch-3 已证 MAX/低波族的大 Δ 主要来自 <b>beta 渠道</b>（组合结构性做空市场、对冲被迫做多市场收割溢价）。<b>若 A3 回测出现大 Δ，第一步不是庆祝，而是跑 <code>verify_beta</code> 分解</b>：未缩放 LS 市场 beta 是否 ≈−0.9？Δ 的多少来自对冲交互？并对 MAX 正交化后看残差是否仍显著。<b>预期：A3 很可能是又一个低波 beta 押注，而非新选股 alpha</b>——列为 ★ 但带强烈保留。
+</div>
+
+<h2>② 自有新因子候选（构造方法学创新）</h2>
+<p>这是负责人最想要的部分：<b>不止复用，而是从论文/研报/竞赛学到的「构造语法」出发，设计属于我们自己的因子</b>。先提炼方法学，再给 6 个原创候选。</p>
+
+<h3>2.0 从四路调研提炼的因子构造方法学（可迁移的「语法」）</h3>
+<div class="card">
+<ul>
+<li><b>成分分解 + 客户群 signing</b>（学术）：把一个总量拆成经济含义不同的成分，按投资者客户群定符号。例：把动量拆成「隔夜动量 vs 日内动量」（不同交易者主导），把换手拆成「高量日 vs 低量日」。</li>
+<li><b>Volume-clock / 条件化语法</b>（竞赛 + 研报）：<b>不按日历时间、而按成交量/事件采样</b>；或<b>按状态拆分日（高量/低量、涨/跌），取条件矩之差</b>。这是 101 alphas 与开源「理想切割」的核心 trick——<code>差(条件矩)</code> 比 <code>无条件矩</code> 信息更纯。</li>
+<li><b>行业相对残差化</b>（研报 + 我们已修复的 as-of 行业映射）：个股信号减去同期行业均值，剥离行业押注、提纯个股 alpha（照妖镜）。<b>B6 修复后 as-of 行业映射无前视，可放心用于构造</b>。</li>
+<li><b>Salience 加权基本面</b>（学术）：用显著性权重聚合基本面/收益，而非等权。</li>
+<li><b>Regime 条件化</b>（Daniel-Moskowitz 2016）：信号只在特定状态（高波/崩盘后）激活。</li>
+<li><b>OHLC 潜变量代理</b>（竞赛 Optiver / 学术）：用日 bar 的 OHLC 推断不可观测的微观结构量。例：<b>jumpiness = close-to-close 方差 − Garman-Klass 范围方差</b>（跳跃 vs 连续波动）；CLV 收盘位置；Yang-Zhang 波动。</li>
+</ul>
+<p class="note"><b>核心创新原则</b>：新因子 = 「一个经济机制」×「一种条件化/分解语法」×「无前视实现」。下面 6 个候选都按此模板设计，并预先标注与已测因子的冗余风险。</p>
+</div>
+
+<h3>D1 · 安静动量 Quiet Momentum <span class="pill">成分分解 + volume-clock</span></h3>
+<div class="card">
+<p><b>经济逻辑</b>：Frog-in-Pan（Da-Liu-Schaumburg 2014）说「连续小步的信息路径→动量持续，离散跳跃→反转」。我们更进一步：<b>只用「安静日」（低换手日）的收益累积动量</b>。安静日的价格变动更可能反映缓慢扩散的基本面信息（无噪声交易冲击），而高换手日多是情绪/流动性冲击。<b>假设：安静日累积的动量比全日动量更纯、更持续、换手更低</b>。</p>
+<div class="formula">\[ \text{QuietMom}_{i,t}=\sum_{d\in[t-L,t],\ TO_{i,d}<q_{0.4}(TO_{i,\cdot})} r_{i,d}\quad(L=126\text{d},\ \text{skip newest }21\text{d}) \]</div>
+<p><b>预期符号</b>：<span class="pos">正 (+)</span>（动量方向）。<b>无前视实现</b>：换手分位阈值 \(q_{0.4}\) 用<b>过去</b>窗口估计（≤t）；只累积 ≤t 的安静日收益；跳过最近 21 日（避短期反转）；t→t+1 执行。<b>数据</b>：日 ret + turnover ✓。<b>冗余风险</b>：与标准动量相关预期中高（毕竟是动量变体）→正式关4 看 Δ；与 Frog-in-Pan(A4) 同源，二选一或合成。<b>创新点</b>：把「信息离散度」从<b>收益符号路径</b>推广到<b>换手状态条件</b>，是我们自己的构造。</p>
+</div>
+
+<h3>D2 · 纯日内动量 Intraday-only Momentum <span class="pill">成分分解（隔夜/日内）</span></h3>
+<div class="card">
+<p><b>经济逻辑</b>：我们已落地<b>隔夜反转</b>小盘腿（隔夜收益反转）。把动量按交易时段分解：<b>隔夜动量</b>（close→open）与<b>日内动量</b>（open→close）由不同交易者主导（隔夜=机构/信息，日内=散户/流动性，Lou-Polk-Skouras 2019）。<b>假设：剔除隔夜后的纯日内动量是一个与隔夜反转腿正交、且可能更稳健的独立信号</b>。</p>
+<div class="formula">\[ \text{IntraMom}_{i,t}=\sum_{d\in[t-L,t]}\Big(\frac{C_{i,d}}{O_{i,d}}-1\Big)\quad(\text{intraday only; excludes overnight }O_d/C_{d-1}) \]</div>
+<p><b>预期符号</b>：<span class="pos">正 (+)</span> 待测（也可能日内是反转，符号由回测定，先验设正）。<b>无前视实现</b>：用 ≤t 的 open/close（复权 adjopen/adjclose 避免拆股污染）；t→t+1 执行。<b>数据</b>：adjopen/adjclose ✓。<b>冗余风险</b>：与隔夜反转腿（已落地）<b>构造上互补</b>（一个用隔夜、一个用日内），预期低相关→若成立是真分散。<b>创新点</b>：把「时段分解」与已验证的隔夜腿配对，形成<b>隔夜+日内双腿</b>的完整时段图景。</p>
+</div>
+
+<h3>D3 · 行业相对换手冲击 Industry-relative Turnover Shock <span class="pill">行业相对残差化 + 条件化</span></h3>
+<div class="card">
+<p><b>经济逻辑</b>：异常换手（B2）捕捉「过度关注→反转」，但个股换手高可能只是<b>整个行业被关注</b>（行业押注，非个股信号）。用<b>已修复的 as-of 行业映射</b>，把个股换手 z 减去同期行业换手 z，得到<b>个股特有的关注冲击</b>。<b>假设：个股特有过度关注（脱离行业的换手飙升）→未来反转，比原始异常换手更纯</b>。</p>
+<div class="formula">\[ \text{IndTurnShock}_{i,t}=z_{i,t}(TO)-\frac{1}{|I(i,t)|}\sum_{j\in I(i,t)}z_{j,t}(TO),\quad z=\text{ts\_zscore}(TO,60) \]</div>
+<p><b>预期符号</b>：<span class="neg">负 (−)</span>（过度关注→反转）。<b>无前视实现</b>：行业 \(I(i,t)\) 用 as-of 逐月映射（B6 修复，每月只用当时生效 SIC）；z 用过去 60 日；行业均值<b>月内</b>计算（同照妖镜口径）；t→t+1 执行。<b>数据</b>：turnover + secinfo ✓。<b>冗余风险</b>：与 B2 异常换手相关预期中（是其行业提纯版）→行业中性照妖镜应见 NW-t <b>上升</b>（若上升＝真个股提纯，若塌缩＝原本就是行业押注）。<b>创新点</b>：把「行业相对残差化」语法主动用在<b>构造阶段</b>（而非仅检验阶段），直接造出提纯信号。</p>
+</div>
+
+<h3>D4 · 成交量条件 CLV 不对称 Volume-conditioned CLV Asymmetry <span class="pill">条件矩之差 + OHLC 潜变量</span></h3>
+<div class="card">
+<p><b>经济逻辑</b>：CLV=\((2C-H-L)/(H-L)\) 衡量收盘在当日区间的位置（+1=收最高，−1=收最低）。<b>条件化语法</b>：高换手日的 CLV 反映「有量的真实方向」，低换手日的 CLV 多是噪声。<b>假设：高量日 CLV 均值 − 低量日 CLV 均值（条件矩之差）捕捉「被成交量确认的方向压力」，比无条件 CLV 动量(C2)更纯</b>。</p>
+<div class="formula">\[ \text{VCLV}_{i,t}=\overline{CLV}_{\,TO>q_{0.6}}-\overline{CLV}_{\,TO<q_{0.4}}\quad\text{（过去 20 日，阈值用 }\le t\text{ 窗口）} \]</div>
+<p><b>预期符号</b>：待测（先验 <span class="pos">正</span>：高量日收高位→方向确认→持续；但也可能反转）。<b>无前视实现</b>：CLV 用 ≤t 的 OHLC；换手分位阈值用过去窗口；t→t+1 执行。<b>数据</b>：OHLC + turnover ✓。<b>冗余风险</b>：与 C2 CLV 动量、B3 换手拆分同源→三者择一或合成，避免冗余叠加（batch-3「全部候选反而稀释」教训）。<b>创新点</b>：把竞赛的 CLV 与研报的「理想切割（按量拆分）」<b>融合</b>成条件矩之差，是跨来源的自有构造。</p>
+</div>
+
+<h3>D5 · 换手秩−价格秩背离 Turnover-rank / Price-rank Divergence <span class="pill">量价秩背离</span></h3>
+<div class="card">
+<p><b>经济逻辑</b>：量价背离（B1）用相关系数，我们用<b>时序秩之差</b>更稳健（抗极值）。当换手处于历史高位秩、价格却处于低位秩（或反之），量价「错位」→假设预示反转。<b>与 B1 的区别</b>：B1 是线性相关，D5 是<b>秩空间背离</b>（非线性、抗肥尾）。</p>
+<div class="formula">\[ \text{RankDiv}_{i,t}=\text{ts\_rank}(TO_{i},60)-\text{ts\_rank}(P_{i},60)\quad(\text{ts\_rank}\in[0,1]) \]</div>
+<p><b>预期符号</b>：<span class="neg">负 (−)</span>（换手高秩+价格低秩→背离→反转，符号由回测确认）。<b>无前视实现</b>：ts_rank 用过去 60 日（≤t）；价格用复权 adjclose；t→t+1 执行。<b>数据</b>：turnover + adjclose ✓。<b>冗余风险</b>：与 B1 量价背离、C1 Alpha#40 同族（量价关系）→预期中相关，照妖镜+正式关4 验证独立性。<b>创新点</b>：把「量价背离」从相关系数推广到<b>秩空间</b>，是我们对研报因子的稳健化改造。</p>
+</div>
+
+<h3>D6 · 跳跃度 Jumpiness <span class="pill">OHLC 潜变量代理</span></h3>
+<div class="card">
+<p><b>经济逻辑</b>：总波动可拆成<b>连续扩散</b>与<b>离散跳跃</b>。close-to-close 方差含跳跃，Garman-Klass 范围方差（用 OHLC）主要捕捉连续波动。<b>两者之差＝跳跃强度</b>。跳跃多的股票＝「彩票型/新闻驱动」，投资者过度偏好→未来低收益（与 MAX/特质波动同源但<b>用 OHLC 更精确分离跳跃</b>）。</p>
+<div class="formula">\[ \text{Jump}_{i,t}=\underbrace{\text{Var}_{cc}(r)}_{\text{close-to-close}}-\underbrace{\text{Var}_{GK}(H,L,C)}_{\text{Garman-Klass range}},\quad \text{Var}_{GK}=0.5\Big(\ln\tfrac{H}{L}\Big)^2-(2\ln2-1)\Big(\ln\tfrac{C}{O}\Big)^2 \]</div>
+<p><b>预期符号</b>：<span class="neg">负 (−)</span>（高跳跃→低未来收益）。<b>无前视实现</b>：用过去 20 日 OHLC（≤t）；t→t+1 执行。<b>数据</b>：OHLC ✓。<b>冗余风险（强烈预警）</b>：与特质波动/MAX/低波族<b>高度同源</b>→<b>必过 beta 渠道证伪</b>。若 Jump 的大 Δ 也来自对冲做多市场，则它是第 6 个冗余 BAB 押注，非新 alpha。<b>创新点</b>：用 Garman-Klass 把「跳跃」从「总波动」里精确分离，是对低波族的<b>机制提纯</b>——即便失败，也能回答「低波异象到底是跳跃风险还是连续 beta」这一学术问题。</p>
+</div>
+
+<h2>③ 轻量机器学习路线（不大规模）</h2>
+<div class="card">
+<p>负责人：「ML 可纳入但不必大规模，先搜有没有用 ML 构造因子的论文/研报/竞赛，找可直接复用的。」调研结论：</p>
+<ul>
+<li><b>Gu-Kelly-Xiu (2020, RFS)</b>：ML 资产定价基准。<b>诚实天花板</b>——月频 OOS 预测 R² 仅 ~0.4%，毛夏普 0.9–1.3（成本前），等权微盘主导。<b>不是 drop-in alpha</b>，是特征处理/非线性参照。</li>
+<li><b>Feng-Giglio-Xiu (2020, JF)「Taming the Factor Zoo」</b>：double-selection LASSO 从数百因子选稳健子集＝<b>把我们「正式关4 边际贡献」形式化</b>。可直接复用其<b>筛选纪律</b>（而非黑箱预测）。</li>
+<li><b>AlphaGen (KDD 2023)</b>：用算子语法 + gplearn 遗传规划挖公式化 alpha，<b>无需强化学习</b>（轻量可行）。</li>
+<li><b>华泰金工 AI 系列 1–63</b>：gplearn 遗传规划，<b>fitness = IC + 换手惩罚 + 与已有因子相关惩罚</b>（直接可借鉴的目标函数设计）。</li>
+<li><b>Numerai</b>：era-rank + 特征中性化 + purged CV（防泄漏的交叉验证纪律）。</li>
+<li><b>Chen-Pelger-Zhu (2024)</b>：无套利 SDF 深度学习——<b>非 drop-in，排除</b>（太重）。</li>
+</ul>
+<p><b>推荐轻量路线（若负责人圈定）</b>：<b>符号回归（gplearn）</b>在<b>受限语法</b>上挖表达式——</p>
+<div class="formula">\[ \text{fitness}=\text{IC}_{\text{rank}}-\lambda_1\cdot\text{turnover}-\lambda_2\cdot\max_{j\in\text{existing}}|\text{corr}(f,f_j)| \]</div>
+<ul>
+<li><b>算子集</b>：rank / ts_rank / ts_zscore / ts_delta / ts_corr / ts_decay_linear / signed_power / group_neutralize（与竞赛 grammar 一致）。</li>
+<li><b>输入</b>：仅 OHLCV + 少量基本面（cogs/xsga/at/oancf），<b>深度 ≤4</b>（防过拟合、保可解释）。</li>
+<li><b>纪律</b>：每个挖出的表达式<b>当作一次试验</b>，过既有四关 + <b>deflated Sharpe / White Reality Check</b>（计全部搜索试验，防数据挖掘）；<b>purged walk-forward + ≥1 月 embargo</b>（防泄漏）。</li>
+<li><b>诚实预期</b>：多数表达式会失败；现实目标＝<b>1–2 个换手感知、与动量正交的 OHLCV 表达式</b>。gplearn 需 pip 安装（无需确认），但<b>是否启动由负责人圈定</b>。</li>
+</ul>
+<p class="note"><b>为什么不大规模</b>：GKX 的 R² 天花板 + 微盘主导 + 成本，意味着重型 ML（NN/GBM 全特征）在我们 top3000 月频含成本口径下大概率跑不赢简单动量基线（与 IPCA/AP-tree 无优越性同剧本）。<b>轻量符号回归的价值在「可解释 + 可过四关 + 可计多重检验」，不在预测精度</b>。</p>
+</div>
+
+<h2>④ 建议首批 + 圈定表（请负责人勾选）</h2>
+<div class="card rec">
+<p><b>agent 推荐首批（6 个，平衡「强证据 + 低冗余 + 自有创新 + 数据零缺口」）</b>：</p>
+<ul>
+<li><b>A1 经营杠杆</b>（★★★，基本面硬逻辑、低换手、数据全有，最可能成正交增量）</li>
+<li><b>B1 量价背离</b> + <b>B2 异常换手</b>（★★★，研报日频量价、与动量逻辑正交、低换手）</li>
+<li><b>D1 安静动量</b> + <b>D2 纯日内动量</b>（自有创新，D2 与已落地隔夜腿构造互补→最可能真分散）</li>
+<li><b>D6 跳跃度</b>（自有创新 + 学术价值：即便失败也能回答「低波异象是跳跃还是 beta」，但<b>预设 beta 证伪</b>）</li>
+</ul>
+<p class="note"><b>暂缓/二选一</b>：A3 Salience（beta 渠道高危）、B3/C3/D4/D5（与 B1/B2/C2 冗余，择一）、A4 Frog-in-Pan（与 D1 同源，可合成）、B4 波动管理动量（方向A 已有近亲）、C1/C2（竞赛公式，1–10 日信号在月频+成本下大概率衰减，低优先）。<b>ML</b>：建议先跑完上述单因子，再决定是否启动 gplearn（避免一上来就大规模挖掘）。</p>
+</div>
+
+<table>
+<tr><th>圈定</th><th>编号</th><th>因子</th><th>类型</th><th>预期符号</th><th>批次建议</th></tr>
+<tr><td>☐</td><td>A1</td><td>经营杠杆 Operating Leverage</td><td>复用·学术</td><td class="pos">+</td><td><b>首批推荐</b></td></tr>
+<tr><td>☐</td><td>A2</td><td>价格延迟 Price Delay</td><td>复用·学术</td><td class="pos">+</td><td>可选</td></tr>
+<tr><td>☐</td><td>A3</td><td>显著性 Salience</td><td>复用·学术</td><td class="neg">−</td><td>暂缓（beta 预警）</td></tr>
+<tr><td>☐</td><td>A4</td><td>信息离散度 Frog-in-Pan</td><td>复用·学术</td><td>条件器</td><td>与 D1 合成</td></tr>
+<tr><td>☐</td><td>B1</td><td>量价背离</td><td>复用·研报</td><td class="neg">−</td><td><b>首批推荐</b></td></tr>
+<tr><td>☐</td><td>B2</td><td>异常换手 AT</td><td>复用·研报</td><td class="neg">−</td><td><b>首批推荐</b></td></tr>
+<tr><td>☐</td><td>B3</td><td>换手拆分理想反转/振幅</td><td>复用·研报</td><td class="neg">−</td><td>与隔夜腿查重</td></tr>
+<tr><td>☐</td><td>B4</td><td>波动管理动量</td><td>复用·研报</td><td>缩放器</td><td>暂缓（已有近亲）</td></tr>
+<tr><td>☐</td><td>C1</td><td>Alpha#40</td><td>复用·竞赛</td><td class="neg">−</td><td>低优先</td></tr>
+<tr><td>☐</td><td>C2</td><td>CLV 动量</td><td>复用·竞赛</td><td class="pos">+</td><td>低优先</td></tr>
+<tr><td>☐</td><td>C3</td><td>异常换手 z-score</td><td>复用·竞赛</td><td class="neg">−</td><td>与 B2 二选一</td></tr>
+<tr><td>☐</td><td>D1</td><td>安静动量 Quiet Momentum</td><td><b>自有</b></td><td class="pos">+</td><td><b>首批推荐</b></td></tr>
+<tr><td>☐</td><td>D2</td><td>纯日内动量 Intraday-only Mom</td><td><b>自有</b></td><td class="pos">+</td><td><b>首批推荐</b></td></tr>
+<tr><td>☐</td><td>D3</td><td>行业相对换手冲击</td><td><b>自有</b></td><td class="neg">−</td><td>可选（B2 提纯版）</td></tr>
+<tr><td>☐</td><td>D4</td><td>成交量条件 CLV 不对称</td><td><b>自有</b></td><td>待测</td><td>与 C2/B3 择一</td></tr>
+<tr><td>☐</td><td>D5</td><td>换手秩−价格秩背离</td><td><b>自有</b></td><td class="neg">−</td><td>与 B1 择一</td></tr>
+<tr><td>☐</td><td>D6</td><td>跳跃度 Jumpiness</td><td><b>自有</b></td><td class="neg">−</td><td><b>首批推荐</b>（带 beta 证伪）</td></tr>
+<tr><td>☐</td><td>E</td><td>gplearn 轻量符号回归</td><td>ML</td><td>—</td><td>单因子后再定</td></tr>
+</table>
+
+<div class="verdict">
+<b>下一步（等负责人圈定）</b>：负责人勾选首批后，agent 将<b>复用已验证、已审计的单因子流水线</b>（<code>characteristics_*.py</code> + <code>factor_eval.py</code> + 行业中性照妖镜 + 定向净夏普 + 正式关4 + beta 证伪），<b>串行重活、及时 del+gc</b>，严格无前视（信号 ≤t、t→t+1 执行、Compustat 固定滞后 PIT、as-of 行业、tot_ret 含退市）。<b>好坏结果都记录入库</b>，中文可视化 + MathJax 公式 + 诚实结论。<b>不擅自跑、不擅自采纳任何 tilt</b>（重大方向决定须负责人拍板）。
+</div>
+
+<hr>
+<h3>参考文献（本批候选来源，英文原名保留）</h3>
+<p class="small">
+Novy-Marx, R. (2011). <i>Operating Leverage</i>. Review of Finance.<br>
+Hou, K., Moskowitz, T. (2005). <i>Market Frictions, Price Delay, and the Cross-Section of Expected Returns</i>. RFS.<br>
+Cosemans, M., Frehen, R. (2021). <i>Salience Theory and Stock Prices</i>. Journal of Financial Economics.<br>
+Da, Z., Liu, Y., Schaumburg, E. (2014). <i>A Closer Look at the Short-Term Return Reversal / Frog-in-the-Pan</i>. Management Science.<br>
+Moreira, A., Muir, T. (2017). <i>Volatility-Managed Portfolios</i>. Journal of Finance.<br>
+Daniel, K., Moskowitz, T. (2016). <i>Momentum Crashes</i>. Journal of Financial Economics.<br>
+Lou, D., Polk, C., Skouras, S. (2019). <i>A Tug of War: Overnight vs Intraday Expected Returns</i>. Journal of Financial Economics.<br>
+Gu, S., Kelly, B., Xiu, D. (2020). <i>Empirical Asset Pricing via Machine Learning</i>. RFS.<br>
+Feng, G., Giglio, S., Xiu, D. (2020). <i>Taming the Factor Zoo</i>. Journal of Finance.<br>
+AlphaGen (KDD 2023). <i>Generating Formulaic Alphas with Reinforcement Learning / Operator Grammar</i>.<br>
+Kakushadze, Z. (2016). <i>101 Formulaic Alphas</i>. Wilmott.<br>
+Garman, M., Klass, M. (1980). <i>On the Estimation of Security Price Volatilities from Historical Data</i>. Journal of Business.<br>
+Chen, Z., Welch, I. (2026). <i>What Useful Alphas?</i>（异象衰减筛子）.<br>
+研报：国金证券 (2025) 量价背离；华泰证券 异常换手；开源证券 魏建榕 理想切割（理想反转/振幅）；华泰金工 AI 系列 1–63（gplearn GP）。
+</p>
+<p class="small">注：以上为<b>候选来源</b>，所有数字/符号/分散度均<b>待本地回测验证</b>，非已确认结果。本提案不含任何回测结论。</p>
+
+</div>
+</body>
+</html>

@@ -7,8 +7,8 @@
 
 行业中性化（本脚本新增）：
   * 行业映射：Data/Compustat/raw/crsp_secinfo.parquet，2 位 SIC（siccd//100）。
-    每个 permno 取「siccd>0 且 secinfoenddt 最新」的代表行（行业足够稳定）。
-  * 每月 t 仅用当月 universe 截面按行业去均值（transform mean）→ 严格无前视。
+    时变 as-of：每个调仓日 t 只取 secinfostartdt<=t 的最新分类（历史重分类不回填）。
+  * 每月 t 仅用当月 universe 截面按 as-of 行业去均值（逐月 groupby）→ 严格无前视。
   * 缺失行业（siccd<=0 或无记录）的股票：从当月中性化信号中剔除（置 NaN），
     不做「保留原值」混排，避免未分类股票带着行业水平值污染中性信号。
     剔除比例很小（top3000 内行业覆盖率见运行输出），IC 对比近似同样本。
@@ -58,29 +58,53 @@ EXPECT_SIGN = {
 SIGN_ZH = {1: "正(高→高收益)", -1: "负(高→低收益)", 0: "不明确"}
 
 
-def load_industry_map(columns: pd.Index) -> pd.Series:
-    """permno -> 2 位 SIC 行业（代表行 = siccd>0 中 secinfoenddt 最新）。
+def load_industry_map(columns: pd.Index, rebal: pd.DatetimeIndex) -> pd.DataFrame:
+    """(rebal x permno) 时变 2 位 SIC 行业，as-of 口径（严格无前视）。
 
-    返回与 columns 对齐的 Series；NaN = 该 permno 无有效 SIC（中性化时剔除）。
+    每个调仓日 t 只取该 permno 在 t 之前已生效（secinfostartdt<=t）的最新行业分类，
+    历史重分类绝不回填到早期月份（修复旧版「全样本最终 SIC」的前视泄漏）。
+    返回与 (rebal, columns) 对齐的 DataFrame；NaN = 该 permno 在 t 之前无有效 SIC
+    （中性化时当月剔除）。用 searchsorted(starts, t, side='right')-1 定位 as-of 记录。
     """
     si = pd.read_parquet(SECINFO_PATH,
-                         columns=["permno", "siccd", "secinfostartdt", "secinfoenddt"])
+                         columns=["permno", "siccd", "secinfostartdt"])
     si = si[si["siccd"] > 0]                          # siccd=0 视为缺失
-    si = si.sort_values(["secinfoenddt", "secinfostartdt"])
-    rep = si.drop_duplicates("permno", keep="last")   # 每 permno 最新有效行业
-    m = pd.Series((rep["siccd"] // 100).astype(int).values,
-                  index=rep["permno"].values, name="sic2")
-    return m.reindex(columns)
+    si["secinfostartdt"] = pd.to_datetime(si["secinfostartdt"])
+    rebal = pd.DatetimeIndex(rebal)
+    rv = rebal.values
+    colset = set(columns)
+    data = {}
+    for permno, grp in si.groupby("permno", sort=False):
+        if permno not in colset:
+            continue
+        grp = grp.sort_values("secinfostartdt")
+        starts = grp["secinfostartdt"].values
+        sic2 = (grp["siccd"].values // 100).astype(float)
+        idx = np.searchsorted(starts, rv, side="right") - 1   # 最近一个 start<=t
+        valid = idx >= 0
+        data[permno] = np.where(valid, sic2[np.clip(idx, 0, None)], np.nan)
+    out = pd.DataFrame(data, index=rebal)
+    return out.reindex(columns=columns)
 
 
-def industry_neutralize(sig: pd.DataFrame, ind: pd.Series) -> pd.DataFrame:
-    """逐月按行业去均值（仅用当月截面，无前视）。无行业(NaN)的股票置 NaN 剔除。
+def industry_neutralize(sig: pd.DataFrame, ind: pd.DataFrame) -> pd.DataFrame:
+    """逐月按 as-of 行业去均值（仅用当月截面，无前视）。无行业(NaN)的股票置 NaN 剔除。
 
-    sig: (rebal x permno)，已掩码到 universe；ind: 与列对齐的行业 Series。
-    转置后按行业 groupby.transform('mean')：一次算完所有月份的行业均值。
+    sig, ind: (rebal x permno)。ind 先对齐到 sig 的行列；逐月用当月行业分组去均值，
+    绝不用跨月/全样本行业信息。时变行业下不能再用单次转置 groupby，故逐月循环。
     """
-    ind_mean = sig.T.groupby(ind, sort=False).transform("mean").T
-    return sig - ind_mean
+    ind = ind.reindex(index=sig.index, columns=sig.columns)
+    out = pd.DataFrame(np.nan, index=sig.index, columns=sig.columns)
+    for t in sig.index:
+        s = sig.loc[t]
+        g = ind.loc[t]
+        mask = s.notna() & g.notna()
+        if not mask.any():
+            continue
+        sv = s[mask]
+        neu = sv - sv.groupby(g[mask]).transform("mean")
+        out.loc[t, neu.index] = neu.values
+    return out
 
 
 def gate_pass(ic: float, ic_t_nw: float, sp: dict) -> tuple[bool, int, int]:
@@ -108,10 +132,10 @@ def main():
     print(f"    {len(d.rebal)} 月, top{args.univ}, 平均 {d.univ.sum(axis=1).mean():.0f} 只",
           flush=True)
 
-    ind = load_industry_map(d.close.columns)
+    ind = load_industry_map(d.close.columns, d.rebal)
     ind_ok = ind.notna().values
     cov_ind = float((d.univ.values & ind_ok).sum() / univ_n)
-    n_ind = int(ind.nunique())
+    n_ind = int(ind.stack().nunique())
     print(f"    行业映射：{n_ind} 个 2 位 SIC 行业；universe 内行业覆盖率 {cov_ind:.4f}"
           f"（缺失行业的股票当月从中性化信号剔除）", flush=True)
 
