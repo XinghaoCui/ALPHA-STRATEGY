@@ -24,7 +24,10 @@ from factors import (prepare, raw_momentum, residual_momentum,
                      ps_liquidity_beta, short_term_reversal)
 
 OUT = Path(__file__).resolve().parent / "output"
-COST = 0.0015          # 单边 15bp（费 10bp + 滑点 5bp），与示例回测一致
+# 单边比例成本（整体当滑点）。负责人 2026-11-16：「以后回测如果我不说默认滑点10bp」
+# → 默认 0.0010（单边 10bp）替代旧 0.0015。历史已提交结果均 @15bp（见 results/ 旧 CSV
+# 与 slippage_sensitivity_*）；无滑点=0bp(毛)。net = ls − 2·COST·换手（买卖两腿）。
+COST = 0.0010          # 单边 10bp（新默认；旧参照 15bp=0.0015）
 NQ = 10
 
 

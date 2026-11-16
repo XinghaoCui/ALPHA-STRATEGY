@@ -137,6 +137,26 @@ CRSP 美股 2000–2025 · top3000 股票池 · 除注明外月频调仓 · 成�
     gpm = raw(RESULTS / "gplearn_pilot_meta.csv")["meta"]  # N_trials/hurdle/var_sr_proxy...
     gpt = pd.read_csv(RESULTS / "gplearn_pilot_trials.csv")     # 全列（fold/rank/program...）
     gpg = raw(RESULTS / "gplearn_gate.csv")                # index=因子(gp_e*)
+    # batch-5：滑点新默认10bp + 多因子旗舰策略 + PEAD/SUE 新腿检验（2026-11-16 第 21 节）
+    sgl = raw(RESULTS / "slippage_sensitivity_single_u3000.csv")   # index=因子
+    sgp = pd.read_csv(RESULTS / "slippage_sensitivity_portfolio_u3000.csv")   # flat（复合/overlay/成本）
+    sgp = sgp[sgp["overlay"] == "+目标波动+对冲"].set_index(["复合", "成本"])
+    mfs = pd.read_csv(RESULTS / "portfolio_mf_strategy_stats_u3000.csv")      # flat（核心/成本/小盘权重）
+    mfsx = mfs.set_index(["核心", "成本", "小盘权重"])
+    mfc = pd.read_csv(RESULTS / "portfolio_mf_strategy_corr_u3000.csv").set_index(["核心", "成本"])["核心vs小盘腿相关"]
+    mfm = pd.to_numeric(raw(RESULTS / "portfolio_mf_strategy_meta_u3000.csv")["value"], errors="coerce")
+    pe = raw(RESULTS / "pead_summary_u3000.csv")                 # index=factor(sue,mom)
+    peg = raw(RESULTS / "pead_gate_u3000.csv")                   # index=因子(盈余惊喜SUE)
+    pg4 = pd.read_csv(RESULTS / "pead_gate4_stats_u3000.csv")    # flat（MultiIndex 复合/overlay/成本 已平铺为列）
+    pg4f = pg4[pg4["overlay"] == "+目标波动+对冲"].set_index(["复合", "成本"])
+    pbv = raw(RESULTS / "pead_beta_verify_u3000.csv")            # index=复合（对冲渠道占比 Δ<0 时为 NaN）
+    pbd = raw(RESULTS / "pead_band_u3000.csv")                   # index=带
+    psl = raw(RESULTS / "pead_smallcap_sleeve_standalone_u3000.csv")   # index=腿
+    psc = raw(RESULTS / "pead_smallcap_sleeve_corr_u3000.csv")   # 4×4 月净收益相关矩阵
+    # blend 以 index=False 保存：首列「成本」是真实数据，必须 index_col=None 读入
+    psb = pd.read_csv(RESULTS / "pead_smallcap_sleeve_blend_u3000.csv", index_col=None)
+    psm = raw(RESULTS / "pead_smallcap_sleeve_meta_u3000.csv")["value"]   # 含 True/False 字符串，不强转数值
+    psn = pd.to_numeric(psm, errors="coerce")                    # 数值键（独立/有增益 仍从 psm 取字符串）
     def _nw(df, fac):   # 中性前 NW-t（IC_t_NW）
         return df.loc[fac, "IC_t_NW"]
     def _ind(df, fac):  # 中性后 NW-t（IC_indneu_NW）
@@ -197,6 +217,15 @@ IPCA 切线组合的 OOS 净夏普**首次稳定跑赢市值权/动量多空基�
 **轻量 gplearn 符号回归试点**（~{gpm['N_trials']/10000:.1f} 万试验、3 折 purged walk-forward、√(2lnN)≈{gpm['hurdle']:.2f} + DSR 严格关）见 §20.6。
 **_meta 判定_：本批唯一真增量来自自有构造 D 的动量族精炼（日内动量最佳），但属核心增强而非新独立 alpha；是否采纳 intra_mom/quiet_mom 倾斜属重大方向决策，须负责人拍板（本批不擅自采纳）。核心可交易腿仍是方向A（净夏普 {g4a4f.loc['动量','净_sharpe']:.2f}），唯一真独立分散腿仍是隔夜反转小盘（§18）。**
 
+**⑧ batch-5 三交付：滑点新默认10bp + 多因子旗舰策略落地（头条正面）+ PEAD/SUE 真实异象但不产出新独立可投腿**（§21）：
+负责人 2026-11-16 规则「以后回测如果我不说默认滑点10bp」（`factor_eval.COST` 0.0015→0.0010；历史各批 @15bp 保留作参照，不改写）。
+**多因子旗舰＝C1(动量+日内)核心 + target-vol + 对冲 + 20%隔夜反转小盘腿（资本级混合）@10bp 净夏普 {mfm['旗舰净夏普10bp']:.3f}**
+（Δ**{mfm['旗舰Δvs纯动量核心10bp']:+.3f}** vs 方向A纯动量核心 {sgp.loc[('动量','滑点10bp'),'净_sharpe']:.3f}；净年化 {mfm['旗舰净年化10bp']*100:.1f}%、MDD {mfm['旗舰净MDD10bp']*100:.1f}%；核心 vs 腿相关 {mfc.loc[('C1动量+日内','10bp默认')]:+.3f}≈0 真分散；@15bp 参照 {mfsx.loc[('C1动量+日内','15bp参照',0.2),'净夏普']:.3f} 稳健）。
+**PEAD/SUE 是真实稳健异象**（NW-t {pe.loc['sue','IC_t_NW']:.2f}、3/3 子时段同号、小盘带 NW {pbd.loc['小盘1000-3000','NW_t']:.2f} 精确确认 Martineau 2021：大盘 PEAD 2000 后消失、小盘/中盘存活），
+**但不产出新独立可投腿**：①信号级复合稀释动量核心（与动量相关 {peg.loc['盈余惊喜SUE','与动量相关']:.3f}，正式关4 Δ{pg4f.loc[('动量+SUE','10bp默认'),'Δ净夏普']:.3f}/{pg4f.loc[('动量倾斜0.7+SUE','10bp默认'),'Δ净夏普']:.3f} 全负，beta 核验证实非对冲伪影）；
+②小盘 SUE 腿虽**独立**于已落地隔夜小盘腿（相关 {psn['SUE腿vs隔夜腿相关']:.3f}）**但资本级无增益**（3-way 混合 Δ净夏普全≤0；standalone 净夏普 {psl.loc['小盘SUE(1000-3000)','净夏普@10bp']:.3f} 远低于旗舰、与核心相关 {psn['SUE腿vs核心C1相关']:.3f} 偏高）→ **独立≠可投，不采纳**。
+小盘腿容量受限（成交额中位 ${mfm['小盘腿成交额中位百万']:.1f}M/日），不能外推大盘/提频；采纳须负责人拍板。核心可交易腿仍方向A族。
+
 ---
 
 - **IPCA 组合优化（L=8 旧口径，§4/§5）**：把「期望收益渠道」与「协方差渠道」拆开看——
@@ -233,7 +262,7 @@ IPCA 切线组合的 OOS 净夏普**首次稳定跑赢市值权/动量多空基�
 K* 跨切分不稳定（2015→3 / 2010→7）、所有 K 的 OOS 预测 R² 均为负，确认 L=8 口径无优越性；
 ② 动量 target-vol 崩溃管理——净夏普 0.53→0.78、MDD −74%→−39%、偏度由负转正（Barroso-Santa-Clara 2015；Moreira-Muir 2017）。
 **本次新增四项见 §10（方向A 组合）/ §11（方向B 扩展基本面）/ §12（方向C 完整 IPCA L=18 K 扫描）/ §13（多因子合成关4）。**
-**最新 alpha 筛选见 §14（10 候选单因子）/ §15（正式关4：真实组合重测）/ §16（隔夜反转专项验证）/ §17（batch-2 季频字段 + 期限修正）/ §18（隔夜反转小盘分散腿落地）/ §19（batch-3 四来源 15 因子大筛 + 正式关4 + beta 渠道核验）/ §20（batch-4 四来源 17 因子 + 6 自有构造 + 正式关4 + beta 核验 + B4/FIP + 轻量 gplearn）。**
+**最新 alpha 筛选见 §14（10 候选单因子）/ §15（正式关4：真实组合重测）/ §16（隔夜反转专项验证）/ §17（batch-2 季频字段 + 期限修正）/ §18（隔夜反转小盘分散腿落地）/ §19（batch-3 四来源 15 因子大筛 + 正式关4 + beta 渠道核验）/ §20（batch-4 四来源 17 因子 + 6 自有构造 + 正式关4 + beta 核验 + B4/FIP + 轻量 gplearn）/ §21（batch-5 滑点+多因子旗舰+PEAD）。**
 """)
 
     # ---- T0 ----
@@ -907,8 +936,171 @@ sanity：mom IC **{a4.loc['mom','IC']:+.4f}**（基线 +0.0292）、NW-t **{a4.l
 + {int(gpm['N_trials'])} GP 试验，多重检验关 √(2lnN) 与 DSR 已计入 GP 试验。
 """)
 
+    # ---- batch-5：滑点新默认10bp + 多因子旗舰策略 + PEAD/SUE 新腿检验 ----
+    S.append(f"""## 21. batch-5 · 滑点新默认10bp + 多因子旗舰策略落地 + PEAD/SUE 新腿检验（2026-11-16）
+
+**负责人三项规则/提问**：①「以后回测如果我不说默认滑点10bp」，并澄清「整体当滑点：0/10bp」＝整个单边比例成本当滑点；
+②把已验证的腿整合成**多因子交易策略**（终极目标）；③检验 PEAD/SUE 能否成为新的独立腿（rdq 真 PIT）。
+本批脚本：`slippage_sensitivity.py`（0/10/15bp 敏感性）/ `portfolio_multifactor_strategy.py`（核心×小盘腿资本级混合）/
+`characteristics_pead.py` + `factor_pead.py`（SUE 四关 + 正式关4 + beta 核验 + 市值带）/ `pead_smallcap_sleeve.py`（小盘 SUE 腿独立性 + 资本级混合）。
+**成本约定变更**：无滑点=0bp（毛）；滑点10bp=单边10bp（COST=0.0010，**新默认**，替代旧15bp）；参照15bp=旧约定。
+`factor_eval.COST` 已 0.0015→0.0010；**历史已提交各批结果均 @15bp（保留作参照，不改写）**。净=毛−2·COST·换手（买卖两腿，换手为标量）。
+**严格无前视**（同前批）：信号 ≤t、执行 t→t+1、Compustat PIT（SUE 用 rdq 真 PIT）、σ̂ 仅 ≤t 过去、beta shift(1)；定向用先验翻**原始信号**（绝不翻净收益）。
+
+### 21.1 滑点约定变更 + 敏感性（0/10/15bp）
+
+单因子（top3000，月频，定向净夏普）：
+""")
+    S.append(md(RESULTS / "slippage_sensitivity_single_u3000.csv"))
+    sp_order = ["动量", "动量+日内动量", "动量+安静动量", "动量+全部候选"]
+    sp_tbl = (sgp["净_sharpe"].unstack("成本")
+              .reindex(index=sp_order, columns=["无滑点0bp", "滑点10bp", "参照15bp"])
+              .map(lambda v: f"{v:.3f}"))
+    S.append("组合（+目标波动+对冲，净夏普；全 overlay×成本明细见 `slippage_sensitivity_portfolio_u3000.csv`）：\n")
+    S.append(zh(sp_tbl).to_markdown() + "\n")
+    S.append(f"""判读：**动量族成本稳健**——方向A纯动量核心净夏普 {sgp.loc[('动量','无滑点0bp'),'净_sharpe']:.3f}(0bp)→**{sgp.loc[('动量','滑点10bp'),'净_sharpe']:.3f}(10bp 新默认)**→{sgp.loc[('动量','参照15bp'),'净_sharpe']:.3f}(15bp 参照)；
+动量+日内动量 {sgp.loc[('动量+日内动量','无滑点0bp'),'净_sharpe']:.3f}/{sgp.loc[('动量+日内动量','滑点10bp'),'净_sharpe']:.3f}/{sgp.loc[('动量+日内动量','参照15bp'),'净_sharpe']:.3f}、动量+安静动量 {sgp.loc[('动量+安静动量','无滑点0bp'),'净_sharpe']:.3f}/{sgp.loc[('动量+安静动量','滑点10bp'),'净_sharpe']:.3f}/{sgp.loc[('动量+安静动量','参照15bp'),'净_sharpe']:.3f}、
+动量+全部候选 {sgp.loc[('动量+全部候选','无滑点0bp'),'净_sharpe']:.3f}/{sgp.loc[('动量+全部候选','滑点10bp'),'净_sharpe']:.3f}/{sgp.loc[('动量+全部候选','参照15bp'),'净_sharpe']:.3f}——10bp vs 15bp 差仅 ~0.03，**batch-4 排名不变**。
+**高换手因子成本敏感**：量价背离（换手 {sgl.loc['量价背离','换手']:.3f}）净夏普 {sgl.loc['量价背离','无滑点0bp']:.3f}(0bp)→{sgl.loc['量价背离','滑点10bp']:.3f}(10bp)→{sgl.loc['量价背离','参照15bp']:.3f}(15bp)；
+换手拆分反转（换手 {sgl.loc['换手拆分反转','换手']:.3f}）{sgl.loc['换手拆分反转','无滑点0bp']:.3f}→{sgl.loc['换手拆分反转','滑点10bp']:.3f}→{sgl.loc['换手拆分反转','参照15bp']:.3f}——**10bp 已明显侵蚀**（batch-4「被成本杀」判定再确认，新默认下更严）。
+安静动量/日内动量单因子净夏普 @10bp 仍 {sgl.loc['安静动量','滑点10bp']:.3f}/{sgl.loc['日内动量','滑点10bp']:.3f}（动量族精炼优势仍在）。图：slippage_sensitivity_u3000.png。
+""")
+    S.append(f"""### 21.2 多因子旗舰交易策略（核心 × 小盘腿资本级混合）——本批头条正面交付
+
+**架构**（`portfolio_multifactor_strategy.py`，全部复用已验证组件，无新 alpha）：信号级核心复合 → build_ls → target-vol（σ12%/帽1.5/126日）→
+合成股指对冲（36月滚动 beta）→ 核心净；**独立隔夜反转小盘腿**（band 1000–3000、开盘执行，§18 已落地，腿本身无 overlay）→
+**资本级混合** comb=(1−w)·核心净 + w·腿净。核心三变体：**C0纯动量** {{mom:1}} / **C1动量+日内** {{mom:0.5, intra:0.5}}（batch-4 最佳精炼）/
+**C2动量+日内+盈利tilt** {{mom:0.5, intra:0.4, cash_op_q:0.1}}（batch-2 尾部 tilt）；w∈{{0,10,20,30}}%。
+
+净夏普网格（行=核心，列=小盘腿资本权重；与小盘腿对齐窗口）：
+""")
+    for cb in ("10bp默认", "15bp参照"):
+        grid = (mfs[mfs["成本"] == cb]
+                .pivot(index="核心", columns="小盘权重", values="净夏普")
+                .reindex(index=["C0纯动量核心", "C1动量+日内", "C2动量+日内+盈利tilt"],
+                         columns=[0.0, 0.1, 0.2, 0.3]))
+        grid.columns = [f"{w*100:.0f}%" for w in grid.columns]
+        grid.index.name = f"核心（{cb}）"
+        S.append(zh(grid.map(lambda v: f"{v:.3f}")).to_markdown() + "\n")
+    fl10 = mfsx.loc[("C1动量+日内", "10bp默认", 0.2)]
+    fl15 = mfsx.loc[("C1动量+日内", "15bp参照", 0.2)]
+    S.append(f"""**旗舰＝C1(动量+日内)核心 + 20%隔夜小盘腿 @10bp 新默认**：净夏普 **{fl10['净夏普']:.3f}**、净年化 **{fl10['净年化']*100:.1f}%**、净MDD **{fl10['净MDD']*100:.1f}%**、净CVaR95 **{fl10['净CVaR95']*100:.2f}%**、
+Δvs纯动量核心（方向A）**{fl10['Δvs纯动量核心']:+.3f}**、Δvs同核心无腿 {fl10['Δvs同核心无腿']:+.3f}；@15bp 参照仍 **{fl15['净夏普']:.3f}**（稳健）。
+""")
+    S.append("核心 vs 小盘腿月净收益相关（分散证据）：\n")
+    S.append(md(RESULTS / "portfolio_mf_strategy_corr_u3000.csv"))
+    S.append(f"""- C0 **{mfc.loc[('C0纯动量核心','10bp默认')]:+.3f}** / C1 **{mfc.loc[('C1动量+日内','10bp默认')]:+.3f}** / C2 **{mfc.loc[('C2动量+日内+盈利tilt','10bp默认')]:+.3f}**（≈0＝真分散；C1 复现 §18 隔夜腿与核心近零相关）。
+- 小盘腿：换手 {mfm['小盘腿换手']:.3f}、成交额中位 **${mfm['小盘腿成交额中位百万']:.1f}M/日**、名数 {mfm['小盘腿名数']:.0f}；standalone 净夏普 @10bp +0.634 / @15bp +0.617（运行日志）。
+- **sanity**：全窗口 C0核心@15bp = **{mfm['C0核心净夏普15bp_sanity']:.3f}** 与方向A（§10/§20）逐位相等。注意网格 C0 w=0（@10bp {mfsx.loc[('C0纯动量核心','10bp默认',0.0),'净夏普']:.3f}）与全窗口方向A基线（{sgp.loc[('动量','滑点10bp'),'净_sharpe']:.3f}）略差＝对齐窗口差异；
+  故 Δvs纯动量核心 列以全窗口方向A为基线（C0 w=0 行 {mfsx.loc[('C0纯动量核心','10bp默认',0.0),'Δvs纯动量核心']:+.3f}，非严格 0），Δvs同核心无腿 以同核心 w=0 为基线（恒 0）。
+
+**诚实保留（不过度宣称）**：
+① **容量受限**：小盘腿成交额中位仅 ${mfm['小盘腿成交额中位百万']:.1f}M/日 → 20% 资本的真实冲击成本可能高于 10bp（故另列 15bp 参照 {fl15['净夏普']:.3f}）；**不能外推大盘**（§16 top1000/500 消失）、**不能提频**（§18 日频净负）。
+② 30% 权重净夏普略高（{mfsx.loc[('C1动量+日内','10bp默认',0.3),'净夏普']:.3f}）但超小盘容量审慎上限 → **旗舰选 20%（容量审慎，非事后挑最优）**。
+③ C2 盈利 tilt 降夏普（{mfsx.loc[('C2动量+日内+盈利tilt','10bp默认',0.2),'净夏普']:.3f} < C1 {fl10['净夏普']:.3f}）但改善 MDD（{mfsx.loc[('C2动量+日内+盈利tilt','10bp默认',0.2),'净MDD']*100:.1f}% vs {fl10['净MDD']*100:.1f}%）＝尾部风险 tilt 权衡（§15/§17 同定位，不作夏普增强）。
+④ **采纳须负责人拍板**；核心可交易腿仍方向A族（动量±日内精炼），本策略是已验证腿的资本级组合，不是新 alpha。
+图：portfolio_mf_strategy_u3000.png。
+""")
+    S.append(f"""### 21.3 PEAD/SUE 单因子四关 + 正式关4 + beta 核验 + 小盘带（Martineau 2021）
+
+**构造**（`characteristics_pead.py` + `factor_pead.py`）：SUE=(ibq_q−ibq_{{q−4}})/std(过去8季惊喜，**排除当季**)，季节性随机游走（Foster-Olsen-Shevlin 1984）；
+用总 ibq（免拆股/股本歧义）；**rdq 真 PIT**（91.2% 非空，其余回退 datadate+250日），avail=月末 snap≥rdq；覆盖 {pe.loc['sue','coverage']:.3f}；**自测 4 项 PIT 全过**。
+定向先验 +1（正惊喜→正漂移），绝不翻净收益。
+
+单因子常规检验（sue vs mom sanity）：
+""")
+    S.append(md(RESULTS / "pead_summary_u3000.csv"))
+    S.append("关1 + 方向 + 行业中性 + 分散度 + 简易关4：\n")
+    S.append(md(RESULTS / "pead_gate_u3000.csv"))
+    S.append(f"""**单因子四关判读**：SUE IC **{pe.loc['sue','IC']:+.4f}**、NW-t **{pe.loc['sue','IC_t_NW']:.2f}**（过 |NW|≥3）、子时段 {peg.loc['盈余惊喜SUE','子时段同号']} 同号、
+行业中性 NW-t {_nw(pe,'sue'):.2f}→**{_ind(pe,'sue'):.2f}**（变化不大＝非行业押注）、定向净夏普@10bp **{peg.loc['盈余惊喜SUE','定向净夏普@10bp']:.3f}**、换手 {pe.loc['sue','turnover']:.3f}。
+mom sanity：IC {pe.loc['mom','IC']:+.4f} / NW-t {pe.loc['mom','IC_t_NW']:.2f} / 净@10bp {pe.loc['mom','net_sharpe']:.3f}（对齐基线）。关1过 + 方向正确 + 简易关4 Δ{peg.loc['盈余惊喜SUE','简易关4Δ']:+.3f} → 粗筛★。
+**但与动量相关 {peg.loc['盈余惊喜SUE','与动量相关']:.3f}（偏高）→ 被动量部分吸收**（Chan-Jegadeesh-Lakonishok 1996），须进正式关4。
+
+**正式关4**（真实复合权重 + target-vol + 对冲；Δ净夏普 vs 同 overlay 同成本纯动量）：
+""")
+    S.append(md_sel(RESULTS / "pead_gate4_stats_u3000.csv",
+                    ["overlay", "成本", "换手", "净_ann", "净_sharpe", "净_mdd", "Δ净夏普"]))
+    S.append(f"""**正式关4 判定：信号级复合稀释核心（Δ全负）**——@10bp：动量 {pg4f.loc[('动量','10bp默认'),'净_sharpe']:.3f}；动量+SUE(50/50) **{pg4f.loc[('动量+SUE','10bp默认'),'净_sharpe']:.3f}**（Δ**{pg4f.loc[('动量+SUE','10bp默认'),'Δ净夏普']:+.3f}**）；
+动量倾斜0.7+SUE **{pg4f.loc[('动量倾斜0.7+SUE','10bp默认'),'净_sharpe']:.3f}**（Δ{pg4f.loc[('动量倾斜0.7+SUE','10bp默认'),'Δ净夏普']:+.3f}）。@15bp 参照：{pg4f.loc[('动量','15bp参照'),'净_sharpe']:.3f} / {pg4f.loc[('动量+SUE','15bp参照'),'净_sharpe']:.3f}（Δ{pg4f.loc[('动量+SUE','15bp参照'),'Δ净夏普']:+.3f}）/ {pg4f.loc[('动量倾斜0.7+SUE','15bp参照'),'净_sharpe']:.3f}（Δ{pg4f.loc[('动量倾斜0.7+SUE','15bp参照'),'Δ净夏普']:+.3f}）。
+简易关4 的正边际被正式关4 推翻（§15/§19/§20 同剧本：弱阿尔法稀释强阿尔法）。
+
+**beta 核验**（稀释是否对冲伪影？）：
+""")
+    S.append(md(RESULTS / "pead_beta_verify_u3000.csv"))
+    S.append(f"""动量+SUE 未缩放 LS 市场 beta **{pbv.loc['动量+SUE','未缩放LS_beta']:.3f}** / R² {pbv.loc['动量+SUE','未缩放LS_R2']:.3f}（≈核心 {pbv.loc['动量','未缩放LS_beta']:.3f}，无额外结构性做空）、对冲贡献年化 {pbv.loc['动量+SUE','对冲贡献_ann']*100:+.2f}%、
+**对冲渠道占比为空（NaN）——因 Δ<0 无正增益可归因** → **非 beta 伪影，是真稀释**（对照 batch-3 低波族大 Δ 靠对冲的假象：这里 Δ 本身为负，无需证伪）。
+
+**市值带检验**（Martineau 2021：大盘 PEAD 2000 后消失、小盘/中盘存活）：
+""")
+    S.append(md(RESULTS / "pead_band_u3000.csv"))
+    S.append(f"""大盘0–1000：IC {pbd.loc['大盘0-1000','IC']:+.4f} / NW-t {pbd.loc['大盘0-1000','NW_t']:.2f}（**不显著**）/ 净夏普 {pbd.loc['大盘0-1000','净夏普@10bp']:.3f}（弱）；
+小盘1000–3000：IC **{pbd.loc['小盘1000-3000','IC']:+.4f}** / NW-t **{pbd.loc['小盘1000-3000','NW_t']:.2f}**（强）/ 净夏普 **{pbd.loc['小盘1000-3000','净夏普@10bp']:.3f}**；全top3000：{pbd.loc['全top3000','IC']:+.4f} / {pbd.loc['全top3000','NW_t']:.2f} / {pbd.loc['全top3000','净夏普@10bp']:.3f}。
+→ **精确确认 Martineau (2021 JFE)**：PEAD 没有死，它搬去了小盘/中盘。这 motivate §21.4 的小盘 SUE 腿独立性检验。图：pead_ls_u3000.png。
+""")
+    S.append(f"""### 21.4 小盘 SUE 腿独立性检验（独立但无增益）
+
+**问题**：小盘 SUE 强（NW-t {pbd.loc['小盘1000-3000','NW_t']:.2f}）——它是否**独立于已落地隔夜小盘腿的第二分散腿**？
+**方法**（`pead_smallcap_sleeve.py`）：复用已保存核心（MF series C0/C1｜成本｜w=0）+ **精确反推隔夜腿** gross LS + 标量换手
+（net15−net50=0.007·to 常数，反推 sanity std=1.6e-9）；fresh 小盘 SUE 腿（band 1000–3000、定向+1、收盘 tot_ret 前向）。换手为标量 → **净相关==毛相关**（成本不变相关）。
+
+小盘 SUE 腿 standalone：
+""")
+    _r = psl.loc["小盘SUE(1000-3000)"]
+    psl_tbl = pd.DataFrame({
+        "IC": [f"{_r['IC']:+.4f}"],
+        "NW-t": [f"{_r['NW_t']:.2f}"],
+        "净夏普@10bp": [f"{_r['净夏普@10bp']:.3f}"],
+        "净夏普@15bp": [f"{_r['净夏普@15bp']:.3f}"],
+        "换手": [f"{_r['换手']:.3f}"],
+        "成交额中位($M/日)": [f"{_r['成交额中位百万']:.1f}"],
+        "名数": [f"{_r['名数']:.0f}"],
+        "月数": [f"{_r['月数']:.0f}"],
+    }, index=pd.Index(["小盘SUE(1000-3000)"], name="腿"))
+    S.append(psl_tbl.to_markdown() + "\n")
+    S.append("月净收益相关矩阵（核心/隔夜腿/SUE腿）：\n")
+    S.append(md(RESULTS / "pead_smallcap_sleeve_corr_u3000.csv"))
+    S.append(f"""**SUE腿 vs 隔夜腿 {psc.loc['SUE小盘腿','隔夜小盘腿']:+.3f}（极低→独立信息渠道，盈余漂移≠隔夜反转）**；SUE腿 vs 核心C1 {psc.loc['SUE小盘腿','核心C1']:+.3f}（中）；隔夜腿 vs 核心C1 {psc.loc['隔夜小盘腿','核心C1']:+.3f}（≈0，复现旗舰分散）。
+
+**资本级混合**（comb=(1−w)·基座 + w·SUE腿；2-way 基座=C0核心，3-way 基座=旗舰C1+20%隔夜；各结构只填自己的 Δ 列，另一列留空）：
+""")
+    for cb in ("10bp默认", "15bp参照"):
+        sub = psb[psb["成本"] == cb]
+        bl_tbl = pd.DataFrame({
+            "净夏普": sub["净夏普"].map(lambda v: f"{v:.3f}").values,
+            "净年化": sub["净年化"].map(lambda v: f"{v*100:.1f}%").values,
+            "净MDD": sub["净MDD"].map(lambda v: f"{v*100:.1f}%").values,
+            "净CVaR95": sub["净CVaR95"].map(lambda v: f"{v*100:.2f}%").values,
+            "ΔvsC0": sub["ΔvsC0"].map(lambda v: "" if pd.isna(v) else f"{v:+.3f}").values,
+            "Δvs旗舰": sub["Δvs旗舰"].map(lambda v: "" if pd.isna(v) else f"{v:+.3f}").values,
+        }, index=pd.Index([f"{s} · w={w*100:.0f}%" for s, w in zip(sub["结构"], sub["SUE权重"])],
+                          name=f"结构（{cb}）"))
+        S.append(zh(bl_tbl).to_markdown() + "\n")
+    b3 = psb[(psb["成本"] == "10bp默认") & (psb["结构"] == "3-way 旗舰+SUE")].set_index("SUE权重")
+    b2 = psb[(psb["成本"] == "10bp默认") & (psb["结构"] == "2-way C0+SUE")].set_index("SUE权重")
+    S.append(f"""**判定：独立但无增益 → 不采纳**（meta：独立={psm['独立']} / 有增益={psm['有增益']}）。
+- **3-way 旗舰+SUE Δ净夏普全≤0**（@10bp）：w=0 {b3.loc[0.0,'Δvs旗舰']:.3f} / w=10% **{b3.loc[0.1,'Δvs旗舰']:+.3f}** / w=20% **{b3.loc[0.2,'Δvs旗舰']:+.3f}** / w=30% **{b3.loc[0.3,'Δvs旗舰']:+.3f}**（meta 最大 Δ {psn['3way最大Δ净夏普@10bp']:.3f}）。
+- 2-way C0+SUE 仅 {b2.loc[0.2,'ΔvsC0']:+.3f} @20%（{b2.loc[0.0,'净夏普']:.3f}→{b2.loc[0.2,'净夏普']:.3f}），远低于隔夜腿同权重增量（§21.2 C0 w=20% Δvs同核心无腿 {mfsx.loc[('C0纯动量核心','10bp默认',0.2),'Δvs同核心无腿']:+.3f}）。
+- **教训：独立≠可投**——腿还须**够强**（standalone 净夏普 {_r['净夏普@10bp']:.3f} 远低于旗舰 {mfm['旗舰净夏普10bp']:.3f}）且**与核心够疏**（corr {psn['SUE腿vs核心C1相关']:.3f} 偏高）才能挣得资本配置；仅低相关不够。
+- 容量：成交额中位 ${psn['SUE腿成交额中位百万']:.1f}M/日、名数 {psn['SUE腿名数']:.0f}——**与隔夜腿共享小盘容量预算**，不能无限叠加。
+- **sanity**（同对齐窗口）：C0核心@15bp={psn['C0核心@15bp_sanity']:.3f}、隔夜腿@15bp={psn['隔夜腿@15bp_sanity']:.3f}、旗舰@10bp={b3.loc[0.0,'净夏普']:.3f}（复现 §21.2）。
+""")
+    S.append(f"""### 21.5 batch-5 meta 判定（诚实总结论）
+
+- **头条正面＝多因子旗舰策略落地**：C1(动量+日内)核心 + target-vol + 对冲 + 20%隔夜反转小盘腿 @10bp 净夏普 **{mfm['旗舰净夏普10bp']:.3f}**
+  （Δ**{mfm['旗舰Δvs纯动量核心10bp']:+.3f}** vs 方向A纯动量核心 {sgp.loc[('动量','滑点10bp'),'净_sharpe']:.3f}），真分散（核心 vs 腿 corr {mfc.loc[('C1动量+日内','10bp默认')]:+.3f}≈0），@15bp 稳健 {fl15['净夏普']:.3f}——
+  **这是「多因子交易策略」终极目标的当前最佳交付**：信号级核心精炼（batch-4 日内动量）+ 资本级小盘分散（§18 隔夜腿）两条已验证渠道的组合，**不是新 alpha**。
+- **滑点新默认10bp确立**：动量族成本稳健（10bp vs 15bp 净夏普差 ~0.03，排名不变）；高换手量价背离/换手拆分反转 10bp 已明显侵蚀（§21.1）。历史各批 @15bp 保留作参照，不改写。
+- **PEAD/SUE 是真实稳健异象，但不产出新独立可投腿**：NW-t {pe.loc['sue','IC_t_NW']:.2f}、3/3 同号、行业中性不削弱、精确确认 Martineau (2021) 大盘消失/小盘存活；
+  但①信号级稀释动量核心（corr {peg.loc['盈余惊喜SUE','与动量相关']:.3f}，正式关4 Δ{pg4f.loc[('动量+SUE','10bp默认'),'Δ净夏普']:+.3f}/{pg4f.loc[('动量倾斜0.7+SUE','10bp默认'),'Δ净夏普']:+.3f}，beta 核验证实真稀释非对冲伪影）；
+  ②小盘 SUE 腿虽独立于隔夜腿（corr {psn['SUE腿vs隔夜腿相关']:.3f}）却资本级无增益（3-way Δ全≤0，最大 {psn['3way最大Δ净夏普@10bp']:.3f}）→ **不采纳**。
+- **诚实保留**：小盘腿容量受限（成交额中位 ${mfm['小盘腿成交额中位百万']:.1f}M/日）→ 真实冲击成本可能高于 10bp，不能外推大盘/提频；30% 权重夏普略高但超容量审慎上限，旗舰选 20%；
+  C2 盈利 tilt 是尾部风险权衡非夏普增强。**所有采纳须负责人拍板；核心可交易腿仍方向A族。**
+- 累计因子 zoo：~60 既有 + 17 batch-4 + 1 PEAD（batch-5）+ ~{int(gpm['N_trials'])} GP 试验（batch-4）。
+""")
+
     # ---- 参考文献 ----
-    S.append("""## 21. 参考文献（保留原文名）
+    S.append("""## 22. 参考文献（保留原文名）
 
 - Kelly, B., Pruitt, S., Su, Y. (2019). Characteristics are covariances: A unified model of risk and return. *Journal of Financial Economics* 134(3):501–524. [IPCA]
 - CESifo (2020). Are Characteristics Covariances? A Comment on Instrumented Principal Components. Working Paper. https://www.ifo.de/en/cesifo/publications/2020/working-paper/are-characteristics-covariances-comment-instrumented-principal [IPCA 循环论证批评]
@@ -942,8 +1134,8 @@ sanity：mom IC **{a4.loc['mom','IC']:+.4f}**（基线 +0.0292）、NW-t **{a4.l
 - Koh, P.-S., Reeb, D. (2015). Missing R&D. *Journal of Accounting and Economics* 60(1):73–94. [rd_at 零填缺失 R&D 有偏]
 - Chen, Q., Welch, I. (2026). What Useful Alphas? Working Paper arXiv:2607.06502. [§14 筛选筛子：约 200 异象 2005 后大市值池几乎全灭，仅 7 幸存者]
 - Ball, R., Gerakos, J., Linnainmaa, J., Nikolaev, V. (2020). Cash-based operating profitability and the cross-section of stock returns. *Journal of Financial Economics* 136(2):331–352. [§14/§17 cash_op：现金 OP 预测更强]
-- Foster, G., Olsen, C., Shevlin, T. (1984). Earnings Releases, Anomalies, and the Behavior of Security Returns. *Accounting Review* 59(4):574–603. [§14 sue 标准化意外盈余]
-- Bernard, V., Thomas, J. (1989). Post-Earnings-Announcement Drift: Delayed Price Response or Risk Premium? *Journal of Accounting Research* 27:1–36. [§14/§17 sue/PEAD]
+- Foster, G., Olsen, C., Shevlin, T. (1984). Earnings Releases, Anomalies, and the Behavior of Security Returns. *Accounting Review* 59(4):574–603. [§14/§21.3 sue 标准化意外盈余；PEAD 原始，季节性随机游走 SUE]
+- Bernard, V., Thomas, J. (1989). Post-Earnings-Announcement Drift: Delayed Price Response or Risk Premium? *Journal of Accounting Research* 27:1–36. [§14/§17/§21.3 sue/PEAD]
 - Heston, S., Sadka, R. (2008). Seasonality in the Cross-Section of Stock Returns. *Journal of Financial Economics* 87(2):418–445. [§17 seas_mom 同日历月季节动量期限修正]
 - Davis, J., Fama, E., French, K. (2000). Characteristics, Covariances, and Average Returns: 1929 to 1997. *Journal of Finance* 55(1):389–406. [§17 bm_p 优先股按赎回/清算价值精修账面权益]
 - Frazzini, A., Pedersen, L. (2014). Betting against beta. *Journal of Financial Economics* 111(1):1–25. [§19 低波动/BAB：低 beta 押注＝风险溢价/杠杆约束，非选股 alpha]
@@ -968,8 +1160,10 @@ sanity：mom IC **{a4.loc['mom','IC']:+.4f}**（基线 +0.0292）、NW-t **{a4.l
 - Feng, G., Giglio, S., Xiu, D. (2020). Taming the Factor Zoo: A Test of New Factors. *Journal of Finance* 75(3):1327–1370. [§20.6 新因子边际检验（double-selection LASSO）；本批以 Δ净夏普+多重检验关近似]
 - Yu, S., Xue, H., Ao, X., Pan, F., He, J., Tu, D., He, Q. (2023). Generating Synergistic Formulaic Alpha Collections via Reinforcement Learning. *KDD 2023*. [§20.6 AlphaGen：算子语法公式化 alpha；本批用 gplearn 而非 RL]
 - Stephens, T. gplearn: Genetic Programming in Python. https://gplearn.readthedocs.io/ [§20.6 符号回归实现（0.4.3）]
+- Chan, L. K. C., Jegadeesh, N., Lakonishok, J. (1996). Momentum strategies. *The Journal of Finance* 51(5):1681–1713. [§21.3 PEAD 部分被动量吸收（SUE 与动量相关 0.555）]
+- Martineau, C. (2021). The evolution of the post-earnings-announcement drift. *Journal of Financial Economics* 141(2):764–786. [§21.3 大盘 PEAD 2000 后消失；小盘/中盘存活（市值带检验精确确认）]
 
-## 22. 复现命令
+## 23. 复现命令
 
 ```
 py factor_fundamentals.py --univ 3000                 # §2 基本面常规检验（L=8）
@@ -998,6 +1192,11 @@ py portfolio_gate4_alpha4.py --univ 3000              # §20.3 batch-4 正式关
 py verify_alpha4_beta.py                              # §20.4 beta 渠道核验（只读 FF，comps 从 stats 派生）
 py factor_gplearn.py --univ 3000                      # §20.6 轻量 gplearn 符号回归试点（3 折 purged，~1.3 万试验）
 py portfolio_gate4_alpha4.py --univ 3000 --gp         # 仅若 gp 有 survivor：gp 因子进正式关4（默认 off）
+py slippage_sensitivity.py --univ 3000                # §21.1 滑点0/10/15bp敏感性（单因子+组合）
+py portfolio_multifactor_strategy.py --univ 3000      # §21.2 多因子旗舰策略（核心×小盘腿资本权重）
+py characteristics_pead.py                            # §21.3 SUE rdq真PIT自测
+py factor_pead.py --univ 3000                         # §21.3 PEAD四关+正式关4+beta+小盘带
+py pead_smallcap_sleeve.py --univ 3000                # §21.4 小盘SUE腿独立性+资本级混合
 py make_report.py                                     # 重建本 RESULTS.md
 py make_dashboard.py                                  # 重建中文仪表盘 dashboard.html
 py make_pdf.py                                        # 重建中文 PDF 摘要

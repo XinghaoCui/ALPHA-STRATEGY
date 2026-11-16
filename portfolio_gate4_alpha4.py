@@ -208,9 +208,10 @@ def main():
         piv = show.pivot(index="复合", columns="overlay", values=val)
         piv = piv.reindex(index=list(COMPOSITES), columns=OVERLAYS)
         print(f"\n{lab}：\n" + zh(piv).round(3).to_string(), flush=True)
-    print("\n[sanity] 纯动量各 overlay 净夏普："
+    print("\n[sanity] 纯动量各 overlay 净夏普（当前 COST=%.0fbp）：" % (COST * 1e4)
           + ", ".join(f"{o}={base_sharpe[o]:.3f}" for o in OVERLAYS)
-          + "（方向A 已知：未缩放≈0.534 / +目标波动≈0.779 / +对冲≈1.038）", flush=True)
+          + "（历史锚@15bp：0.534/0.779/1.038；新默认@10bp：0.549/0.802/1.066，"
+            "见 slippage_sensitivity）", flush=True)
 
     print("[4/4] 图 + CSV ...", flush=True)
     fig, ax = plt.subplots(1, 2, figsize=(16, 5.5))
