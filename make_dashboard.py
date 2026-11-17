@@ -3,7 +3,7 @@
 负责人 2026-11-14：可视化与报告一律中文，仅参考文献保留原文名。
 读取 results/ 下的衍生汇总 CSV + PNG，输出 results/dashboard.html：
 内联 CSS、base64 嵌图（离线可看）、公式用 MathJax 渲染（需联网一次）。
-覆盖：核心结论(九层：IPCA/AP-tree 预测判据 + L=18 决策判据部分翻案 + 方向A 可交易 + 合成关4 + 新 alpha 筛选/隔夜反转小盘腿 + batch-3 四来源 beta 证伪 + batch-4 四来源自有构造/gplearn + batch-5 多因子旗舰落地/PEAD + batch-6 优化专题) /
+覆盖：核心结论(十层：IPCA/AP-tree 预测判据 + L=18 决策判据部分翻案 + 方向A 可交易 + 合成关4 + 新 alpha 筛选/隔夜反转小盘腿 + batch-3 四来源 beta 证伪 + batch-4 四来源自有构造/gplearn + batch-5 多因子旗舰落地/PEAD + batch-6 优化专题 + batch-7 SOTA 并入/采纳记录) /
 方向A 动量+target-vol+对冲组合 / 方向B 扩展基本面 L=18+行业中性 / 方向C 完整 IPCA L=18 K 全扫描 /
 多因子合成关4 / 新 alpha 筛选(Chen-Welch 幸存者 10 候选) / 正式关4(真实组合重测，推翻 naive) /
 隔夜反转专项验证(7 组稳健性) / batch-2(季频字段+季节性动量期限修正+SUE 季末调仓) / 小盘分散腿(隔夜反转容量约束落地) /
@@ -92,6 +92,7 @@ F_IV = r"\[ w^{m}_{t}=\frac{\hat\sigma^{\text{intra}}_{t}}{\hat\sigma^{\text{mom
 F_MVT = r"\[ w_t\ \propto\ \hat\Sigma_{\text{LW}}^{-1}\,\tilde\mu_t,\qquad \tilde\mu_t=(1-\delta)\hat\mu_t+\delta\,\bar\mu_t\ \ (\delta=0.5),\qquad \textstyle\sum w=1,\ \ w_s\ \text{clipped to}\ [0,0.6] \]"
 F_REBAL = r"\[ r^{\text{comb}}_{t}=(1-w_t)\,r^{\text{core}}_{t}+w_t\,r^{\text{sleeve}}_{t}-2c\,|\Delta w_t|\qquad(\text{dynamic-weight rebalancing cost}) \]"
 F_SIGN = r"\[ s=\mathrm{sign}\Big(\overline{\mathrm{IC}}_{\text{train}}\Big),\qquad r^{\text{leg}}_{t}=s\cdot r^{\text{raw}}_{t}-2c\cdot\mathrm{to}_{t}\qquad(\text{train}\lt 2010,\ \text{OOS}\ge 2010;\ N_{\text{trials}}=2) \]"
+F_IV3 = r"\[ w^{(i)}_{t}=\frac{1/\hat\sigma^{(i)}_{t}}{\sum_{j}1/\hat\sigma^{(j)}_{t}},\qquad \hat\sigma^{(i)}_{t}=\mathrm{std}\big(r^{\text{LS},i}_{t-36:t-1}\big)\quad(\text{shift(1); cap }0.6\text{; 3-asset ERC}) \]"
 
 
 # 百分比列：精确匹配基名（去掉「净_」前缀），而非子串匹配——与 make_report.py 同一套
@@ -201,12 +202,15 @@ def verdict_card():
     bsw6 = frs6.loc["基线:A4+30%(2010+同窗)"]
     fsw6 = frs6.loc["基线:旗舰C1+20%(2010+同窗)"]
     nflag6 = len(rrm6["近年改善候选"].split(","))
+    sas7 = pd.read_csv(RESULTS / "sota_additions_stats_u3000.csv", index_col=0)
+    sam7s = pd.read_csv(RESULTS / "sota_additions_meta_u3000.csv", index_col=0)["value"]
+    sam7 = pd.to_numeric(sam7s, errors="coerce")
     k15, k10 = int(pm15["Kstar_valsharpe"]), int(pm10["Kstar_valsharpe"])
     full = pa.loc["动量+目标波动+对冲"]
     pure = pa.loc["动量多空"]
     mkt = pa.loc["市场基准"]
     body = f"""
-<div class="verdict"><b>结论（本次更新，诚实分九层）：</b><br>
+<div class="verdict"><b>结论（本次更新，诚实分十层）：</b><br>
 <b>① 预测判据不变</b>：IPCA 的 μ 在<b>所有 K、所有切分</b>的样本外预测 R² <b>仍全为负</b>（−0.10~−0.23），
 AP-tree 仍无稳健 OOS 优越性 → <b>IPCA 不是阿尔法引擎</b>这一判定没被推翻。<br>
 <b>② 决策判据部分翻案</b>：特征面板 L=8→<b>L=18</b> + <b>只在验证集选 K</b>（K=1..13 全扫描）后，IPCA 切线组合
@@ -249,7 +253,10 @@ PEAD/SUE 为<b>真实异象</b>（NW-t {pgate.loc['盈余惊喜SUE','NW-t']:.2f}
 近年窗口重估 <b>{nflag6} 个因子「近年改善」★</b>（低波族/动量族/净发行近年最强），但 <b>IPCA 诚实 K* 的 DSR 15y 失败</b>（p {d15h['DSR_p']:.3f}）、测试 R² 仍全负 → 不是阿尔法引擎；AP-tree 近年 SDF＝低波分散层候选（毛、短窗）。
 两层权重优化：信号层 <b>A4 逆波动是唯一诚实动态增强</b>（{fos6.loc['A4信号逆波动36月','净_sharpe']:.3f} vs 固定0.5 {fos6.loc['A1静态 wm=0.5','净_sharpe']:.3f}）；资本层动态（风险平价/最大夏普/夏普比例）<b>OOS 全输固定 20% 先验</b>（Δ−0.04~−0.12，DeMiguel 2009 估计误差文献佐证）→ 保留固定先验；小盘 30% 全样本略高（描述性）。
 回访头条＝<b>wq_alpha40 walk-forward 符号学习</b>（训练窗 IC +0.0254 → 学到 +1，先验 −1 错；仅 2 试验、事前规定规则）→ 2010+ 同窗 wx=0.2 拼腿净夏普 <b>{mix6['净_sharpe']:.3f}</b>
-（Δvs同窗base {mix6['Δvs基线']:+.3f} / Δvs旗舰同窗 {mix6['净_sharpe']-fsw6['净_sharpe']:+.3f}，MDD {mix6['净_mdd']*100:.1f}%）＝<b>新领先候选</b>（有效资本 A4核心56% + 隔夜小盘24% + wq40学习定向20%；wx 网格描述性，采纳须负责人⑩拍板 + 纸面交易）。</div>
+（Δvs同窗base {mix6['Δvs基线']:+.3f} / Δvs旗舰同窗 {mix6['净_sharpe']-fsw6['净_sharpe']:+.3f}，MDD {mix6['净_mdd']*100:.1f}%）＝<b>新领先候选</b>（有效资本 A4核心56% + 隔夜小盘24% + wq40学习定向20%；wx 网格描述性，采纳须负责人⑩拍板 + 纸面交易）。<br>
+<b>⑩ batch-7 SOTA 并入检验 + 负责人 2026-11-18 晨决策</b>（见「batch-7 SOTA 并入」卡）：
+<b>⑩-a 采纳 A4 逆波动核心</b>（负责人「确实最好就采用」——条件式预批准，已验证最佳诚实改进）；保留稍差备选（固定0.5/0.5、A2滚动择优36月）；<b>纸面交易豁免</b>（「纸面交易这些不用管」）。
+近年强因子并入 SOTA（{int(sam7['SOTA月数'])} 月同窗基线 {sam7['sanity_SOTA']:.3f}）：资本层最佳 <b>{sam7s['资本层最佳Δ方案']}</b>（Δ{sam7['资本层最佳Δ']:+.3f}）；信号层最佳 <b>{sam7s['信号层最佳Δ方案']}</b>（Δ{sam7['信号层最佳Δ']:+.3f}）——新并入候选须负责人确认，⑩-b/c/d 仍待拍板。</div>
 <p class="note"><b>IPCA 组合优化（L=8 旧口径）</b>：低秩条件协方差仅 2015 略胜 PCA/FF3（毛夏普 {g15.loc['IPCA_mu+IPCA_cov','sharpe']:.2f} vs
 {g15.loc['IPCA_mu+PCA_cov','sharpe']:.2f} / {g15.loc['IPCA_mu+FF3_cov','sharpe']:.2f}），2010 翻车（{g10.loc['IPCA_mu+IPCA_cov','sharpe']:.2f}）→ <b>不稳健</b>。
 μ=β'λ 换手高、成本后被吞噬；无约束 OLS 期望反而更稳。<b>在 L=8/K=4 旧口径下所有优化组合都跑不赢市值权</b>
@@ -272,9 +279,10 @@ rd_at/accr_bs 不过关（rd_at 零填缺失 R&D 有偏，Koh-Reeb 2015）。详
 batch-3 四来源（15 因子大筛 + 正式关4 + beta 渠道核验：哪个来源真能挖 alpha）→
 <b>batch-4 四来源 + 自有构造（17 因子 + 正式关4 + beta 核验 + B4/FIP + 轻量 gplearn 符号回归试点：学习构造因子的方法）</b>→
 <b>batch-5 多因子旗舰策略落地（核心复合+target-vol+对冲+20%隔夜小盘腿，新默认10bp）+ PEAD/SUE 新腿四关检验 + 滑点敏感性</b>→
-<b>batch-6 优化专题（近年窗口重估 + IPCA/AP-tree 近10/15年 + DSR + 两层权重优化 + 小盘配比上扫 + 回访拼腿 wq40 符号学习：新领先候选）</b>。</p>
+<b>batch-6 优化专题（近年窗口重估 + IPCA/AP-tree 近10/15年 + DSR + 两层权重优化 + 小盘配比上扫 + 回访拼腿 wq40 符号学习：新领先候选）</b>→
+<b>batch-7 SOTA 并入检验（负责人晨决策：⑩-a 采纳 A4 逆波动核心 + 保留备选 + 纸面交易豁免；近年强因子资本层拼腿 + 信号层三信号逆波动扩核心）</b>。</p>
 """
-    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（九层结论）", body)
+    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（十层结论）", body)
 
 
 def ipca_oos_card():
@@ -1357,6 +1365,93 @@ L1 BAB 是风险溢价倾斜（⑩-d）非纯 alpha。<b>采纳须负责人⑩�
     return card("batch-6 回访拼腿", "good", "batch-6 · 回访被拒高夏普因子 → wq40 符号学习拼腿（新领先候选，指令④）", body)
 
 
+def sota_additions_card():
+    sas = pd.read_csv(RESULTS / "sota_additions_stats_u3000.csv", index_col=0)
+    sams = pd.read_csv(RESULTS / "sota_additions_meta_u3000.csv", index_col=0)["value"]
+    sam = pd.to_numeric(sams, errors="coerce")
+    b2c = pd.read_csv(RESULTS / "sota_b2_check.csv")
+
+    def _t(rows, cols, signed=(), pct=()):
+        sub = sas.loc[rows, [c for c in cols if c in sas.columns]]
+        out = pd.DataFrame(index=sub.index)
+        for c in sub.columns:
+            if c in signed:
+                out[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:+.3f}")
+            elif c in pct:
+                out[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v*100:.1f}%")
+            else:
+                out[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:.3f}")
+        return table_df(zh(out))
+
+    legs7 = ["腿:high52w", "腿:wq_alpha12", "腿:quiet_mom", "腿:pv_diverge", "腿:seas_mom_hs"]
+    blend7 = [f"A拼腿 {lg} wx={wx:.1f}" for lg in
+              ["L1低波BAB(风险溢价)", "L2净发行", "L4SUE小盘", "Nhigh52w", "Nwq_alpha12",
+               "Nquiet_mom", "Npv_diverge", "Nseas_mom_hs"] for wx in (0.1, 0.2)]
+    cores7 = ["核心:B1三信号IV(mom/intra/quiet)", "核心:B2三信号IV(mom/intra/high52w)",
+              "核心:B3 A4+0.1安静tilt"]
+    swap7 = [f"SOTA换核心 {nm}" for nm in
+             ["B1三信号IV(mom/intra/quiet)", "B2三信号IV(mom/intra/high52w)",
+              "B3 A4+0.1安静tilt", "C1保留:固定0.5/0.5", "C2保留:A2滚动择优36月"]]
+    b2sub = b2c[b2c["检验"] == "子时段"][["对象", "净夏普", "同窗SOTA夏普", "Δ", "净MDD", "n月"]].copy()
+    b2sub["Δ"] = b2sub["Δ"].map(lambda v: f"{v:+.3f}")
+    b2sub["净MDD"] = b2sub["净MDD"].map(lambda v: f"{v*100:.1f}%")
+    b2sub["n月"] = b2sub["n月"].map(lambda v: f"{v:.0f}")
+    for c in ["净夏普", "同窗SOTA夏普"]:
+        b2sub[c] = b2sub[c].map(lambda v: f"{v:.3f}")
+    b2cost = b2c[b2c["检验"] == "成本敏感性"][["对象", "净夏普", "Δ", "净年化", "净MDD"]].copy()
+    b2cost["Δ"] = b2cost["Δ"].map(lambda v: f"{v:+.3f}")
+    b2cost["净年化"] = b2cost["净年化"].map(lambda v: f"{v*100:.1f}%")
+    b2cost["净MDD"] = b2cost["净MDD"].map(lambda v: f"{v*100:.1f}%")
+    b2cost["净夏普"] = b2cost["净夏普"].map(lambda v: f"{v:.3f}")
+    _corr = float(b2c[b2c["对象"] == "B2 vs A4 核心相关"]["净夏普"].iloc[0])
+    _b2same = float(b2c[b2c["对象"] == "B2核心同窗standalone"]["净夏普"].iloc[0])
+    _b2 = sas.loc["SOTA换核心 B2三信号IV(mom/intra/high52w)"]
+    _b2core = sas.loc["核心:B2三信号IV(mom/intra/high52w)"]
+    _l1 = sas.loc["A拼腿 L1低波BAB(风险溢价) wx=0.2"]
+    _seas = sas.loc["A拼腿 Nseas_mom_hs wx=0.1"]
+    _h52leg = sas.loc["A拼腿 Nhigh52w wx=0.1"]
+    body = f"""
+<p class="note"><b>batch-7 · 负责人 2026-11-18 晨决策落地。</b>⑩-a <b>采纳 A4 逆波动核心</b>（「如果确实对策略表现的改善是最好的就采用」——条件式预批准，已验证最佳诚实改进）；
+<b>保留稍差备选</b>（固定0.5/0.5、A2滚动择优36月）；<b>纸面交易豁免</b>（「纸面交易这些不用管」）；
+<b>近年强因子并入 SOTA 检验</b>（「毕竟我们做的是日频策略，时间窗口五年或十年也已经不小了」——日频 5 年≈1260 交易日对信号估计足够；
+此前「短窗」保留专指月度 LS 夏普推断的独立观测数＝统计功效问题非数据量）。
+<b>SOTA 基线</b>＝A4核心56% + 隔夜小盘24% + wq40学习定向20%（2010+ 同窗 <b>{int(sam['SOTA月数'])} 月</b>，净夏普 <b>{sam['sanity_SOTA']:.4f}</b>，sanity 逐位对齐 batch-6）。
+全部同窗对齐、净@10bp、先验定向、无前视。</p>
+{intuition("<b>三信号逆波动＝两资产 ERC 的推广（B 层方法）</b>：" + F_IV3 +
+           "几何直觉：每个信号对组合波动的贡献相等（风险贡献均分），谁最近更安静就多听谁的。"
+           "小例子：σ_mom=20%、σ_intra=10%、σ_52w=15% → 权重 ∝ (1/20,1/10,1/15) 归一 ≈ (0.23,0.46,0.31)。"
+           "<b>为什么仍只估 σ 不估 μ</b>：滚动择优/IC加权要预测哪个信号下月更好（μ 极噪，batch-6 A2/A3 已输），"
+           "逆波动只响应已实现风险（σ 稳定）——DeMiguel(2009) 估计误差教训的另一面。"
+           "<b>两渠道教义再验证</b>：high52w 与动量相关 0.806＝族内精炼 → 作独立资本腿 Δ 负（冗余稀释），"
+           "进核心作第三信号 Δ 正（精炼增强）——<b>族内精炼进核心（信号层），正交异象作资本腿</b>（batch-4/5 教义）。")}
+<h3>① 近年★新腿 standalone（先验定向；低波族 idio_vol/range_vol 与 L1 同源不重复建腿）</h3>
+{_t(legs7, ["净_sharpe", "换手", "净_mdd", "净夏普2016起", "净夏普2021起"], pct=("净_mdd",))}
+<h3>② A 资本层拼腿：SOTA + wx·腿（静态描述性，同窗 Δ）</h3>
+{_t(blend7, ["净_sharpe", "ΔvsSOTA", "腿相关", "净_mdd", "净夏普2016起", "净夏普2021起", "mix15bp部分"], signed=("ΔvsSOTA", "腿相关"), pct=("净_mdd",))}
+<p class="note"><b>L1 BAB 拼腿 Δ 最大（wx0.2 {_l1['ΔvsSOTA']:+.3f}→{_l1['净_sharpe']:.3f}）但与 SOTA 相关 {_l1['腿相关']:+.3f} 偏高 + beta 残留＝风险溢价倾斜非选股 alpha</b>（⑩-d 风险偏好决策，不擅自采纳）。
+<b>seas_mom_hs 最独立</b>（相关 {_seas['腿相关']:+.3f}）：wx0.1 Δ{_seas['ΔvsSOTA']:+.3f} 且 <b>MDD {_seas['净_mdd']*100:.1f}% 显著改善</b>（基线 −24.4%）——但 standalone 仅 {sas.loc['腿:seas_mom_hs','净_sharpe']:.3f}、换手 {sas.loc['腿:seas_mom_hs','换手']:.3f} 高、2021+ 稀释（{sas.loc['腿:seas_mom_hs','净夏普2021起']:.3f}）＝风险渠道价值非夏普增强（同 C2 盈利 tilt 故事）。
+high52w 作资本腿 Δ{_h52leg['ΔvsSOTA']:+.3f} 负（冗余）；L2 净发行/L4 SUE 在 SOTA 基座上再确认负；wq12/quiet/pv_diverge 边际≈0。</p>
+<h3>③ B 信号层扩核心（三信号 ERC，滚动 OOS）→ SOTA 同结构拼腿</h3>
+{_t(cores7, ["净_sharpe", "净夏普2016起", "平均w_m", "平均w_i", "平均w_q", "平均w_h"])}
+{_t(swap7, ["净_sharpe", "ΔvsSOTA", "核心同窗夏普", "净_mdd", "净夏普2016起", "净夏普2021起"], signed=("ΔvsSOTA",), pct=("净_mdd",))}
+<p class="note"><b>B2（mom/intra/high52w）是唯一诚实 OOS 正增强</b>：核心全样本 {_b2core['净_sharpe']:.3f}（A4 {sam['sanity_A4核心']:.3f}），
+SOTA 换核心 <b>{_b2['净_sharpe']:.4f}（Δ{_b2['ΔvsSOTA']:+.4f}）</b>，平均权重 mom {_b2core['平均w_m']:.3f}/intra {_b2core['平均w_i']:.3f}/52w {_b2core['平均w_h']:.3f}。
+B1（quiet 第三信号）核心虽升（{sas.loc['核心:B1三信号IV(mom/intra/quiet)','净_sharpe']:.3f}）但拼腿 Δ{sas.loc['SOTA换核心 B1三信号IV(mom/intra/quiet)','ΔvsSOTA']:+.3f} 负＝与既有腿交互稀释；B3 tilt ≈中性负。
+<b>C 保留备选</b>（负责人要求，非择优）：固定0.5/0.5 → {sas.loc['SOTA换核心 C1保留:固定0.5/0.5','净_sharpe']:.3f}（Δ{sas.loc['SOTA换核心 C1保留:固定0.5/0.5','ΔvsSOTA']:+.3f}，稍差于 A4 符合预期）；A2滚动择优 → {sas.loc['SOTA换核心 C2保留:A2滚动择优36月','净_sharpe']:.3f}（Δ{sas.loc['SOTA换核心 C2保留:A2滚动择优36月','ΔvsSOTA']:+.3f}）。</p>
+<h3>④ B2 采纳级核验（子时段 + 成本敏感性 + 族内诊断）</h3>
+{table_df(zh(b2sub.set_index("对象")))}
+{table_df(zh(b2cost.set_index("对象")))}
+<p class="note">B2 核心 vs A4 核心相关 <b>{_corr:+.3f}</b>（族内精炼非新维度）、B2 核心同窗 standalone {_b2same:.3f}。
+子时段 Δ 与 @15bp 部分敏感性（B2 核心升 15bp、其余保持 10bp）见上表——采纳前证据链。</p>
+{img(RESULTS / "sota_additions_u3000.png")}
+<div class="verdict"><b>判定：近年强因子可以并入 SOTA，但渠道要对——B2 三信号逆波动核心（mom/intra/high52w）＝新领先候选 {_b2['净_sharpe']:.3f}（Δ{_b2['ΔvsSOTA']:+.3f}）。</b>
+high52w 作资本腿负、进核心正＝两渠道教义再验证；L1 BAB 拼腿 Δ{_l1['ΔvsSOTA']:+.3f} 是 beta/风险溢价渠道（⑩-d）；seas_mom_hs 独立但弱＝MDD 改善候选。
+<b>诚实保留</b>：B2 为 3 个 OOS 变体中择优（轻度选择，已记账）；MDD {_b2['净_mdd']*100:.1f}% 略深于基线 −24.4%；2016+ {_b2['净夏普2016起']:.3f} 略低于基线 1.590（2021+ {_b2['净夏普2021起']:.3f} 更高）；窗 2010+ {int(sam['SOTA月数'])} 月。
+<b>采纳 B2 核心（⑪）+ L1 BAB（⑩-d）+ seas 小 tilt 须负责人拍板</b>；⑩-a A4 已采纳、⑩-b/c 仍待拍板。</div>
+"""
+    return card("batch-7 SOTA 并入", "good", "batch-7 · 近年强因子并入 SOTA（B2 三信号逆波动核心＝新领先候选）+ 采纳记录", body)
+
+
 def main():
     cards = [verdict_card(), momentum_portfolio_card(), fundamentals_ext_card(),
              ipca_full_card(), multifactor_card(),
@@ -1364,6 +1459,7 @@ def main():
              smallcap_leg_card(), batch3_card(), batch4_card(),
              multifactor_flagship_card(), pead_card(),
              recent_reeval_card(), flagship_opt_card(), flagship_revisit_card(),
+             sota_additions_card(),
              ipca_oos_card(), kselect_card(), aptree_card(), fundamentals_card()]
 
     cards.append(card("T0 单因子", "mix", "单因子检验（top3000，月频，单边15bp）",
