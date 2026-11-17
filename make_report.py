@@ -1613,6 +1613,15 @@ wq40d 符号学习：日频 IC 训练窗<2010（{int(drm['wq40d训练IC均值']*
     wsg = pd.read_csv(RESULTS / "sota_costv2_ws_grid_u3000.csv")
     _legcost = cv2s[cv2s["对象"].isin(["小盘腿", "wq40腿", "核心"]) & (cv2s["窗口"] == "全样本")]
     _o12 = cv2s[cv2s["对象"].isin(["O1(A4)", "O2(B2)"])]
+    _cvk1 = cv2s[cv2s["K"] == 1e6]
+    _lk1 = _cvk1[_cvk1["窗口"] == "全样本"].set_index("对象")
+    _o1k1 = _cvk1[_cvk1["对象"] == "O1(A4)"].iloc[0]
+    _o2k1 = _cvk1[_cvk1["对象"] == "O2(B2)"].iloc[0]
+    _o1k10 = cv2s[(cv2s["对象"] == "O1(A4)") & (cv2s["K"] == 1e7)].iloc[0]
+    _o2k10 = cv2s[(cv2s["对象"] == "O2(B2)") & (cv2s["K"] == 1e7)].iloc[0]
+    _o1k100 = cv2s[(cv2s["对象"] == "O1(A4)") & (cv2s["K"] == 1e8)].iloc[0]
+    _o2k100 = cv2s[(cv2s["对象"] == "O2(B2)") & (cv2s["K"] == 1e8)].iloc[0]
+    _wsbest1 = wsg[wsg["K"] == 1e6].sort_values("净夏普", ascending=False).iloc[0]
     S.append(f"""## 26. batch-10 · 滑点假设检验：FIM 冲击×参与率模型 vs 平价10bp（2026-11-18）
 
 **负责人指令**：「我的滑点假设做的是否准确？查文献给不同股票滑点的合理估计（不乐观不保守），
@@ -1638,17 +1647,93 @@ FIM 其他锚点：85%冲击永久、VWAP执行仅2.68bp、短卖+2.7bp不显著
     S.append(_b8_tbl(wsg, list(wsg.index), ["K", "小盘权重", "净夏普", "净MDD"]))
     S.append(f"""### 26.4 batch-10 判定（对默认10bp 的评估）
 
-- **默认10bp 在小资金下偏乐观（低估成本）**：FIM 按名有效单边成本（$1M 单腿）＝小盘腿 **22.9bp** / wq40腿 **35.1bp** / 核心 **20.7bp**——是默认的 2–3 倍。
+- **默认10bp 在小资金下偏乐观（低估成本）**：FIM 按名有效单边成本（$1M 单腿）＝小盘腿 **{_lk1.loc['小盘腿','FIM有效单边成本bp']:.1f}bp** /
+  wq40腿 **{_lk1.loc['wq40腿','FIM有效单边成本bp']:.1f}bp** / A4核心 **{_o1k1['FIM有效单边成本bp']:.1f}bp**。
   机制：**成本对参与率是凸的**，低流动性/退市候选名字（ADV 仅 $0.1–1M）的参与率轻易超过 1%，主导平均成本；中位 ADV 无法代表真实成本。
-- **但策略结论仍成立**：FIM 下 O1 净夏普 **1.592** / O2 **1.691**（vs 平价10bp 1.677/1.764，Δ 仅 −0.07~−0.09）——方向不变，只是夏普小 haircut。
-- **容量曲线**：$10M 单腿 O1 1.049 / O2 1.207；$100M O1 0.071 / O2 0.331——本策略含低流动性名字，**容量有明确上限**。
-- **载荷建议**：FIM 网格（$1M）小盘权重 **0.20 最优（>0.24）**→小盘腿配比**降回 20%**（与 batch-8「维持20%」一致）；$10M+ 降至 10%（容量曲线）。wq40 腿成本敏感性最高（$1M 35bp）→其 20% 配置在更大 K 下须重估。
-- **默认参数建议**：组合口径成本可从 10bp 上调到 **15bp 作更稳健默认**（当前资金体量下≈FIM 的 0.7 倍缓冲），或按名 FIM 模型落地。
-- **诚实保留**：FIM 冲击含价差+永久冲击，参与率缩放为近似；开盘溢价+2bp 为文献点估计；K 为单腿名义本金假设——总资金 K_total 时各腿按 √权重 缩放（$1M 总资金≈小盘 11bp/wq40 16bp/核心 15bp，$0.5M≈8/11/11bp≈默认10bp）。
+- **但策略结论仍成立**：FIM 下 O1 净夏普 **{_o1k1['FIM净夏普']:.3f}** / O2 **{_o2k1['FIM净夏普']:.3f}**
+  （vs 平价10bp {_o1k1['flat10净夏普']:.3f}/{_o2k1['flat10净夏普']:.3f}，Δ {_o1k1['FIM净夏普']-_o1k1['flat10净夏普']:+.3f}/{_o2k1['FIM净夏普']-_o2k1['flat10净夏普']:+.3f}）。
+- **容量曲线**：$10M 单腿 O1 {_o1k10['FIM净夏普']:.3f} / O2 {_o2k10['FIM净夏普']:.3f}；
+  $100M O1 {_o1k100['FIM净夏普']:.3f} / O2 {_o2k100['FIM净夏普']:.3f}——本策略含低流动性名字，**容量有明确上限**。
+- **载荷建议**：FIM 网格（$1M）小盘权重 **{_wsbest1['小盘权重']:.0%} 最优**（净夏普 {_wsbest1['净夏普']:.3f}）；$10M+ 降至 10%。wq40 腿成本敏感性最高，其 20% 配置在更大 K 下须重估。
+- **日期与持仓纠错**：成本按真实收益月索引贴回（不再按有效月序号）；小盘/wq40 成本持仓与 `evaluate` 一致，要求建仓时收益非缺失、市值非缺失且为正，市值按调仓日 `.loc` 读取（日频 mcap 不用 `.iloc[k]`）。本节为修正后的官方基线，覆盖首版 O1/O2 数字。
+- **默认参数建议**：组合口径可从 10bp 上调到 **15bp** 或按名 FIM；总资金逐名权重差口径见 §27 的 V0T/V4，不与本节单腿 K 混排。
+- **诚实保留**：FIM 冲击含价差+永久冲击，参与率缩放为近似；开盘溢价+2bp 为文献点估计；K 为单腿名义本金假设。
+""")
+
+    # ---- 方案二/三：执行容量工程 + regime 条件化（负责人 2026-11-18 指令，第 27 节）----
+    ec = raw(RESULTS / "execution_capacity_stats_u3000.csv")
+    rg_sw = raw(RESULTS / "regime_switch_stats_u3000.csv")
+    rg_at = pd.read_csv(RESULTS / "regime_attrib_stats_u3000.csv")
+    rg_cb = raw(RESULTS / "regime_condbeta_stats_u3000.csv")
+    _single = ec[ec["成本口径"] == "单腿$1M近似"]
+    _total = ec[ec["成本口径"] == "总资金$1M逐名权重"]
+    _ecbest = _single["FIM净夏普"].idxmax()
+    _tbest = _total["FIM净夏普"].idxmax()
+    _v0 = ec.loc["V0 基线(B2 56/24/20)"]
+    _v0t = ec.loc["V0T 总资金精确权重基线(56/24/20)"]
+    _eb = ec.loc[_ecbest]
+    _tb = ec.loc[_tbest]
+    _epass = (_ecbest != "V0 基线(B2 56/24/20)" and _eb["FIM净夏普"] > _v0["FIM净夏普"]
+              and _eb["FIM有效单边成本bp"] < _v0["FIM有效单边成本bp"]
+              and min(_eb["净夏普2016起"], _eb["净夏普2021起"], _eb["净夏普2016_2020"]) > 0)
+    _tpass = (_tbest != "V0T 总资金精确权重基线(56/24/20)" and _tb["FIM净夏普"] > _v0t["FIM净夏普"]
+              and _tb["容量帽触发月占比"] > 0
+              and min(_tb["净夏普2016起"], _tb["净夏普2021起"], _tb["净夏普2016_2020"]) > 0)
+    _edecision = "进入负责人采纳候选" if _epass else "不采纳，保留基线"
+    if _tpass:
+        _tdecision = "进入负责人采纳候选"
+    elif _tb["FIM净夏普"] > _v0t["FIM净夏普"] and _tb["容量帽触发月占比"] == 0:
+        _tdecision = "容量帽未触发；仅支持较优静态权重，不采纳动态帽"
+    else:
+        _tdecision = "不采纳动态容量帽"
+    _hi = rg_at[rg_at["regime"] == "高风险(trend<0且vol高)"].set_index("腿")
+    _other = rg_at[rg_at["regime"] == "其他"].set_index("腿")
+    S.append(f"""## 27. 方案二/三 · 执行/容量/成本工程 + regime 条件化（2026-11-18，FIM 口径）
+
+**负责人指令**：「成本口径切到 FIM 后开始做方案二和方案三，多路并行」。
+方案一数据清单见 `results/wrds_data_plan.md`（RV–IV / 精确 NEF / IBES / CustomerMomentum / Insider / 真衍生品对冲）。
+
+**运行前审计纠错**：首版方案二 V1/V2/V3 把新成本套在旧基线毛收益上，V1 还会使持仓逐月收缩；首版方案三把 200/126 日误写为月，
+并用全样本中位数/分位数触发交易。上述首版变体数字全部作废。修正版以数值闸门替代不可用的子智能体审查：
+全样本逐月多空名单与 `evaluate` 强一致，基线 LS、覆盖层、open→open 腿复现；缓冲带名数稳定且换手下降；未来数据扰动不改变 regime；名单不变但资本权重变化时逐名成本必须非零。
+
+### 27.1 方案二：执行/容量变体（两种资金口径分开比较）
+
+V0–V3 沿用 batch-10 的**单腿 $1M** FIM 口径。V1 是事先固定的十分位入场/二十分位退出缓冲带；V2 为 wq40 季末调仓；
+V3 为 ADV≥$1M、价≥$5、stale≤20% 的新 universe，所有变体的持仓、毛收益、覆盖层与成本同步重算。
+V0T/V4 使用**总资金 $1M**、逐名目标权重差 `Q=K|Δw|` 的精确 FIM 口径；V4 按实际持仓 ADV 的 P50=1% 设容量帽，只能与 V0T 比较。
+FIM：Frazzini-Israel-Moskowitz(2018) 大盘 10.25bp/小盘 21bp × Kissell 参与率平方根，小盘 open→open 另计开盘溢价。
+
+""")
+    S.append(_b8_tbl(ec, list(ec.index), ["FIM净夏普", "FIM净MDD", "净夏普2016起", "净夏普2021起",
+                                          "净夏普2016_2020", "FIM有效单边成本bp", "平均换手", "参与率中位",
+                                          "参与率P90", "容量帽触发月占比", "成本口径"]))
+    S.append(f"""**同口径判定**：
+- 单腿口径最优＝**{_ecbest}**（{_eb['FIM净夏普']:.4f} vs V0 {_v0['FIM净夏普']:.4f}；成本 {_eb['FIM有效单边成本bp']:.2f} vs {_v0['FIM有效单边成本bp']:.2f}bp）→ **{_edecision}**。
+- 总资金精确口径最优＝**{_tbest}**（{_tb['FIM净夏普']:.4f} vs V0T {_v0t['FIM净夏普']:.4f}）→ **{_tdecision}**。
+- P50 只代表中位股票，P90 与容量帽触发比例同时披露；不以中位参与率很低推断低流动性尾部也可成交。
+- **保留次优选项**：V1 总夏普较低但 2016–2020/2021+ 更强；V3 以收益换防御（MDD {ec.loc['V3 流动性筛选(ADV≥$1M+价≥5+stale≤20%)','FIM净MDD']:.2%}、成本 {ec.loc['V3 流动性筛选(ADV≥$1M+价≥5+stale≤20%)','FIM有效单边成本bp']:.2f}bp），可作防御备选而非主策略。
+- **静态与动态分离**：V4 ws=0.24 与 V0T 完全相同且容量帽触发为0；ws=0.20 的改善只能解释为静态 60/20/20 配比，不能宣称动态容量帽有效。P90 仍高于1%的月份提示尾部容量约束仍在。
+
+### 27.2 方案三：regime 归因与切换
+
+修正版 trend200＝日频市场累计指数/200日均线−1，vol126＝日频市场收益126日 std×√252；中位数与0.7分位均为截至调仓月的扩张窗口。
+R1 高风险切 A4，R2 高波动减 wq40，条件 beta 在 trend<0 时放大1.5倍（cap±2）。
+
+""")
+    S.append(_b8_tbl(rg_at, list(rg_at.index), ["regime", "腿", "净夏普", "净MDD", "n月"]))
+    S.append(_b8_tbl(rg_sw, list(rg_sw.index), ["FIM净夏普", "FIM净MDD", "净夏普2010_2015",
+                                                "净夏普2016_2020", "净夏普2021起", "净夏普2016起"]))
+    S.append(_b8_tbl(rg_cb, list(rg_cb.index), ["FIM净夏普", "FIM净MDD", "净夏普2016_2020", "净夏普2021起"]))
+    S.append(f"""**判定：R1/R2 不采纳；条件 beta 只保留备选。**
+- 高风险月 A4/B2 净夏普为 {_hi.loc['A4核心','净夏普']:.3f}/{_hi.loc['B2核心','净夏普']:.3f}，A4 并未更稳；wq40 高风险月 {_hi.loc['wq40腿','净夏普']:.3f}，高于其他月 {_other.loc['wq40腿','净夏普']:.3f}，减半规则的方向被数据否定。
+- R1+R2 净夏普 {rg_sw.loc['R1核心切换+R2 wq40减半','FIM净夏普']:.4f} &lt; 固定 O2 {rg_sw.loc['固定O2(B2)','FIM净夏普']:.4f}，2016–2020 与 MDD 均未改善。
+- 条件 beta 核心夏普 {rg_cb.loc['B2条件beta核心','FIM净夏普']:.4f} vs {rg_cb.loc['B2固定beta核心','FIM净夏普']:.4f}，但 MDD {rg_cb.loc['B2条件beta核心','FIM净MDD']:.4f} 未优于 {rg_cb.loc['B2固定beta核心','FIM净MDD']:.4f}，未达崩溃管理门槛。
+- **成本边界**：R1 跨核心换仓与 R2 资本再配置的额外交易未计，因此切换数字是乐观上界；上界仍失败，拒绝结论对补计成本稳健。真衍生品数据列入方案一 P2，当前为 mktrf 合成 proxy。
 """)
 
     # ---- 参考文献 ----
-    S.append("""## 27. 参考文献（保留原文名）
+    S.append("""## 28. 参考文献（保留原文名）
 
 - Kelly, B., Pruitt, S., Su, Y. (2019). Characteristics are covariances: A unified model of risk and return. *Journal of Financial Economics* 134(3):501–524. [IPCA]
 - CESifo (2020). Are Characteristics Covariances? A Comment on Instrumented Principal Components. Working Paper. https://www.ifo.de/en/cesifo/publications/2020/working-paper/are-characteristics-covariances-comment-instrumented-principal [IPCA 循环论证批评]

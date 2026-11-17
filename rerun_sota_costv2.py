@@ -52,8 +52,8 @@ def adv_median(d):
     return dv.reindex(d.rebal)
 
 
-def ls_names(d, sig: pd.DataFrame):
-    """逐月十分位多空，记录 prev names（与 build_ls 同口径），
+def ls_names(d, sig: pd.DataFrame, valid: pd.DataFrame | None = None):
+    """逐月十分位多空并记录持仓变化；valid 为建仓时可执行收益矩阵。
     返回 (gross月, [(进出差集cl, cs, nl, ns)])；cl/cs 为对称差分（进+出）。"""
     rv = d.ret.values
     rpos = [d.close.index.get_loc(t) for t in d.rebal]
@@ -61,7 +61,13 @@ def ls_names(d, sig: pd.DataFrame):
     prevL = prevS = None
     for k in range(len(d.rebal) - 1):
         s = sig.iloc[k]
-        mask = d.univ.iloc[k].values & np.isfinite(s.values)
+        if valid is None:
+            mask = d.univ.iloc[k].values & np.isfinite(s.values)
+        else:
+            mc = d.mcap.loc[d.rebal[k]].values
+            # evaluate 不额外叠 d.univ；信号自身已经含 universe，市值按日期标签取。
+            mask = (s.notna().values & valid.iloc[k].notna().values
+                    & pd.notna(mc) & (mc > 0))
         idx = np.where(mask)[0]
         if len(idx) < NQ * 5:
             prevL = prevS = None
@@ -84,16 +90,19 @@ def ls_names(d, sig: pd.DataFrame):
     return pd.Series(m_val, index=pd.DatetimeIndex(m_dates)), changed
 
 
-def cost_series(d, changed, K: float, open_premium: bool) -> pd.Series:
+def cost_series(d, changed, K: float, open_premium: bool, dates=None) -> pd.Series:
     """FIM 按名成本（收益单位）：每腿分别 Q=K/n_leg、|Δw|=1/n_leg。
-    同时返回 base_to（月频 name-based 单边换手）供平价对照。"""
+    同时返回 base_to（月频 name-based 换手）供平价对照；dates 为真实收益月索引。"""
     adv = adv_median(d)
     small = rank_band(d, d.rebal, 1000, 3000, top=3000)
+    idx = adv.index[:len(changed)] if dates is None else pd.DatetimeIndex(dates)
+    if len(idx) != len(changed):
+        raise ValueError("dates 与 changed 长度不一致")
     out, tos = [], []
     for k, (cl, cs, nl, ns) in enumerate(changed):
-        adv_row = adv.iloc[k]
+        adv_row = adv.loc[idx[k]]
         adv_med = np.nanmedian(adv_row.values) if np.isfinite(adv_row.values).any() else ADV_MED_FALLBACK
-        sm_row = small.iloc[k].values
+        sm_row = small.loc[idx[k]].values
         cost = 0.0
         for names, nleg in ((cl, nl), (cs, ns)):
             if nleg == 0:
@@ -110,7 +119,6 @@ def cost_series(d, changed, K: float, open_premium: bool) -> pd.Series:
             cost += OPEN_PREMIUM_BP * 1e-4 * (len(cl) / max(nl, 1) + len(cs) / max(ns, 1)) / 2
         out.append(cost)
         tos.append(0.5 * (len(cl) / max(nl, 1) + len(cs) / max(ns, 1)))
-    idx = adv.index[:len(out)]
     return pd.Series(out, index=idx), pd.Series(tos, index=idx)
 
 
@@ -184,17 +192,18 @@ def main():
     # wq40 学习定向腿（+1，2010+ OOS）
     g4 = all_chars_alpha4(d)
     w40 = g4["wq_alpha40"].where(d.univ)
-    r40 = evaluate(w40, d, forward_returns(d), "wq40_raw")
+    fwd40 = forward_returns(d)
+    r40 = evaluate(w40, d, fwd40, "wq40_raw")
     ls40 = r40["ls_series"]
     to40 = r40["turnover"]
     net40 = ls40 - 2 * C10 * to40
     net40 = net40.loc["2010-01-01":]
     print("    腿序列就绪", flush=True)
-    # 各腿/核心的变动名（按名成本用）
+    # 各腿/核心的变动名；腿持仓与 evaluate 一样要求建仓时收益可执行、正市值。
     ch_coreA4 = ls_names(d, compA4)
     ch_coreB2 = ls_names(d, compB2)
-    ch_sleeve = ls_names(d, oriented_on.where(band))
-    ch_wq40 = ls_names(d, w40)
+    ch_sleeve = ls_names(d, oriented_on.where(band), valid=fwd_open)
+    ch_wq40 = ls_names(d, w40, valid=fwd40)
     del compA4, compB2, zm, zi, zh52, ls_m, ls_i, ls_h, w3, g4, w40, on, on_m, on_mom, oriented_on
     gc.collect()
 
@@ -202,10 +211,10 @@ def main():
     idx2010 = net40.index
     rows = []
     for K in KGRID:
-        ccA, toA = cost_series(d, ch_coreA4[1], K, False)
-        ccB, toB = cost_series(d, ch_coreB2[1], K, False)
-        cs, tos = cost_series(d, ch_sleeve[1], K, True)
-        cw, tow = cost_series(d, ch_wq40[1], K, False)
+        ccA, toA = cost_series(d, ch_coreA4[1], K, False, dates=ch_coreA4[0].index)
+        ccB, toB = cost_series(d, ch_coreB2[1], K, False, dates=ch_coreB2[0].index)
+        cs, tos = cost_series(d, ch_sleeve[1], K, True, dates=ch_sleeve[0].index)
+        cw, tow = cost_series(d, ch_wq40[1], K, False, dates=ch_wq40[0].index)
         for leg, g, cst, to in [("小盘腿", sleeve_g, cs, tos), ("wq40腿", ls40, cw, tow)]:
             net = g - cst.reindex(g.index).fillna(0.0)
             net10 = g - 2 * C10 * to.reindex(g.index).fillna(0.0)
@@ -245,9 +254,9 @@ def main():
     print("[3/4] 小盘腿权重网格（FIM K=$1M/$10M，描述性）...", flush=True)
     grid = []
     for K in [1e6, 1e7]:
-        ccB, toB = cost_series(d, ch_coreB2[1], K, False)
-        cs, tos = cost_series(d, ch_sleeve[1], K, True)
-        cw, tow = cost_series(d, ch_wq40[1], K, False)
+        ccB, toB = cost_series(d, ch_coreB2[1], K, False, dates=ch_coreB2[0].index)
+        cs, tos = cost_series(d, ch_sleeve[1], K, True, dates=ch_sleeve[0].index)
+        cw, tow = cost_series(d, ch_wq40[1], K, False, dates=ch_wq40[0].index)
         nc = coreB2_g - ccB.reindex(coreB2_g.index).fillna(0.0)
         ns = sleeve_g - cs.reindex(sleeve_g.index).fillna(0.0)
         nw = ls40 - cw.reindex(ls40.index).fillna(0.0)

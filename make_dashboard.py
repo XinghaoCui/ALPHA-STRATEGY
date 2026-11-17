@@ -2,8 +2,8 @@
 
 负责人 2026-11-14：可视化与报告一律中文，仅参考文献保留原文名。
 读取 results/ 下的衍生汇总 CSV + PNG，输出 results/dashboard.html：
-内联 CSS、base64 嵌图（离线可看）、公式用 MathJax 渲染（需联网一次）。
-覆盖：核心结论(十一层：IPCA/AP-tree 预测判据 + L=18 决策判据部分翻案 + 方向A 可交易 + 合成关4 + 新 alpha 筛选/隔夜反转小盘腿 + batch-3 四来源 beta 证伪 + batch-4 四来源自有构造/gplearn + batch-5 多因子旗舰落地/PEAD + batch-6 优化专题 + batch-7 SOTA 并入/采纳记录 + batch-8 选项族/30%条件采纳/多因子核心/alpha搜寻) /
+内联 CSS、base64 嵌图（离线可看）、公式用本地 MathJax 渲染（CDN 回退）。
+覆盖：核心结论(十四层：IPCA/AP-tree 预测判据 + L=18 决策判据部分翻案 + 方向A 可交易 + 合成关4 + 新 alpha 筛选/隔夜反转小盘腿 + batch-3 四来源 beta 证伪 + batch-4 四来源自有构造/gplearn + batch-5 多因子旗舰落地/PEAD + batch-6 优化专题 + batch-7 SOTA 并入/采纳记录 + batch-8 选项族 + batch-9 日频实验 + batch-10 FIM + 方案二/三) /
 方向A 动量+target-vol+对冲组合 / 方向B 扩展基本面 L=18+行业中性 / 方向C 完整 IPCA L=18 K 全扫描 /
 多因子合成关4 / 新 alpha 筛选(Chen-Welch 幸存者 10 候选) / 正式关4(真实组合重测，推翻 naive) /
 隔夜反转专项验证(7 组稳健性) / batch-2(季频字段+季节性动量期限修正+SUE 季末调仓) / 小盘分散腿(隔夜反转容量约束落地) /
@@ -221,12 +221,22 @@ def verdict_card():
     drs9 = pd.read_csv(RESULTS / "daily_rebalance_stats_u3000.csv", index_col=0)
     _d9 = [i for i in drs9.index if drs9.loc[i, "类型"] == "日频调仓"]
     _db9 = drs9.loc[_d9, "净夏普2016+"].idxmax()
+    cv10 = pd.read_csv(RESULTS / "sota_costv2_stats_u3000.csv")
+    cv10k1 = cv10[cv10["K"] == 1e6]
+    _o1cv = cv10k1[cv10k1["对象"] == "O1(A4)"].iloc[0]
+    _o2cv = cv10k1[cv10k1["对象"] == "O2(B2)"].iloc[0]
+    _legcv = cv10k1[cv10k1["窗口"] == "全样本"].set_index("对象")
+    _wsg10 = pd.read_csv(RESULTS / "sota_costv2_ws_grid_u3000.csv")
+    _wsbest1 = _wsg10[_wsg10["K"] == 1e6].sort_values("净夏普", ascending=False).iloc[0]
+    _ec14 = pd.read_csv(RESULTS / "execution_capacity_stats_u3000.csv", index_col=0)
+    _ec14s = _ec14[_ec14["成本口径"] == "单腿$1M近似"]
+    _ecbest14 = _ec14s["FIM净夏普"].idxmax()
     k15, k10 = int(pm15["Kstar_valsharpe"]), int(pm10["Kstar_valsharpe"])
     full = pa.loc["动量+目标波动+对冲"]
     pure = pa.loc["动量多空"]
     mkt = pa.loc["市场基准"]
     body = f"""
-<div class="verdict"><b>结论（本次更新，诚实分十三层）：</b><br>
+<div class="verdict"><b>结论（本次更新，诚实分十四层）：</b><br>
 <b>① 预测判据不变</b>：IPCA 的 μ 在<b>所有 K、所有切分</b>的样本外预测 R² <b>仍全为负</b>（−0.10~−0.23），
 AP-tree 仍无稳健 OOS 优越性 → <b>IPCA 不是阿尔法引擎</b>这一判定没被推翻。<br>
 <b>② 决策判据部分翻案</b>：特征面板 L=8→<b>L=18</b> + <b>只在验证集选 K</b>（K=1..13 全扫描）后，IPCA 切线组合
@@ -281,8 +291,13 @@ PEAD/SUE 为<b>真实异象</b>（NW-t {pgate.loc['盈余惊喜SUE','NW-t']:.2f}
 快信号被逐日换手成本杀、慢信号同源增量有限、drift回锚无免费午餐 → <b>月频仍成本最优</b>；数值自审T1–T8全过才跑（子智能体credit限额替代记录）。<br>
 <b>⑬ batch-10 滑点假设检验（FIM 冲击×参与率模型 vs 平价10bp）</b>（见「batch-10 成本模型」卡）：
 Frazzini-Israel-Moskowitz(2018) 大盘冲击10.25bp/小盘21bp × Kissell参与率平方根 + 开盘溢价2bp。
-$1M 单腿 FIM 有效成本：小盘 22.9bp / wq40 35.1bp / 核心 20.7bp（默认10bp 偏乐观；低流动性名字主导凸成本）。
-O1 1.592 / O2 1.691 仍成立（Δ−0.07~−0.09）；载荷：小盘降回20%（$1M 网格 0.20 最优）、$10M+ 降 10%；默认成本可上调 15bp。</div>
+$1M 单腿 FIM 有效成本：小盘 {_legcv.loc['小盘腿','FIM有效单边成本bp']:.1f}bp / wq40 {_legcv.loc['wq40腿','FIM有效单边成本bp']:.1f}bp /
+A4核心 {_o1cv['FIM有效单边成本bp']:.1f}bp（默认10bp 偏乐观；低流动性名字主导凸成本）。
+O1 {_o1cv['FIM净夏普']:.3f} / O2 {_o2cv['FIM净夏普']:.3f} 仍成立；小盘 $1M 网格最优 {_wsbest1['小盘权重']:.0%}，$10M+ 降 10%。
+成本已按真实收益月索引重新对齐，本卡数字覆盖旧版。<br>
+<b>⑭ 方案二/三（执行容量工程 + regime 条件化，FIM 口径）</b>（见「方案二 执行容量」「方案三 regime」卡）：
+单腿口径执行变体最优＝{_ecbest14}（{_ec14s.loc[_ecbest14,'FIM净夏普']:.3f}）；
+R1/R2 regime 切换不采纳，条件 beta 仅保留备选；方案一 WRDS 数据清单见 results/wrds_data_plan.md。</div>
 <p class="note"><b>IPCA 组合优化（L=8 旧口径）</b>：低秩条件协方差仅 2015 略胜 PCA/FF3（毛夏普 {g15.loc['IPCA_mu+IPCA_cov','sharpe']:.2f} vs
 {g15.loc['IPCA_mu+PCA_cov','sharpe']:.2f} / {g15.loc['IPCA_mu+FF3_cov','sharpe']:.2f}），2010 翻车（{g10.loc['IPCA_mu+IPCA_cov','sharpe']:.2f}）→ <b>不稳健</b>。
 μ=β'λ 换手高、成本后被吞噬；无约束 OLS 期望反而更稳。<b>在 L=8/K=4 旧口径下所有优化组合都跑不赢市值权</b>
@@ -309,7 +324,7 @@ batch-3 四来源（15 因子大筛 + 正式关4 + beta 渠道核验：哪个来
 <b>batch-7 SOTA 并入检验（负责人晨决策：⑩-a 采纳 A4 逆波动核心 + 保留备选 + 纸面交易豁免；近年强因子资本层拼腿 + 信号层三信号逆波动扩核心）</b>→
 <b>batch-8 组合优化二轮（策略选项族 O1–O6 + 小盘30%条件采纳 + 多因子 ERC 核心 + FIP 条件动量 + V1 新构造 alpha 搜寻）</b>。</p>
 """
-    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（十三层结论）", body)
+    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（十四层结论）", body)
 
 
 def ipca_oos_card():
@@ -1605,6 +1620,10 @@ def batch10_card():
     legcost = cv2s[cv2s["对象"].isin(["小盘腿", "wq40腿", "核心"]) & (cv2s["窗口"] == "全样本")]
     o12 = cv2s[cv2s["对象"].isin(["O1(A4)", "O2(B2)"])]
     sl = legcost[legcost["对象"] == "小盘腿"]
+    k1leg = legcost[legcost["K"] == 1e6].set_index("对象")
+    o1k1 = o12[(o12["对象"] == "O1(A4)") & (o12["K"] == 1e6)].iloc[0]
+    o2k1 = o12[(o12["对象"] == "O2(B2)") & (o12["K"] == 1e6)].iloc[0]
+    bestws1 = wsg[wsg["K"] == 1e6].sort_values("净夏普", ascending=False).iloc[0]
     body = f"""
 <p class="note"><b>batch-10 · 负责人「滑点假设是否准确？查文献给不同股票合理估计（不乐观不保守），按合理估计重跑原策略看效果与是否调载荷」。</b>
 模型：单边成本 c_i = MI_decile·sqrt((K/k)/ADV_i/0.01)。Frazzini-Israel-Moskowitz(2018) 机构级冲击按市值档：
@@ -1617,14 +1636,90 @@ def batch10_card():
 <h3>③ 小盘腿权重网格（FIM 成本下，B2核心，描述性）</h3>
 {table_df(zh(wsg))}
 {img(RESULTS / "sota_costv2_u3000.png")}
-<div class="verdict"><b>判定：默认10bp 在小资金下偏乐观（低估成本）——FIM 有效单边成本（$1M 单腿）＝小盘腿 22.9bp / wq40腿 35.1bp / 核心 20.7bp。</b>
+<div class="verdict"><b>判定：默认10bp 在小资金下偏乐观——FIM 有效单边成本（$1M 单腿）＝小盘 {k1leg.loc['小盘腿','FIM有效单边成本bp']:.1f}bp /
+wq40 {k1leg.loc['wq40腿','FIM有效单边成本bp']:.1f}bp / A4核心 {o1k1['FIM有效单边成本bp']:.1f}bp。</b>
 成本对参与率是凸的：低流动性/退市候选名字主导平均成本（中位 ADV 不代表真实成本）。
-但策略结论仍成立：O1 1.592 / O2 1.691（vs 平价 1.677/1.764，Δ 仅 −0.07~−0.09）。
-载荷建议：FIM 网格 $1M 小盘权重 0.20 最优（>0.24）→降回 20%；$10M+ 降至 10%；wq40 腿成本最敏感须重估。
-默认参数建议：组合口径成本可上调到 15bp 作更稳健默认，或按名 FIM 模型落地。
-诚实保留：参与率缩放近似、开盘溢价为文献点估计、K 为单腿名义假设（总资金按 √权重 缩放）。</div>
+策略仍成立：O1 {o1k1['FIM净夏普']:.3f} / O2 {o2k1['FIM净夏普']:.3f}
+（vs 平价10bp {o1k1['flat10净夏普']:.3f}/{o2k1['flat10净夏普']:.3f}）。
+载荷：$1M 小盘网格最优 {bestws1['小盘权重']:.0%}（净夏普 {bestws1['净夏普']:.3f}），$10M+ 降至 10%；wq40 成本最敏感。
+本卡已按真实收益月索引重跑并覆盖旧数字；组合默认可用15bp或按名 FIM，V0T/V4 另用总资金逐名权重口径。
+诚实保留：参与率缩放近似、开盘溢价为文献点估计、K 为单腿名义假设。</div>
 """
     return card("batch-10 成本模型", "mix", "batch-10 · 滑点假设检验：FIM 冲击×参与率模型 vs 平价10bp", body)
+
+
+def execution_capacity_card():
+    ec = pd.read_csv(RESULTS / "execution_capacity_stats_u3000.csv", index_col=0)
+    single = ec[ec["成本口径"] == "单腿$1M近似"]
+    total = ec[ec["成本口径"] == "总资金$1M逐名权重"]
+    best = single["FIM净夏普"].idxmax()
+    best_total = total["FIM净夏普"].idxmax()
+    v0 = ec.loc["V0 基线(B2 56/24/20)"]
+    v0t = ec.loc["V0T 总资金精确权重基线(56/24/20)"]
+    b = ec.loc[best]
+    bt = ec.loc[best_total]
+    passed = (best != "V0 基线(B2 56/24/20)" and b["FIM净夏普"] > v0["FIM净夏普"]
+              and b["FIM有效单边成本bp"] < v0["FIM有效单边成本bp"]
+              and min(b["净夏普2016起"], b["净夏普2021起"], b["净夏普2016_2020"]) > 0)
+    passed_total = (best_total != "V0T 总资金精确权重基线(56/24/20)"
+                    and bt["FIM净夏普"] > v0t["FIM净夏普"]
+                    and bt["容量帽触发月占比"] > 0
+                    and min(bt["净夏普2016起"], bt["净夏普2021起"], bt["净夏普2016_2020"]) > 0)
+    decision = "进入负责人采纳候选" if passed else "不采纳，保留基线"
+    if passed_total:
+        decision_total = "进入负责人采纳候选"
+    elif bt["FIM净夏普"] > v0t["FIM净夏普"] and bt["容量帽触发月占比"] == 0:
+        decision_total = "容量帽未触发；仅支持较优静态权重"
+    else:
+        decision_total = "不采纳动态容量帽"
+    body = f"""
+<p class="note"><b>方案二 · 执行/容量/成本工程（审计修正版）。</b>首版 V1/V2/V3 错用基线毛收益、V1 持仓收缩、V4 错用整个 size band，
+旧变体数字全部作废。修正版：V1 十分位入场/二十分位退出且补足名数；V2 wq40 季末调仓；V3 ADV≥$1M、价≥$5、stale≤20%；
+所有变体的持仓、毛收益、覆盖层与 FIM 成本同步重算。全样本逐月名单强一致、基线 LS/覆盖层/open→open 收益复现、缓冲带换手、资本权重计费自测均通过。</p>
+<h3>① 两种资金口径分开比较（不可跨口径排名）</h3>
+{table_df(zh(ec))}
+{img(RESULTS / "execution_capacity_u3000.png")}
+<div class="verdict"><b>单腿 $1M 口径：{best} 净夏普 {b['FIM净夏普']:.3f} vs V0 {v0['FIM净夏普']:.3f}，
+成本 {b['FIM有效单边成本bp']:.2f} vs {v0['FIM有效单边成本bp']:.2f}bp → {decision}。</b><br>
+<b>总资金 $1M 逐名权重口径：{best_total} 净夏普 {bt['FIM净夏普']:.3f} vs V0T {v0t['FIM净夏普']:.3f} → {decision_total}。</b><br>
+V4 的 Q=K|Δw| 包含换股与资本权重变化，核心股票腿计 target-vol 杠杆；P50 容量帽同时披露 P90 与触发比例。
+所有 V4 容量帽触发均为0：ws=0.24 与 V0T 完全相同，ws=0.20 的改善只能归因于静态 60/20/20，不宣称动态帽有效。
+V3 流动性筛选以收益换防御（MDD {ec.loc['V3 流动性筛选(ADV≥$1M+价≥5+stale≤20%)','FIM净MDD']:.2%}、成本 {ec.loc['V3 流动性筛选(ADV≥$1M+价≥5+stale≤20%)','FIM有效单边成本bp']:.2f}bp），保留为防御备选；V1 保留为近期更强的次优备选。</div>
+"""
+    return card("方案二 执行容量", "good" if passed or passed_total else "mix",
+                "方案二 · 执行/容量/成本工程（FIM 口径）", body)
+
+
+def regime_card():
+    rg_at = pd.read_csv(RESULTS / "regime_attrib_stats_u3000.csv")
+    rg_sw = pd.read_csv(RESULTS / "regime_switch_stats_u3000.csv", index_col=0)
+    rg_cb = pd.read_csv(RESULTS / "regime_condbeta_stats_u3000.csv", index_col=0)
+    meta = pd.to_numeric(pd.read_csv(RESULTS / "regime_analysis_meta_u3000.csv", index_col=0)["value"],
+                         errors="coerce")
+    hi = rg_at[rg_at["regime"] == "高风险(trend<0且vol高)"].set_index("腿")
+    other = rg_at[rg_at["regime"] == "其他"].set_index("腿")
+    body = f"""
+<p class="note"><b>方案三 · regime 条件化与崩溃管理升级（FIM 口径）。</b>针对 O2（B2 核心）2016–2020 弱段：
+日频市场累计指数/200日均线−1、126日市场波动 → R1 高风险用 A4、R2 高于截至当月过去0.7分位时 wq40 减半 →
+条件 beta 下行加强（Daniel-Moskowitz 2016）。所有阈值均用截至 t 的扩张窗口，未来数据扰动自测通过。
+高风险月 {int(meta['高风险月数'])}，高波动月 {int(meta['高波动月数'])}。</p>
+<h3>① regime 归因（各腿在不同 regime 的表现）</h3>
+{table_df(zh(rg_at))}
+<h3>② R1 核心切换 + R2 wq40 减半 vs 固定 O2</h3>
+{table_df(zh(rg_sw))}
+<h3>③ 条件 beta vs 固定 beta（核心，崩溃管理）</h3>
+{table_df(zh(rg_cb))}
+{img(RESULTS / "regime_analysis_u3000.png")}
+<div class="verdict"><b>判定：R1/R2 不采纳，条件 beta 仅保留备选。</b>高风险月 A4/B2 净夏普分别为
+{hi.loc['A4核心','净夏普']:.3f}/{hi.loc['B2核心','净夏普']:.3f}，A4 并未更稳；wq40 在高风险月为
+{hi.loc['wq40腿','净夏普']:.3f}，反而高于其他月的 {other.loc['wq40腿','净夏普']:.3f}，减半规则方向被数据否定。
+组合切换净夏普 {meta['切换净夏普']:.3f} &lt; 固定 O2 {meta['固定O2净夏普']:.3f}，2016–2020 与 MDD 也未改善。
+条件 beta 核心夏普 {rg_cb.loc['B2条件beta核心','FIM净夏普']:.3f} vs {rg_cb.loc['B2固定beta核心','FIM净夏普']:.3f}，
+但 MDD {rg_cb.loc['B2条件beta核心','FIM净MDD']:.3f} 未优于 {rg_cb.loc['B2固定beta核心','FIM净MDD']:.3f}，未达崩溃管理门槛。
+成本边界：R1 跨核心换仓与 R2 资本再配置的额外交易未计，故切换结果是乐观上界；上界仍失败，拒绝结论稳健。
+真衍生品数据列入方案一 P2；当前仅为 mktrf 合成 proxy。</div>
+"""
+    return card("方案三 regime", "mix", "方案三 · regime 条件化与崩溃管理升级（FIM 口径）", body)
 
 
 def main():
@@ -1635,6 +1730,7 @@ def main():
              multifactor_flagship_card(), pead_card(),
              recent_reeval_card(), flagship_opt_card(), flagship_revisit_card(),
              sota_additions_card(), batch8_card(), batch9_card(), batch10_card(),
+             execution_capacity_card(), regime_card(),
              ipca_oos_card(), kselect_card(), aptree_card(), fundamentals_card()]
 
     cards.append(card("T0 单因子", "mix", "单因子检验（top3000，月频，单边15bp）",
@@ -1712,7 +1808,7 @@ def main():
 <h1>ALPHA STRATEGY — 回测结果仪表盘</h1>
 <div class="sub">CRSP 美股 2000–2025 · top3000 股票池 · 除注明外月频 · 成本单边默认10bp（2026-11-16 起，整体当滑点；历史各批@15bp 保留参照）
 （净=毛−2·c·换手）· 无前视 · tot_ret（含退市）· 仅衍生结果入库、原始授权数据绝不入库 ·
-图表离线内嵌，公式用 MathJax（需联网渲染）· 生成于 {pd.Timestamp.now():%Y-%m-%d}</div>
+图表离线内嵌，公式用本地 MathJax（CDN 回退）· 生成于 {pd.Timestamp.now():%Y-%m-%d}</div>
 {''.join(cards)}
 <div class="card"><span class="tag info">约定与参考文献</span>
 <h2>如何阅读 / 注意事项</h2>
