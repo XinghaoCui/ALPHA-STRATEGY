@@ -1608,8 +1608,47 @@ wq40d 符号学习：日频 IC 训练窗<2010（{int(drm['wq40d训练IC均值']*
 - **结论倾向**：月频仍是成本最优实施频率；日频调仓的价值在快信号 alpha 搜索（本批未产出超越月频 SOTA 的日频策略）。
 """)
 
+    # ---- batch-10 FIM 成本模型重跑（负责人「滑点假设是否准确」指令，第 26 节）----
+    cv2s = pd.read_csv(RESULTS / "sota_costv2_stats_u3000.csv")
+    wsg = pd.read_csv(RESULTS / "sota_costv2_ws_grid_u3000.csv")
+    _legcost = cv2s[cv2s["对象"].isin(["小盘腿", "wq40腿", "核心"]) & (cv2s["窗口"] == "全样本")]
+    _o12 = cv2s[cv2s["对象"].isin(["O1(A4)", "O2(B2)"])]
+    S.append(f"""## 26. batch-10 · 滑点假设检验：FIM 冲击×参与率模型 vs 平价10bp（2026-11-18）
+
+**负责人指令**：「我的滑点假设做的是否准确？查文献给不同股票滑点的合理估计（不乐观不保守），
+按合理估计重跑原策略看效果，需不需要调整载荷或参数，多路并行。」
+**模型**（`cost_model.py` + `rerun_sota_costv2.py`）：单边成本 c_i = MI_decile·sqrt((K/k)/ADV_i/0.01)，
+Frazzini-Israel-Moskowitz(2018) 机构级冲击按市值档：大盘(秩0-1000) **10.25bp** / 小盘(秩1000-3000) **21bp**；
+Kissell(2013) 参与率平方根缩放（参与率相对1%）；隔夜小盘腿另加开盘溢价 **+2bp**（Berkman et al. 2012）。
+自洽校准：参与率1%、σ=2% → ~10bp ≈ FIM 大盘；σ=4% → ~20bp ≈ FIM 小盘。
+FIM 其他锚点：85%冲击永久、VWAP执行仅2.68bp、短卖+2.7bp不显著。
+按名聚合月成本＝Σ|Δw_i|·c_i（与平价 2c·to 恒等）。K＝单腿名义本金（$1M/$10M/$100M）。
+
+### 26.1 各腿有效单边成本与净夏普（全样本）
+
+""")
+    S.append(_b8_tbl(_legcost, list(_legcost.index), ["对象", "K", "FIM有效单边成本bp", "FIM净夏普", "flat10净夏普", "flat15净夏普"]))
+    S.append("""### 26.2 组合 O1/O2（2010+ 同窗 190 月，FIM vs 平价10bp）
+
+""")
+    S.append(_b8_tbl(_o12, list(_o12.index), ["对象", "K", "FIM净夏普", "FIM净MDD", "flat10净夏普"]))
+    S.append("""### 26.3 小盘腿权重网格（FIM 成本下，B2核心，描述性）
+
+""")
+    S.append(_b8_tbl(wsg, list(wsg.index), ["K", "小盘权重", "净夏普", "净MDD"]))
+    S.append(f"""### 26.4 batch-10 判定（对默认10bp 的评估）
+
+- **默认10bp 在小资金下偏乐观（低估成本）**：FIM 按名有效单边成本（$1M 单腿）＝小盘腿 **22.9bp** / wq40腿 **35.1bp** / 核心 **20.7bp**——是默认的 2–3 倍。
+  机制：**成本对参与率是凸的**，低流动性/退市候选名字（ADV 仅 $0.1–1M）的参与率轻易超过 1%，主导平均成本；中位 ADV 无法代表真实成本。
+- **但策略结论仍成立**：FIM 下 O1 净夏普 **1.592** / O2 **1.691**（vs 平价10bp 1.677/1.764，Δ 仅 −0.07~−0.09）——方向不变，只是夏普小 haircut。
+- **容量曲线**：$10M 单腿 O1 1.049 / O2 1.207；$100M O1 0.071 / O2 0.331——本策略含低流动性名字，**容量有明确上限**。
+- **载荷建议**：FIM 网格（$1M）小盘权重 **0.20 最优（>0.24）**→小盘腿配比**降回 20%**（与 batch-8「维持20%」一致）；$10M+ 降至 10%（容量曲线）。wq40 腿成本敏感性最高（$1M 35bp）→其 20% 配置在更大 K 下须重估。
+- **默认参数建议**：组合口径成本可从 10bp 上调到 **15bp 作更稳健默认**（当前资金体量下≈FIM 的 0.7 倍缓冲），或按名 FIM 模型落地。
+- **诚实保留**：FIM 冲击含价差+永久冲击，参与率缩放为近似；开盘溢价+2bp 为文献点估计；K 为单腿名义本金假设——总资金 K_total 时各腿按 √权重 缩放（$1M 总资金≈小盘 11bp/wq40 16bp/核心 15bp，$0.5M≈8/11/11bp≈默认10bp）。
+""")
+
     # ---- 参考文献 ----
-    S.append("""## 26. 参考文献（保留原文名）
+    S.append("""## 27. 参考文献（保留原文名）
 
 - Kelly, B., Pruitt, S., Su, Y. (2019). Characteristics are covariances: A unified model of risk and return. *Journal of Financial Economics* 134(3):501–524. [IPCA]
 - CESifo (2020). Are Characteristics Covariances? A Comment on Instrumented Principal Components. Working Paper. https://www.ifo.de/en/cesifo/publications/2020/working-paper/are-characteristics-covariances-comment-instrumented-principal [IPCA 循环论证批评]

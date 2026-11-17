@@ -217,7 +217,7 @@ def verdict_card():
     pure = pa.loc["动量多空"]
     mkt = pa.loc["市场基准"]
     body = f"""
-<div class="verdict"><b>结论（本次更新，诚实分十二层）：</b><br>
+<div class="verdict"><b>结论（本次更新，诚实分十三层）：</b><br>
 <b>① 预测判据不变</b>：IPCA 的 μ 在<b>所有 K、所有切分</b>的样本外预测 R² <b>仍全为负</b>（−0.10~−0.23），
 AP-tree 仍无稳健 OOS 优越性 → <b>IPCA 不是阿尔法引擎</b>这一判定没被推翻。<br>
 <b>② 决策判据部分翻案</b>：特征面板 L=8→<b>L=18</b> + <b>只在验证集选 K</b>（K=1..13 全扫描）后，IPCA 切线组合
@@ -269,7 +269,11 @@ PEAD/SUE 为<b>真实异象</b>（NW-t {pgate.loc['盈余惊喜SUE','NW-t']:.2f}
 多因子核心 D1–D5 + FIP 条件动量 + V1 新构造，信号层最佳 <b>{ssm8s['最佳方案']}</b>（Δ{ssm8['最佳Δ']:+.3f}）；<b>选项族 O1–O6 并列交付</b>，O1 稳健已采纳，其余待拍板。<br>
 <b>⑫ batch-9 日频调仓实验（近10/15年，含IPCA/AP-tree同窗对比）</b>（见「batch-9 日频实验」卡）：
 日频最佳 <b>{_db9}</b>（2016+ {drs9.loc[_db9, '净夏普2016+']:.3f}）vs 月频O2 {drs9.loc['月频O2(B2/24/20)', '净夏普2016+']:.3f}；
-快信号被逐日换手成本杀、慢信号同源增量有限、drift回锚无免费午餐 → <b>月频仍成本最优</b>；数值自审T1–T8全过才跑（子智能体credit限额替代记录）。</div>
+快信号被逐日换手成本杀、慢信号同源增量有限、drift回锚无免费午餐 → <b>月频仍成本最优</b>；数值自审T1–T8全过才跑（子智能体credit限额替代记录）。<br>
+<b>⑬ batch-10 滑点假设检验（FIM 冲击×参与率模型 vs 平价10bp）</b>（见「batch-10 成本模型」卡）：
+Frazzini-Israel-Moskowitz(2018) 大盘冲击10.25bp/小盘21bp × Kissell参与率平方根 + 开盘溢价2bp。
+$1M 单腿 FIM 有效成本：小盘 22.9bp / wq40 35.1bp / 核心 20.7bp（默认10bp 偏乐观；低流动性名字主导凸成本）。
+O1 1.592 / O2 1.691 仍成立（Δ−0.07~−0.09）；载荷：小盘降回20%（$1M 网格 0.20 最优）、$10M+ 降 10%；默认成本可上调 15bp。</div>
 <p class="note"><b>IPCA 组合优化（L=8 旧口径）</b>：低秩条件协方差仅 2015 略胜 PCA/FF3（毛夏普 {g15.loc['IPCA_mu+IPCA_cov','sharpe']:.2f} vs
 {g15.loc['IPCA_mu+PCA_cov','sharpe']:.2f} / {g15.loc['IPCA_mu+FF3_cov','sharpe']:.2f}），2010 翻车（{g10.loc['IPCA_mu+IPCA_cov','sharpe']:.2f}）→ <b>不稳健</b>。
 μ=β'λ 换手高、成本后被吞噬；无约束 OLS 期望反而更稳。<b>在 L=8/K=4 旧口径下所有优化组合都跑不赢市值权</b>
@@ -296,7 +300,7 @@ batch-3 四来源（15 因子大筛 + 正式关4 + beta 渠道核验：哪个来
 <b>batch-7 SOTA 并入检验（负责人晨决策：⑩-a 采纳 A4 逆波动核心 + 保留备选 + 纸面交易豁免；近年强因子资本层拼腿 + 信号层三信号逆波动扩核心）</b>→
 <b>batch-8 组合优化二轮（策略选项族 O1–O6 + 小盘30%条件采纳 + 多因子 ERC 核心 + FIP 条件动量 + V1 新构造 alpha 搜寻）</b>。</p>
 """
-    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（十二层结论）", body)
+    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（十三层结论）", body)
 
 
 def ipca_oos_card():
@@ -1586,6 +1590,34 @@ D3 drift回锚＝毛不变＋额外drift成本→实施频率无免费午餐。<
     return card("batch-9 日频实验", "mix", "batch-9 · 日频调仓 vs 月频SOTA（近10/15年，含IPCA/AP-tree同窗对比）", body)
 
 
+def batch10_card():
+    cv2s = pd.read_csv(RESULTS / "sota_costv2_stats_u3000.csv")
+    wsg = pd.read_csv(RESULTS / "sota_costv2_ws_grid_u3000.csv")
+    legcost = cv2s[cv2s["对象"].isin(["小盘腿", "wq40腿", "核心"]) & (cv2s["窗口"] == "全样本")]
+    o12 = cv2s[cv2s["对象"].isin(["O1(A4)", "O2(B2)"])]
+    sl = legcost[legcost["对象"] == "小盘腿"]
+    body = f"""
+<p class="note"><b>batch-10 · 负责人「滑点假设是否准确？查文献给不同股票合理估计（不乐观不保守），按合理估计重跑原策略看效果与是否调载荷」。</b>
+模型：单边成本 c_i = MI_decile·sqrt((K/k)/ADV_i/0.01)。Frazzini-Israel-Moskowitz(2018) 机构级冲击按市值档：
+大盘 10.25bp / 小盘 21bp（1998–2013 执行数据，85%永久冲击）；Kissell(2013) 参与率平方根缩放；隔夜腿开盘溢价+2bp（Berkman 2012）。
+按名聚合（与平价 2c·to 恒等）。K=$1M/$10M/$100M 单腿名义。</p>
+<h3>① 各腿有效单边成本与净夏普（全样本）</h3>
+{table_df(zh(legcost))}
+<h3>② 组合 O1/O2（2010+ 同窗，FIM vs 平价10bp）</h3>
+{table_df(zh(o12))}
+<h3>③ 小盘腿权重网格（FIM 成本下，B2核心，描述性）</h3>
+{table_df(zh(wsg))}
+{img(RESULTS / "sota_costv2_u3000.png")}
+<div class="verdict"><b>判定：默认10bp 在小资金下偏乐观（低估成本）——FIM 有效单边成本（$1M 单腿）＝小盘腿 22.9bp / wq40腿 35.1bp / 核心 20.7bp。</b>
+成本对参与率是凸的：低流动性/退市候选名字主导平均成本（中位 ADV 不代表真实成本）。
+但策略结论仍成立：O1 1.592 / O2 1.691（vs 平价 1.677/1.764，Δ 仅 −0.07~−0.09）。
+载荷建议：FIM 网格 $1M 小盘权重 0.20 最优（>0.24）→降回 20%；$10M+ 降至 10%；wq40 腿成本最敏感须重估。
+默认参数建议：组合口径成本可上调到 15bp 作更稳健默认，或按名 FIM 模型落地。
+诚实保留：参与率缩放近似、开盘溢价为文献点估计、K 为单腿名义假设（总资金按 √权重 缩放）。</div>
+"""
+    return card("batch-10 成本模型", "mix", "batch-10 · 滑点假设检验：FIM 冲击×参与率模型 vs 平价10bp", body)
+
+
 def main():
     cards = [verdict_card(), momentum_portfolio_card(), fundamentals_ext_card(),
              ipca_full_card(), multifactor_card(),
@@ -1593,7 +1625,7 @@ def main():
              smallcap_leg_card(), batch3_card(), batch4_card(),
              multifactor_flagship_card(), pead_card(),
              recent_reeval_card(), flagship_opt_card(), flagship_revisit_card(),
-             sota_additions_card(), batch8_card(), batch9_card(),
+             sota_additions_card(), batch8_card(), batch9_card(), batch10_card(),
              ipca_oos_card(), kselect_card(), aptree_card(), fundamentals_card()]
 
     cards.append(card("T0 单因子", "mix", "单因子检验（top3000，月频，单边15bp）",
