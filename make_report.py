@@ -1732,8 +1732,13 @@ R1 高风险切 A4，R2 高波动减 wq40，条件 beta 在 trend<0 时放大1.5
 - **成本边界**：R1 跨核心换仓与 R2 资本再配置的额外交易未计，因此切换数字是乐观上界；上界仍失败，拒绝结论对补计成本稳健。真衍生品数据列入方案一 P2，当前为 mktrf 合成 proxy。
 """)
 
+    # ---- IPCA P0–P3 改进实验（若已运行）----
+    _ipca_extra = RESULTS / "ipca_improve_report.md"
+    if _ipca_extra.exists():
+        S.append(_ipca_extra.read_text(encoding="utf-8"))
+
     # ---- 参考文献 ----
-    S.append("""## 28. 参考文献（保留原文名）
+    S.append("""## 29. 参考文献（保留原文名）
 
 - Kelly, B., Pruitt, S., Su, Y. (2019). Characteristics are covariances: A unified model of risk and return. *Journal of Financial Economics* 134(3):501–524. [IPCA]
 - CESifo (2020). Are Characteristics Covariances? A Comment on Instrumented Principal Components. Working Paper. https://www.ifo.de/en/cesifo/publications/2020/working-paper/are-characteristics-covariances-comment-instrumented-principal [IPCA 循环论证批评]

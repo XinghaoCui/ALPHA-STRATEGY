@@ -3,7 +3,7 @@
 负责人 2026-11-14：可视化与报告一律中文，仅参考文献保留原文名。
 读取 results/ 下的衍生汇总 CSV + PNG，输出 results/dashboard.html：
 内联 CSS、base64 嵌图（离线可看）、公式用本地 MathJax 渲染（CDN 回退）。
-覆盖：核心结论(十四层：IPCA/AP-tree 预测判据 + L=18 决策判据部分翻案 + 方向A 可交易 + 合成关4 + 新 alpha 筛选/隔夜反转小盘腿 + batch-3 四来源 beta 证伪 + batch-4 四来源自有构造/gplearn + batch-5 多因子旗舰落地/PEAD + batch-6 优化专题 + batch-7 SOTA 并入/采纳记录 + batch-8 选项族 + batch-9 日频实验 + batch-10 FIM + 方案二/三) /
+覆盖：核心结论(十五层：IPCA/AP-tree 预测判据 + L=18 决策判据部分翻案 + 方向A 可交易 + 合成关4 + 新 alpha 筛选/隔夜反转小盘腿 + batch-3 四来源 beta 证伪 + batch-4 四来源自有构造/gplearn + batch-5 多因子旗舰落地/PEAD + batch-6 优化专题 + batch-7 SOTA 并入/采纳记录 + batch-8 选项族 + batch-9 日频实验 + batch-10 FIM + 方案二/三 + IPCA改进实验) /
 方向A 动量+target-vol+对冲组合 / 方向B 扩展基本面 L=18+行业中性 / 方向C 完整 IPCA L=18 K 全扫描 /
 多因子合成关4 / 新 alpha 筛选(Chen-Welch 幸存者 10 候选) / 正式关4(真实组合重测，推翻 naive) /
 隔夜反转专项验证(7 组稳健性) / batch-2(季频字段+季节性动量期限修正+SUE 季末调仓) / 小盘分散腿(隔夜反转容量约束落地) /
@@ -231,12 +231,20 @@ def verdict_card():
     _ec14 = pd.read_csv(RESULTS / "execution_capacity_stats_u3000.csv", index_col=0)
     _ec14s = _ec14[_ec14["成本口径"] == "单腿$1M近似"]
     _ecbest14 = _ec14s["FIM净夏普"].idxmax()
+    _ipca15 = ""
+    _ipca_paths = [RESULTS / f"ipca_improve_selected_{x}.csv" for x in ["long2015", "recent15y", "recent10y"]]
+    if any(p.exists() for p in _ipca_paths):
+        _si = pd.concat([pd.read_csv(p) for p in _ipca_paths if p.exists()], ignore_index=True)
+        _so = _si[_si["stage"] == "overall"]
+        _ipca15 = ("<br><b>⑮ IPCA P0–P3 改进实验</b>（见「IPCA 改进实验」卡）：" +
+                   "；".join(f"{r.split}={r.variant}（pred {r.test_pred_r2:.2%}）" for r in _so.itertuples()) +
+                   "。联合目标/稳定K/有限非线性均只在验证集选择，DSR与FIM净组合并列，不将total R²误当预测能力。")
     k15, k10 = int(pm15["Kstar_valsharpe"]), int(pm10["Kstar_valsharpe"])
     full = pa.loc["动量+目标波动+对冲"]
     pure = pa.loc["动量多空"]
     mkt = pa.loc["市场基准"]
     body = f"""
-<div class="verdict"><b>结论（本次更新，诚实分十四层）：</b><br>
+<div class="verdict"><b>结论（本次更新，诚实分十五层）：</b><br>
 <b>① 预测判据不变</b>：IPCA 的 μ 在<b>所有 K、所有切分</b>的样本外预测 R² <b>仍全为负</b>（−0.10~−0.23），
 AP-tree 仍无稳健 OOS 优越性 → <b>IPCA 不是阿尔法引擎</b>这一判定没被推翻。<br>
 <b>② 决策判据部分翻案</b>：特征面板 L=8→<b>L=18</b> + <b>只在验证集选 K</b>（K=1..13 全扫描）后，IPCA 切线组合
@@ -297,7 +305,7 @@ O1 {_o1cv['FIM净夏普']:.3f} / O2 {_o2cv['FIM净夏普']:.3f} 仍成立；小�
 成本已按真实收益月索引重新对齐，本卡数字覆盖旧版。<br>
 <b>⑭ 方案二/三（执行容量工程 + regime 条件化，FIM 口径）</b>（见「方案二 执行容量」「方案三 regime」卡）：
 单腿口径执行变体最优＝{_ecbest14}（{_ec14s.loc[_ecbest14,'FIM净夏普']:.3f}）；
-R1/R2 regime 切换不采纳，条件 beta 仅保留备选；方案一 WRDS 数据清单见 results/wrds_data_plan.md。</div>
+R1/R2 regime 切换不采纳，条件 beta 仅保留备选；方案一 WRDS 数据清单见 results/wrds_data_plan.md。{_ipca15}</div>
 <p class="note"><b>IPCA 组合优化（L=8 旧口径）</b>：低秩条件协方差仅 2015 略胜 PCA/FF3（毛夏普 {g15.loc['IPCA_mu+IPCA_cov','sharpe']:.2f} vs
 {g15.loc['IPCA_mu+PCA_cov','sharpe']:.2f} / {g15.loc['IPCA_mu+FF3_cov','sharpe']:.2f}），2010 翻车（{g10.loc['IPCA_mu+IPCA_cov','sharpe']:.2f}）→ <b>不稳健</b>。
 μ=β'λ 换手高、成本后被吞噬；无约束 OLS 期望反而更稳。<b>在 L=8/K=4 旧口径下所有优化组合都跑不赢市值权</b>
@@ -324,7 +332,7 @@ batch-3 四来源（15 因子大筛 + 正式关4 + beta 渠道核验：哪个来
 <b>batch-7 SOTA 并入检验（负责人晨决策：⑩-a 采纳 A4 逆波动核心 + 保留备选 + 纸面交易豁免；近年强因子资本层拼腿 + 信号层三信号逆波动扩核心）</b>→
 <b>batch-8 组合优化二轮（策略选项族 O1–O6 + 小盘30%条件采纳 + 多因子 ERC 核心 + FIP 条件动量 + V1 新构造 alpha 搜寻）</b>。</p>
 """
-    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（十四层结论）", body)
+    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（十五层结论）", body)
 
 
 def ipca_oos_card():
@@ -1722,6 +1730,36 @@ def regime_card():
     return card("方案三 regime", "mix", "方案三 · regime 条件化与崩溃管理升级（FIM 口径）", body)
 
 
+def ipca_improve_card():
+    frames, dsr_frames = [], []
+    for label in ["long2015", "recent15y", "recent10y"]:
+        sp = RESULTS / f"ipca_improve_selected_{label}.csv"
+        dp = RESULTS / f"ipca_improve_dsr_{label}.csv"
+        if sp.exists():
+            frames.append(pd.read_csv(sp))
+        if dp.exists():
+            dsr_frames.append(pd.read_csv(dp))
+    if not frames:
+        return card("IPCA 改进实验", "info", "IPCA 改进实验（P0–P3）", "尚未运行。")
+    sel = pd.concat(frames, ignore_index=True)
+    overall = sel[sel["stage"] == "overall"]
+    positive = float((overall["test_pred_r2"] > 0).mean()) if len(overall) else np.nan
+    d = pd.concat(dsr_frames, ignore_index=True) if dsr_frames else pd.DataFrame()
+    p_overall = d[d["stage"] == "overall"]["DSR_p"].min() if not d.empty else np.nan
+    body = f"""
+<p class="note"><b>P0–P3 预登记实验（22变体/窗口）。</b>P0 超额收益+常数/历史均值/偏离+秩变换+正确 total/predictive R²；
+P1 total+predictive联合目标与60月EWMA风险价格；P2 Huber、缺失指示与训练半窗稳定K；P3仅9个基函数与小型条件β网络。
+验证集选参，测试集仅评估；组合按逐名FIM成本。</p>
+<h3>事前选择及测试表现</h3>
+{table_df(zh(sel))}
+{img(RESULTS / "ipca_improve_summary.png")}
+<div class="verdict"><b>overall 规则测试 predictive R² 为正窗口占比 {positive:.0%}；overall DSR 最小 p={p_overall:.4f}。</b>
+逐窗口变体均由验证集决定，不用测试集选参。total R²（风险结构）与 predictive R²（风险补偿）分开评价；
+若 predictive 持续为负或 DSR 不显著，不把 IPCA 当预期收益引擎，仅保留协方差/风险载荷用途。</div>
+"""
+    return card("IPCA 改进实验", "mix", "IPCA 改进实验（P0–P3）", body)
+
+
 def main():
     cards = [verdict_card(), momentum_portfolio_card(), fundamentals_ext_card(),
              ipca_full_card(), multifactor_card(),
@@ -1730,7 +1768,7 @@ def main():
              multifactor_flagship_card(), pead_card(),
              recent_reeval_card(), flagship_opt_card(), flagship_revisit_card(),
              sota_additions_card(), batch8_card(), batch9_card(), batch10_card(),
-             execution_capacity_card(), regime_card(),
+             execution_capacity_card(), regime_card(), ipca_improve_card(),
              ipca_oos_card(), kselect_card(), aptree_card(), fundamentals_card()]
 
     cards.append(card("T0 单因子", "mix", "单因子检验（top3000，月频，单边15bp）",

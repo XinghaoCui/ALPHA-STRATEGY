@@ -1,0 +1,9 @@
+,value
+split,recent10y
+start,2016-01-01
+split_date,2023-01-01
+N_variants,22
+val_months,36
+failed,0
+coverage_median,0.7702814896813474
+note,22预登记变体；val选参，test仅评估；DSR含全部变体
