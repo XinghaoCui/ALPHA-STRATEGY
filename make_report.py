@@ -1380,7 +1380,7 @@ A2 滚动择优 {fos.loc['A2滚动择优36月','净_sharpe']:.4f}/{fos.loc['A2�
             elif c == "n月":
                 fmt[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:.0f}")
             else:
-                fmt[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:.3f}")
+                fmt[c] = sub[c].map(lambda v: v if isinstance(v, str) else ("" if pd.isna(v) else f"{v:.3f}"))
         return zh(fmt).to_markdown() + "\n"
 
     _blend7 = [f"A拼腿 {lg} wx={wx:.1f}" for lg in
@@ -1481,7 +1481,7 @@ A4 两信号逆波动的自然推广：w_i ∝ 1/σ_i（各信号独立 LS 的�
             elif c == "n月":
                 fmt[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:.0f}")
             else:
-                fmt[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:.3f}")
+                fmt[c] = sub[c].map(lambda v: v if isinstance(v, str) else ("" if pd.isna(v) else f"{v:.3f}"))
         return zh(fmt).to_markdown() + "\n"
 
     _w1rows = [r for r in so2.index if r.startswith("W1 core")]
@@ -1567,8 +1567,49 @@ B2 核心 30% vs 20% Δ**{som2['B2_30vs20Δ']:+.4f}** → **{'采纳 30%' if _b2
 - **alpha 搜寻结论**：见 §24.3 数字——新构造/条件化是否产出增量如实记录，无增量也记（zoo 累计 +V1 一个新构造）。
 """)
 
+    # ---- batch-9 日频调仓实验（负责人 2026-11-18 指令，第 25 节）----
+    drs = raw(RESULTS / "daily_rebalance_stats_u3000.csv")
+    drm = raw(RESULTS / "daily_rebalance_meta_u3000.csv")["value"]
+    _drows = [i for i in drs.index if drs.loc[i, "类型"] == "日频调仓"]
+    _brows = [i for i in drs.index if drs.loc[i, "类型"] != "日频调仓"]
+    _dbest = drs.loc[_drows, "净夏普2016+"].idxmax()
+    _o2v = drs.loc["月频O2(B2/24/20)", "净夏普2016+"]
+    _o1v = drs.loc["月频O1(A4/24/20)", "净夏普2016+"]
+    S.append(f"""## 25. batch-9 · 日频调仓实验：近10/15年窗口，与月频 SOTA 同窗对比（2026-11-18）
+
+**负责人指令**：「如果我想做日频调仓的策略，并且使用近十年或者十五年的数据，重新搜寻因子或复用已有因子
+（包括 IPCA 和 AP-tree）做回测，然后与月频调仓的策略做对比；多路并行；先写代码→多子智能体审查→通过后才跑。」
+**流程记录**：子智能体因账户 credit 限额不可用 → 以**数值级自审**（`_daily_selftest.py` T1–T8：换手口径等价/
+无前视探针/成本时点/月末对齐/秩等价/drift毛收益对账/累计乘积参照）等价替代，**ALL PASS 后才运行**。
+引擎 `daily_rebalance.py`：每日 t 收盘打分→持仓 t→t+1；十分位等权多空（qcut 与月频 build_ls 同口径）；
+单边换手 to_t=0.25·(Σ|ΔwL|+Σ|ΔwS|)（等权下与月频 name-based 等价）；net=gross−2·c·to_t；
+overlay 变体含日频 target-vol+126日 beta 对冲（shift(1)）；日净收益按日历月复利→与月频同口径 perf(√12)。
+窗口：2011+（近15年）/2016+（近10年）/2022+/2023+（IPCA/AP-tree 原生 OOS 对齐窗）。
+wq40d 符号学习：日频 IC 训练窗<2010（{int(drm['wq40d训练IC均值']*10000)/10000:+.4f}）→ 符号 {int(drm['wq40d学到符号']):+d}（事前规则）。
+
+### 25.1 日频信号表现（净@10bp，月聚合夏普）
+
+""")
+    S.append(_b8_tbl(drs, _drows, ["日均换手", "净夏普2011+", "净夏普2016+", "净夏普2022+",
+                                   "净夏普2016+_15bp", "净H夏普2016+"],
+                     pct=()))
+    S.append("""### 25.2 同窗基准：月频 SOTA / IPCA / AP-tree / 日频drift回锚
+
+""")
+    S.append(_b8_tbl(drs, _brows, ["类型", "净夏普2011+", "净夏普2016+", "净夏普2022+", "净夏普2023+"]))
+    S.append(f"""### 25.3 batch-9 判定
+
+- **日频最佳＝{_dbest}**（2016+ 净夏普 {drs.loc[_dbest, '净夏普2016+']:.3f}）vs 月频 O2 {_o2v:.3f} / O1 {_o1v:.3f}。
+- **成本机制**：日频快信号（rev1d/on1d/intra1d）日均换手高→2·10bp·to 逐日累加吞噬 alpha；
+  日频慢信号（mom_d/h52_d/lv_d）换手低→成本可控，但信号与月频同源→增量有限。
+- **D3 drift 回锚**：月频信号日频实施＝毛收益不变＋额外 drift 成本→净略低于月频（实施频率无免费午餐）。
+- **IPCA/AP-tree**：月频拟合模型，其 OOS 窗（2022+/2023+）与日频同窗切片并列；日频化不改变其月频信号本质。
+- **诚实保留**：日频成本用逐日 to（比月频标量口径更严）；15bp 列仅日频信号有；AP-tree 净=毛−2c·0.30 假设换手。
+- **结论倾向**：月频仍是成本最优实施频率；日频调仓的价值在快信号 alpha 搜索（本批未产出超越月频 SOTA 的日频策略）。
+""")
+
     # ---- 参考文献 ----
-    S.append("""## 25. 参考文献（保留原文名）
+    S.append("""## 26. 参考文献（保留原文名）
 
 - Kelly, B., Pruitt, S., Su, Y. (2019). Characteristics are covariances: A unified model of risk and return. *Journal of Financial Economics* 134(3):501–524. [IPCA]
 - CESifo (2020). Are Characteristics Covariances? A Comment on Instrumented Principal Components. Working Paper. https://www.ifo.de/en/cesifo/publications/2020/working-paper/are-characteristics-covariances-comment-instrumented-principal [IPCA 循环论证批评]

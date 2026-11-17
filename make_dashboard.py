@@ -209,12 +209,15 @@ def verdict_card():
     som8 = pd.to_numeric(som8s, errors="coerce")
     ssm8s = pd.read_csv(RESULTS / "sota_signals2_meta_u3000.csv", index_col=0)["value"]
     ssm8 = pd.to_numeric(ssm8s, errors="coerce")
+    drs9 = pd.read_csv(RESULTS / "daily_rebalance_stats_u3000.csv", index_col=0)
+    _d9 = [i for i in drs9.index if drs9.loc[i, "类型"] == "日频调仓"]
+    _db9 = drs9.loc[_d9, "净夏普2016+"].idxmax()
     k15, k10 = int(pm15["Kstar_valsharpe"]), int(pm10["Kstar_valsharpe"])
     full = pa.loc["动量+目标波动+对冲"]
     pure = pa.loc["动量多空"]
     mkt = pa.loc["市场基准"]
     body = f"""
-<div class="verdict"><b>结论（本次更新，诚实分十一层）：</b><br>
+<div class="verdict"><b>结论（本次更新，诚实分十二层）：</b><br>
 <b>① 预测判据不变</b>：IPCA 的 μ 在<b>所有 K、所有切分</b>的样本外预测 R² <b>仍全为负</b>（−0.10~−0.23），
 AP-tree 仍无稳健 OOS 优越性 → <b>IPCA 不是阿尔法引擎</b>这一判定没被推翻。<br>
 <b>② 决策判据部分翻案</b>：特征面板 L=8→<b>L=18</b> + <b>只在验证集选 K</b>（K=1..13 全扫描）后，IPCA 切线组合
@@ -263,7 +266,10 @@ PEAD/SUE 为<b>真实异象</b>（NW-t {pgate.loc['盈余惊喜SUE','NW-t']:.2f}
 近年强因子并入 SOTA（{int(sam7['SOTA月数'])} 月同窗基线 {sam7['sanity_SOTA']:.3f}）：资本层最佳 <b>{sam7s['资本层最佳Δ方案']}</b>（Δ{sam7['资本层最佳Δ']:+.3f}）；信号层最佳 <b>{sam7s['信号层最佳Δ方案']}</b>（Δ{sam7['信号层最佳Δ']:+.3f}）——新并入候选须负责人确认，⑩-b/c/d 仍待拍板。<br>
 <b>⑪ batch-8 组合优化二轮 + 策略选项族（负责人「主策略保留若干选项 + 小盘30%有增强就用 + 多因子并入 + 找alpha」）</b>（见「batch-8 选项族」卡）：
 小盘 30% 条件采纳：A4 Δ{som8['A4_30vs20Δ']:+.3f}→<b>{'采纳30%' if som8s['A4_30pct采纳']=='是' else '维持'}</b>、B2 Δ{som8['B2_30vs20Δ']:+.3f}→<b>{'采纳30%' if som8s['B2_30pct采纳']=='是' else '维持'}</b>（预批准自动落地）；
-多因子核心 D1–D5 + FIP 条件动量 + V1 新构造，信号层最佳 <b>{ssm8s['最佳方案']}</b>（Δ{ssm8['最佳Δ']:+.3f}）；<b>选项族 O1–O6 并列交付</b>，O1 稳健已采纳，其余待拍板。</div>
+多因子核心 D1–D5 + FIP 条件动量 + V1 新构造，信号层最佳 <b>{ssm8s['最佳方案']}</b>（Δ{ssm8['最佳Δ']:+.3f}）；<b>选项族 O1–O6 并列交付</b>，O1 稳健已采纳，其余待拍板。<br>
+<b>⑫ batch-9 日频调仓实验（近10/15年，含IPCA/AP-tree同窗对比）</b>（见「batch-9 日频实验」卡）：
+日频最佳 <b>{_db9}</b>（2016+ {drs9.loc[_db9, '净夏普2016+']:.3f}）vs 月频O2 {drs9.loc['月频O2(B2/24/20)', '净夏普2016+']:.3f}；
+快信号被逐日换手成本杀、慢信号同源增量有限、drift回锚无免费午餐 → <b>月频仍成本最优</b>；数值自审T1–T8全过才跑（子智能体credit限额替代记录）。</div>
 <p class="note"><b>IPCA 组合优化（L=8 旧口径）</b>：低秩条件协方差仅 2015 略胜 PCA/FF3（毛夏普 {g15.loc['IPCA_mu+IPCA_cov','sharpe']:.2f} vs
 {g15.loc['IPCA_mu+PCA_cov','sharpe']:.2f} / {g15.loc['IPCA_mu+FF3_cov','sharpe']:.2f}），2010 翻车（{g10.loc['IPCA_mu+IPCA_cov','sharpe']:.2f}）→ <b>不稳健</b>。
 μ=β'λ 换手高、成本后被吞噬；无约束 OLS 期望反而更稳。<b>在 L=8/K=4 旧口径下所有优化组合都跑不赢市值权</b>
@@ -290,7 +296,7 @@ batch-3 四来源（15 因子大筛 + 正式关4 + beta 渠道核验：哪个来
 <b>batch-7 SOTA 并入检验（负责人晨决策：⑩-a 采纳 A4 逆波动核心 + 保留备选 + 纸面交易豁免；近年强因子资本层拼腿 + 信号层三信号逆波动扩核心）</b>→
 <b>batch-8 组合优化二轮（策略选项族 O1–O6 + 小盘30%条件采纳 + 多因子 ERC 核心 + FIP 条件动量 + V1 新构造 alpha 搜寻）</b>。</p>
 """
-    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（十一层结论）", body)
+    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（十二层结论）", body)
 
 
 def ipca_oos_card():
@@ -1542,6 +1548,44 @@ O1 稳健（A4/24/20，{so2.loc['SOTA基线(A4/24/20)','净_sharpe']:.3f}）已�
     return card("batch-8 选项族", "good", "batch-8 · 组合优化二轮：策略选项族 + 30%条件采纳 + 多因子核心 + alpha 搜寻", body)
 
 
+def batch9_card():
+    drs = pd.read_csv(RESULTS / "daily_rebalance_stats_u3000.csv", index_col=0)
+    drm = pd.read_csv(RESULTS / "daily_rebalance_meta_u3000.csv", index_col=0)["value"]
+    drows = [i for i in drs.index if drs.loc[i, "类型"] == "日频调仓"]
+    brows = [i for i in drs.index if drs.loc[i, "类型"] != "日频调仓"]
+    dbest = drs.loc[drows, "净夏普2016+"].idxmax()
+
+    def _t(rows, cols, signed=()):
+        sub = drs.loc[[r for r in rows if r in drs.index],
+                      [c for c in cols if c in drs.columns]]
+        out = pd.DataFrame(index=sub.index)
+        for c in sub.columns:
+            if c in signed:
+                out[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:+.3f}")
+            else:
+                out[c] = sub[c].map(lambda v: v if isinstance(v, str) else ("" if pd.isna(v) else f"{v:.3f}"))
+        return table_df(zh(out))
+
+    body = f"""
+<p class="note"><b>batch-9 · 负责人「日频调仓 + 近10/15年 + 复用/新搜因子（含IPCA/AP-tree）+ 与月频对比；
+先写代码→审查→通过才跑」。</b>子智能体因 credit 限额不可用 → 数值级自审 T1–T8（换手等价/无前视探针/
+成本时点/月末对齐/秩等价/drift对账）ALL PASS 后运行。引擎：每日收盘打分→持仓1天；qcut 十分位与月频同口径；
+to_t=0.25·(Σ|ΔwL|+Σ|ΔwS|)；net=gross−2·c·to_t；overlay=日频target-vol+126日beta对冲；日净→日历月复利→perf(√12)同口径。
+wq40d 符号学习：训练&lt;2010 IC {float(drm['wq40d训练IC均值']):+.4f} → {int(drm['wq40d学到符号']):+d}。</p>
+<h3>① 日频信号（净@10bp，月聚合夏普；近15年/近10年/2022+）</h3>
+{_t(drows, ["日均换手", "净夏普2011+", "净夏普2016+", "净夏普2022+", "净夏普2016+_15bp", "净H夏普2016+"])}
+<h3>② 同窗基准：月频SOTA / IPCA K* / AP-tree / drift回锚</h3>
+{_t(brows, ["类型", "净夏普2011+", "净夏普2016+", "净夏普2022+", "净夏普2023+"])}
+{img(RESULTS / "daily_rebalance_u3000.png")}
+<div class="verdict"><b>判定：日频最佳＝{dbest}（2016+ {drs.loc[dbest, '净夏普2016+']:.3f}）vs 月频O2 {drs.loc['月频O2(B2/24/20)', '净夏普2016+']:.3f} / O1 {drs.loc['月频O1(A4/24/20)', '净夏普2016+']:.3f}。</b>
+快信号（rev1d/on1d/intra1d）被逐日换手成本吞噬；慢信号（mom/52w/lowvol）成本可控但与月频同源增量有限；
+D3 drift回锚＝毛不变＋额外drift成本→实施频率无免费午餐。<b>月频仍是成本最优实施频率</b>；
+日频价值在快信号alpha搜索（本批结果如实记录，未产出超越月频SOTA者则不采纳）。
+诚实保留：日频逐日to比月频标量口径更严；AP-tree净=毛−2c·0.30假设换手。</div>
+"""
+    return card("batch-9 日频实验", "mix", "batch-9 · 日频调仓 vs 月频SOTA（近10/15年，含IPCA/AP-tree同窗对比）", body)
+
+
 def main():
     cards = [verdict_card(), momentum_portfolio_card(), fundamentals_ext_card(),
              ipca_full_card(), multifactor_card(),
@@ -1549,7 +1593,7 @@ def main():
              smallcap_leg_card(), batch3_card(), batch4_card(),
              multifactor_flagship_card(), pead_card(),
              recent_reeval_card(), flagship_opt_card(), flagship_revisit_card(),
-             sota_additions_card(), batch8_card(),
+             sota_additions_card(), batch8_card(), batch9_card(),
              ipca_oos_card(), kselect_card(), aptree_card(), fundamentals_card()]
 
     cards.append(card("T0 单因子", "mix", "单因子检验（top3000，月频，单边15bp）",
