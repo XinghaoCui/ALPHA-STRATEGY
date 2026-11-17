@@ -177,13 +177,20 @@ CRSP 美股 2000–2025 · top3000 股票池 · 除注明外月频调仓 · 成�
     sam_s = raw(RESULTS / "sota_additions_meta_u3000.csv")["value"]
     sam = pd.to_numeric(sam_s, errors="coerce")
     b2c = pd.read_csv(RESULTS / "sota_b2_check.csv")                   # flat（检验/对象）
+    # batch-8：组合优化二轮 + 选项族（负责人 2026-11-18「继续优化/30%条件采纳/多因子/找alpha」）
+    so2 = raw(RESULTS / "sota_optimize2_stats_u3000.csv")              # index=方案（资本层）
+    som2s = raw(RESULTS / "sota_optimize2_meta_u3000.csv")["value"]
+    som2 = pd.to_numeric(som2s, errors="coerce")
+    ss2 = raw(RESULTS / "sota_signals2_stats_u3000.csv")               # index=方案（信号层）
+    ssm2s = raw(RESULTS / "sota_signals2_meta_u3000.csv")["value"]
+    ssm2 = pd.to_numeric(ssm2s, errors="coerce")
     def _nw(df, fac):   # 中性前 NW-t（IC_t_NW）
         return df.loc[fac, "IC_t_NW"]
     def _ind(df, fac):  # 中性后 NW-t（IC_indneu_NW）
         return df.loc[fac, "IC_indneu_NW"]
     S.append(f"""## 0. 核心结论：IPCA / AP-tree 是否优越？+ 可交易组合（负责人本次提问）
 
-**结论（本次更新，诚实分十层）：**
+**结论（本次更新，诚实分十一层）：**
 
 **① 预测判据不变**：IPCA 的 μ 在**所有 K、所有切分**的样本外预测 R² **仍全为负**（−0.10~−0.23），
 AP-tree 仍无稳健 OOS 优越性。**IPCA 不是阿尔法引擎**这一判定没有被推翻。
@@ -257,6 +264,11 @@ IPCA 切线组合的 OOS 净夏普**首次稳定跑赢市值权/动量多空基�
 - **负责人拍板**：A4 逆波动「如果确实对策略表现的改善是最好的就采用」→ **已采纳**（验证为最佳诚实改进）；保留稍差备选（固定0.5/0.5、A2滚动择优36月）；**纸面交易豁免**（「纸面交易这些不用管」）；近年强因子并入 SOTA 检验（「日频策略 5/10 年窗口已经不小」）。
 - **SOTA 基线**（A4核心56%+隔夜小盘24%+wq40腿20%，2010+ 同窗 {int(sam['SOTA月数'])} 月）净夏普 **{sam['sanity_SOTA']:.4f}**。资本层拼腿最佳＝{sam_s['资本层最佳Δ方案']}（Δ{sam['资本层最佳Δ']:+.4f}）；信号层扩核心最佳＝{sam_s['信号层最佳Δ方案']}（Δ{sam['信号层最佳Δ']:+.4f}）。
 - **判定与采纳建议见 §23.4**（⑩-b/c/d 仍待拍板；新并入候选须负责人确认）。
+
+**⑪ batch-8 组合优化二轮 + 策略选项族（负责人「主策略保留若干选项 + 小盘30%有增强就用 + 多因子并入 + 找alpha」）**（§24）：
+- **小盘30%条件采纳**（预批准自动落地）：A4 核心 Δ{som2['A4_30vs20Δ']:+.3f}→{'采纳30%' if som2s['A4_30pct采纳']=='是' else '维持'}；B2 核心 Δ{som2['B2_30vs20Δ']:+.3f}→{'采纳30%' if som2s['B2_30pct采纳']=='是' else '维持'}。
+- **多因子核心**：D1–D5（四/五信号 ERC + FIP 条件化动量）+ V1 成交量条件反转新构造；信号层最佳＝{ssm2s['最佳方案']}（Δ{ssm2['最佳Δ']:+.3f}）。
+- **选项族 O1–O6 交付**（§24.4）：主策略不锁死单一配置，O1 稳健已采纳，其余并列待拍板。
 
 ---
 
@@ -1456,8 +1468,107 @@ A4 两信号逆波动的自然推广：w_i ∝ 1/σ_i（各信号独立 LS 的�
 - 累计因子 zoo 不变（batch-7 无新因子构造，只有已测因子的组合维度重估）。
 """)
 
+    # ---- batch-8 组合优化二轮 + 选项族（负责人 2026-11-18，第 24 节）----
+    def _b8_tbl(df, rows, cols, signed=(), pct=()):
+        sub = df.loc[[r for r in rows if r in df.index],
+                     [c for c in cols if c in df.columns]]
+        fmt = pd.DataFrame(index=sub.index)
+        for c in sub.columns:
+            if c in signed:
+                fmt[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:+.3f}")
+            elif c in pct:
+                fmt[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v*100:.1f}%")
+            elif c == "n月":
+                fmt[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:.0f}")
+            else:
+                fmt[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:.3f}")
+        return zh(fmt).to_markdown() + "\n"
+
+    _w1rows = [r for r in so2.index if r.startswith("W1 core")]
+    _w2rows = [r for r in so2.index if r.startswith("W2 ")]
+    _dcores = [r for r in ss2.index if r.startswith("核心:")]
+    _dmix = [r for r in ss2.index if r.startswith("拼腿 ")]
+    _a4_30 = som2s["A4_30pct采纳"] == "是"
+    _b2_30 = som2s["B2_30pct采纳"] == "是"
+    _w1max = so2.loc[_w1rows, "净_sharpe"].idxmax()
+    S.append(f"""## 24. batch-8 · 组合优化二轮：策略选项族 + 小盘30%条件采纳 + 多因子核心 + alpha 搜寻（2026-11-18）
+
+**负责人指令**：「主策略可以保留若干选项，继续组合优化；小盘从 20 到 30 有增强就使用 30%（条件式预批准）；
+把多个因子都放入目前策略再利用合理的手段回测比较；多路并行，努力寻找 alpha。」
+两路并行：`sota_optimize2.py`（资本层权重网格+多腿）/ `sota_signals2.py`（信号层多因子核心+FIP 条件动量+V1 新构造）。
+全部 2010+ 同窗 {int(som2['同窗月数'])} 月、净@10bp、静态网格标描述性、动态/新核心滚动 OOS（shift(1)）。
+sanity：SOTA={som2['sanity_SOTA']:.4f}、B2 核心={som2['sanity_B2核心']:.4f} 逐位复现。
+
+### 24.1 W1 小盘×wq40 权重网格 + 30% 条件采纳判定
+
+""")
+    S.append(_b8_tbl(so2, _w1rows, ["净_sharpe", "ΔvsSOTA", "净_mdd", "净夏普2016起", "净夏普2021起"],
+                     signed=("ΔvsSOTA",), pct=("净_mdd",)))
+    S.append(f"""**30% 条件采纳判定**（负责人预批准「有增强就用 30%」，w_40=0.2 固定）：
+A4 核心 30% vs 20% Δ**{som2['A4_30vs20Δ']:+.4f}** → **{'采纳 30%' if _a4_30 else '维持 20%'}**；
+B2 核心 30% vs 20% Δ**{som2['B2_30vs20Δ']:+.4f}** → **{'采纳 30%' if _b2_30 else '维持 20%'}**。
+判定行明细：
+
+""")
+    S.append(_b8_tbl(so2, ["W1判定 coreA4 30%vs20%", "W1判定 coreB2 30%vs20%"],
+                     ["净_sharpe", "Δ30vs20", "同窗20pct夏普", "净_mdd"],
+                     signed=("Δ30vs20",), pct=("净_mdd",)))
+    S.append("""### 24.2 W2 多腿联合网格（BAB × seas，风险溢价/回撤渠道标注）
+
+""")
+    S.append(_b8_tbl(so2, _w2rows, ["净_sharpe", "ΔvsSOTA", "净_mdd", "净夏普2016起", "净夏普2021起"],
+                     signed=("ΔvsSOTA",), pct=("净_mdd",)))
+    S.append("""BAB 腿＝风险溢价倾斜（beta 渠道，⑩-d）；seas 腿＝最独立但弱（MDD 改善渠道）。多腿联合＝描述性网格（事后挑权重），采纳须负责人拍板。
+
+### 24.3 D1–D5 多因子核心 + FIP 条件化动量 + V1 新构造（信号层，滚动 OOS）
+
+- **D1/D2/D3**：B2 三信号 ERC 扩到四/五信号（+quiet/+pv_diverge/+wq12）——检验「单飞被成本杀」的高换手因子能否在复合核心存活（复合换手由核心整体决定）。
+- **D4/D5 FIP 条件化动量（alpha 搜寻）**：Da-Gur-Warachka(2014) 信息离散度 ID 条件器（batch-4 高−低 ID spread NW-t −3.05 显著）首次应用于核心：zm_fip=zm·(1−0.5·rank01(ID))，先验 λ=0.5 单值非网格（离散信息型动量降权）。
+- **V1 成交量条件反转（自有新构造）**：过去 1 月高量日（量>当日截面中位）累计收益−低量日累计收益，先验 −1（高量过度反应→反转），条件化语法（batch-4 方法学清单落地）。
+
+""")
+    S.append(_b8_tbl(ss2, _dcores + ["腿:V1成交量条件反转"],
+                     ["净_sharpe", "净夏普2016起", "净夏普2021起", "换手"]))
+    S.append(_b8_tbl(ss2, _dmix, ["净_sharpe", "ΔvsSOTA", "净_mdd", "净夏普2016起", "净夏普2021起"],
+                     signed=("ΔvsSOTA",), pct=("净_mdd",)))
+    S.append(f"""**信号层最佳＝{ssm2s['最佳方案']}**（Δ{ssm2['最佳Δ']:+.4f}）；V1 新构造 standalone 净夏普 {ssm2['V1净夏普']:.3f}（好坏都记）。
+
+### 24.4 策略选项族（负责人「主策略保留若干选项」）
+
+""")
+    _menu = [("O1 稳健", "SOTA基线(A4/24/20)", "已采纳⑩-a（A4核心）")]
+    if "W1 coreB2 ws=0.24 w40=0.2" in so2.index:
+        _menu.append(("O2 进取B2", "W1 coreB2 ws=0.24 w40=0.2", "等⑪拍板"))
+    _o3name = "W1 coreB2 ws=0.30 w40=0.2" if "W1 coreB2 ws=0.30 w40=0.2" in so2.index else "W1 coreA4 ws=0.30 w40=0.2"
+    _menu.append(("O3 小盘30%", _o3name, "30%条件采纳" if (_b2_30 or _a4_30) else "30%不成立→维持20%"))
+    _w2bab = so2.loc[[r for r in _w2rows if "BAB=0.1" in r or "BAB=0.2" in r]]
+    if len(_w2bab):
+        _menu.append(("O4 +BAB溢价", _w2bab["净_sharpe"].idxmax(), "风险溢价⑩-d待拍板"))
+    _w2seas = so2.loc[[r for r in _w2rows if "BAB=0.0" in r and "seas=0.00" not in r]]
+    if len(_w2seas):
+        _menu.append(("O5 +seas回撤", _w2seas["净_sharpe"].idxmax(), "MDD渠道待拍板"))
+    if ssm2s["最佳方案"] in ss2.index:
+        _menu.append(("O6 信号层最佳", ssm2s["最佳方案"], "等拍板"))
+    _mrows = []
+    for tag_, nm, status in _menu:
+        r = so2.loc[nm] if nm in so2.index else ss2.loc[nm]
+        _mrows.append(dict(选项=tag_, 方案=nm, 净夏普=f"{r['净_sharpe']:.3f}",
+                           ΔvsSOTA=f"{r['ΔvsSOTA']:+.3f}" if pd.notna(r.get("ΔvsSOTA")) else "—",
+                           净MDD=f"{r['净_mdd']*100:.1f}%",
+                           **{"2016+": f"{r['净夏普2016起']:.3f}", "2021+": f"{r['净夏普2021起']:.3f}"},
+                           状态=status))
+    S.append(pd.DataFrame(_mrows).to_markdown(index=False) + "\n")
+    S.append(f"""### 24.5 batch-8 meta 判定
+
+- **30% 条件采纳**：A4 {'成立→采纳' if _a4_30 else '不成立→维持'}（Δ{som2['A4_30vs20Δ']:+.4f}）；B2 {'成立→采纳' if _b2_30 else '不成立→维持'}（Δ{som2['B2_30vs20Δ']:+.4f}）——负责人预批准自动落地，记录在案。
+- **选项族交付**：O1–O6 并列（上表），主策略不锁死单一配置；O1 已采纳，其余等负责人拍板（⑪/⑩-b/c/d 延续）。
+- **W1 网格最大＝{_w1max}**（{so2.loc[_w1max,'净_sharpe']:.3f}，描述性事后选择；若 w40=0.3 超出已批准 20%，须⑩-c 扩展批准）——**batch-6 全样本 30% 峰值在 2010+ SOTA 结构不延续**（30% vs 20% 双核心皆负），小盘配比结论是窗口/结构条件的。
+- **诚实保留**：W1/W2 静态网格＝描述性事后选择（W1 24 组合 + W2 多腿，记账）；D 核心滚动 OOS 但 5 变体择优＝轻度选择；V1/FIP 为新构造单值先验（非网格）；窗 2010+ {int(som2['同窗月数'])} 月。
+- **alpha 搜寻结论**：见 §24.3 数字——新构造/条件化是否产出增量如实记录，无增量也记（zoo 累计 +V1 一个新构造）。
+""")
+
     # ---- 参考文献 ----
-    S.append("""## 24. 参考文献（保留原文名）
+    S.append("""## 25. 参考文献（保留原文名）
 
 - Kelly, B., Pruitt, S., Su, Y. (2019). Characteristics are covariances: A unified model of risk and return. *Journal of Financial Economics* 134(3):501–524. [IPCA]
 - CESifo (2020). Are Characteristics Covariances? A Comment on Instrumented Principal Components. Working Paper. https://www.ifo.de/en/cesifo/publications/2020/working-paper/are-characteristics-covariances-comment-instrumented-principal [IPCA 循环论证批评]

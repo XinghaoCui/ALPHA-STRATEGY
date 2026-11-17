@@ -3,7 +3,7 @@
 负责人 2026-11-14：可视化与报告一律中文，仅参考文献保留原文名。
 读取 results/ 下的衍生汇总 CSV + PNG，输出 results/dashboard.html：
 内联 CSS、base64 嵌图（离线可看）、公式用 MathJax 渲染（需联网一次）。
-覆盖：核心结论(十层：IPCA/AP-tree 预测判据 + L=18 决策判据部分翻案 + 方向A 可交易 + 合成关4 + 新 alpha 筛选/隔夜反转小盘腿 + batch-3 四来源 beta 证伪 + batch-4 四来源自有构造/gplearn + batch-5 多因子旗舰落地/PEAD + batch-6 优化专题 + batch-7 SOTA 并入/采纳记录) /
+覆盖：核心结论(十一层：IPCA/AP-tree 预测判据 + L=18 决策判据部分翻案 + 方向A 可交易 + 合成关4 + 新 alpha 筛选/隔夜反转小盘腿 + batch-3 四来源 beta 证伪 + batch-4 四来源自有构造/gplearn + batch-5 多因子旗舰落地/PEAD + batch-6 优化专题 + batch-7 SOTA 并入/采纳记录 + batch-8 选项族/30%条件采纳/多因子核心/alpha搜寻) /
 方向A 动量+target-vol+对冲组合 / 方向B 扩展基本面 L=18+行业中性 / 方向C 完整 IPCA L=18 K 全扫描 /
 多因子合成关4 / 新 alpha 筛选(Chen-Welch 幸存者 10 候选) / 正式关4(真实组合重测，推翻 naive) /
 隔夜反转专项验证(7 组稳健性) / batch-2(季频字段+季节性动量期限修正+SUE 季末调仓) / 小盘分散腿(隔夜反转容量约束落地) /
@@ -205,12 +205,16 @@ def verdict_card():
     sas7 = pd.read_csv(RESULTS / "sota_additions_stats_u3000.csv", index_col=0)
     sam7s = pd.read_csv(RESULTS / "sota_additions_meta_u3000.csv", index_col=0)["value"]
     sam7 = pd.to_numeric(sam7s, errors="coerce")
+    som8s = pd.read_csv(RESULTS / "sota_optimize2_meta_u3000.csv", index_col=0)["value"]
+    som8 = pd.to_numeric(som8s, errors="coerce")
+    ssm8s = pd.read_csv(RESULTS / "sota_signals2_meta_u3000.csv", index_col=0)["value"]
+    ssm8 = pd.to_numeric(ssm8s, errors="coerce")
     k15, k10 = int(pm15["Kstar_valsharpe"]), int(pm10["Kstar_valsharpe"])
     full = pa.loc["动量+目标波动+对冲"]
     pure = pa.loc["动量多空"]
     mkt = pa.loc["市场基准"]
     body = f"""
-<div class="verdict"><b>结论（本次更新，诚实分十层）：</b><br>
+<div class="verdict"><b>结论（本次更新，诚实分十一层）：</b><br>
 <b>① 预测判据不变</b>：IPCA 的 μ 在<b>所有 K、所有切分</b>的样本外预测 R² <b>仍全为负</b>（−0.10~−0.23），
 AP-tree 仍无稳健 OOS 优越性 → <b>IPCA 不是阿尔法引擎</b>这一判定没被推翻。<br>
 <b>② 决策判据部分翻案</b>：特征面板 L=8→<b>L=18</b> + <b>只在验证集选 K</b>（K=1..13 全扫描）后，IPCA 切线组合
@@ -256,7 +260,10 @@ PEAD/SUE 为<b>真实异象</b>（NW-t {pgate.loc['盈余惊喜SUE','NW-t']:.2f}
 （Δvs同窗base {mix6['Δvs基线']:+.3f} / Δvs旗舰同窗 {mix6['净_sharpe']-fsw6['净_sharpe']:+.3f}，MDD {mix6['净_mdd']*100:.1f}%）＝<b>新领先候选</b>（有效资本 A4核心56% + 隔夜小盘24% + wq40学习定向20%；wx 网格描述性，采纳须负责人⑩拍板 + 纸面交易）。<br>
 <b>⑩ batch-7 SOTA 并入检验 + 负责人 2026-11-18 晨决策</b>（见「batch-7 SOTA 并入」卡）：
 <b>⑩-a 采纳 A4 逆波动核心</b>（负责人「确实最好就采用」——条件式预批准，已验证最佳诚实改进）；保留稍差备选（固定0.5/0.5、A2滚动择优36月）；<b>纸面交易豁免</b>（「纸面交易这些不用管」）。
-近年强因子并入 SOTA（{int(sam7['SOTA月数'])} 月同窗基线 {sam7['sanity_SOTA']:.3f}）：资本层最佳 <b>{sam7s['资本层最佳Δ方案']}</b>（Δ{sam7['资本层最佳Δ']:+.3f}）；信号层最佳 <b>{sam7s['信号层最佳Δ方案']}</b>（Δ{sam7['信号层最佳Δ']:+.3f}）——新并入候选须负责人确认，⑩-b/c/d 仍待拍板。</div>
+近年强因子并入 SOTA（{int(sam7['SOTA月数'])} 月同窗基线 {sam7['sanity_SOTA']:.3f}）：资本层最佳 <b>{sam7s['资本层最佳Δ方案']}</b>（Δ{sam7['资本层最佳Δ']:+.3f}）；信号层最佳 <b>{sam7s['信号层最佳Δ方案']}</b>（Δ{sam7['信号层最佳Δ']:+.3f}）——新并入候选须负责人确认，⑩-b/c/d 仍待拍板。<br>
+<b>⑪ batch-8 组合优化二轮 + 策略选项族（负责人「主策略保留若干选项 + 小盘30%有增强就用 + 多因子并入 + 找alpha」）</b>（见「batch-8 选项族」卡）：
+小盘 30% 条件采纳：A4 Δ{som8['A4_30vs20Δ']:+.3f}→<b>{'采纳30%' if som8s['A4_30pct采纳']=='是' else '维持'}</b>、B2 Δ{som8['B2_30vs20Δ']:+.3f}→<b>{'采纳30%' if som8s['B2_30pct采纳']=='是' else '维持'}</b>（预批准自动落地）；
+多因子核心 D1–D5 + FIP 条件动量 + V1 新构造，信号层最佳 <b>{ssm8s['最佳方案']}</b>（Δ{ssm8['最佳Δ']:+.3f}）；<b>选项族 O1–O6 并列交付</b>，O1 稳健已采纳，其余待拍板。</div>
 <p class="note"><b>IPCA 组合优化（L=8 旧口径）</b>：低秩条件协方差仅 2015 略胜 PCA/FF3（毛夏普 {g15.loc['IPCA_mu+IPCA_cov','sharpe']:.2f} vs
 {g15.loc['IPCA_mu+PCA_cov','sharpe']:.2f} / {g15.loc['IPCA_mu+FF3_cov','sharpe']:.2f}），2010 翻车（{g10.loc['IPCA_mu+IPCA_cov','sharpe']:.2f}）→ <b>不稳健</b>。
 μ=β'λ 换手高、成本后被吞噬；无约束 OLS 期望反而更稳。<b>在 L=8/K=4 旧口径下所有优化组合都跑不赢市值权</b>
@@ -280,9 +287,10 @@ batch-3 四来源（15 因子大筛 + 正式关4 + beta 渠道核验：哪个来
 <b>batch-4 四来源 + 自有构造（17 因子 + 正式关4 + beta 核验 + B4/FIP + 轻量 gplearn 符号回归试点：学习构造因子的方法）</b>→
 <b>batch-5 多因子旗舰策略落地（核心复合+target-vol+对冲+20%隔夜小盘腿，新默认10bp）+ PEAD/SUE 新腿四关检验 + 滑点敏感性</b>→
 <b>batch-6 优化专题（近年窗口重估 + IPCA/AP-tree 近10/15年 + DSR + 两层权重优化 + 小盘配比上扫 + 回访拼腿 wq40 符号学习：新领先候选）</b>→
-<b>batch-7 SOTA 并入检验（负责人晨决策：⑩-a 采纳 A4 逆波动核心 + 保留备选 + 纸面交易豁免；近年强因子资本层拼腿 + 信号层三信号逆波动扩核心）</b>。</p>
+<b>batch-7 SOTA 并入检验（负责人晨决策：⑩-a 采纳 A4 逆波动核心 + 保留备选 + 纸面交易豁免；近年强因子资本层拼腿 + 信号层三信号逆波动扩核心）</b>→
+<b>batch-8 组合优化二轮（策略选项族 O1–O6 + 小盘30%条件采纳 + 多因子 ERC 核心 + FIP 条件动量 + V1 新构造 alpha 搜寻）</b>。</p>
 """
-    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（十层结论）", body)
+    return card("核心结论", "mix", "IPCA / AP-tree 是否优越？+ 可交易组合（十一层结论）", body)
 
 
 def ipca_oos_card():
@@ -1452,6 +1460,88 @@ high52w 作资本腿负、进核心正＝两渠道教义再验证；L1 BAB 拼�
     return card("batch-7 SOTA 并入", "good", "batch-7 · 近年强因子并入 SOTA（B2 三信号逆波动核心＝新领先候选）+ 采纳记录", body)
 
 
+def batch8_card():
+    so2 = pd.read_csv(RESULTS / "sota_optimize2_stats_u3000.csv", index_col=0)
+    som2s = pd.read_csv(RESULTS / "sota_optimize2_meta_u3000.csv", index_col=0)["value"]
+    som2 = pd.to_numeric(som2s, errors="coerce")
+    ss2 = pd.read_csv(RESULTS / "sota_signals2_stats_u3000.csv", index_col=0)
+    ssm2s = pd.read_csv(RESULTS / "sota_signals2_meta_u3000.csv", index_col=0)["value"]
+    ssm2 = pd.to_numeric(ssm2s, errors="coerce")
+
+    def _t(df, rows, cols, signed=(), pct=()):
+        sub = df.loc[[r for r in rows if r in df.index],
+                     [c for c in cols if c in df.columns]]
+        out = pd.DataFrame(index=sub.index)
+        for c in sub.columns:
+            if c in signed:
+                out[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:+.3f}")
+            elif c in pct:
+                out[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v*100:.1f}%")
+            else:
+                out[c] = sub[c].map(lambda v: "" if pd.isna(v) else f"{v:.3f}")
+        return table_df(zh(out))
+
+    w1rows = [r for r in so2.index if r.startswith("W1 core")]
+    w2rows = [r for r in so2.index if r.startswith("W2 ")]
+    dcores = [r for r in ss2.index if r.startswith("核心:")]
+    dmix = [r for r in ss2.index if r.startswith("拼腿 ")]
+    a4_30 = som2s["A4_30pct采纳"] == "是"
+    b2_30 = som2s["B2_30pct采纳"] == "是"
+    menu = [("O1 稳健", "SOTA基线(A4/24/20)", "已采纳⑩-a")]
+    if "W1 coreB2 ws=0.24 w40=0.2" in so2.index:
+        menu.append(("O2 进取B2", "W1 coreB2 ws=0.24 w40=0.2", "等⑪拍板"))
+    o3 = "W1 coreB2 ws=0.30 w40=0.2" if "W1 coreB2 ws=0.30 w40=0.2" in so2.index else "W1 coreA4 ws=0.30 w40=0.2"
+    menu.append(("O3 小盘30%", o3, "30%条件采纳" if (a4_30 or b2_30) else "30%不成立→维持20%"))
+    w2bab = so2.loc[[r for r in w2rows if "BAB=0.1" in r or "BAB=0.2" in r]]
+    if len(w2bab):
+        menu.append(("O4 +BAB溢价", w2bab["净_sharpe"].idxmax(), "风险溢价⑩-d"))
+    w2seas = so2.loc[[r for r in w2rows if "BAB=0.0" in r and "seas=0.00" not in r]]
+    if len(w2seas):
+        menu.append(("O5 +seas回撤", w2seas["净_sharpe"].idxmax(), "MDD渠道"))
+    if ssm2s["最佳方案"] in ss2.index:
+        menu.append(("O6 信号层最佳", ssm2s["最佳方案"], "等拍板"))
+    mrows = []
+    for tg, nm, st in menu:
+        r = so2.loc[nm] if nm in so2.index else ss2.loc[nm]
+        mrows.append(dict(选项=tg, 方案=nm, 净夏普=f"{r['净_sharpe']:.3f}",
+                          ΔvsSOTA=f"{r['ΔvsSOTA']:+.3f}" if pd.notna(r.get("ΔvsSOTA")) else "—",
+                          净MDD=f"{r['净_mdd']*100:.1f}%",
+                          **{"2016+": f"{r['净夏普2016起']:.3f}", "2021+": f"{r['净夏普2021起']:.3f}"},
+                          状态=st))
+    body = f"""
+<p class="note"><b>batch-8 · 负责人「主策略保留若干选项 + 继续组合优化 + 小盘 20→30 有增强就用 30% + 多因子并入比较 + 多路并行找 alpha」。</b>
+两路并行：<b>资本层</b>（W1 小盘×wq40 网格 + W2 BAB×seas 多腿）/ <b>信号层</b>（D1–D5 多因子 ERC 核心 + FIP 条件化动量 + V1 成交量条件反转新构造）。
+全部 2010+ 同窗 {int(som2['同窗月数'])} 月、净@10bp；静态网格＝描述性（事后选择记账），新核心＝滚动 OOS（shift(1)）。
+sanity：SOTA {som2['sanity_SOTA']:.4f} / B2 核心 {som2['sanity_B2核心']:.4f} 逐位复现。</p>
+{intuition("<b>FIP 条件化动量（alpha 搜寻）</b>：Da-Gur-Warachka(2014)「温水煮青蛙」——信息连续到达（低 ID）的动量更稳健，"
+           "离散跳跃信息（高 ID）的动量易反转。构造 zm_fip = zm·(1−0.5·rank01(ID))，先验 λ=0.5 单值非网格。"
+           "<b>V1 成交量条件反转（自有新构造）</b>：高成交量日的价格移动更可能是过度反应（attention/情绪），"
+           "故「高量日累计收益−低量日累计收益」取反号作反转信号——条件化语法（按成交量拆分日取条件矩之差）的落地。"
+           "<b>多信号 ERC</b>：w_i∝1/σ_i 推广到 4/5 资产，仍只估 σ 不估 μ；高换手因子（pv_diverge/wq12）单飞被成本杀，"
+           "但进复合核心后换手由核心整体决定——检验能否「借壳存活」。")}
+<h3>① W1 小盘×wq40 权重网格（双核心，描述性）+ 30% 条件采纳判定</h3>
+{_t(so2, w1rows, ["净_sharpe", "ΔvsSOTA", "净_mdd", "净夏普2016起", "净夏普2021起"], signed=("ΔvsSOTA",), pct=("净_mdd",))}
+<p class="note"><b>30% 条件采纳（负责人预批准「有增强就用」）</b>：A4 核心 Δ{som2['A4_30vs20Δ']:+.4f} → <b>{'采纳 30%' if a4_30 else '维持 20%'}</b>；
+B2 核心 Δ{som2['B2_30vs20Δ']:+.4f} → <b>{'采纳 30%' if b2_30 else '维持 20%'}</b>（w_40=0.2 固定，30% vs 20% 同窗对比）。</p>
+<h3>② W2 多腿联合网格（BAB×seas）</h3>
+{_t(so2, w2rows, ["净_sharpe", "ΔvsSOTA", "净_mdd", "净夏普2016起", "净夏普2021起"], signed=("ΔvsSOTA",), pct=("净_mdd",))}
+<p class="note">BAB＝风险溢价倾斜（beta 渠道，⑩-d）；seas＝最独立但弱（MDD 改善渠道）。多腿联合＝描述性，采纳须拍板。</p>
+<h3>③ D1–D5 多因子核心 + V1 新构造（滚动 OOS）→ SOTA 结构拼腿</h3>
+{_t(ss2, dcores + ["腿:V1成交量条件反转"], ["净_sharpe", "净夏普2016起", "净夏普2021起", "换手"])}
+{_t(ss2, dmix, ["净_sharpe", "ΔvsSOTA", "净_mdd", "净夏普2016起", "净夏普2021起"], signed=("ΔvsSOTA",), pct=("净_mdd",))}
+<p class="note"><b>信号层最佳＝{ssm2s['最佳方案']}</b>（Δ{ssm2['最佳Δ']:+.4f}）；V1 新构造 standalone {ssm2['V1净夏普']:.3f}（好坏都记，zoo +1）。</p>
+<h3>④ 策略选项族（主策略保留若干选项）</h3>
+{table_df(pd.DataFrame(mrows))}
+{img(RESULTS / "sota_optimize2_u3000.png")}
+{img(RESULTS / "sota_signals2_u3000.png")}
+<div class="verdict"><b>判定：选项族 O1–O6 并列交付，主策略不锁死单一配置。</b>
+O1 稳健（A4/24/20，{so2.loc['SOTA基线(A4/24/20)','净_sharpe']:.3f}）已采纳；30% 小盘条件采纳{'成立' if (a4_30 or b2_30) else '不成立'}（A4 Δ{som2['A4_30vs20Δ']:+.3f}/B2 Δ{som2['B2_30vs20Δ']:+.3f}）；
+信号层最佳 {ssm2s['最佳方案']} Δ{ssm2['最佳Δ']:+.3f}。<b>诚实保留</b>：W1/W2 描述性事后选择（网格最大 {so2.loc[[r for r in so2.index if r.startswith('W1 core')],'净_sharpe'].idxmax()}，w40=0.3 超批准须⑩-c 扩展）、D 核心 5 变体择优轻度选择、V1/FIP 单值先验新构造、窗 2010+ {int(som2['同窗月数'])} 月；<b>batch-6 全样本 30% 峰值在 2010+ SOTA 结构不延续</b>。
+<b>O2–O6 采纳须负责人拍板（⑪/⑩-b/c/d 延续）。</b></div>
+"""
+    return card("batch-8 选项族", "good", "batch-8 · 组合优化二轮：策略选项族 + 30%条件采纳 + 多因子核心 + alpha 搜寻", body)
+
+
 def main():
     cards = [verdict_card(), momentum_portfolio_card(), fundamentals_ext_card(),
              ipca_full_card(), multifactor_card(),
@@ -1459,7 +1549,7 @@ def main():
              smallcap_leg_card(), batch3_card(), batch4_card(),
              multifactor_flagship_card(), pead_card(),
              recent_reeval_card(), flagship_opt_card(), flagship_revisit_card(),
-             sota_additions_card(),
+             sota_additions_card(), batch8_card(),
              ipca_oos_card(), kselect_card(), aptree_card(), fundamentals_card()]
 
     cards.append(card("T0 单因子", "mix", "单因子检验（top3000，月频，单边15bp）",
