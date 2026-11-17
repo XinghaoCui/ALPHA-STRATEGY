@@ -55,7 +55,16 @@ mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
 HEAD_MATHJAX = (
     "<script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],"
     "displayMath:[['\\\\[','\\\\]']]},svg:{fontCache:'global'}};</script>"
-    "<script src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js' async></script>"
+    "<script src='vendor/mathjax/tex-svg.js' async></script>"
+    "<script>\n"
+    "// 本地 MathJax 未加载成功时回退 CDN（首次需联网一次）\n"
+    "if (!window.MathJax) {\n"
+    "  var mj = document.createElement('script');\n"
+    "  mj.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js';\n"
+    "  mj.async = true;\n"
+    "  document.head.appendChild(mj);\n"
+    "}\n"
+    "</script>"
 )
 
 # 公式（普通字符串，避免 f-string 把 LaTeX 花括号当占位符）。
