@@ -163,8 +163,12 @@ def fit_ipca(panel: Panel, K: int, alpha=False, tau=0.0, huber=False,
         A.flat[::dim + 1] += ridge * max(float(np.trace(A) / dim), 1.0)
         coef = np.linalg.lstsq(A, b, rcond=None)[0]
         if alpha:
-            alpha_vec = coef[:len(panel.names)]
-            gamma = coef[len(panel.names):].reshape(len(panel.names), K)
+            # kron(zz, outer(fa,fa)) 的解向量是行主序 vec(Θ)，Θ 为 L×(K+1)，
+            # 逐特征交错 [α_l, γ_l1, …, γ_lK]（审计 P0-4：旧版按 [全部α|全部Γ]
+            # 分块切 → α 与 Γ 同时污染，ALS 发散到错误驻点）。
+            M = coef.reshape(len(panel.names), K + 1)
+            alpha_vec = M[:, 0].copy()
+            gamma = M[:, 1:].copy()
         else:
             gamma = coef.reshape(len(panel.names), K)
         gamma, factors = _normalize_gamma_factors(gamma, factors)

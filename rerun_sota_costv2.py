@@ -32,8 +32,8 @@ from factors import FactorData, prepare, raw_momentum
 from factor_eval import forward_returns, evaluate, COST
 from characteristics_alpha3 import all_chars_alpha3, EXPECT_SIGN as ES3
 from characteristics_alpha4 import all_chars_alpha4
-from momentum_targetvol import build_ls, perf
-from portfolio_multifactor import zscore_frame
+from momentum_targetvol import build_ls, perf, realized_vol
+from portfolio_multifactor import zscore_frame, hedge_series
 from portfolio_multifactor_strategy import build_intra_mom, core_net
 from flagship_optimize import dyn_composite
 from overnight_smallcap_leg import rank_band
@@ -53,8 +53,9 @@ def adv_median(d):
 
 
 def ls_names(d, sig: pd.DataFrame, valid: pd.DataFrame | None = None):
-    """逐月十分位多空并记录持仓变化；valid 为建仓时可执行收益矩阵。
-    返回 (gross月, [(进出差集cl, cs, nl, ns)])；cl/cs 为对称差分（进+出）。"""
+    """逐月十分位多空并记录真实持仓；valid 为建仓时可执行收益矩阵。
+    返回 (gross月, [(newL, prevL, newS, prevS)])；元素为 permno 标签名集
+    （首月 prev=空集）。成本按全权重差计费（进/出/留仓稀释），见 cost_series。"""
     rv = d.ret.values
     rpos = [d.close.index.get_loc(t) for t in d.rebal]
     m_dates, m_val, changed = [], [], []
@@ -81,45 +82,98 @@ def ls_names(d, sig: pd.DataFrame, valid: pd.DataFrame | None = None):
             dl = np.nanmean(win[:, li], axis=1) - np.nanmean(win[:, si], axis=1)
         m_dates.append(d.rebal[k])
         m_val.append(float(np.nanprod(1.0 + dl) - 1.0))
-        # 变动集用 permno 标签（成本按名查 ADV 用），收益计算仍用位置索引
+        # 持仓用 permno 标签名集（成本按名查 ADV 用），收益计算仍用位置索引
         li_l, si_l = d.close.columns.values[li], d.close.columns.values[si]
-        cl = set(li_l).symmetric_difference(prevL) if prevL is not None else set(li_l)
-        cs = set(si_l).symmetric_difference(prevS) if prevS is not None else set(si_l)
-        changed.append((cl, cs, len(li), len(si)))
-        prevL, prevS = set(li_l), set(si_l)
+        newL, newS = set(li_l), set(si_l)
+        changed.append((newL, prevL if prevL is not None else set(),
+                        newS, prevS if prevS is not None else set()))
+        prevL, prevS = newL, newS
     return pd.Series(m_val, index=pd.DatetimeIndex(m_dates)), changed
 
 
-def cost_series(d, changed, K: float, open_premium: bool, dates=None) -> pd.Series:
-    """FIM 按名成本（收益单位）：每腿分别 Q=K/n_leg、|Δw|=1/n_leg。
-    同时返回 base_to（月频 name-based 换手）供平价对照；dates 为真实收益月索引。"""
+def cost_series(d, changed, K: float, open_premium: bool, dates=None,
+                lev=None, dw=None, dwbeta=None) -> pd.Series:
+    """FIM 按名成本（收益单位），统一成本口径 to=Σ|Δw|/2（审计 P1-C/E 修复版）。
+
+    changed 元素 = (newL, prevL, newS, prevS) 持仓名集。成分交易全权重差计费：
+      进入名 |Δw|=1/n_new；退出名 |Δw|=1/n_prev（旧版误按新权重）；
+      留仓名 |Δw|=|1/n_new−1/n_prev|（腿规模变化引起的稀释，旧版完全漏收）。
+    lev  : 逐月杠杆（核心 target-vol）→ 成分 |Δw| 与 Q 同乘 lev（K=单腿名义本金）。
+    dw   : 逐月 |Δlev| → 存量持仓按比例 overlay 交易（逐名 |Δw|=dw/n_new）。
+    dwbeta: 逐月 |Δ(lev·beta)| → 股指期货对冲单腿交易，按平价 C10 计（高流动性）。
+    open_premium: 开盘执行腿按成交名义 Σ|Δw| 加 2bp（旧版半额已修）。
+    返回 (cost, to)；to 为统一口径全换手 = lev·base_to + dw + 0.5·dwbeta
+    （lev/dw/dwbeta 缺省时退化为 base_to=双腿 Σ|Δw_base|/2，供平价对照）。
+    """
     adv = adv_median(d)
     small = rank_band(d, d.rebal, 1000, 3000, top=3000)
     idx = adv.index[:len(changed)] if dates is None else pd.DatetimeIndex(dates)
     if len(idx) != len(changed):
         raise ValueError("dates 与 changed 长度不一致")
+    cols = d.close.columns
     out, tos = [], []
-    for k, (cl, cs, nl, ns) in enumerate(changed):
+    for k, (newL, prevL, newS, prevS) in enumerate(changed):
         adv_row = adv.loc[idx[k]]
-        adv_med = np.nanmedian(adv_row.values) if np.isfinite(adv_row.values).any() else ADV_MED_FALLBACK
-        sm_row = small.loc[idx[k]].values
+        finite = adv_row.values[np.isfinite(adv_row.values)]
+        adv_med = float(np.nanmedian(finite)) if len(finite) else ADV_MED_FALLBACK
+        sm_row = small.loc[idx[k]]
+        lv = 1.0 if lev is None else float(lev[k])
+        dwk = 0.0 if dw is None else float(dw[k])
+        dbk = 0.0 if dwbeta is None else float(dwbeta[k])
         cost = 0.0
-        for names, nleg in ((cl, nl), (cs, ns)):
-            if nleg == 0:
-                continue
+
+        def charge(names, aw_base):
+            nonlocal cost
+            aw = lv * aw_base
+            if aw <= 0:
+                return
             for perm in names:
-                j = d.close.columns.get_loc(perm)
-                mi = FIM_MI_BP["small"] if sm_row[j] else FIM_MI_BP["large"]
+                j = cols.get_loc(perm)
+                mi = FIM_MI_BP["small"] if bool(sm_row.iloc[j]) else FIM_MI_BP["large"]
                 a = adv_row.iloc[j]
                 if not np.isfinite(a) or a <= 0:
                     a = adv_med
-                part = min((K / nleg) / a, 1.0)
-                cost += (1.0 / nleg) * mi * np.sqrt(part / 0.01) * 1e-4
-        if open_premium:
-            cost += OPEN_PREMIUM_BP * 1e-4 * (len(cl) / max(nl, 1) + len(cs) / max(ns, 1)) / 2
+                part = min(K * aw / a, 1.0)
+                cost += aw * mi * np.sqrt(part / 0.01) * 1e-4
+                if open_premium:
+                    cost += aw * OPEN_PREMIUM_BP * 1e-4
+
+        base_to = 0.0
+        for new, prev in ((newL, prevL), (newS, prevS)):
+            n_new, n_prev = len(new), len(prev)
+            if n_new == 0 and n_prev == 0:
+                continue
+            w_new = 1.0 / n_new if n_new else 0.0
+            w_old = 1.0 / n_prev if n_prev else 0.0
+            enter, exit_, ret = new - prev, prev - new, new & prev
+            charge(enter, w_new)
+            charge(exit_, w_old)
+            charge(ret, abs(w_new - w_old))
+            base_to += 0.5 * (len(enter) * w_new + len(exit_) * w_old
+                              + len(ret) * abs(w_new - w_old))
+            if dwk > 0 and n_new:
+                charge(new, dwk / n_new)      # 杠杆变化 overlay（存量按比例）
+        if dbk > 0:
+            cost += C10 * dbk                 # 期货对冲单腿，平价单边10bp
         out.append(cost)
-        tos.append(0.5 * (len(cl) / max(nl, 1) + len(cs) / max(ns, 1)))
+        tos.append(lv * base_to + dwk + 0.5 * dbk)
     return pd.Series(out, index=idx), pd.Series(tos, index=idx)
+
+
+def core_components(d, comp, args):
+    """核心 overlay 组件（与 core_net 同函数同口径）：逐月杠杆 w 与对冲 beta。"""
+    daily, monthly, _ = build_ls(d, comp)
+    sigma = realized_vol(daily, monthly.index, args.window)
+    w = (args.target / sigma).clip(upper=args.cap).where(sigma.notna(), 1.0)
+    _, beta = hedge_series(monthly, d, args.beta_win)
+    return w, beta
+
+
+def core_cost_inputs(w, beta):
+    """由 w/beta 生成 cost_series 的 lev/dw/dwbeta 逐月数组。"""
+    dw = w.diff().abs().fillna(0.0)
+    dwbeta = (w * beta).diff().abs().fillna(0.0)
+    return w.values, dw.values, dwbeta.values
 
 
 def main():
@@ -204,6 +258,11 @@ def main():
     ch_coreB2 = ls_names(d, compB2)
     ch_sleeve = ls_names(d, oriented_on.where(band), valid=fwd_open)
     ch_wq40 = ls_names(d, w40, valid=fwd40)
+    # 核心 overlay 组件（lev/dw/dwbeta）：FIM 成本随杠杆缩放并计 overlay/对冲交易
+    wA, betaA = core_components(d, compA4, ov_args)
+    wB, betaB = core_components(d, compB2, ov_args)
+    levA, dwA, dwbA = core_cost_inputs(wA, betaA)
+    levB, dwB, dwbB = core_cost_inputs(wB, betaB)
     del compA4, compB2, zm, zi, zh52, ls_m, ls_i, ls_h, w3, g4, w40, on, on_m, on_mom, oriented_on
     gc.collect()
 
@@ -211,8 +270,10 @@ def main():
     idx2010 = net40.index
     rows = []
     for K in KGRID:
-        ccA, toA = cost_series(d, ch_coreA4[1], K, False, dates=ch_coreA4[0].index)
-        ccB, toB = cost_series(d, ch_coreB2[1], K, False, dates=ch_coreB2[0].index)
+        ccA, toA = cost_series(d, ch_coreA4[1], K, False, dates=ch_coreA4[0].index,
+                               lev=levA, dw=dwA, dwbeta=dwbA)
+        ccB, toB = cost_series(d, ch_coreB2[1], K, False, dates=ch_coreB2[0].index,
+                               lev=levB, dw=dwB, dwbeta=dwbB)
         cs, tos = cost_series(d, ch_sleeve[1], K, True, dates=ch_sleeve[0].index)
         cw, tow = cost_series(d, ch_wq40[1], K, False, dates=ch_wq40[0].index)
         for leg, g, cst, to in [("小盘腿", sleeve_g, cs, tos), ("wq40腿", ls40, cw, tow)]:
@@ -228,7 +289,8 @@ def main():
                                  flat10净夏普=perf(seg10)["sharpe"],
                                  flat15净夏普=perf(seg15)["sharpe"],
                                  FIM有效单边成本bp=float(cst.mean() * 1e4)))
-        # 组合 O1/O2：FIM 版 vs 平价10bp版（56/24/20）
+        # 组合 O1/O2：FIM 版 vs 平价10bp版（56/24/20）。toA/toB 已含 lev+overlay+对冲
+        # （统一口径）；平价净 = 毛 − 2·C10·to_full，与 FIM 覆盖同一组交易。
         ncA = coreA4_g - ccA.reindex(coreA4_g.index).fillna(0.0)
         ncB = coreB2_g - ccB.reindex(coreB2_g.index).fillna(0.0)
         ncA10 = coreA4_g - 2 * C10 * toA.reindex(coreA4_g.index).fillna(0.0)
@@ -237,7 +299,7 @@ def main():
         ns10 = sleeve_g - 2 * C10 * tos.reindex(sleeve_g.index).fillna(0.0)
         nw = ls40 - cw.reindex(ls40.index).fillna(0.0)
         nw10 = ls40 - 2 * C10 * tow.reindex(ls40.index).fillna(0.0)
-        for nm, nc, nc10 in [("O1(A4)", ncA, ncA10), ("O2(B2)", ncB, ncB10)]:
+        for nm, nc, nc10, cc in [("O1(A4)", ncA, ncA10, ccA), ("O2(B2)", ncB, ncB10, ccB)]:
             mix = 0.56 * nc.reindex(idx2010) + 0.24 * ns.reindex(idx2010) \
                 + 0.20 * nw.reindex(idx2010)
             mix10 = 0.56 * nc10.reindex(idx2010) + 0.24 * ns10.reindex(idx2010) \
@@ -245,7 +307,8 @@ def main():
             rows.append(dict(对象=nm, K=K, 窗口="2010+", FIM净夏普=perf(mix)["sharpe"],
                              FIM净MDD=perf(mix)["mdd"],
                              flat10净夏普=perf(mix10)["sharpe"], flat15净夏普=np.nan,
-                             FIM有效单边成本bp=float(ccA.mean() * 1e4)))
+                             # P1-R 修复：O2 用 ccB（旧版两行都误用 ccA）；该列=核心腿成本
+                             FIM有效单边成本bp=float(cc.mean() * 1e4)))
         print(f"    K={K:.0e}: 小盘腿有效成本 {cs.mean()*1e4:.1f}bp / "
               f"wq40腿 {cw.mean()*1e4:.1f}bp / 核心 {ccA.mean()*1e4:.2f}bp", flush=True)
     df = pd.DataFrame(rows)
@@ -254,7 +317,8 @@ def main():
     print("[3/4] 小盘腿权重网格（FIM K=$1M/$10M，描述性）...", flush=True)
     grid = []
     for K in [1e6, 1e7]:
-        ccB, toB = cost_series(d, ch_coreB2[1], K, False, dates=ch_coreB2[0].index)
+        ccB, toB = cost_series(d, ch_coreB2[1], K, False, dates=ch_coreB2[0].index,
+                               lev=levB, dw=dwB, dwbeta=dwbB)
         cs, tos = cost_series(d, ch_sleeve[1], K, True, dates=ch_sleeve[0].index)
         cw, tow = cost_series(d, ch_wq40[1], K, False, dates=ch_wq40[0].index)
         nc = coreB2_g - ccB.reindex(coreB2_g.index).fillna(0.0)
@@ -289,7 +353,10 @@ def main():
     fig.savefig(R / "sota_costv2_u3000.png", dpi=110)
     plt.close(fig)
     meta = pd.Series({"模型": "FIM冲击按市值档×Kissell参与率平方根", "K网格": str(KGRID),
-                      "开盘溢价bp": OPEN_PREMIUM_BP}, name="value")
+                      "开盘溢价bp": OPEN_PREMIUM_BP,
+                      "成本口径": "统一to=Σ|Δw|/2；核心FIM含lev缩放+杠杆overlay+期货flat10bp；"
+                                  "O1/O2成本列=核心腿；平价10bp与FIM覆盖同一组交易"},
+                     name="value")
     meta.to_csv(R / "sota_costv2_meta_u3000.csv")
     print(f"已存 {R}: sota_costv2_stats/ws_grid/meta_u3000.csv + png", flush=True)
     del d, ch_coreA4, ch_coreB2, ch_sleeve, ch_wq40

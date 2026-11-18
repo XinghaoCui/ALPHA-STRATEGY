@@ -8,7 +8,7 @@
 6.01 > 年报 cash_op 4.34、净夏普 0.46 > 0.39、naive 关4 Δ+0.05）。年报 cash_op 的
 naive Δ+0.02 在正式关4 翻成 −0.219，故季度版必须同样过正式关4 才知是否可投。
 
-口径：top3000、月调仓、十分位等权多空、tot_ret 含退市、单边 15bp。
+口径：top3000、月调仓、十分位等权多空、tot_ret 含退市、单边 COST（默认10bp）。
 严格无前视：z-score 仅当月截面；σ̂ 仅 ≤t 过去 126 日；beta=rolling.shift(1) 仅 ≤t-1；
 前向收益 t→t+1。
 隔夜反转定向：翻【原始信号】(-on_mom) 再 z-score（on_mom 的 IC 为负=反转）；绝不翻
@@ -146,7 +146,8 @@ def main():
                  "+目标波动+对冲": w * (monthly - beta * mk)}
         to = {"未缩放": to_base,
               "+目标波动": w * to_base + dw,
-              "+目标波动+对冲": (w * to_base + dw + dwbeta)}
+              # 期货对冲=单腿名义 w·beta，成交|Δ(w·beta)|→to项÷2（统一口径）
+              "+目标波动+对冲": (w * to_base + dw + 0.5 * dwbeta)}
         for ov in OVERLAYS:
             g = gross[ov]
             net = g - 2 * COST * to[ov].where(g.notna())

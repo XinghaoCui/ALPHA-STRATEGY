@@ -159,6 +159,7 @@ scc = pd.read_csv(RESULTS / "overnight_smallcap_cost.csv").set_index(["池", "�
 scf = pd.read_csv(RESULTS / "overnight_smallcap_freq.csv").set_index("频率")
 scl = pd.read_csv(RESULTS / "overnight_smallcap_leg.csv").set_index(["成本bp", "小盘权重"])
 scm = pd.to_numeric(pd.read_csv(RESULTS / "overnight_smallcap_meta.csv", index_col=0)["value"], errors="coerce")
+scp = pd.read_csv(RESULTS / "overnight_smallcap_pool.csv").set_index(["池", "前向"])
 # 第三批四来源 15 因子大筛 + beta 渠道证伪（2026-11-15 第八节）
 a3g = pd.read_csv(RESULTS / "alpha3_gate.csv").set_index("因子")
 a3s = pd.read_csv(RESULTS / "alpha3_by_source.csv").set_index("来源")
@@ -270,13 +271,13 @@ slv_3way_max = float(slv_meta["3way最大Δ净夏普@10bp"])
 
 exec_rows = [
     ["① 唯一稳健阿尔法", "动量（12-1）。其余信号或为行业/大盘倾斜，或成本后为负；新 alpha 三路深化未找到新的可投夏普增强阿尔法。"],
-    ["② 动量可投化（关键正面）", f"目标波动缩放 + 合成股指对冲把动量多空净夏普 {pure_sr:.2f}→{full_sr:.2f}、最大回撤 −74%→{pct(full_mdd)}、偏度由负转近对称，2009 崩溃腰斩。核心可交易腿。"],
-    ["③ IPCA 是风险模型非阿尔法引擎", f"L=18 + 验证选 K 后，协方差渠道净夏普首次稳定跑赢基线（{ip15:.2f}/{ip10:.2f}）；但所有 K 的 OOS 预测 R² 全负，高夏普来自极端分散 + 低波（净年化仅 5.0%/2.7%）。"],
-    ["④ 基本面不硬加（正式关 4）", f"信号级真实组合下盈利因子（年 cash_op/rd_op + 季 cash_op_q）边际净夏普全负（{cq_d:.2f}~{crd_d:.2f}）→ 稀释动量；只作降尾部 tilt（cash_op_q 回撤 −28.8%/2009 崩溃 −16.4% 优于纯动量）。"],
+    ["② 动量可投化（关键正面）", f"目标波动缩放 + 合成股指对冲把动量多空净夏普 {pure_sr:.2f}→{full_sr:.2f}、最大回撤 {pct(pa.loc['动量多空','净_mdd'])}→{pct(full_mdd)}、偏度由负转近对称，2009 崩溃腰斩。核心可交易腿。"],
+    ["③ IPCA 是风险模型非阿尔法引擎", f"L=18 + 验证选 K 后，协方差渠道净夏普首次稳定跑赢基线（{ip15:.2f}/{ip10:.2f}）；但所有 K 的 OOS 预测 R² 全负，高夏普来自极端分散 + 低波（净年化仅 {choice['20150101'].loc[f'IPCA_K{k15}','净_ann']*100:.1f}%/{choice['20100101'].loc[f'IPCA_K{k10}','净_ann']*100:.1f}%）。"],
+    ["④ 基本面不硬加（正式关 4）", f"信号级真实组合下盈利因子（年 cash_op/rd_op + 季 cash_op_q）边际净夏普全负（{cq_d:.2f}~{crd_d:.2f}）→ 稀释动量；只作降尾部 tilt（cash_op_q 回撤 {pct(g4_full.loc['动量+cash_op_q','净_mdd'])} 优于纯动量 {pct(g4_full.loc['动量','净_mdd'])}）。"],
     ["⑤ 隔夜反转：唯一增强，已落地小盘分散腿", f"信号级正式关 4 Δ+{onrev_d:.2f}（净夏普 {onrev_sr:.2f}）＝理想上界；<b>容量约束资金权重腿</b>（月频/带1000-3000/@20%资本）现实 Δ+{leg_d15:.2f}(15bp)/+{leg_d50:.2f}(50bp)、降 MDD/CVaR（第七节）。真且稳健但 top1000/500 消失、不能提频 → 分散增强非新主引擎。"],
     ["⑥ 四来源 15 因子大筛：无新独立可投阿尔法", f"学术/研报/赛事/Kaggle 四路<b>粗筛都判「能」</b>，但正式关 4 + beta 分解证伪：低波族大 Δ+{lv_d:.2f}（净夏普 {lv_sr:.2f}）的 <b>{pct(lv_share, 0)}</b> 来自对冲/beta 渠道（未缩放LS β{lv_beta:.2f}、五因子 0.87–0.98 相关＝一个冗余 BAB 押注），非选股阿尔法；唯一真分散腿净股权融资反而稀释（Δ{ne_d:.2f}）；高换手偏度/WQ 被成本杀。<b>低波 tilt 属风险溢价押注，待负责人拍板</b>（第八节）。"],
-    ["⑦ batch-4 自有构造：唯一真增量＝动量族精炼；gplearn 零 survivor", f"17 因子（11 复用 + <b>6 自有构造</b>）+ 轻量 GP。B 研报反转对正式关 4 失败（Δ{pv_d:.2f}/{tsr_d:.2f}，成本+冗余）；C 赛事 3 个先验方向全错；A 学术弱。<b>唯一真增量＝D 自有动量族精炼</b>：日内动量净夏普 {full_sr:.2f}→<b>{intra_sr:.2f}</b>（Δ+{intra_d:.2f}）、安静动量→{quiet_sr:.2f}（Δ+{quiet_d:.2f}）；<b>beta 核验这次健康</b>（对冲渠道仅 {pct(intra_share, 0)}/{pct(quiet_share, 0)}，batch-3 低波族 71–90%）＝真选股，但与动量相关 0.80/0.81＝<b>族内精炼非独立腿</b>。gplearn {gp_n} 试验、√(2lnN) 关 {gp_hurdle:.2f}+DSR → 严格关 <b>{gp_strict} 个</b>（诚实记录）。<b>采纳与否须负责人拍板</b>（第九节）。"],
-    ["⑧ batch-5：旗舰多因子策略＝当前最佳交付；PEAD 真异象但无新可投腿", f"滑点新默认<b>单边 10bp</b>（整体当滑点，替代旧 15bp；历史各批 @15bp 保留参照）。<b>旗舰＝C1 动量+日内核心 + 20% 小盘隔夜腿：@10bp 净夏普 {flag_sr10:.3f}</b>（Δ+{flag_d10:.3f} vs 方向A纯动量核心 {core_sr10:.3f}、核心 vs 腿相关≈0＝真分散；@15bp 稳健 {flag_sr15:.3f}）；容量受限（$1.9M/日）不能外推大盘/提频，20% 为容量审慎上限，<b>采纳须负责人拍板</b>。PEAD/SUE 真实稳健异象（NW-t {sue_nw:.2f}，确认 Martineau 2021 大盘消失/小盘存活），但信号级稀释核心（与动量相关 {sue_corrmom:.3f}、正式关 4 Δ{sue_g4d10:+.3f}），小盘 SUE 腿虽独立（vs 隔夜腿相关 {slv_oncorr:+.3f}）资本级混合却无增益（最大 Δ{slv_3way_max:+.3f}）→ <b>不采纳</b>；核心仍方向A族（第十节）。"],
+    ["⑦ batch-4 自有构造：复合层面族内精炼仍有效；单因子稳健性修复后下修；gplearn 零 survivor", f"17 因子（11 复用 + <b>6 自有构造</b>）+ 轻量 GP。B 研报反转对正式关 4 失败（Δ{pv_d:.2f}/{tsr_d:.2f}，成本+冗余）；C 赛事 3 个先验方向全错；A 学术弱。<b>D 自有动量族（修复后分化）</b>：日内动量单因子关1 下修（NW-t<3 落★）但正式复合净夏普 {full_sr:.2f}→<b>{intra_sr:.2f}</b>（Δ+{intra_d:.2f}，主体信号渠道）；安静动量→{quiet_sr:.2f}（Δ+{quiet_d:.2f}，近零、靠对冲）。与动量相关 0.80/0.81＝<b>族内精炼非独立腿</b>。gplearn {gp_n} 试验、√(2lnN) 关 {gp_hurdle:.2f}+DSR → 严格关 <b>{gp_strict} 个</b>（诚实记录）。<b>采纳与否须负责人拍板</b>（第九节）。"],
+    ["⑧ batch-5：旗舰多因子策略＝当前最佳交付；PEAD 真异象但无新可投腿", f"滑点新默认<b>单边 10bp</b>（整体当滑点，替代旧 15bp；历史各批 @15bp 保留参照）。<b>旗舰＝C1 动量+日内核心 + 20% 小盘隔夜腿：@10bp 净夏普 {flag_sr10:.3f}</b>（Δ+{flag_d10:.3f} vs 方向A纯动量核心 {core_sr10:.3f}、核心 vs 腿相关≈0＝真分散；@15bp 稳健 {flag_sr15:.3f}）；容量受限（${scm['小盘腿成交额中位百万']:.1f}M/日）不能外推大盘/提频，20% 为容量审慎上限，<b>采纳须负责人拍板</b>。PEAD/SUE 真实稳健异象（NW-t {sue_nw:.2f}，确认 Martineau 2021 大盘消失/小盘存活），但信号级稀释核心（与动量相关 {sue_corrmom:.3f}、正式关 4 Δ{sue_g4d10:+.3f}），小盘 SUE 腿虽独立（vs 隔夜腿相关 {slv_oncorr:+.3f}）资本级混合却无增益（最大 Δ{slv_3way_max:+.3f}）→ <b>不采纳</b>；核心仍方向A族（第十节）。"],
 ]
 story.append(make_table(["结论", "要点"], exec_rows, [118, CW - 118],
                         aligns=[TA_LEFT, TA_LEFT], fontsize=8.6))
@@ -286,7 +287,7 @@ story.append(P("关键指标速览", "h2"))
 kpi = [
     (f"{flag_sr10:.3f}", "旗舰多因子策略\n净夏普@10bp(当前最佳)"),
     (f"+{flag_d10:.3f}", "旗舰 vs 方向A核心\nΔ净夏普@10bp"),
-    (f"{full_sr:.2f}", "方向A核心\n净夏普(15bp参照)"),
+    (f"{full_sr:.2f}", "方向A核心\n净夏普@10bp默认"),
     (pct(full_mdd), "方向A核心\n最大回撤"),
     (f"{sue_nw:.2f}", "SUE NW-t\n(真异象·无新可投腿)"),
 ]
@@ -331,7 +332,7 @@ story.append(make_table(["切分", "train_fit（拟合）", "val（选 K）", "t
                         aligns=[TA_CENTER, TA_CENTER, TA_CENTER, TA_CENTER], fontsize=8.3))
 story.append(Spacer(1, 5))
 story.append(P("<b>OOS 预测 R²</b>：用 train 冻结的 Γ 在测试截面重估因子 f=solve(Γ'Z'ZΓ, Γ'Z'y)，ŷ=(ZΓ)f，R²=1−SSE/SST"
-               "（手动实现，避开 ipca 包 predictOOS 的 np.diag 维度 bug）。<b>行业中性</b>：按 2 位 SIC（76 行业）逐月截面去均值，"
+               "（total/pred 身份分报，K*_R² 只用 pred；交叉校验用独立 lstsq，避开包 predictOOS 的 np.diag bug）。<b>行业中性</b>：按 2 位 SIC（76 行业）逐月截面去均值，"
                "作为「照妖镜」区分真阿尔法与行业倾斜。<b>多重检验</b>：K 网格 = 多次试验，K* 测试夏普须过 deflated Sharpe 折扣。", "body"))
 story.append(P("无前视保证：test 每月组合权重 w∝Σ⁻¹μ 仅用 train 冻结参数 + 当月 PIT 滞后特征 z_t；收益才用当月已实现 y_t。"
                "局限：本实现为静态参数 OOS（Γ 不滚动重估），非 walk-forward；静态 Γ 跨长测试窗可能陈旧，部分解释负 R²。", "small"))
@@ -436,7 +437,7 @@ story.append(PageBreak())
 story.append(P("六、新 alpha 三路深化：正式关 4 + 隔夜反转验证 + batch-2", "h1"))
 story.append(P("以 Chen-Welch(2026)《What Useful Alphas?》为筛子选新候选，<b>串行</b>全量回测（及时释放内存）。"
                "三路：① 正式关 4（信号级真实组合权重，非 naive 等权净收益序列）；② 隔夜反转专项验证（排除微观结构 + 容量分层）；"
-               "③ batch-2 季频字段 + 期限修正。sanity 锚：mom IC +0.0292、纯动量净夏普 0.534/0.779/1.038 逐位对齐方向 A。", "body"))
+               "③ batch-2 季频字段 + 期限修正。sanity 锚：mom IC 与纯动量各 overlay 净夏普逐位对齐方向 A（§10/§20，统一成本口径重跑）。", "body"))
 
 story.append(P("① 正式关 4：真实组合推翻 naive 粗筛", "h2"))
 story.append(P("信号层 z 得分复合 → 十分位等权多空 → 目标波动(σ12%/帽1.5) → 合成股指对冲，Δ净夏普 vs 纯动量<b>同 overlay</b>。"
@@ -453,7 +454,7 @@ story.append(make_table(["复合（完整组合）", "净夏普", "净回撤", "
 story.append(Spacer(1, 4))
 story.append(P(f"<b>结论</b>：盈利因子（年 cash_op/rd_op + 季 cash_op_q）naive 正边际<b>全部翻负</b>（弱阿尔法稀释强阿尔法，低相关也救不了）；"
                f"<b>唯一正增强＝动量+隔夜反转 Δ+{onrev_d:.2f}</b>（净夏普 {onrev_sr:.2f}）。盈利因子虽稀释夏普却降尾部风险"
-               "（cash_op_q 回撤 −28.8%/2009 崩溃 −16.4% 优于纯动量）→ 只作降尾部 tilt。", "body"))
+               f"（cash_op_q 回撤 {pct(g4_full.loc['动量+cash_op_q','净_mdd'])} 优于纯动量 {pct(g4_full.loc['动量','净_mdd'])}）→ 只作降尾部 tilt。", "body"))
 story.append(Spacer(1, 4))
 story.append(chart("portfolio_gate4_u3000.png"))
 
@@ -518,7 +519,7 @@ story.append(make_table(["池", "秩IC", "NW-t", "净夏普", "换手", "成交�
                         highlight=[3]))
 story.append(Spacer(1, 3))
 story.append(P(f"IC/NW-t 随市值下沉<b>单调升</b>（阿尔法住在小盘段），但<b>净夏普在 1000–3000 见顶（{leg_peak:.3f}）</b>而非最小带"
-               "（1500-3000 反降）——更小带换手更高 + 名数更少 → 分散不足 + 成本侵蚀。开盘 vs 收盘仅小幅折价（0.617 vs 0.621）＝非 bounce 假象。", "small"))
+               f"（1500-3000 反降）——更小带换手更高 + 名数更少 → 分散不足 + 成本侵蚀。开盘 vs 收盘仅小幅折价（{scp.loc[('小盘1000-3000','开盘open→open'),'净夏普']:.3f} vs {scp.loc[('小盘1000-3000','收盘tot_ret'),'净夏普']:.3f}）＝非 bounce 假象。", "small"))
 
 story.append(P("② 执行成本敏感性 + ③ 日频化（关键负面）", "h2"))
 c15 = scc.loc[("小盘1000-3000", 15), "净夏普"]; c50 = scc.loc[("小盘1000-3000", 50), "净夏普"]
@@ -558,7 +559,7 @@ story.append(Spacer(1, 4))
 story.append(P(f"<b>结论：可行但温和的分散增强。</b>@20% 资本权重 Δ净夏普 <b>+{leg_d15:.3f}(15bp)/+{leg_d50:.3f}(50bp)</b>，"
                f"净夏普 {pa.loc['动量+目标波动+对冲','净_sharpe']:.2f}→{leg_sr15:.2f}、MDD −35.2%→{pct(leg_mdd15)}、CVaR95 −7.06%→−6.09% 均改善。"
                f"<b>诚实落差</b>：远低于信号级 50/50 关4 的 +{onrev_d:.2f}（容量约束 + 真实开盘 + 腿无 overlay）。"
-               "<b>硬保留</b>：容量受限（成交额中位 $1.9M/日、1983 名），不能外推大盘（top1000/500 消失）、不能提频（③净负）。"
+               f"<b>硬保留</b>：容量受限（成交额中位 ${scm['小盘腿成交额中位百万']:.1f}M/日、{int(scm['小盘腿名数'])} 名），不能外推大盘（top1000/500 消失）、不能提频（③净负）。"
                "<b>核心可交易腿仍是方向A</b>；本腿是分散增强非新主引擎。", "body"))
 story.append(PageBreak())
 
@@ -579,12 +580,13 @@ story.append(make_table(["来源", "因子数", "过关1", "粗筛候选", "最�
                         src_rows, [108, 44, 44, 52, 66, 60, CW - 374],
                         aligns=[TA_LEFT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_CENTER], fontsize=8.3))
 story.append(Spacer(1, 3))
-story.append(P("粗筛 8 个 ★（净股权融资/特质波动/MAX/52周高/已实现偏度/低波动/WQ12/范围波动），定向净夏普 0.26–0.83、Δ+0.02~+0.21，"
+story.append(P(f"粗筛 {int((a3g['候选']=='★').sum())} 个 ★（{'/'.join(a3g.index[a3g['候选']=='★'])}；2026-11-18 统一口径重跑后集合），"
                "看似遍地 alpha。正式关 4 把它们分成三类：<b>真分散但稀释 / beta 渠道伪装 / 高换手成本杀</b>。", "small"))
 
 story.append(P("② 正式关 4：真实组合推翻粗筛（完整组合 = 信号级 + 目标波动 + 对冲）", "h2"))
-g4a3_order = ["动量", "动量+净股权融资", "动量+特质波动", "动量+MAX效应", "动量+52周高",
+g4a3_order = [k for k in ["动量", "动量+净股权融资", "动量+特质波动", "动量+MAX效应", "动量+52周高",
               "动量+低波动", "动量+范围波动", "动量+已实现偏度", "动量+WQ公式alpha12", "动量+全部候选"]
+              if k in g4a3_full.index]   # ★ 集合随重跑变化，容错
 g4a3_tag = {
     "动量": "基线（方向A核心）", "动量+净股权融资": "真分散腿→稀释",
     "动量+特质波动": "beta渠道·冗余BAB", "动量+MAX效应": "beta渠道·冗余BAB",
@@ -596,7 +598,7 @@ g4a3_rows = []
 for k in g4a3_order:
     r = g4a3_full.loc[k]
     delta = "—（基线）" if k == "动量" else f'{r["Δ净夏普"]:+.2f}'
-    g4a3_rows.append([k, num(r["净_sharpe"], 2), pct(r["净_mdd"]), delta, g4a3_tag[k]])
+    g4a3_rows.append([k, num(r["净_sharpe"], 2), pct(r["净_mdd"]), delta, g4a3_tag.get(k, "")])
 story.append(make_table(["复合（完整组合）", "净夏普", "净回撤", "Δ净夏普", "性质判定"],
                         g4a3_rows, [128, 52, 60, 62, CW - 302],
                         aligns=[TA_LEFT, TA_RIGHT, TA_RIGHT, TA_RIGHT, TA_LEFT],
@@ -639,7 +641,7 @@ meta_rows = [
 story.append(make_table(["来源", "证据", "元判定"], meta_rows, [86, CW - 86 - 150, 150],
                         aligns=[TA_LEFT, TA_LEFT, TA_LEFT], fontsize=8.3))
 story.append(Spacer(1, 5))
-story.append(P("<b>诚实保留（不擅自采纳）</b>：低波 tilt 确实把对冲核心净夏普 1.04→1.53、MDD −35.2%→−27.5%——这是<b>真实的风险调整改善</b>，"
+story.append(P(f"<b>诚实保留（不擅自采纳）</b>：低波 tilt 确实把对冲核心净夏普 {pa.loc['动量+目标波动+对冲','净_sharpe']:.2f}→{g4a3_full.loc['动量+低波动','净_sharpe']:.2f}、MDD {pct(pa.loc['动量+目标波动+对冲','净_mdd'])}→{pct(g4a3_full.loc['动量+低波动','净_mdd'])}——这是<b>真实的风险调整改善</b>，"
                "但须如实标注为 <b>beta/风险溢价押注</b>（非新选股 alpha），且容量受限、依赖 regime（BAB 在微盘/低波 regime 才显著，Novy-Marx-Velikov 2022 证大盘失效）。"
                "是否采纳属<b>重大方向决定</b>，须先过 deflated Sharpe + 子时段 + 容量三检，再交负责人拍板，本轮不擅自纳入核心。", "body"))
 story.append(P(f"<b>底线：四来源无一产出新的独立可投选股 alpha。</b>唯一稳健 alpha 仍是动量（方向 A 核心，净夏普 {full_sr:.2f}）；"
@@ -653,7 +655,7 @@ story.append(P("九、第四批四来源 + 自有构造 17 因子 + 轻量 gplea
 story.append(P("负责人命「继续寻找因子：一方面复用论文/研报/竞赛因子，另一方面<b>学习构造因子的方法、找到属于自己的因子</b>；"
                "ML 纳入但不大规模」。本批按四来源构造 <b>17 个新单因子</b>（A 学术 4 / B 研报 3 / C 赛事 3 / <b>D 自有构造 6</b>），"
                "新建共享算子语法 alpha_ops.py（ts_rank/ts_zscore/ts_corr/ts_decay_linear/cs_rank/group_demean，含<b>无前视自测</b>：窗口追加任意未来行输出不变）。"
-               "走已验证单因子流水线（月频 top3000、15bp、行业中性照妖镜、关 1 稳健性、定向净夏普）→ 4 个 ★ 送<b>正式关 4</b> → <b>beta 渠道核验</b>；"
+               "走已验证单因子流水线（月频 top3000、10bp默认、行业中性照妖镜、关 1 稳健性、定向净夏普）→ 4 个 ★ 送<b>正式关 4</b> → <b>beta 渠道核验</b>；"
                "另含 B4 波动管理动量、A4 FIP 条件器侧检验、轻量 gplearn 试点。<b>定向翻原始信号非净收益、绝不对 realized IC 事后翻先验</b>。", "body"))
 
 story.append(P("① 四来源粗筛：B/D「能」，A/C「弱」（C 三个先验方向全错）", "h2"))

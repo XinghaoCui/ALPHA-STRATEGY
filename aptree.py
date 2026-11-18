@@ -125,7 +125,9 @@ def grow_tree(ranks, excess, univ, max_depth, min_leaf):
 
 
 def prune_weights(R_fit, depths, delta, lam1):
-    """弹性网 MV 剪枝（LassoLars 增广），返回去均值+归一权重。"""
+    """弹性网 MV 剪枝（LassoLars 增广），返回去均值+归一权重。
+    优化在深度归一收益 R/√2^depth 上进行；【部署/验证必须用同一归一】
+    （审计 P1-A：旧版拟合归一、部署用原始 R → 优化目标≠部署组合）。"""
     Rn = R_fit / np.sqrt(2.0 ** np.asarray(depths))[None, :]
     ok = np.isfinite(Rn).all(1)
     Rn = Rn[ok]
@@ -189,6 +191,10 @@ def main():
     R_fit, R_val, R_te = node_matrix(idx_fit), node_matrix(idx_val), node_matrix(idx_te)
 
     print("[3/4] 弹性网剪枝 + val 调参 + OOS ...", flush=True)
+    # 深度归一（审计 P1-A）：拟合/验证/测试/部署同一口径 R/√2^depth，
+    # 保证 prune_weights 的优化目标组合 == 实际部署组合。
+    dscale = np.sqrt(2.0 ** np.asarray(depths))[None, :]
+    R_val_n, R_te_n = R_val / dscale, R_te / dscale
     best = None
     for delta in [0.3, 0.6]:
         for lam1 in [1e-4, 1e-3, 1e-2]:
@@ -196,18 +202,18 @@ def main():
             nz = int((np.abs(w) > 1e-6).sum())
             if nz < 2:
                 continue
-            vsh = perf(R_val @ w)["sharpe"]
+            vsh = perf(R_val_n @ w)["sharpe"]
             if best is None or vsh > best[0]:
                 best = (vsh, delta, lam1, w, nz)
     if best is None:
         # 所有剪枝都 <2 非零节点：退化为等权全节点 SDF（明确告警，不静默崩溃）
         w = np.ones(len(nodes)) / max(len(nodes), 1)
         nz, delta, lam1 = len(nodes), float("nan"), float("nan")
-        vsh = perf(R_val @ w)["sharpe"]
+        vsh = perf(R_val_n @ w)["sharpe"]
         print("    [警告] 弹性网剪枝无≥2非零节点解，AP-tree 退化为等权全节点", flush=True)
     else:
         vsh, delta, lam1, w, nz = best
-    ap_te = R_te @ w
+    ap_te = R_te_n @ w
     print(f"    选 δ={delta}, λ₁={lam1}, 非零节点 {nz}/{len(nodes)}, val夏普 {vsh:.2f}", flush=True)
 
     # 基线：单排序（8 特征中位数多空）切线

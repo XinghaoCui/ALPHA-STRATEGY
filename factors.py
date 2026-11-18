@@ -55,6 +55,9 @@ def prepare(start=None, end=None, top_univ: int = TOP_UNIV,
     df = load_crsp(columns=cols, start=start, end=end, float32=True)
     df = df[df["exchcd"].isin([1, 2, 3])]
     close = df.pivot(index="date", columns="permno", values="adjclose").sort_index()
+    # 原始收盘价（负值=买卖中点，取绝对值）。资格过滤必须用原始价：adjclose 含
+    # 未来拆股/分红调整因子，用其做价格门槛会引入前视（审计 P1-M 修复）。
+    prc = df.pivot(index="date", columns="permno", values="prc").sort_index()
     ret = df.pivot(index="date", columns="permno", values="tot_ret").sort_index()
     mcap = df.pivot(index="date", columns="permno", values="mvel1").sort_index()
     df = df.assign(dollarvol=df["prc"].abs() * df["vol"])
@@ -67,10 +70,12 @@ def prepare(start=None, end=None, top_univ: int = TOP_UNIV,
     univ = pd.DataFrame(False, index=rebal, columns=close.columns)
     for t in rebal:
         c = close.loc[t]
+        p = prc.loc[t].abs()                 # 原始价门槛（无前视）
         m = mcap.loc[t]
-        elig = (c >= min_price) & c.notna() & m.notna()
+        elig = (p >= min_price) & c.notna() & m.notna()
         ranks = m.where(elig).rank(ascending=False, method="first")
         univ.loc[t] = elig & (ranks <= top_univ)
+    del prc
 
     return FactorData(close, ret, mcap, dollarvol, ff, rebal, univ)
 
@@ -93,14 +98,18 @@ def _ols_beta(Y: np.ndarray, X: np.ndarray, min_obs: int):
 
 
 def _formation_resid(Yf, Xf, beta, min_obs):
-    """用预先估好的 beta 在形成期算残差均值/标准差（形成期⊊beta窗，均值非零）。"""
+    """用预先估好的 beta 在形成期算残差均值/标准差（形成期⊊beta窗，均值非零）。
+    形成期有效观测 < min_obs 的股票信号置 NaN（审计 P1-O：旧版 min_obs 为死参数，
+    长停复牌/月频稀疏股以极高噪声 mean/std 进入十分位与 IC）。"""
     E = Yf - Xf @ beta.T
     E = np.where(np.isnan(Yf), np.nan, E)   # 保留形成期缺失；beta 不足者已为 NaN
+    cnt_form = (~np.isnan(E)).sum(0)
     mean = np.nanmean(E, axis=0)
     std = np.nanstd(E, axis=0, ddof=Xf.shape[1])
     with np.errstate(divide="ignore", invalid="ignore"):
         r = mean / std
     r[std <= 0] = np.nan
+    r[cnt_form < min_obs] = np.nan
     return r
 
 

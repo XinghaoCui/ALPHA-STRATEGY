@@ -156,10 +156,14 @@ COMP_COMPANY_PATH = COMP_DIR / "raw" / "comp_company.parquet"
 
 _COMP_STRING_COLS = ("gvkey", "tic", "conm", "cusip", "fic",
                      "linktype", "linkprim", "match_method")
-# point-in-time availability lag (manual / GKX 2020): fiscal period end + lag,
-# snapped to month end. Annual +6mo, quarterly +4mo. NOT the report date rdq
-# (annual table lacks rdq); conservative vs actual publication (~97% by +4mo).
-COMP_AVAIL_LAG_MONTHS = {"a": 6, "q": 4}
+# point-in-time availability（审计 P0-2 修复，2026-11-18）：
+#   年报 = datadate + 6mo（年表无 rdq；+6mo 对实际公告保守）。
+#   季报 = 真实公告日 rdq。旧版固定 +4mo(120日) 对慢公告者构成【前视】：
+#   实测 comp_fundq rdq−datadate 中位 40 日、p99=221 日，2.54% 季报行 >120 日
+#   （characteristics_pead.py 早已实测并承认）。rdq 缺失(8.8%) → 保守回退
+#   datadate+250 日（>p99，绝不前视）。avail 统一 snap 到公告月月末（月末 as-of 安全）。
+COMP_AVAIL_LAG_MONTHS = {"a": 6}
+NULL_RDQ_FALLBACK_DAYS = 250      # >p99(221) 公告滞后，保守绝不前视
 # staleness: drop fundamentals older than this (days) at the as-of date.
 COMP_MAX_AGE_DAYS = {"a": 549, "q": 274}
 
@@ -213,11 +217,21 @@ def load_comp(freq: str = "a", columns: Sequence[str] | None = None, *,
 
 
 def add_avail(df: pd.DataFrame, freq: str = "a") -> pd.DataFrame:
-    """Point-in-time availability date = month_end(datadate + lag). No look-ahead."""
+    """Point-in-time availability date（月末 snap）。No look-ahead.
+
+    年报：datadate+6mo。季报：rdq（公告日）优先，缺失回退 datadate+250日。
+    季报调用方必须在 columns 中包含 rdq（否则显式报错，绝不静默退回固定滞后）。
+    """
     df = df.copy()
-    lag = COMP_AVAIL_LAG_MONTHS[freq]
-    df["avail"] = ((df["datadate"] + pd.DateOffset(months=lag))
-                   .dt.to_period("M").dt.to_timestamp(how="end").dt.normalize())
+    if freq == "q":
+        if "rdq" not in df.columns:
+            raise ValueError("季报 PIT 需要 rdq（公告日）列；请在 load_comp columns 中加入 rdq")
+        rdq = pd.to_datetime(df["rdq"], errors="coerce")
+        fallback = df["datadate"] + pd.Timedelta(days=NULL_RDQ_FALLBACK_DAYS)
+        base = rdq.fillna(fallback)
+    else:
+        base = df["datadate"] + pd.DateOffset(months=COMP_AVAIL_LAG_MONTHS[freq])
+    df["avail"] = (base.dt.to_period("M").dt.to_timestamp(how="end").dt.normalize())
     return df
 
 

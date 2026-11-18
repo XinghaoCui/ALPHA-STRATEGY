@@ -39,7 +39,7 @@ from portfolio_multifactor_strategy import build_intra_mom
 from overnight_smallcap_leg import rank_band
 from sota_additions import iv3_weights
 from execution_capacity import ls_names2
-from rerun_sota_costv2 import cost_series, adv_median
+from rerun_sota_costv2 import cost_series, adv_median, core_cost_inputs
 
 R = Path(__file__).resolve().parent / "results"
 K_MAIN = 1e6
@@ -64,18 +64,47 @@ def market_regimes(mk_daily: pd.Series, rebal: pd.DatetimeIndex) -> pd.DataFrame
 
 
 def _selftest_market_regimes() -> None:
-    """未来收益任意扰动不得改变截止日的指标、阈值或交易状态。"""
-    idx = pd.bdate_range("2000-01-03", periods=700)
+    """无前视 + 非空闸门（审计 P1-J 重建）。
+
+    旧版只传单个 rebal 日 + 700 日（≈33月 < expanding min_periods=60）→ 阈值恒 NaN、
+    risk_off/high_vol 恒 False，assert_frame_equal 比较 NaN==NaN 空真通过；植入
+    全样本阈值/月频窗口两类真 bug 均不被捕获（变异测试证实）。重建：
+    (1) ≥60 调仓月使 expanding 阈值真实生效；
+    (2) 未来任意扰动不得改变 ≤cutoff 的指标/阈值/状态（逐位）；
+    (3) 直接值断言 vol_med[t]==median(vol≤t)、vol_q70 同理（杀全样本阈值突变体）；
+    (4) 日频窗口直接值断言 vol126/trend200（杀月频窗口突变体）。
+    """
+    idx = pd.bdate_range("2000-01-03", periods=2600)      # ≈10年，≥120 调仓月
     rng = np.random.default_rng(20261118)
     base = pd.Series(rng.normal(0.0002, 0.01, len(idx)), index=idx)
-    cutoff = idx[500]
+    s = idx.to_series()
+    rebal = pd.DatetimeIndex(s.groupby([s.index.year, s.index.month]).max().values)
+    cutoff = rebal[80]
     changed = base.copy()
     changed.loc[changed.index > cutoff] += 0.20
-    a = market_regimes(base, pd.DatetimeIndex([cutoff]))
-    b = market_regimes(changed, pd.DatetimeIndex([cutoff]))
-    pd.testing.assert_frame_equal(a, b, check_exact=False, rtol=1e-12, atol=1e-12)
-    assert bool(a["risk_off"].iloc[0]) == bool(b["risk_off"].iloc[0])
-    print("    regime 无前视自测：PASS（未来扰动不变）", flush=True)
+    a = market_regimes(base, rebal)
+    b = market_regimes(changed, rebal)
+    pre = rebal <= cutoff
+    pd.testing.assert_frame_equal(a.loc[pre], b.loc[pre], check_exact=False,
+                                  rtol=1e-12, atol=1e-12)
+    # 非空：阈值自第65月起有限（vol 前≈2月 NaN，expanding 需60个非NaN观测），
+    # 状态真实变化（旧版恒 NaN/False）
+    assert a["vol_med"].iloc[65:].notna().all(), "expanding 阈值未生效（测试空真）"
+    assert a["risk_off"].iloc[65:].any() and not a["risk_off"].iloc[65:].all()
+    assert a["high_vol"].iloc[65:].any() and not a["high_vol"].iloc[65:].all()
+    # 直接值断言：阈值仅用 ≤t（全样本中位/分位突变体必失败）
+    vol = a["vol126"]
+    for t in rebal[65:81]:
+        np.testing.assert_allclose(a.loc[t, "vol_med"], float(vol.loc[:t].median()), rtol=1e-12)
+        np.testing.assert_allclose(a.loc[t, "vol_q70"], float(vol.loc[:t].quantile(0.70)), rtol=1e-12)
+    # 日频窗口直接值（月频窗口突变体必失败）
+    t = rebal[70]
+    hist = base.loc[:t].tail(126)
+    np.testing.assert_allclose(a.loc[t, "vol126"], float(hist.std() * np.sqrt(252)), rtol=1e-10)
+    level = (1.0 + base).cumprod()
+    np.testing.assert_allclose(a.loc[t, "trend200"],
+                               float(level.loc[t] / level.loc[:t].tail(200).mean() - 1.0), rtol=1e-10)
+    print("    regime 无前视自测：PASS（≥60调仓月非空 + 未来扰动逐位不变 + 直接值断言）", flush=True)
 
 
 def core_gross(d, comp, args, cond_beta: bool, cond_trend: pd.Series | None = None):
@@ -173,17 +202,36 @@ def main():
     chB2 = ls_names2(d, compB2)
     chS = ls_names2(d, oriented_on.where(band), stock_monthly=fwd_open)
     chW = ls_names2(d, w40, stock_monthly=fwd40)
+    # 核心 overlay 组件（与 core_gross 同口径）：FIM 成本随 lev 缩放 + overlay/对冲
+    dailyA, mA, _ = build_ls(d, compA4)
+    sigA = realized_vol(dailyA, mA.index, args.window)
+    wA = (args.target / sigA).clip(upper=args.cap).where(sigA.notna(), 1.0)
+    _, betaA = hedge_series(mA, d, args.beta_win)
+    dailyB, mB, _ = build_ls(d, compB2)
+    sigB = realized_vol(dailyB, mB.index, args.window)
+    wB = (args.target / sigB).clip(upper=args.cap).where(sigB.notna(), 1.0)
+    _, betaB = hedge_series(mB, d, args.beta_win)
+    condB = cond_trend.reindex(mB.index).fillna(0.0).astype(float)
+    betaB_cb = (betaB * (1.0 + 0.5 * condB)).clip(-2.0, 2.0)
+    levA, dwA, dwbA = core_cost_inputs(wA, betaA)
+    levB, dwB, dwbB = core_cost_inputs(wB, betaB)
+    _, _, dwbB_cb = core_cost_inputs(wB, betaB_cb)
     del compA4, compB2, zm, zi, zh52, ls_m, ls_i, ls_h, w3, g4, w40, on, on_m, on_mom, oriented_on
+    del dailyA, dailyB, sigA, sigB
     gc.collect()
 
     print("[2/5] FIM 成本 + regime 指标 ...", flush=True)
-    ccA, toA = cost_series(d, chA4[1], K_MAIN, False, dates=chA4[0].index)
-    ccB, toB = cost_series(d, chB2[1], K_MAIN, False, dates=chB2[0].index)
+    ccA, toA = cost_series(d, chA4[1], K_MAIN, False, dates=chA4[0].index,
+                           lev=levA, dw=dwA, dwbeta=dwbA)
+    ccB, toB = cost_series(d, chB2[1], K_MAIN, False, dates=chB2[0].index,
+                           lev=levB, dw=dwB, dwbeta=dwbB)
+    ccB_cb, _ = cost_series(d, chB2[1], K_MAIN, False, dates=chB2[0].index,
+                            lev=levB, dw=dwB, dwbeta=dwbB_cb)
     cs, tos = cost_series(d, chS[1], K_MAIN, True, dates=chS[0].index)
     cw, tow = cost_series(d, chW[1], K_MAIN, False, dates=chW[0].index)
     ncA = coreA4_g - ccA.reindex(coreA4_g.index).fillna(0.0)
     ncB = coreB2_g - ccB.reindex(coreB2_g.index).fillna(0.0)
-    ncB_cb = coreB2_cb - ccB.reindex(coreB2_cb.index).fillna(0.0)
+    ncB_cb = coreB2_cb - ccB_cb.reindex(coreB2_cb.index).fillna(0.0)
     ns = sleeve_g - cs.reindex(sleeve_g.index).fillna(0.0)
     nw = ls40 - cw.reindex(ls40.index).fillna(0.0)
     print(f"    高风险月（trend<0且vol>过去中位）: {int(risk_off.sum())}/{len(risk_off)}", flush=True)

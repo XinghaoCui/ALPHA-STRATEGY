@@ -31,6 +31,8 @@ mk_align = mk_month.shift(-1)   # 与 hedge_series 同口径：组合[t] 持有�
 
 comps = ["动量", "动量+净股权融资", "动量+特质波动", "动量+MAX效应", "动量+52周高",
          "动量+已实现偏度", "动量+低波动", "动量+WQ公式alpha12", "动量+范围波动", "动量+全部候选"]
+# ★ 集合随重跑变化：只核验序列 CSV 中实际存在的复合（审计修复后容错）
+comps = [c for c in comps if f"{c}_未缩放" in ser.columns]
 
 rows = []
 for c in comps:

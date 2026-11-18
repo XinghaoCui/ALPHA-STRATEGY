@@ -6,8 +6,9 @@
 稳健性核验**：q∈{0.2,0.3,0.4,0.5,0.6} 同口径重算 IC/NW-t/净夏普/换手——
 **不用于重选参数**（0.4 维持先验），只回答「结论是否刀锋依赖」。
 
-sanity：q=0.4 须复现 alpha4_summary.csv 锚点（IC 0.031546 / NW-t 6.709984 /
-净夏普 0.775269 / 换手 0.497512）。构造逐字复制 characteristics_alpha4 D1。
+sanity：q=0.4 须复现**同批重跑**的 alpha4_summary.csv quiet_mom 锚点（IC/NW-t/净夏普/换手；
+审计 P1-I 修复：旧版硬编码 batch-4 旧口径数字 0.031546/6.709984/0.775269，universe/成本口径
+修复后必然失配——锚点改读同批 CSV，单一事实来源）。构造逐字复制 characteristics_alpha4 D1。
 结果 -> results/quiet_sensitivity.csv。用法：PYTHONIOENCODING=utf-8 py quiet_sensitivity.py
 """
 from __future__ import annotations
@@ -80,13 +81,16 @@ def main():
         del sig, r, ic, net15; gc.collect()
     df = pd.DataFrame(rows).set_index("分位")
     anchor = df.loc[0.4]
-    print(f"\n[sanity] q0.4 IC={anchor['IC']:.6f}(0.031546) "
-          f"NW-t={anchor['IC_t_NW']:.4f}(6.709984) "
-          f"净夏普@15bp={anchor['净夏普15bp参照']:.6f}(0.775269, batch-4 旧默认)",
+    # 锚点＝同批重跑的 alpha4_summary quiet_mom（单一事实来源，不硬编码旧口径数字）
+    a4 = pd.read_csv(RESULTS / "alpha4_summary.csv", index_col=0).loc["quiet_mom"]
+    print(f"\n[sanity] q0.4 IC={anchor['IC']:.6f}(a4 {a4['IC']:.6f}) "
+          f"NW-t={anchor['IC_t_NW']:.4f}(a4 {a4['IC_t_NW']:.4f}) "
+          f"净夏普@10bp={anchor['净夏普10bp']:.6f}(a4 {a4['net_sharpe']:.6f})",
           flush=True)
-    assert abs(anchor["IC"] - 0.031546) < 1e-4
-    assert abs(anchor["IC_t_NW"] - 6.709984) < 0.02
-    assert abs(anchor["净夏普15bp参照"] - 0.775269) < 0.002
+    assert abs(anchor["IC"] - a4["IC"]) < 1e-4
+    assert abs(anchor["IC_t_NW"] - a4["IC_t_NW"]) < 0.02
+    assert abs(anchor["净夏普10bp"] - a4["net_sharpe"]) < 0.002
+    assert abs(anchor["换手"] - a4["turnover"]) < 1e-3
     df.to_csv(RESULTS / "quiet_sensitivity.csv")
     print(f"已存 {RESULTS / 'quiet_sensitivity.csv'}（描述性稳健性，0.4 维持先验不重选）",
           flush=True)

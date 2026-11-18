@@ -5,6 +5,7 @@
   D1 日频快信号（每日打分、持仓1天）：rev1d / rev5d / on1d(小盘带) / intra1d / wq40d(符号学习)
   D2 日频慢信号（每日打分但信号慢变）：mom12-1 / high52w / lowvol126
   D3 实施频率对照：月频核心信号·日频drift回锚（月内目标权重每日回锚，只付drift成本）
+     + 同构月频基线（同一核心信号·月频买入持有·无overlay无腿，审计 P1-L 补齐可比性）
   基准：月频 SOTA O1/O2（同窗切片）+ IPCA K*切线 / AP-tree SDF（其原生近年OOS窗 2022+/2023+，
         日频结果同窗切片对齐；AP-tree 净=毛−2c·0.30 假设换手，沿用 batch-6 标注）
 
@@ -15,7 +16,7 @@
   * net[t+1] = gross[t+1] − 2·c·to_t（c=10bp 默认；另报15bp）
   * overlay 变体：w_t=min(0.12/σ̂_t,1.5)，σ̂=std(过去126日gross LS)·√252（≤t）；
     β̂_t=rolling126日 OLS(gross LS, mktrf) shift(1)；
-    netH[t+1] = w_t·(gross[t+1]−β̂_t·mk[t+1]) − 2c·(w_t·to_t + |w_t−w_{t−1}|)
+    netH[t+1] = w_t·(gross[t+1]−β̂_t·mk[t+1]) − 2c·(w_t·to_t + |w_t−w_{t−1}| + |Δ(w·β)|/2)
   * 日净收益按日历月复利聚合→月序列→perf(√12) 与月频基准同口径；另报日频Sharpe(√252)
   * 窗口：2011+（近15年）/2016+（近10年）/2022+/2023+（IPCA/AP-tree OOS对齐窗）
   * wq40d 符号学习：日频IC全历史计算，训练窗<2010均值定符号（事前规则，2试验），评估窗应用
@@ -121,10 +122,51 @@ def run_daily_signal(d, sig: pd.DataFrame, mask: pd.DataFrame, mk: pd.Series,
             mka.rolling(126, min_periods=60).var().shift(1)
         wh = w.reindex(g.index).fillna(1.0)
         bh = beta.reindex(g.index).fillna(0.0)
-        lev_to = wh * tos.reindex(g.index).fillna(0.0) + wh.diff().abs().fillna(0.0)
+        # 统一成本口径：成分 w·to + 杠杆两腿 |Δw| + 期货对冲单腿 |Δ(w·β)|/2
+        # （审计 P1-L：旧版漏对冲腿交易，与月频 core_net 口径不一致）
+        lev_to = wh * tos.reindex(g.index).fillna(0.0) + wh.diff().abs().fillna(0.0) \
+            + 0.5 * (wh * bh).diff().abs().fillna(0.0)
         out["netH"] = wh * (g - bh * mka) - 2 * C10 * lev_to
         out["w"] = wh
+        out["beta"] = bh          # 暴露供自审直接值断言（shift(1) 无前视，审计 P1-K）
     return out
+
+
+def drift_reanchor(d, comp, rv):
+    """D3 月频核心信号·日频 drift 回锚（生产函数，自审 T7 直接调用，审计 P1-K）。
+
+    月内每日回锚到目标权重，只付 drift 回锚交易 + 月边界成分换手成本。
+    返回 (drift_net 日, drift_gross 日)。成本口径 to=Σ|Δw|/2（双腿和），净=毛−2c·to。
+    """
+    rpos = [d.close.index.get_loc(t) for t in d.rebal]
+    drift_net = pd.Series(np.nan, index=d.close.index)
+    drift_g = pd.Series(np.nan, index=d.close.index)
+    prevL = prevS = None
+    for k in range(len(d.rebal) - 1):
+        w = decile_weights(comp.iloc[k].values, d.univ.iloc[k].values)
+        if w is None:
+            prevL = prevS = None
+            continue
+        li, lw, si, sw = w
+        b_to = leg_turnover(prevL, (li, lw)) + leg_turnover(prevS, (si, sw))
+        prevL, prevS = (li, lw), (si, sw)
+        a, b = rpos[k] + 1, rpos[k + 1] + 1
+        wl, ws_ = lw.copy(), sw.copy()
+        for j, t in enumerate(range(a, b)):
+            r = rv[t]
+            vl, vs = np.isfinite(r[li]), np.isfinite(r[si])
+            gl = np.sum(lw[vl] * r[li][vl]) / lw[vl].sum() if vl.any() else 0.0
+            gs = np.sum(sw[vs] * r[si][vs]) / sw[vs].sum() if vs.any() else 0.0
+            dl = 0.5 * np.abs(wl - lw).sum() if j > 0 else 0.0
+            ds = 0.5 * np.abs(ws_ - sw).sum() if j > 0 else 0.0
+            cost_to = dl + ds + (b_to if j == 0 else 0.0)
+            drift_g.iloc[t] = gl - gs
+            drift_net.iloc[t] = (gl - gs) - 2 * C10 * cost_to
+            wl = lw * (1 + np.where(vl, r[li], 0.0))
+            wl = wl / wl.sum() if wl.sum() > 0 else lw.copy()
+            ws_ = sw * (1 + np.where(vs, r[si], 0.0))
+            ws_ = ws_ / ws_.sum() if ws_.sum() > 0 else sw.copy()
+    return drift_net, drift_g
 
 
 def to_monthly(s: pd.Series) -> pd.Series:
@@ -268,33 +310,8 @@ def main():
     zi = zscore_frame(build_intra_mom(d, op, d.close), d.univ)
     comp_m = dyn_composite(zm, zi, wm_iv)
     del zm, zi; gc.collect()
-    rpos = [d.close.index.get_loc(t) for t in d.rebal]
-    drift_net = pd.Series(np.nan, index=d.close.index)
-    prevL = prevS = None
-    for k in range(len(d.rebal) - 1):
-        w = decile_weights(comp_m.iloc[k].values, d.univ.iloc[k].values)
-        if w is None:
-            prevL = prevS = None
-            continue
-        li, lw, si, sw = w
-        b_to = leg_turnover(prevL, (li, lw)) + leg_turnover(prevS, (si, sw))
-        prevL, prevS = (li, lw), (si, sw)
-        a, b = rpos[k] + 1, rpos[k + 1] + 1
-        wl, ws_ = lw.copy(), sw.copy()
-        for j, t in enumerate(range(a, b)):
-            r = rv[t]
-            vl, vs = np.isfinite(r[li]), np.isfinite(r[si])
-            # 期初回锚到目标 → 当日收益用目标权重；成本=期初drift回锚交易(+月边界)
-            gl = np.sum(lw[vl] * r[li][vl]) / lw[vl].sum() if vl.any() else 0.0
-            gs = np.sum(sw[vs] * r[si][vs]) / sw[vs].sum() if vs.any() else 0.0
-            dl = 0.5 * np.abs(wl - lw).sum() if j > 0 else 0.0
-            ds = 0.5 * np.abs(ws_ - sw).sum() if j > 0 else 0.0
-            cost_to = dl + ds + (b_to if j == 0 else 0.0)
-            drift_net.iloc[t] = (gl - gs) - 2 * C10 * cost_to
-            wl = lw * (1 + np.where(vl, r[li], 0.0))
-            wl = wl / wl.sum() if wl.sum() > 0 else lw.copy()
-            ws_ = sw * (1 + np.where(vs, r[si], 0.0))
-            ws_ = ws_ / ws_.sum() if ws_.sum() > 0 else sw.copy()
+    # 生产函数（审计 P1-K：自审 T7 直接调用同一函数，不再内联复制）
+    drift_net, _ = drift_reanchor(d, comp_m, rv)
     row = dict(信号="D3月信号·日drift回锚", 类型="实施频率对照", 日均换手=np.nan)
     for wn, ws in WINDOWS.items():
         row[f"净夏普{wn}"] = sharpe_m(drift_net.loc[ws:])
@@ -305,7 +322,20 @@ def main():
     store["D3月信号·日drift回锚"] = dict(net=drift_net.dropna())
     print(f"    D3 drift回锚: 2011+ {row['净夏普2011+']:.3f} / 2016+ {row['净夏普2016+']:.3f}",
           flush=True)
-    del comp_m, drift_net; gc.collect()
+    # 同构月频基线（审计 P1-L）：同一核心信号·月频调仓买入持有·无overlay无腿，
+    # 与 D3（日drift回锚）严格同信号同口径，隔离"实施频率"效应。旧版只对比含
+    # overlay+腿的 O1/O2，信号/结构不同→不可比。
+    from momentum_targetvol import build_ls
+    _, core_m, core_to = build_ls(d, comp_m)
+    core_m_net = core_m - 2 * C10 * core_to.fillna(float(core_to.mean()))
+    row = dict(信号="月频核心(无overlay)买入持有", 类型="实施频率对照", 日均换手=np.nan)
+    for wn, ws in WINDOWS.items():
+        row[f"净夏普{wn}"] = perf(core_m_net.loc[ws:])["sharpe"]
+        row[f"日夏普{wn}"] = np.nan
+        row[f"净夏普{wn}_15bp"] = np.nan
+        row[f"净H夏普{wn}"] = np.nan
+    rows.append(row)
+    del comp_m, drift_net, core_m, core_to, core_m_net; gc.collect()
     # IPCA / AP-tree 原生近年OOS（2022+/2023+），同窗对齐；IPCA 取验证集诚实K*
     ips = pd.read_csv(R / "ipca_recent_summary.csv", index_col=0)
     k15 = int(ips.loc["15y", "K星"])
@@ -316,17 +346,30 @@ def main():
     apt10 = pd.read_csv(R / "aptree_series_20230101_s2016.csv", index_col=0, parse_dates=True)
     ipser = ip15[f"IPCA_K{k15}"].dropna()
     ipser10 = ip10[f"IPCA_K{k10}"].dropna()
+    # 审计 P1-B 修复：returns CSV 是【毛】收益；旧版把毛夏普误标"净夏普"。
+    # 净 = 毛 − 2·C10·换手（换手取 choice 表该 K 的实际平均月换手，与 choice 净口径一致）。
+    ch15 = pd.read_csv(R / "ipca_recent15y_choice_20220101.csv", index_col=0)
+    ch10 = pd.read_csv(R / "ipca_recent10y_choice_20230101.csv", index_col=0)
+    to15 = float(ch15.loc[f"IPCA_K{k15}", "换手"])
+    to10 = float(ch10.loc[f"IPCA_K{k10}", "换手"])
+    ipser = ipser - 2 * C10 * to15
+    ipser10 = ipser10 - 2 * C10 * to10
     aptser = apt["AP-tree_SDF"].dropna()
     aptser10 = apt10["AP-tree_SDF"].dropna()
     aptnet = aptser - 2 * C10 * APT_TO
     aptnet10 = aptser10 - 2 * C10 * APT_TO
-    for nm, ms, ms10 in [("IPCA K*切线(月频OOS)", ipser, ipser10),
+    for nm, ms, ms10 in [("IPCA K*切线(月频OOS,净)", ipser, ipser10),
                          ("AP-tree SDF(月频OOS,假设to0.30)", aptnet, aptnet10)]:
         row = dict(信号=nm, 类型="月频模型OOS", 日均换手=np.nan)
         for wn, ws in WINDOWS.items():
-            src = ms10 if wn == "2023+" else ms
-            seg = src.loc[ws:]
-            row[f"净夏普{wn}"] = perf(seg)["sharpe"] if len(seg) >= 12 else np.nan
+            # 审计 P1-B：IPCA/AP-tree 序列自 2022/2023 起，2011+/2016+ 非原生窗→NaN
+            # （旧版 .loc[ws:] 不裁剪，把 2022+ 值重复填入 2011+/2016+ 列）。
+            if wn in ("2011+", "2016+"):
+                row[f"净夏普{wn}"] = np.nan
+            else:
+                src = ms10 if wn == "2023+" else ms
+                seg = src.loc[ws:]
+                row[f"净夏普{wn}"] = perf(seg)["sharpe"] if len(seg) >= 12 else np.nan
             row[f"日夏普{wn}"] = np.nan
             row[f"净夏普{wn}_15bp"] = np.nan
             row[f"净H夏普{wn}"] = np.nan

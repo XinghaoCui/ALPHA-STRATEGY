@@ -125,10 +125,15 @@ def main():
     a4_20 = perf(static_blend(coreA4, sleeve10, 0.2))["sharpe"]
     base = static_blend(coreA4, sleeve10, 0.3)          # A4+30% = 当前最优诚实候选
     a4_30 = perf(base)["sharpe"]
-    print(f"    [sanity] C1核心={base_c1:.4f}(1.2322) 旗舰20%={flag20:.4f}(1.3625) "
-          f"A4+20%={a4_20:.4f}(1.4152) A4+30%={a4_30:.4f}(1.4319)", flush=True)
-    assert abs(base_c1 - 1.232166) < 0.01 and abs(flag20 - 1.362475) < 0.01
-    assert abs(a4_20 - 1.4152) < 0.01 and abs(a4_30 - 1.4319) < 0.01
+    print(f"    [sanity] C1核心={base_c1:.4f} 旗舰20%={flag20:.4f} "
+          f"A4+20%={a4_20:.4f} A4+30%={a4_30:.4f}", flush=True)
+    # 锚点改读同批重跑的上游 CSV（审计 P1-I：不硬编码旧口径数字）
+    _mfs = pd.read_csv(RESULTS / f"portfolio_mf_strategy_stats_{tag}.csv", index_col=[0, 1, 2])
+    _foc = pd.read_csv(RESULTS / f"flagship_opt_capital_{tag}.csv", index_col=0)
+    assert abs(base_c1 - _mfs.loc[("C1动量+日内", "10bp默认", 0.0), "净夏普"]) < 0.01
+    assert abs(flag20 - _mfs.loc[("C1动量+日内", "10bp默认", 0.2), "净夏普"]) < 0.01
+    assert abs(a4_20 - _foc.loc["A4静态 w_s=0.2", "净_sharpe"]) < 0.01
+    assert abs(a4_30 - _foc.loc["A4静态 w_s=0.3", "净_sharpe"]) < 0.01
 
     print("[2/6] 准备数据 + 裁活跃列 ...", flush=True)
     d = prepare(args.start, args.end, top_univ=args.univ)

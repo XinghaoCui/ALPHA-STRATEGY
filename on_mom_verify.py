@@ -6,7 +6,7 @@
 隔夜反转是组合最强分散腿（Δ净夏普+0.49）——本脚本回答：它经得起剔微盘/真实开盘执行/
 行业中性/控制标准反转后还剩多少？诚实研究，负结果同样记录。
 
-7 项检验（全部 evaluate 同口径，含成本15bp，top3000月调仓除非另说）：
+7 项检验（全部 evaluate 同口径，含成本COST默认10bp，top3000月调仓除非另说）：
   1 基线复现（sanity）  2 规模/价格过滤(top1000/500/价≥10)  3 stale-open诊断+剔除
   4 行业中性+市值中性分解  5 对标准1月反转+动量残差化(增量信息?)  6 真实开盘执行
   (open-to-open延迟建仓 vs close-to-close)  7 子时段稳定性
@@ -181,7 +181,7 @@ def main():
     mean_sig_corr = float(np.mean(sig_corrs)) if sig_corrs else np.nan
     print(f"\n    on_mom 与 1月反转 逐月截面相关均值={mean_sig_corr:+.3f}", flush=True)
 
-    print("\n===== 隔夜反转专项验证（定向净夏普=反转策略,含成本15bp）=====", flush=True)
+    print(f"\n===== 隔夜反转专项验证（定向净夏普=反转策略,含成本{COST*1e4:.0f}bp）=====", flush=True)
     print(zh(tab[["IC", "NW_t", "市值中性IC", "定向净夏普", "换手", "月数",
                   "IC_00_07", "IC_08_15", "IC_16_25"]]).round(3).to_string(), flush=True)
 

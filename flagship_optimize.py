@@ -196,10 +196,13 @@ def main():
         del comp, net; gc.collect()
     grid_df = pd.DataFrame(grid_net)
     # sanity 对齐旗舰 stats 口径：核心净收益在 核心∩小盘腿 共同月窗上评估
+    # 锚点改读同批重跑的 portfolio_mf_strategy_stats（审计 P1-I：不硬编码旧口径数字）
+    _mfs = pd.read_csv(RESULTS / f"portfolio_mf_strategy_stats_{tag}.csv", index_col=[0, 1, 2])
+    _c1_anchor = float(_mfs.loc[("C1动量+日内", "10bp默认", 0.0), "净夏普"])
     common0 = grid_df["wm0.5"].index.intersection(sleeve10.index)
     base = perf(grid_df["wm0.5"].reindex(common0))["sharpe"]
-    print(f"    [sanity] wm=0.5 核心净夏普(共同窗)={base:.4f}（旗舰 C1 基线 1.2322）", flush=True)
-    assert abs(base - 1.232166) < 0.01, "sanity 失败：C1 核心基线不对齐"
+    print(f"    [sanity] wm=0.5 核心净夏普(共同窗)={base:.4f}（旗舰 C1 基线 {_c1_anchor:.4f}）", flush=True)
+    assert abs(base - _c1_anchor) < 0.01, "sanity 失败：C1 核心基线不对齐"
     core10 = grid_df["wm0.5"]                     # 旗舰核心（资本层用）
     core15 = core_net(d, 0.5 * zm + 0.5 * zi.fillna(0.0), args, COST_REF)
 
@@ -253,9 +256,15 @@ def main():
     for ws in (0.2, 0.3, 0.4, 0.5):
         comb = blend(core15, sleeve15, pd.Series(ws, index=core15.index), COST_REF, False)
         cap_rows.append(perf_row(f"B1静态15bp w_s={ws:.1f}", comb, 类型="静态描述性@15bp", 核心="C1"))
+    # A4 核心静态拼腿（供 flagship_revisit 跨脚本 sanity 锚点，单一事实来源）
+    coreA4 = sig_series["A4信号逆波动36月"]
+    for ws in (0.2, 0.3):
+        combA4 = blend(coreA4, sleeve10, pd.Series(ws, index=coreA4.index), c10, False)
+        cap_rows.append(perf_row(f"A4静态 w_s={ws:.1f}", combA4, 类型="静态描述性", 核心="A4"))
     flag20 = perf(cap_static[0.2])["sharpe"]
-    print(f"    [sanity] w_s=0.2 旗舰净夏普={flag20:.4f}（基线 1.3625）", flush=True)
-    assert abs(flag20 - 1.362475) < 0.01, "sanity 失败：旗舰基线不对齐"
+    _flag_anchor = float(_mfs.loc[("C1动量+日内", "10bp默认", 0.2), "净夏普"])
+    print(f"    [sanity] w_s=0.2 旗舰净夏普={flag20:.4f}（基线 {_flag_anchor:.4f}）", flush=True)
+    assert abs(flag20 - _flag_anchor) < 0.01, "sanity 失败：旗舰基线不对齐"
 
     print("[6/7] B2/B3/B4 资本层动态权重（滚动 OOS + 换仓成本）...", flush=True)
     idx = core10.index.intersection(sleeve10.index)

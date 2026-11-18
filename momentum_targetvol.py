@@ -13,7 +13,8 @@
 对照：未缩放 vs 各 (σ_target, cap)。指标：年化/夏普/MDD/Calmar/偏度/峰度/CVaR95/换手/净。
 聚焦 2009 崩溃。月收益与 factor_eval.evaluate 的 ls_series 交叉校验（正确性零容忍）。
 
-成本从简（负责人 2026-11-14）：单边 15bp，净=毛−2·c·换手；换手≈成分换手+|Δw|（杠杆调整）。
+成本（统一口径，2026-11-18 审计修复）：单边 c=COST（默认10bp）；净=毛−2·c·to，
+to=τL+τS（双腿成分替换比例之和）+|Δw|（杠杆调整，两腿各|Δw|→Σ|Δw|=2|Δw|→to项|Δw|）。
 结果（派生，无原始授权数据）-> results/momentum_targetvol_*。中文标签。
 用法：py momentum_targetvol.py [--univ 3000] [--window 126] [--cap 1.5]
 """
@@ -64,7 +65,8 @@ def build_ls(d, mom):
 
     每个调仓月 t：在 universe 内按 12-1 动量分十分位，做多顶组/做空底组（等权），
     持有到 t+1。日LS收益 = mean(多头 tot_ret) − mean(空头 tot_ret)（含退市）。
-    返回 daily_ls(按交易日), monthly_ls(按调仓月 t, 代表 t→t+1), base_to(成分换手)。
+    返回 daily_ls(按交易日), monthly_ls(按调仓月 t, 代表 t→t+1),
+    base_to(成分换手=双腿替换比例之和 τL+τS，统一成本口径 to=Σ|Δw|/2)。
     """
     rv = d.ret.values
     cols = d.ret.columns
@@ -92,11 +94,11 @@ def build_ls(d, mom):
         daily_val.extend(dl)
         m_dates.append(t)
         m_val.append(float(np.nanprod(1.0 + dl) - 1.0))
-        # 成分换手（多/空腿平均，单边）
+        # 成分换手（统一口径：双腿替换比例之和 τL+τS = Σ|Δw|/2；旧版取平均=半额成本）
         if prev_long is not None:
             tl = 1 - len(set(long_i) & prev_long) / max(len(prev_long), 1)
             ts = 1 - len(set(short_i) & prev_short) / max(len(prev_short), 1)
-            m_to.append(0.5 * (tl + ts))
+            m_to.append(tl + ts)
         else:
             m_to.append(np.nan)
         prev_long, prev_short = set(long_i), set(short_i)

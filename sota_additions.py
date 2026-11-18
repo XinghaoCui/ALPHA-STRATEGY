@@ -86,7 +86,15 @@ def iv3_weights(ls_dict: dict[str, pd.Series], win: int, cap: float) -> pd.DataF
             break
         w = w.clip(upper=cap)
         w = w.div(w.sum(axis=1), axis=0)
-    return w.fillna(1.0 / len(ls_dict))
+    # 热身/部分缺失（审计 P1-F 修复）：缺失腿权重=0，可得腿已归一（行和=1）；
+    # 仅全行 NaN（无任何信号 σ）才回退等权 1/3 先验。旧版逐单元格 fillna(1/3)
+    # 使部分缺失月行和=1.333/1.667，人为抬高缺失腿相对权重。
+    all_nan = w.isna().all(axis=1)
+    w = w.fillna(0.0)
+    s = w.sum(axis=1)
+    w = w.div(s.where(s > 0), axis=0)
+    w[all_nan] = 1.0 / len(ls_dict)
+    return w
 
 
 def main():
@@ -120,10 +128,14 @@ def main():
     sota = static_blend(a4_30, legL3, 0.2)          # 56/24/20，2010+ 同窗
     sota_sh = perf(sota)["sharpe"]
     a4_sh = perf(coreA4)["sharpe"]
-    print(f"    [sanity] SOTA={sota_sh:.4f}(1.7859) {len(sota)}月 "
-          f"A4核心={a4_sh:.4f}(1.2808)", flush=True)
-    assert abs(sota_sh - 1.7859) < 0.002, "sanity 失败：SOTA 不对齐"
-    assert abs(a4_sh - 1.2808) < 0.002, "sanity 失败：A4 核心不对齐"
+    # 锚点改读同批重跑的上游 CSV（审计 P1-I：不硬编码旧口径数字）。
+    # SOTA(56/24/20) 基线由本脚本定义（单一事实来源），下游 sota_optimize2/signals2/b2_check
+    # 读本脚本 stats 的「SOTA基线(56/24/20)」行做跨脚本对齐。
+    _fos = pd.read_csv(RESULTS / f"flagship_opt_signal_{tag}.csv", index_col=0)
+    print(f"    [sanity] SOTA={sota_sh:.4f} {len(sota)}月 "
+          f"A4核心={a4_sh:.4f}(flagship_opt {_fos.loc['A4信号逆波动36月','净_sharpe']:.4f})", flush=True)
+    assert abs(a4_sh - _fos.loc["A4信号逆波动36月", "净_sharpe"]) < 0.002, "sanity 失败：A4 核心不对齐"
+    assert len(sota) >= 150 and sota_sh > a4_sh, "sanity 失败：SOTA 结构异常"
     rows, series_store = [], {"SOTA基线(56/24/20)": sota}
     rows.append(perf_row("SOTA基线(56/24/20)", sota, 类型="基线(已采纳A4核心)",
                          n月=len(sota)))

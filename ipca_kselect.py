@@ -10,10 +10,12 @@
   K=L 时 Γ 方阵 → b 无约束 → μ 退化为常规 OLS/Fama-MacBeth。K 网格从秩1 插值到无约束，
   正好检验"低秩限制"是否带来样本外好处（IPCA 卖点是低秩条件【风险】载荷，不是更准的 μ）。
 
-两个 OOS 判据（都用 train 拟合的 Γ，测试月截面重估因子）：
+两个 OOS 判据（都用 train 拟合的 Γ）：
   1) 决策判据：验证集切线组合净夏普（max-Sharpe 多空，含成本）→ 选 K*。
-  2) 风险模型判据：验证集预测 R²。手动实现 f_OOS=solve(Γ'Z'ZΓ, Γ'Z'y), ŷ=(ZΓ)f_OOS，
-     R²=1−SSE/SST；并与库 predictOOS 交叉校验（库用 np.diag 对 (n,1) 可能退化，故以手动为准）。
+  2) 风险模型判据：验证集【预测】R²（ŷ=ZΓ·λ_train，真 OOS）。另报 total R²
+     （测试月实现 f 的横截面拟合度，KPS total 口径）——身份不同，绝不混用
+     （审计 P0-5：旧版把 total 误标预测并用于 K*_R²，已修复；K*_R² 只用 pred）。
+     交叉校验用独立 lstsq 实现（官方 predictOOS 对所有 K 有 np.diag 维度 bug）。
 
 三段：[train_fit …… | val 36mo | test ……]。网格搜索本身是多重检验 → 见 deflated Sharpe
 （Bailey-López de Prado 2014）；K* 的测试夏普是诚实 OOS 估计，但仍须过 AGENT.md §9 四关。
@@ -71,9 +73,19 @@ def d_to_master(Ds, master, mpos):
 
 def oos_eval(zsub, months, Gamma, lam, covf, D_master, mpos, nm, model=None,
              crosscheck=False):
-    """逐月 OOS：切线组合收益/换手/集中度 + 手动预测 R²。严格用 train 的 Γ/λ/cov_f/D。"""
+    """逐月 OOS：切线组合收益/换手/集中度 + 两个身份不同的 R²（审计 P0-5 修复）。
+
+    严格用 train 的 Γ/λ/cov_f/D。组合权重 mu=beta@lam_train 无前视。
+      total R²：测试月截面用实现收益 y_t 重估因子 f_oos 再拟合 y_t —— 这是
+                样本内横截面拟合度（风险模型解释力，KPS total R² 口径），
+                【不是】预测力；旧版误标"预测R²"并用于 K*_R² 选择。
+      pred R² ：ŷ = (ZΓ)·λ_train（训练期风险价格，E[f|train]），对实现 y_t 的
+                真正样本外预测 R²。K*_R² 只用 pred。
+    返回 (rets, to_mean, r2_total, r2_pred, concentration)。
+    """
     rets, tos, conc, used = [], [], [], []
     sse, sst = 0.0, 0.0
+    sse_pred = 0.0
     prev = None
     checked = False
     for t in months:
@@ -97,33 +109,35 @@ def oos_eval(zsub, months, Gamma, lam, covf, D_master, mpos, nm, model=None,
             b = prev.reindex(union).fillna(0.0)
             tos.append(float(np.abs(a - b).sum() / 2))
         prev = cur
-        # 手动 OOS 预测 R²：测试月截面用 train Γ 重估因子
         ZG = z_t @ Gamma
+        ok = np.isfinite(y_t)
+        # total R²（横截面拟合，实现 f）：f_oos 由同月 y_t 估 → 非预测
         Denom = Gamma.T @ (z_t.T @ z_t) @ Gamma
         Numer = Gamma.T @ (z_t.T @ y_t)
         f_oos = np.linalg.solve(Denom + 1e-10 * np.eye(Gamma.shape[1]), Numer)
         ypred = ZG @ f_oos
-        ok = np.isfinite(ypred) & np.isfinite(y_t)
         sse += float(np.sum((y_t[ok] - ypred[ok]) ** 2))
         sst += float(np.sum((y_t[ok] - y_t[ok].mean()) ** 2))
-        if crosscheck and not checked and model is not None:
+        # pred R²（真预测）：只用 train λ，绝不接触测试月 y_t
+        ypred_pred = ZG @ lam
+        sse_pred += float(np.sum((y_t[ok] - ypred_pred[ok]) ** 2))
+        if crosscheck and not checked:
             checked = True
-            try:
-                idx_t = np.column_stack([np.arange(len(g)), np.zeros(len(g), int)])
-                pkg = model.predictOOS(X=z_t.copy(), y=y_t.copy(),
-                                       indices=idx_t, mean_factor=False)
-                pkg = np.asarray(pkg).ravel()
-                print(f"    [R²交叉校验 {t.date()}] 手动 ŷ 长度={len(ypred)} "
-                      f"均值={ypred.mean():.5f} / 库 predictOOS 长度={len(pkg)} "
-                      f"均值={np.nanmean(pkg) if len(pkg) else float('nan'):.5f}",
-                      flush=True)
-            except Exception as e:
-                print(f"    [R²交叉校验] 库 predictOOS 异常：{e}（以手动为准）", flush=True)
+            # 独立交叉校验（审计 P1-P）：官方 predictOOS 对所有 K 都有 np.diag
+            # 维度 bug（(N,K)@(K,1)→min(N,K) 元素），不可用作校验；旧版只打印
+            # 长度从不 assert＝虚假保证。改用 lstsq（独立数值路径）逐元素比对。
+            f_chk = np.linalg.lstsq(ZG, y_t, rcond=None)[0]
+            y_chk = ZG @ f_chk
+            assert len(y_chk) == len(ypred), "交叉校验长度必须==N"
+            np.testing.assert_allclose(y_chk, ypred, rtol=1e-6, atol=1e-8)
+            print(f"    [R²交叉校验 {t.date()}] total ŷ 与 lstsq 独立实现逐元素一致"
+                  f"（长度={len(ypred)}）✓", flush=True)
     r = pd.Series(rets, index=pd.DatetimeIndex(used), name="ret")
     to_mean = float(np.mean(tos)) if tos else np.nan
-    r2 = 1 - sse / sst if sst > 0 else np.nan
+    r2_total = 1 - sse / sst if sst > 0 else np.nan
+    r2_pred = 1 - sse_pred / sst if sst > 0 else np.nan
     cm = np.mean(conc, axis=0) if conc else (np.nan, np.nan)
-    return r, to_mean, r2, cm
+    return r, to_mean, r2_total, r2_pred, cm
 
 
 def baselines_test(test, months_test, d, chars):
@@ -188,28 +202,29 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
             print(f"  K={K} 拟合失败：{e}", flush=True)
             continue
         D_master = d_to_master(Ds, master, mpos)
-        vr, vto, vr2, vcm = oos_eval(val, months_val, Gamma, lam, covf, D_master,
-                                     mpos, nm, model=model, crosscheck=(K == 1))
-        tr, tto, tr2, tcm = oos_eval(test, months_test, Gamma, lam, covf, D_master,
-                                     mpos, nm)
+        vr, vto, vr2t, vr2p, vcm = oos_eval(val, months_val, Gamma, lam, covf, D_master,
+                                            mpos, nm, model=model, crosscheck=(K == 1))
+        tr, tto, tr2t, tr2p, tcm = oos_eval(test, months_test, Gamma, lam, covf, D_master,
+                                            mpos, nm)
         vs, vns = perf(vr), perf(vr - 2 * COST * (vto if np.isfinite(vto) else 0))
         ts, tns = perf(tr), perf(tr - 2 * COST * (tto if np.isfinite(tto) else 0))
         grid.append(dict(K=K, val_sharpe=vs["sharpe"], val_netsharpe=vns["sharpe"],
-                         val_r2=vr2, val_to=vto,
+                         val_total_r2=vr2t, val_pred_r2=vr2p, val_to=vto,
                          test_sharpe=ts["sharpe"], test_netsharpe=tns["sharpe"],
-                         test_r2=tr2, test_ann=ts["ann"], test_mdd=ts["mdd"],
+                         test_total_r2=tr2t, test_pred_r2=tr2p,
+                         test_ann=ts["ann"], test_mdd=ts["mdd"],
                          test_to=tto, test_maxw=tcm[0], test_effN=tcm[1]))
         test_rets[K] = tr
         models[K] = (Gamma, lam, covf, D_master)
         print(f"  K={K}: 验证夏普 {vs['sharpe']:.3f}/净 {vns['sharpe']:.3f} "
-              f"R² {vr2:.4f} | 测试夏普 {ts['sharpe']:.3f}/净 {tns['sharpe']:.3f} "
-              f"R² {tr2:.4f}", flush=True)
+              f"totalR² {vr2t:.4f}/predR² {vr2p:.4f} | 测试夏普 {ts['sharpe']:.3f}/净 {tns['sharpe']:.3f} "
+              f"totalR² {tr2t:.4f}/predR² {tr2p:.4f}", flush=True)
     gdf = pd.DataFrame(grid).set_index("K")
     if gdf.empty:
         print("  所有 K 拟合失败，跳过。", flush=True)
         return
     Kstar = int(gdf["val_netsharpe"].idxmax())          # 验证集净夏普选 K（决策判据）
-    Kstar_r2 = int(gdf["val_r2"].idxmax())              # 验证集预测 R² 选 K（风险判据）
+    Kstar_r2 = int(gdf["val_pred_r2"].idxmax())         # 验证集【预测】R² 选 K（审计 P0-5：只用 pred）
     print(f"  → 验证集选 K*={Kstar}（净夏普）/ K*_R²={Kstar_r2}（预测R²）；"
           f"旧硬编码 K=4", flush=True)
 
@@ -278,11 +293,12 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
     ax[0].axvline(4, color="grey", ls=":", label="旧K=4")
     ax[0].set_xlabel("因子数 K"); ax[0].set_ylabel("净夏普"); ax[0].legend(fontsize=8)
     ax[0].set_title(f"K 网格（切分 {split}）")
-    ax[1].plot(gdf.index, gdf["val_r2"], "o-", label="验证预测R²")
-    ax[1].plot(gdf.index, gdf["test_r2"], "s--", label="测试预测R²")
+    ax[1].plot(gdf.index, gdf["val_pred_r2"], "o-", label="验证预测R²（选K*_R²）")
+    ax[1].plot(gdf.index, gdf["test_pred_r2"], "s--", label="测试预测R²")
+    ax[1].plot(gdf.index, gdf["val_total_r2"], "^:", label="验证totalR²（横截面拟合，非预测）")
     ax[1].axvline(Kstar_r2, color="tab:green", ls=":", label=f"K*_R²={Kstar_r2}")
-    ax[1].set_xlabel("因子数 K"); ax[1].set_ylabel("OOS 预测R²"); ax[1].legend(fontsize=8)
-    ax[1].set_title("预测 R²（风险模型判据）")
+    ax[1].set_xlabel("因子数 K"); ax[1].set_ylabel("R²"); ax[1].legend(fontsize=8)
+    ax[1].set_title("预测 R²（风险模型判据）vs total R²")
     for name, color in [(f"IPCA_K{Kstar}", "tab:blue"), ("IPCA_K4", "tab:orange"),
                         ("市值权", "tab:green"), ("动量多空", "tab:red")]:
         if name in ret_df:

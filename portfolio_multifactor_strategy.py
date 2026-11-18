@@ -110,7 +110,9 @@ def core_net(d, comp, args, cost):
     dw = w.diff().abs().fillna(0.0)
     dwbeta = (w * beta).diff().abs().fillna(0.0)
     gross = w * (monthly - beta * mk)
-    to = w * to_base + dw + dwbeta
+    # 统一成本口径：to=Σ|Δw|/2。成分 w·(τL+τS)；杠杆两腿各|Δw|→to项 dw；
+    # 期货对冲单腿名义 w·beta → 成交|Δ(w·beta)| → to项 dwbeta/2（旧版双倍已修）。
+    to = w * to_base + dw + 0.5 * dwbeta
     net = gross - 2 * cost * to.where(gross.notna())
     del daily, monthly, base_to, sigma, w, mk, beta, gross, to
     gc.collect()
@@ -181,13 +183,14 @@ def main():
     cashop = qchars["cash_op_q"]
     del qchars; gc.collect()
 
-    # sanity：纯动量核心 +对冲 净夏普（15bp≈1.038 / 10bp≈1.066，slippage_sensitivity）
+    # sanity：纯动量核心 +对冲 净夏普（历史锚点 15bp≈1.038/10bp≈1.066 为旧半额成本口径，
+    # 统一口径重跑后以 portfolio_momentum_stats 为准；此处仅打印对照）
     zs = {"mom": zscore_frame(mom, d.univ),
           "intra": zscore_frame(intra, d.univ),          # EXPECT_SIGN +1
           "cashop": zscore_frame(cashop, d.univ)}        # 盈利 +1
     c0_check = core_net(d, make_composite(zs, CORE_VARIANTS["C0纯动量核心"]), args, 0.0015)
     print(f"    [sanity] C0纯动量核心 +对冲 净夏普@15bp={perf(c0_check)['sharpe']:.3f}"
-          f"（方向A≈1.038）", flush=True)
+          f"（对照 portfolio_momentum_stats 同口径值）", flush=True)
     del c0_check; gc.collect()
 
     print("[3/6] 核心引擎三变体（信号级复合 + target-vol + 对冲）× 成本 ...", flush=True)

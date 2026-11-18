@@ -10,7 +10,7 @@
   年报优先股（Davis-Fama-French 2000 账面权益精修）：pstkrv > pstkl > pstk
 
 新增因子：
-  季报 6（固定滞后 +4mo PIT，与既有 sue 同口径）：
+  季报 6（rdq 真 PIT as-of，审计 P0-2 修复；旧固定 +4mo 对慢公告者前视）：
     roe_q     = ibq / ceqq_{q-1}        季度净资产收益率（盈利/质量）
     roa_q     = ibq / atq_{q-1}         季度总资产收益率
     op_q      = oibdpq / atq            季度经营盈利（年报 op 的季度版）
@@ -40,8 +40,8 @@ from data_loader import load_comp, crsp_monthend_me, merge_comp_crsp
 from factors import FactorData, _monthly
 from characteristics import _to_rebal_frame
 
-# 季报所需列（全部经 verify_q_fields.py 实测语义）
-Q_COLS2 = ["gvkey", "datadate", "fyearq", "fqtr", "ibq", "atq", "ceqq",
+# 季报所需列（全部经 verify_q_fields.py 实测语义；rdq 用于真 PIT avail，审计 P0-2）
+Q_COLS2 = ["gvkey", "datadate", "fyearq", "fqtr", "rdq", "ibq", "atq", "ceqq",
            "actq", "cheq", "lctq", "dlcq", "txpq", "dpq", "xrdq", "oibdpq", "oancfq"]
 Q_CHARS2 = ["roe_q", "roa_q", "op_q", "cash_op_q", "rd_q", "accr_bs_q"]
 # 年报精修账面权益所需列
@@ -52,7 +52,7 @@ ALL_ALPHA2_CHARS = Q_CHARS2 + A_CHARS2 + P_CHARS2
 
 
 def quarterly_chars_alpha2(d: FactorData) -> dict[str, pd.DataFrame]:
-    """季报 6 因子，固定滞后 PIT（+4mo as-of），与既有 sue 同口径。
+    """季报 6 因子，rdq 真 PIT as-of（审计 P0-2：旧固定 +4mo 对慢公告者前视）。
 
     资产负债表存量滞后 = 上一季度（shift(1)，季报按 datadate 排序后近似连续季度）；
     季度流量（ibq/oibdpq/oancfq/xrdq/dpq）直接当季用（已核实非 YTD）。

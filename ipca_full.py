@@ -14,14 +14,15 @@ K=4 非最优、K* 跨切分不稳、OOS R² 全负、IPCA 输简单基线。本
   ipca_kselect.fit_ipca / d_to_master / oos_eval / baselines_test
   ipca_portfolio.tangency_ls / fm_ols_b / perf / RESULTS
   characteristics.all_chars_ext / build_panel / standardize
-OOS R² 用 oos_eval 内的手动实现（包 predictOOS 默认分支有 np.diag 维度 bug，
-仅在 K=1 验证首月调用一次作日志交叉校验，见 AGENT.md 第 5 节）。
+OOS R² 分报 total（测试月实现 f 的横截面拟合）与 pred（train λ 真预测），K*_R² 只用
+pred（审计 P0-5）。交叉校验用独立 lstsq 实现：包 predictOOS 对所有 K 都有 np.diag
+维度 bug（(N,K)@(K,1)→min(N,K) 元素），旧注释"仅 K=1 安全"误诊，已更正（审计 P1-P）。
 
 稳健性：每个 K 的拟合+评估整体 try/except；高 K 时 Γ 近方阵、cov_f 近奇异，
 失败记录后继续。cov_f 病态（cond>1e10 或非有限）时在本脚本内加 tiny ridge
 （cov_f + 1e-8·I）再评估（不改 ipca_portfolio.py）。
 
-成本：单边 15bp（factor_eval.COST），净 = 毛 − 2·COST·月换手。tot_ret 含退市。
+成本：单边 COST（默认10bp，factor_eval.COST），净 = 毛 − 2·COST·月换手。tot_ret 含退市。
 严格无前视：Γ/λ/cov_f/D/b_ols 全部只用 train_fit；z 为 PIT 滞后特征逐月截面标准化。
 
 网格搜索 = 多重检验 → K* 的测试夏普须打 deflated Sharpe 折扣
@@ -71,12 +72,12 @@ def covf_stable(covf, K):
 
 def eval_segments(val, months_val, test, months_test, Gamma, lam, cf,
                   D_master, mpos, nm, model, crosscheck):
-    """val + test 两段 OOS 评估（切线组合 + 手动预测 R²），全部用 train 的参数。"""
-    vr, vto, vr2, vcm = oos_eval(val, months_val, Gamma, lam, cf, D_master,
-                                 mpos, nm, model=model, crosscheck=crosscheck)
-    tr, tto, tr2, tcm = oos_eval(test, months_test, Gamma, lam, cf, D_master,
-                                 mpos, nm)
-    return vr, vto, vr2, vcm, tr, tto, tr2, tcm
+    """val + test 两段 OOS 评估（切线组合 + total/pred 两个 R²），全部用 train 参数。"""
+    vr, vto, vr2t, vr2p, vcm = oos_eval(val, months_val, Gamma, lam, cf, D_master,
+                                        mpos, nm, model=model, crosscheck=crosscheck)
+    tr, tto, tr2t, tr2p, tcm = oos_eval(test, months_test, Gamma, lam, cf, D_master,
+                                        mpos, nm)
+    return vr, vto, vr2t, vr2p, vcm, tr, tto, tr2t, tr2p, tcm
 
 
 def net_perf(r, to):
@@ -119,14 +120,14 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
         # --- 评估（cov_f 病态 → 本脚本内加岭重试一次）---
         cf, ridged = covf_stable(covf, K)
         try:
-            vr, vto, vr2, vcm, tr, tto, tr2, tcm = eval_segments(
+            vr, vto, vr2t, vr2p, vcm, tr, tto, tr2t, tr2p, tcm = eval_segments(
                 val, months_val, test, months_test, Gamma, lam, cf,
                 D_master, mpos, nm, model, crosscheck=(K == 1))
         except Exception as e1:
             try:
                 cf = covf + RIDGE * np.eye(K)
                 ridged = True
-                vr, vto, vr2, vcm, tr, tto, tr2, tcm = eval_segments(
+                vr, vto, vr2t, vr2p, vcm, tr, tto, tr2t, tr2p, tcm = eval_segments(
                     val, months_val, test, months_test, Gamma, lam, cf,
                     D_master, mpos, nm, model, crosscheck=False)
                 print(f"  K={K} 原 cov_f 评估异常（{type(e1).__name__}: {e1}），"
@@ -141,9 +142,10 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
         vs, vns = net_perf(vr, vto)
         ts, tns = net_perf(tr, tto)
         row = dict(K=K, val_sharpe=vs["sharpe"], val_netsharpe=vns["sharpe"],
-                   val_r2=vr2, val_to=vto,
+                   val_total_r2=vr2t, val_pred_r2=vr2p, val_to=vto,
                    test_sharpe=ts["sharpe"], test_netsharpe=tns["sharpe"],
-                   test_r2=tr2, test_ann=ts["ann"], test_mdd=ts["mdd"],
+                   test_total_r2=tr2t, test_pred_r2=tr2p,
+                   test_ann=ts["ann"], test_mdd=ts["mdd"],
                    test_to=tto, test_maxw=tcm[0], test_effN=tcm[1])
         bad = [k for k, v in row.items() if k != "K" and not np.isfinite(v)]
         if bad:
@@ -152,8 +154,8 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
         test_rets[K] = tr
         models[K] = (Gamma, lam, cf, D_master, Factors)
         print(f"  K={K}: 验证夏普 {vs['sharpe']:.3f}/净 {vns['sharpe']:.3f} "
-              f"R² {vr2:.4f} | 测试夏普 {ts['sharpe']:.3f}/净 {tns['sharpe']:.3f} "
-              f"R² {tr2:.4f} | 换手 {tto:.3f} | 用时 {time.time()-t0:.0f}s"
+              f"totalR² {vr2t:.4f}/predR² {vr2p:.4f} | 测试夏普 {ts['sharpe']:.3f}/净 {tns['sharpe']:.3f} "
+              f"totalR² {tr2t:.4f}/predR² {tr2p:.4f} | 换手 {tto:.3f} | 用时 {time.time()-t0:.0f}s"
               f"{' [cov_f加岭]' if ridged else ''}", flush=True)
 
     gdf = pd.DataFrame(grid).set_index("K")
@@ -169,7 +171,7 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
 
     # --- 只在验证集选 K ---
     Kstar = int(gdf["val_netsharpe"].idxmax()) if gdf["val_netsharpe"].notna().any() else None
-    Kstar_r2 = int(gdf["val_r2"].idxmax()) if gdf["val_r2"].notna().any() else None
+    Kstar_r2 = int(gdf["val_pred_r2"].idxmax()) if gdf["val_pred_r2"].notna().any() else None
     print(f"  → 验证集选 K*={Kstar}（净夏普）/ K*_R²={Kstar_r2}（预测R²）；"
           f"参考 K=4（旧硬编码）", flush=True)
 
@@ -217,7 +219,7 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
     print(f"\n===== 测试集诚实对比（切分 {split}，毛）=====", flush=True)
     print(zh(cdf[["ann", "sharpe", "mdd", "calmar", "换手"]]).round(3).to_string(),
           flush=True)
-    print(f"\n===== 测试集诚实对比（含成本，净=毛−2×15bp×换手）=====", flush=True)
+    print(f"\n===== 测试集诚实对比（含成本，净=毛−2×{COST*1e4:.0f}bp×换手）=====", flush=True)
     netcols = [c for c in cdf.columns if c.startswith("净_")]
     print(zh(cdf[netcols].rename(columns=lambda c: c[2:])).round(3).to_string(),
           flush=True)
@@ -260,13 +262,14 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
     ax[0].axvline(4, color="grey", ls=":", label="参考K=4")
     ax[0].set_xlabel("因子数 K"); ax[0].set_ylabel("净夏普")
     ax[0].legend(fontsize=8); ax[0].set_title(f"K 网格：净夏普（切分 {split}，L=18）")
-    ax[1].plot(gdf.index, gdf["val_r2"], "o-", label="验证预测R²")
-    ax[1].plot(gdf.index, gdf["test_r2"], "s--", label="测试预测R²")
+    ax[1].plot(gdf.index, gdf["val_pred_r2"], "o-", label="验证预测R²（选K*_R²）")
+    ax[1].plot(gdf.index, gdf["test_pred_r2"], "s--", label="测试预测R²")
+    ax[1].plot(gdf.index, gdf["val_total_r2"], "^:", label="验证totalR²（横截面拟合，非预测）")
     if Kstar_r2 is not None:
         ax[1].axvline(Kstar_r2, color="tab:green", ls=":", label=f"K*_R²={Kstar_r2}")
     ax[1].axhline(0, color="k", lw=0.5)
-    ax[1].set_xlabel("因子数 K"); ax[1].set_ylabel("OOS 预测R²")
-    ax[1].legend(fontsize=8); ax[1].set_title("预测 R²（手动实现，风险模型判据）")
+    ax[1].set_xlabel("因子数 K"); ax[1].set_ylabel("R²")
+    ax[1].legend(fontsize=8); ax[1].set_title("预测 R² vs total R²（身份分报）")
     plot_names = [(f"IPCA_K{Kstar}", "tab:blue"), ("OLS期望+IPCA协方差", "tab:orange"),
                   ("市值权", "tab:green"), ("动量多空", "tab:red")]
     for name, color in plot_names:
@@ -300,8 +303,10 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
 
     return dict(split=split, Kstar=Kstar, Kstar_r2=Kstar_r2,
                 failed=sorted(failed), ridge=ridge_used,
-                r2_val=(float(gdf["val_r2"].min()), float(gdf["val_r2"].max())),
-                r2_test=(float(gdf["test_r2"].min()), float(gdf["test_r2"].max())),
+                r2_val=(float(gdf["val_pred_r2"].min()), float(gdf["val_pred_r2"].max())),
+                r2_test=(float(gdf["test_pred_r2"].min()), float(gdf["test_pred_r2"].max())),
+                r2_total_val=(float(gdf["val_total_r2"].min()), float(gdf["val_total_r2"].max())),
+                r2_total_test=(float(gdf["test_total_r2"].min()), float(gdf["test_total_r2"].max())),
                 choice=cdf)
 
 

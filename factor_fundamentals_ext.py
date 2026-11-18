@@ -2,7 +2,7 @@
 
 在 factor_fundamentals.py（原 8 特征基线）基础上，把 characteristics.all_chars_ext
 的 18 个 PIT 特征（3 价格 + 5 原基本面 + 10 新基本面）全部用 factor_eval.evaluate
-检验：RankIC/ICIR、Newey-West(6) HAC t、十分组（等权）、含成本多空（单边 15bp）、
+检验：RankIC/ICIR、Newey-West(6) HAC t、十分组（等权）、含成本多空（单边COST，默认10bp）、
 市值中性 IC、换手、三段子时段稳定性、universe 内覆盖率。
 
 行业中性化（本脚本新增）：
@@ -194,7 +194,7 @@ def main():
     indneutral.to_csv(RESULTS / "fundamentals_ext_indneutral.csv")
     dec_df.to_csv(RESULTS / "fundamentals_ext_deciles.csv")
 
-    print("\n===== 扩展基本面 L=18 常规检验（top%d, 月调仓, 含成本 15bp）=====" % args.univ)
+    print(f"\n===== 扩展基本面 L=18 常规检验（top{args.univ}, 月调仓, 含成本 {COST*1e4:.0f}bp）=====")
     print(zh(summary).round(3).to_string())
     print("\n===== 行业中性化对比（2 位 SIC, 当月截面去均值）=====")
     print(zh(indneutral).round(3).to_string())
@@ -258,7 +258,7 @@ def main():
         ax.set_title(f"{ROW_ZH.get(nm, nm)}  IC={r['ic']['mean']:.3f}"
                      f"  NW-t={nw_t(r['ic_series'].values):.1f}", fontsize=10)
         ax.legend(fontsize=7)
-    fig.suptitle(f"扩展基本面新因子 多空累计净值（top{args.univ}, 月调仓, 对数轴, 成本单边15bp）",
+    fig.suptitle(f"扩展基本面新因子 多空累计净值（top{args.univ}, 月调仓, 对数轴, 成本单边{COST*1e4:.0f}bp）",
                  fontsize=13)
     fig.tight_layout()
     fig.savefig(RESULTS / "fundamentals_ext_ls.png", dpi=110)

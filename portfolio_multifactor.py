@@ -21,7 +21,7 @@
   每个复合给 3 个 overlay：未缩放 / +目标波动 / +目标波动+对冲（与方向 A 同口径）。
 
 严格无前视：z-score 仅当月截面；前向收益 t→t+1；σ̂_t 仅用 ≤t 日收益；beta=rolling.shift(1)
-仅用 ≤t-1。成本从简（负责人 2026-11-14）：单边 15bp，净=毛−2·COST·实际换手。
+仅用 ≤t-1。成本从简（负责人 2026-11-14）：单边 COST（默认10bp），净=毛−2·COST·实际换手（统一口径 to=双腿和）。
 结果（派生聚合，无原始授权数据）-> results/portfolio_multifactor_*。中文标签。
 用法：PYTHONIOENCODING=utf-8 py portfolio_multifactor.py [--univ 3000]
 """
@@ -164,7 +164,8 @@ def main():
                  "+目标波动+对冲": w * (monthly - beta * mk)}
         to = {"未缩放": to_base,
               "+目标波动": w * to_base + dw,
-              "+目标波动+对冲": (w * to_base + dw + dwbeta)}
+              # 期货对冲=单腿名义 w·beta，成交|Δ(w·beta)|→to项÷2（统一口径）
+              "+目标波动+对冲": (w * to_base + dw + 0.5 * dwbeta)}
         for ov in OVERLAYS:
             g = gross[ov]
             net = g - 2 * COST * to[ov].where(g.notna())

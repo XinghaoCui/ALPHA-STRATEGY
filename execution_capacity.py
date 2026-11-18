@@ -36,9 +36,10 @@ from momentum_targetvol import build_ls, realized_vol, perf
 from portfolio_multifactor import zscore_frame, hedge_series
 from portfolio_multifactor_strategy import build_intra_mom, core_net
 from flagship_optimize import dyn_composite
-from overnight_smallcap_leg import rank_band
+from overnight_smallcap_leg import rank_band, raw_price_panel
 from sota_additions import iv3_weights
-from rerun_sota_costv2 import cost_series, adv_median, FIM_MI_BP, OPEN_PREMIUM_BP, ADV_MED_FALLBACK
+from rerun_sota_costv2 import (cost_series, adv_median, FIM_MI_BP, OPEN_PREMIUM_BP,
+                               ADV_MED_FALLBACK, C10, core_cost_inputs)
 
 R = Path(__file__).resolve().parent / "results"
 NQ = 10
@@ -122,9 +123,8 @@ def ls_names2(d, sig, mask=None, banding=False, with_daily=False, stock_monthly=
         m_dates.append(d.rebal[k])
         m_val.append(mret)
         newL, newS = set(li_l), set(si_l)
-        cl = newL.symmetric_difference(prevL) if prevL is not None else set(newL)
-        cs = newS.symmetric_difference(prevS) if prevS is not None else set(newS)
-        changed.append((cl, cs, len(newL), len(newS)))
+        changed.append((newL, prevL if prevL is not None else set(),
+                        newS, prevS if prevS is not None else set()))
         prevL, prevS = newL, newS
     monthly = pd.Series(m_val, index=pd.DatetimeIndex(m_dates), name="ls_monthly")
     if with_daily:
@@ -152,18 +152,24 @@ def fim_cost(d, result, K, open_premium):
     return cost_series(d, result[1], K, open_premium, dates=result[0].index)
 
 
+def fim_core_cost(d, result, lev, args, K):
+    """核心 FIM 成本（审计 P1-C 修复）：成分随 lev 缩放 + 杠杆变化 overlay +
+    期货对冲单腿（平价 C10）。返回 (cost, to_full)，to_full=lev·base_to+dw+0.5·dwbeta。"""
+    _, beta = hedge_series(result[0], d, args.beta_win)
+    lev_a = lev.reindex(result[0].index).fillna(1.0)
+    lv, dwv, dwbv = core_cost_inputs(lev_a, beta.reindex(result[0].index))
+    return cost_series(d, result[1], K, False, dates=result[0].index,
+                       lev=lv, dw=dwv, dwbeta=dwbv)
+
+
 def _mean(s, idx):
     return float(s.reindex(idx).mean())
 
 
 def _positions(result):
-    """由逐月对称差分还原实际多空持仓，供容量与精确权重成本使用。"""
-    long_now, short_now = set(), set()
-    for date, (cl, cs, nl, ns) in zip(result[0].index, result[1]):
-        long_now.symmetric_difference_update(cl)
-        short_now.symmetric_difference_update(cs)
-        assert len(long_now) == nl and len(short_now) == ns
-        yield date, long_now.copy(), short_now.copy()
+    """逐月实际多空持仓（直接取名集，无累积漂移），供容量与精确权重成本使用。"""
+    for date, (newL, prevL, newS, prevS) in zip(result[0].index, result[1]):
+        yield date, set(newL), set(newS)
 
 
 def assert_evaluate_names(result, sig, fwd, d):
@@ -206,6 +212,7 @@ def exact_weight_cost(d, result, capital_weight, K, open_premium, adv, small):
 
     多头权重为正、空头为负；Q=K·|Δw|，组合成本=Σ|Δw|·FIM(Q/ADV)。
     与旧 cost_series 相同，不额外计入月内漂移（保持项目既有口径）。
+    换手按统一口径 to=Σ|Δw|/2 返回（与 cost_series/evaluate 可比）。
     """
     previous = {}
     costs, turnovers = [], []
@@ -235,7 +242,7 @@ def exact_weight_cost(d, result, capital_weight, K, open_premium, adv, small):
                 cost += aw * OPEN_PREMIUM_BP * 1e-4
             turnover += aw
         costs.append(cost)
-        turnovers.append(turnover)
+        turnovers.append(turnover / 2.0)      # 统一口径 to=Σ|Δw|/2
         previous = current
     idx = result[0].index
     return pd.Series(costs, index=idx), pd.Series(turnovers, index=idx)
@@ -246,8 +253,9 @@ def _selftest_execution() -> None:
     dates = pd.DatetimeIndex(["2020-01-31", "2020-02-28", "2020-03-31"])
     cols = pd.Index([101, 102], name="permno")
     monthly = pd.Series([0.0, 0.0, 0.0], index=dates)
-    changed = [({101}, {102}, 1, 1), (set(), set(), 1, 1),
-               ({101, 102}, {101, 102}, 1, 1)]  # 第三月多空互换
+    changed = [({101}, set(), {102}, set()),
+               ({101}, {101}, {102}, {102}),
+               ({102}, {101}, {101}, {102})]  # 第三月多空互换（名集格式）
     result = (monthly, changed)
     adv = pd.DataFrame(1e6, index=dates, columns=cols)
     small = pd.DataFrame(False, index=dates, columns=cols)
@@ -256,7 +264,7 @@ def _selftest_execution() -> None:
     one_leg = 0.2 * FIM_MI_BP["large"] * np.sqrt(0.2 / 0.01) * 1e-4
     flip_leg = 0.8 * FIM_MI_BP["large"] * np.sqrt(0.8 / 0.01) * 1e-4  # +0.4→−0.4，交易0.8
     np.testing.assert_allclose(cost.values, [2 * one_leg, 2 * one_leg, 2 * flip_leg], rtol=1e-12)
-    np.testing.assert_allclose(turnover.values, [0.4, 0.4, 1.6], rtol=1e-12)
+    np.testing.assert_allclose(turnover.values, [0.2, 0.2, 0.8], rtol=1e-12)  # to=Σ|Δw|/2
     part = participation_curve(None, result, adv, 1e6)
     np.testing.assert_allclose(part[["p50_unit", "p90_unit"]].values, 1.0, rtol=1e-12)
     np.testing.assert_allclose(part["cap50"].values, 0.01, rtol=1e-12)
@@ -272,10 +280,22 @@ def _selftest_execution() -> None:
     stock_monthly = pd.DataFrame(0.0, index=rebal, columns=tickers)
     plain = ls_names2(toy, sig, stock_monthly=stock_monthly)
     buffered = ls_names2(toy, sig, banding=True, stock_monthly=stock_monthly)
-    assert all(nl == 10 and ns == 10 for _, _, nl, ns in buffered[1])
-    to_plain = np.mean([0.5 * (len(cl) / nl + len(cs) / ns) for cl, cs, nl, ns in plain[1][1:]])
-    to_buffer = np.mean([0.5 * (len(cl) / nl + len(cs) / ns) for cl, cs, nl, ns in buffered[1][1:]])
-    assert to_buffer < to_plain
+    assert all(len(nL) == 10 and len(nS) == 10 for nL, pL, nS, pS in buffered[1])
+
+    def _to_mean(res):
+        vals = []
+        for newL, prevL, newS, prevS in res[1][1:]:
+            t = 0.0
+            for new, prev in ((newL, prevL), (newS, prevS)):
+                n_new, n_prev = len(new), len(prev)
+                w_new = 1.0 / n_new if n_new else 0.0
+                w_old = 1.0 / n_prev if n_prev else 0.0
+                t += 0.5 * (len(new - prev) * w_new + len(prev - new) * w_old
+                            + len(new & prev) * abs(w_new - w_old))
+            vals.append(t)
+        return float(np.mean(vals))
+
+    assert _to_mean(buffered) < _to_mean(plain)
     # 信号已含自身 universe 时，不得再叠加一个可能不同的 d.univ；严格对齐 evaluate。
     toy.univ.iloc[:, :10] = False
     aligned = ls_names2(toy, sig, stock_monthly=stock_monthly)
@@ -283,14 +303,14 @@ def _selftest_execution() -> None:
     df = df[df["m"] > 0]
     df["q"] = pd.qcut(df["s"].rank(method="first"), NQ, labels=False)
     assert aligned[1][0][0] == set(df.index[df["q"] == 9])
-    assert aligned[1][0][1] == set(df.index[df["q"] == 0])
+    assert aligned[1][0][2] == set(df.index[df["q"] == 0])
     # mcap 为日频时不能用第 k 行；前置无效日若误取会使全部候选被错误剔除。
     extra = pd.bdate_range(rebal[0] - pd.Timedelta(days=5), periods=3)
     mcap_daily = pd.concat([pd.DataFrame(0.0, index=extra, columns=tickers), toy.mcap])
     toy.mcap = mcap_daily
     aligned_daily = ls_names2(toy, sig, stock_monthly=stock_monthly)
     assert aligned_daily[1][0][0] == aligned[1][0][0]
-    assert aligned_daily[1][0][1] == aligned[1][0][1]
+    assert aligned_daily[1][0][2] == aligned[1][0][2]
     print("    execution 数值自测：PASS（权重计费/参与率/缓冲带/evaluate股票池/日频市值）", flush=True)
 
 
@@ -378,7 +398,7 @@ def main():
                                    check_names=False, check_dtype=False, rtol=1e-5, atol=1e-7)
     print("    全样本逐月持仓强一致 + 收益/覆盖层复现：PASS（float32 容差）", flush=True)
 
-    ccB, toB = fim_cost(d, resB, K_MAIN, False)
+    ccB, toB = fim_core_cost(d, resB, levB, args, K_MAIN)
     cs, tos = fim_cost(d, resS, K_MAIN, True)
     cw, tow = fim_cost(d, resW, K_MAIN, False)
     ncB = coreB2_g - ccB.reindex(coreB2_g.index).fillna(0.0)
@@ -414,7 +434,7 @@ def main():
     print("[3/6] V1 真缓冲带 + V2 季末调仓（毛收益与成本同步重算）...", flush=True)
     resB_band, coreB_band_g, levB_band = core_result(d, compB2, args, banding=True)
     resW_band = ls_names2(d, w40, banding=True, stock_monthly=fwd40)
-    ccB_band, toB_band = fim_cost(d, resB_band, K_MAIN, False)
+    ccB_band, toB_band = fim_core_cost(d, resB_band, levB_band, args, K_MAIN)
     cw_band, tow_band = fim_cost(d, resW_band, K_MAIN, False)
     assert _mean(toB_band, idx2010) < _mean(toB, idx2010), "核心 banding 未降低换手"
     assert _mean(tow_band, idx2010) < _mean(tow, idx2010), "wq40 banding 未降低换手"
@@ -440,7 +460,7 @@ def main():
 
     print("[4/6] V3 流动性筛选（新 universe 全量重算）...", flush=True)
     adv = adv_median(d)
-    price_ok = d.close >= 5.0
+    price_ok = raw_price_panel(d).abs() >= 5.0   # 原始价门槛（审计 P1-M：adjclose 含未来因子）
     stale = (d.ret.abs() < 1e-12).rolling(21, min_periods=10).mean() > 0.20
     liq_m = ((adv >= 1e6) & price_ok.reindex(d.rebal) & (~stale.reindex(d.rebal))).fillna(False)
     liquid_univ = d.univ & liq_m
@@ -448,7 +468,7 @@ def main():
     resS_liq = ls_names2(d, oriented_on.where(band & liq_m), mask=liquid_univ,
                          stock_monthly=fwd_open)
     resW_liq = ls_names2(d, w40, mask=liquid_univ, stock_monthly=fwd40)
-    ccB_liq, toB_liq = fim_cost(d, resB_liq, K_MAIN, False)
+    ccB_liq, toB_liq = fim_core_cost(d, resB_liq, levB_liq, args, K_MAIN)
     cs_liq, tos_liq = fim_cost(d, resS_liq, K_MAIN, True)
     cw_liq, tow_liq = fim_cost(d, resW_liq, K_MAIN, False)
     ncB_liq = coreB_liq_g - ccB_liq.reindex(coreB_liq_g.index).fillna(0.0)
@@ -477,7 +497,13 @@ def main():
                                    K_MAIN, False, adv, small)
         sb, ts = exact_weight_cost(d, resS, ws_eff, K_MAIN, True, adv, small)
         wb, tw = exact_weight_cost(d, resW, wq_eff, K_MAIN, False, adv, small)
-        cost = cb + sb.reindex(cb.index).fillna(0.0) + wb.reindex(cb.index).fillna(0.0)
+        # 期货对冲单腿交易 |Δ(core_eff·lev·beta)|，平价单边 C10（P1-C 补齐对冲腿）
+        _, betaB = hedge_series(resB[0], d, args.beta_win)
+        hedge_n = core_eff * levB.reindex(resB[0].index).fillna(1.0) \
+            * betaB.reindex(resB[0].index)
+        cost_h = C10 * hedge_n.diff().abs().fillna(0.0)
+        cost = cb + sb.reindex(cb.index).fillna(0.0) + wb.reindex(cb.index).fillna(0.0) \
+            + cost_h.reindex(cb.index).fillna(0.0)
         turnover = tb + ts.reindex(tb.index).fillna(0.0) + tw.reindex(tb.index).fillna(0.0)
         net = gross - cost
         p50 = (ws_eff * partS["p50_unit"]).reindex(idx2010).median()

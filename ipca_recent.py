@@ -7,8 +7,8 @@
   10y：样本 2016-01-01 起；train_fit 2016–2019（48月）| val 2020–2022（36月）|
        test 2023–2025（36月），split=2023-01-01。
   K 网格 1..10（高 K 奇异失败自动跳过）；只在 val 选 K*，test 诚实评估；
-  OOS 预测 R² 手动实现（沿用 ipca_kselect.oos_eval）；基线（等权/市值权/动量多空）
-  在同一近年窗重算 → 对比公平。成本＝新默认单边 10bp（factor_eval.COST）。
+  OOS R² 分报 total/pred（沿用 ipca_kselect.oos_eval，K*_R² 只用 pred，审计 P0-5）；
+  基线（等权/市值权/动量多空）在同一近年窗重算 → 对比公平。成本＝新默认单边 10bp。
   复用 ipca_full.run_split（read-only import），输出文件重命名 ipca_recent15y/10y_*。
 
 严格无前视：Γ/λ/cov_f/D/b_ols 只用 train_fit；z 为 PIT 滞后特征逐月截面标准化。
@@ -70,7 +70,7 @@ def main():
         tag = split.replace("-", "")
         for f in RESULTS.glob(f"ipca_full_*_{tag}.*"):
             new = f.with_name(f.name.replace("ipca_full_", f"ipca_recent{label}_", 1))
-            f.rename(new)
+            f.replace(new)          # 覆盖旧结果（Windows rename 目标存在会报错）
         if s is not None:
             s["window"] = label
             s["start"] = start

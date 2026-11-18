@@ -10,7 +10,7 @@ A3 显著性以正交 MAX 版 salience_orth 进复合（gate CSV 已用其为代
 --gp：若 results/gplearn_selected.json 存在，append gplearn 幸存表达式为候选（默认 off）。
 gp 因子由 factor_gplearn.load_gp_chars(d, ind) 重建为 (rebal×permno) 帧 + 定向符号。
 
-口径：top3000、月调仓、十分位等权多空、tot_ret 含退市、单边 15bp。
+口径：top3000、月调仓、十分位等权多空、tot_ret 含退市、单边 COST（默认10bp）。
 严格无前视：z-score 仅当月截面；σ̂ 仅 ≤t 过去 126 日；beta=rolling.shift(1) 仅 ≤t-1；
 前向收益 t→t+1。定向：翻【原始信号】(EXPECT_SIGN*raw) 再 z-score；绝不翻净收益序列
 （翻 net 会把成本扣减变成补贴、虚增夏普——上一批修过的 bug）。
@@ -179,7 +179,8 @@ def main():
         gross = {"未缩放": monthly, "+目标波动": w * monthly,
                  "+目标波动+对冲": w * (monthly - beta * mk)}
         to = {"未缩放": to_base, "+目标波动": w * to_base + dw,
-              "+目标波动+对冲": (w * to_base + dw + dwbeta)}
+              # 期货对冲=单腿名义 w·beta，成交|Δ(w·beta)|→to项÷2（统一口径）
+              "+目标波动+对冲": (w * to_base + dw + 0.5 * dwbeta)}
         for ov in OVERLAYS:
             g = gross[ov]
             net = g - 2 * COST * to[ov].where(g.notna())

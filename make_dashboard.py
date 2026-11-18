@@ -51,20 +51,16 @@ img{max-width:100%;border:1px solid #e3e5e8;border-radius:6px;margin:8px 0}
 mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
 """
 
-# MathJax（tex-svg，渲染为 SVG，清晰）。公式需联网加载一次；图表 base64 离线可看。
+# MathJax（tex-svg，渲染为 SVG，清晰）。本地 vendor 优先；加载失败 onerror 回退 CDN。
+# 审计 P1-V 修复：旧版用 if(!window.MathJax) 判断回退——配置脚本已先把 window.MathJax
+# 设为对象，条件恒假 → 回退是死代码，本地文件缺失时公式永不渲染。改用 onerror 触发。
 HEAD_MATHJAX = (
     "<script>window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']],"
     "displayMath:[['\\\\[','\\\\]']]},svg:{fontCache:'global'}};</script>"
-    "<script src='vendor/mathjax/tex-svg.js' async></script>"
-    "<script>\n"
-    "// 本地 MathJax 未加载成功时回退 CDN（首次需联网一次）\n"
-    "if (!window.MathJax) {\n"
-    "  var mj = document.createElement('script');\n"
-    "  mj.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js';\n"
-    "  mj.async = true;\n"
-    "  document.head.appendChild(mj);\n"
-    "}\n"
-    "</script>"
+    "<script src='vendor/mathjax/tex-svg.js' async "
+    "onerror=\"var mj=document.createElement('script');"
+    "mj.src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js';"
+    "mj.async=true;document.head.appendChild(mj);\"></script>"
 )
 
 # 公式（普通字符串，避免 f-string 把 LaTeX 花括号当占位符）。
@@ -181,6 +177,15 @@ def verdict_card():
     pc10 = pd.read_csv(RESULTS / "ipca_full_choice_20100101.csv", index_col=0)
     pm15 = pd.read_csv(RESULTS / "ipca_full_meta_20150101.csv", index_col=0)["choice"]
     pm10 = pd.read_csv(RESULTS / "ipca_full_meta_20100101.csv", index_col=0)["choice"]
+    # 审计修复后动态数字（旧版硬编码 pred R² 范围/effN/崩溃窗，重跑后失真）
+    _g15 = pd.read_csv(RESULTS / "ipca_full_grid_20150101.csv", index_col=0)
+    _g10 = pd.read_csv(RESULTS / "ipca_full_grid_20100101.csv", index_col=0)
+    _plo = min(float(_g15["test_pred_r2"].min()), float(_g10["test_pred_r2"].min()))
+    _phi = max(float(_g15["test_pred_r2"].max()), float(_g10["test_pred_r2"].max()))
+    _tvs = pd.read_csv(RESULTS / "momentum_targetvol_series_u3000.csv", index_col=0, parse_dates=True)
+    _tcw = _tvs.loc["2008-09-01":"2009-12-31"]
+    _tcg = float((1 + _tcw["ls_gross"]).prod() - 1)
+    _tcn = float((1 + _tcw["scaled_net"]).prod() - 1)
     syn = pd.read_csv(RESULTS / "portfolio_multifactor_stats.csv", index_col=0)
     synf = syn[(syn["overlay"] == "+目标波动+对冲") & (syn.index != "动量")]
     g4 = pd.read_csv(RESULTS / "portfolio_gate4_stats_u3000.csv", index_col=0)
@@ -245,15 +250,15 @@ def verdict_card():
     mkt = pa.loc["市场基准"]
     body = f"""
 <div class="verdict"><b>结论（本次更新，诚实分十五层）：</b><br>
-<b>① 预测判据不变</b>：IPCA 的 μ 在<b>所有 K、所有切分</b>的样本外预测 R² <b>仍全为负</b>（−0.10~−0.23），
+<b>① 预测判据不变</b>：IPCA 的 μ 在<b>所有 K、所有切分</b>的样本外预测 R² <b>仍全为负</b>（{_plo:.2f}~{_phi:.2f}），
 AP-tree 仍无稳健 OOS 优越性 → <b>IPCA 不是阿尔法引擎</b>这一判定没被推翻。<br>
 <b>② 决策判据部分翻案</b>：特征面板 L=8→<b>L=18</b> + <b>只在验证集选 K</b>（K=1..13 全扫描）后，IPCA 切线组合
 OOS 净夏普<b>首次稳定跑赢基线</b>——2015 K*={k15} 净 <b>{pc15.loc[f'IPCA_K{k15}','净_sharpe']:.2f}</b>
 （vs 市值权 {pc15.loc['市值权','净_sharpe']:.2f} / 动量多空 {pc15.loc['动量多空','净_sharpe']:.2f}）、
 2010 K*={k10} 净 <b>{pc10.loc[f'IPCA_K{k10}','净_sharpe']:.2f}</b>。
-但这来自<b>极低波动（2~3%）+ 极端分散（有效持仓~1185）的协方差渠道</b>，不是阿尔法预测，净年化仅 5.0%/2.7%（三条保留见方向C 卡）。<br>
+但这来自<b>极低波动（2~3%）+ 极端分散（有效持仓~{_g15.loc[k15,'test_effN']:.0f}）的协方差渠道</b>，不是阿尔法预测，净年化仅 {pc15.loc[f'IPCA_K{k15}','净_ann']*100:.1f}%/{pc10.loc[f'IPCA_K{k10}','净_ann']*100:.1f}%（三条保留见方向C 卡）。<br>
 <b>③ 唯一干净的可交易正面结果＝方向A</b>：动量+目标波动+合成股指对冲，净夏普 <b>{full['净_sharpe']:.2f}</b>、
-MDD <b>{full['净_mdd']*100:.1f}%</b>、2009 崩溃窗 −64.8%→−26.4%，全面优于市场基准（净夏普 {mkt['净_sharpe']:.2f}）。<br>
+MDD <b>{full['净_mdd']*100:.1f}%</b>、2009 崩溃窗 {_tcg*100:.1f}%→{_tcn*100:.1f}%，全面优于市场基准（净夏普 {mkt['净_sharpe']:.2f}）。<br>
 <b>④ 多因子合成关4失败</b>：把基本面（EP/CFO）掺进动量，<b>所有复合 Δ净夏普为负</b>
 （全组合 {synf['Δ净夏普'].min():.2f}~{synf['Δ净夏普'].max():.2f}）——弱阿尔法稀释强阿尔法。<br>
 <b>⑤ 新 alpha 筛选：唯一真增强＝隔夜反转（容量受限）；盈利因子（含季度版）正式关4 仍稀释</b>：
@@ -355,7 +360,7 @@ PCA/FF3 协方差对比。<b>判优越性看 OOS 夏普/回撤/净收益，不�
     for sp in SPLITS:
         tag = sp.replace("-", "")
         body += f"<h3>split={sp} · 毛收益</h3>" + table(RESULTS / f"ipca_portfolio_stats_{tag}.csv")
-        body += f"<h3>split={sp} · 含成本（净=毛−2·15bp·换手）</h3>" + table(RESULTS / f"ipca_portfolio_netstats_{tag}.csv")
+        body += f"<h3>split={sp} · 含成本（净=毛−2·10bp·换手，统一口径to=双腿和）</h3>" + table(RESULTS / f"ipca_portfolio_netstats_{tag}.csv")
         body += img(RESULTS / f"ipca_portfolio_oos_{tag}.png")
     body += ('<p class="note">读图：优化组合（IPCA/OLS 期望 × IPCA/PCA/FF3 协方差）回撤明显小于等权/市值权/动量多空，'
              '但累计净值跑不赢市值权与动量多空。IPCA 期望+IPCA 协方差在 2015 尚可、2010 净为负 → 协方差渠道优势不稳健。'
@@ -405,27 +410,37 @@ def kselect_card():
            + F_KRANK +
            "K 越小→b 自由度越少→结构若真则更稳、若假则有偏；K=L=8→Γ 方阵→b 无约束→退化成 OLS。"
            "所以 K 是<b>偏差-方差权衡</b>的旋钮，不是理论定值（KPS 2019 发表版用 5 因子、工作论文版用 4）。"
-           "样本外预测 R² 用训练期 Γ 在测试截面重估因子（手动实现，避开包 predictOOS 的 np.diag 维度 bug）："
+           "样本外【预测】R² 用 ŷ=ZΓ·λ_train（训练期风险价格，真 OOS）；另列 total R²"
+           "（测试月实现因子重估的横截面拟合度，KPS total 口径，非预测力）。两者身份分报，"
+           "K*_R² 只用 pred（审计 P0-5 修复；交叉校验用独立 lstsq，包 predictOOS 对所有 K 有 np.diag bug）："
            + F_OOSR2)}
 <p class="note"><b>切分</b>：2015 切分 train {int(m15['train_months'])} 月 / val {int(m15['val_months'])} / test {int(m15['test_months'])}；
 2010 切分 train {int(m10['train_months'])} / val {int(m10['val_months'])} / test {int(m10['test_months'])}。
 验证集选出的 K*：2015 净夏普→<b>K={int(m15['Kstar_valsharpe'])}</b>、R²→K={int(m15['Kstar_valr2'])}；
-2010 两者均→<b>K={int(m10['Kstar_valsharpe'])}</b>。<b>K* 跨切分不稳定（3 vs 7），K=4 并非最优。</b></p>
+2010 两者均→<b>K={int(m10['Kstar_valsharpe'])}</b>。<b>K* 跨切分不稳定（{int(m15['Kstar_valsharpe'])} vs {int(m10['Kstar_valsharpe'])}），K=4 并非最优。</b></p>
 """
+    grids = {}
     for sp in SPLITS:
         tag = sp.replace("-", "")
         body += f"<h3>split={sp} · K 网格（验证选 K，测试诚实评估）</h3>"
         grid = pd.read_csv(RESULTS / f"ipca_kselect_grid_{tag}.csv", index_col=0)
-        body += table_df(grid[["val_netsharpe", "val_r2", "test_netsharpe", "test_r2"]])
+        grids[sp] = grid
+        body += table_df(grid[["val_netsharpe", "val_pred_r2", "val_total_r2",
+                               "test_netsharpe", "test_pred_r2"]])
         body += f"<h3>split={sp} · 选中 K* vs 基线（测试窗，含成本）</h3>"
         body += table(RESULTS / f"ipca_kselect_choice_{tag}.csv")
         body += img(RESULTS / f"ipca_kselect_{tag}.png")
-    body += ('<div class="verdict"><b>诚实结论：K 选择确认（而非推翻）IPCA 无优越性。</b>'
-             '① 所有 K 的<b>样本外预测 R² 均为负</b>（−0.10~−0.22）→ IPCA 的 μ 不能样本外预测收益；'
-             '② <b>验证/测试纪律是关键</b>：2010 切分 K=1 测试净夏普最高（1.26）但验证最差（−0.96）'
-             '＝典型测试陷阱，按验证选 K 正好避开它；③ 即便最优 K* 也<b>跑不赢市值权/动量多空</b>基线；'
-             '④ IPCA 家族里 <b>OLS期望+IPCA协方差</b>最好（2015 净 0.39 / 2010 净 0.83）→ '
-             '<b>IPCA 协方差有用、秩受限的 μ 没用</b>。K=8 数值失败（Γ 方阵奇异），OLS μ 代表无约束端点。</div>')
+    _kplo = min(float(g["test_pred_r2"].min()) for g in grids.values())
+    _kphi = max(float(g["test_pred_r2"].max()) for g in grids.values())
+    _gk10 = grids["2010-01-01"]
+    _ck15 = pd.read_csv(RESULTS / "ipca_kselect_choice_20150101.csv", index_col=0)
+    _ck10 = pd.read_csv(RESULTS / "ipca_kselect_choice_20100101.csv", index_col=0)
+    body += (f'<div class="verdict"><b>诚实结论：K 选择确认（而非推翻）IPCA 无优越性。</b>'
+             f'① 所有 K 的<b>样本外预测 R² 均为负</b>（{_kplo:.2f}~{_kphi:.2f}）→ IPCA 的 μ 不能样本外预测收益；'
+             f'② <b>验证/测试纪律是关键</b>：2010 切分 K=1 测试净夏普最高（{_gk10.loc[1,"test_netsharpe"]:.2f}）但验证最差（{_gk10.loc[1,"val_netsharpe"]:.2f}）'
+             f'＝典型测试陷阱，按验证选 K 正好避开它；③ 即便最优 K* 也<b>跑不赢市值权/动量多空</b>基线；'
+             f'④ IPCA 家族里 <b>OLS期望+IPCA协方差</b>最好（2015 净 {_ck15.loc["OLS期望+IPCA协方差","净_sharpe"]:.2f} / 2010 净 {_ck10.loc["OLS期望+IPCA协方差","净_sharpe"]:.2f}）→ '
+             f'<b>IPCA 协方差有用、秩受限的 μ 没用</b>。K=8 数值失败（Γ 方阵奇异），OLS μ 代表无约束端点。</div>')
     return card("IPCA 因子数 K", "info", "IPCA 因子数 K 选择（训练/验证/测试，两切分）", body)
 
 
@@ -443,7 +458,7 @@ def targetvol_card():
            + F_TVOL +
            "缩放后的多空收益流：" + F_SCALED +
            "好比开车遇暴雨（高波动）自动减速——不是预测暴雨，而是<b>对已发生的波动做反应</b>，故可实时实现、无前视。")}
-<h3>未缩放 vs 目标波动（含成本，净=毛−2·15bp·换手）</h3>
+<h3>未缩放 vs 目标波动（含成本，净=毛−2·10bp·to，to=双腿和）</h3>
 {table_df(stats[["平均杠杆", "换手", "净_ann", "净_sharpe", "净_mdd", "净_calmar", "净_skew", "净_cvar95"]])}
 {img(RESULTS / "momentum_targetvol_u3000.png")}
 <div class="verdict"><b>关键正面结果：target-vol 把动量从「不可投」变「可上组合」。</b>
@@ -468,7 +483,7 @@ def momentum_portfolio_card():
     mkt = stats.loc["市场基准"]
     body = f"""
 <p class="note">把 §8 验证过的 <b>target-vol</b>（σ_target=12%、cap=1.5）与 §7 的<b>合成股指对冲</b>叠加到动量多空上，
-对比 5 个策略（含市场基准）。日频等权再平衡复利，含成本（净=毛−2·15bp·换手），无前视
+对比 5 个策略（含市场基准）。日频等权再平衡复利，含成本（净=毛−2·10bp·换手，统一口径to=双腿和），无前视
 （对冲 beta 滚动仅用过去月、target-vol 仅用 ≤t 过去日收益）。这是 AGENT.md §9 四道关里<b>唯一干净通关</b>的可交易策略。</p>
 {intuition("<b>分解直觉（三层叠加各治什么）</b>：动量是唯一稳健阿尔法，但裸多空有 −74% 崩溃。"
            "<b>第一层 target-vol</b>（Barroso-Santa-Clara 2015）按已实现波动动态调杠杆，波动飙升→自动减仓，治崩溃："
@@ -476,7 +491,7 @@ def momentum_portfolio_card():
            "<b>第二层合成股指对冲</b>剥离市场 beta：hedged_t = LS_t − beta_&#123;t−1&#125;·mktrf_t，beta 滚动仅用过去月。"
            "动量空腿是高贝塔输家→组合市场 beta≈−0.41，故「贝塔中性化」实为<b>做多股指期货</b>（代理，非真实衍生品）。"
            "两层正交：一个治<b>特质</b>崩溃（波动缩放），一个剥<b>系统</b>风险（对冲），叠加不冲突。")}
-<h3>5 策略对比（含成本，净=毛−2·15bp·换手）</h3>
+<h3>5 策略对比（含成本，净=毛−2·10bp·to，to=双腿和）</h3>
 {table_df(stats[["turnover", "平均杠杆", "sharpe", "mdd", "净_ann", "净_sharpe", "净_mdd", "净_calmar", "净_skew"]])}
 {img(RESULTS / "portfolio_momentum.png")}
 <div class="verdict"><b>关键正面结果：全组合（动量+目标波动+对冲）净夏普 {full['净_sharpe']:.2f}、
@@ -524,17 +539,21 @@ def ipca_full_card():
     pm10 = pd.read_csv(RESULTS / "ipca_full_meta_20100101.csv", index_col=0)["choice"]
     pc15 = pd.read_csv(RESULTS / "ipca_full_choice_20150101.csv", index_col=0)
     pc10 = pd.read_csv(RESULTS / "ipca_full_choice_20100101.csv", index_col=0)
+    _g15c = pd.read_csv(RESULTS / "ipca_full_grid_20150101.csv", index_col=0)
+    _g10c = pd.read_csv(RESULTS / "ipca_full_grid_20100101.csv", index_col=0)
+    _cplo = min(float(_g15c["test_pred_r2"].min()), float(_g10c["test_pred_r2"].min()))
+    _cphi = max(float(_g15c["test_pred_r2"].max()), float(_g10c["test_pred_r2"].max()))
     k15, k10 = int(pm15["Kstar_valsharpe"]), int(pm10["Kstar_valsharpe"])
     body = f"""
 <p class="note">把 §5 的 K 选择从 L=8 扩到 <b>L=18</b>（方向B 的 18 特征），<b>K=1..18 全扫描</b>
 （K=14..18 因 Γ 方阵奇异拟合失败，有效 1..13）。三分切分 [train_fit | val 36月 | test]，<b>只在验证集选 K*</b>
-（净夏普 + OOS 预测 R²），测试集诚实评估。手动 OOS R²（避开包 predictOOS 的 np.diag bug）。切线优化 w∝Σ⁻¹μ，
+（净夏普 + OOS 预测 R²），测试集诚实评估。R² 分报 total/pred，K*_R² 只用 pred（审计 P0-5；交叉校验用独立 lstsq，避开包 predictOOS 的 np.diag bug）。切线优化 w∝Σ⁻¹μ，
 Σ=B·cov(f)·B'+D（Woodbury 低秩+对角逆），gross=1。</p>
 {intuition("<b>为什么这次可能翻案（秩受限的偏差-方差）</b>：L=8/K=4 时 b=Γλ 只有 4 个自由度，结构若假则偏。"
            "扩到 L=18 给了 Γ 更多列空间去拟合真结构，K 扫描让验证集自己选最优自由度：" + F_KRANK +
            "<b>关键纪律</b>：在测试集上选 K＝数据窥探；必须只在验证集选、测试集诚实评估。"
            "13 K × 2 切分 = 26 次试验，网格搜索是多重检验，须 deflated Sharpe（Bailey-López de Prado 2014）折扣。")}
-<p class="note"><b>验证选 K*</b>：2015 净夏普→<b>K={k15}</b>、2010→<b>K={k10}</b>（R² 两者均→K=13）。
+<p class="note"><b>验证选 K*</b>：2015 净夏普→<b>K={k15}</b>、2010→<b>K={k10}</b>（R² 判据→K={int(pm15['Kstar_valr2'])}/{int(pm10['Kstar_valr2'])}）。
 <b>K* 跨切分不稳定（{k15} vs {k10}）</b>，旧硬编码 K=4 在新面板也翻车（净 {pc15.loc['IPCA_K4','净_sharpe']:.2f}/{pc10.loc['IPCA_K4','净_sharpe']:.2f}）→ 是 L 扩展+K 调优解锁了它。</p>
 """
     for sp in SPLITS:
@@ -544,7 +563,8 @@ def ipca_full_card():
         body += (f"<h3>split={sp} · train {int(meta['train_months'])}月 / val {int(meta['val_months'])} / "
                  f"test {int(meta['test_months'])} · L=18 · 验证选 K*={ks}</h3>")
         grid = pd.read_csv(RESULTS / f"ipca_full_grid_{tag}.csv", index_col=0)
-        body += table_df(grid[["val_netsharpe", "val_r2", "test_netsharpe", "test_r2",
+        body += table_df(grid[["val_netsharpe", "val_pred_r2", "val_total_r2",
+                               "test_netsharpe", "test_pred_r2",
                                "test_ann", "test_mdd", "test_effN"]])
         body += f"<h3>split={sp} · 选中 K* vs 基线（测试窗，含成本）</h3>"
         body += table(RESULTS / f"ipca_full_choice_{tag}.csv")
@@ -553,8 +573,8 @@ def ipca_full_card():
 <div class="verdict"><b>诚实结论：决策判据部分翻案，预测判据不变（三条保留）。</b><br>
 <b>翻案</b>：L=18+验证选 K 后，K* 切线组合 OOS 净夏普 2015 <b>{pc15.loc[f'IPCA_K{k15}','净_sharpe']:.2f}</b> /
 2010 <b>{pc10.loc[f'IPCA_K{k10}','净_sharpe']:.2f}</b>，<b>稳定跑赢市值权（{pc15.loc['市值权','净_sharpe']:.2f}/{pc10.loc['市值权','净_sharpe']:.2f}）与动量多空（{pc15.loc['动量多空','净_sharpe']:.2f}/{pc10.loc['动量多空','净_sharpe']:.2f}）</b>。<br>
-<b>保留①（不是阿尔法）</b>：所有 K 的 <b>OOS 预测 R² 仍全为负</b>（−0.10~−0.23）。高夏普来自<b>极低波动（2~3%）+ 极端分散</b>
-（有效持仓 effN~1185、最大权重仅 0.46%），净年化只有 5.0%/2.7%——这是<b>协方差/分散渠道</b>的胜利，不是 μ 预测收益的胜利。<br>
+<b>保留①（不是阿尔法）</b>：所有 K 的 <b>OOS 预测 R² 仍全为负</b>（{_cplo:.2f}~{_cphi:.2f}）。高夏普来自<b>极低波动（2~3%）+ 极端分散</b>
+（有效持仓 effN~{_g15c.loc[k15,'test_effN']:.0f}、最大权重仅 {_g15c.loc[k15,'test_maxw']*100:.2f}%），净年化只有 {pc15.loc[f'IPCA_K{k15}','净_ann']*100:.1f}%/{pc10.loc[f'IPCA_K{k10}','净_ann']*100:.1f}%——这是<b>协方差/分散渠道</b>的胜利，不是 μ 预测收益的胜利。<br>
 <b>保留②（不稳健）</b>：K* 跨切分不稳定（{k15} vs {k10}）；<b>最优 μ 渠道翻转</b>——2015 秩受限 IPCA μ 胜
 （{pc15.loc[f'IPCA_K{k15}','净_sharpe']:.2f} > OLS期望+IPCA协方差 {pc15.loc['OLS期望+IPCA协方差','净_sharpe']:.2f}），
 2010 无约束 OLS μ 胜（{pc10.loc['OLS期望+IPCA协方差','净_sharpe']:.2f} > IPCA μ {pc10.loc[f'IPCA_K{k10}','净_sharpe']:.2f}）。<br>
@@ -568,15 +588,16 @@ def ipca_full_card():
 def multifactor_card():
     corr = pd.read_csv(RESULTS / "portfolio_multifactor_corr.csv", index_col=0)
     stats = pd.read_csv(RESULTS / "portfolio_multifactor_stats.csv", index_col=0)
+    pa = pd.read_csv(RESULTS / "portfolio_momentum_stats.csv", index_col=0)
     synf = stats[stats["overlay"] == "+目标波动+对冲"]
     body = f"""
 <p class="note">AGENT.md §9 <b>关4</b>：新成分必须对组合净夏普有<b>正边际贡献</b>（Δ净夏普>0），否则只是稀释。
 把方向B 选出的 ep/cfo_at（真个股阿尔法）按 z 得分掺进动量，5 个复合 × 3 overlay（未缩放/+目标波动/+目标波动+对冲），含成本。
 <b>关键 bug 修复</b>：复合信号保留动量 NaN（缺失→无头寸，与方向A 同口径），只对 ep/cfo 缺失填 0；
-早期对动量也填 0 会把 ~11% 中性股塞进中间十分位、稀释基线（纯动量 0.385≠A 的 0.534），修复后逐位对齐 A。</p>
+早期对动量也填 0 会把 ~11% 中性股塞进中间十分位、稀释基线（bug 版纯动量≠A），修复后逐位对齐 A。</p>
 {intuition("<b>为什么低相关却仍可能稀释（关4 的几何）</b>：分散降方差，但若掺入的成分<b>独立夏普太弱</b>，"
            "它拉低组合均值的幅度会超过降方差的好处。复合信号是 z 得分加权：" + F_COMPOSITE +
-           "mom-EP 相关仅 0.082、mom-CFO 0.281（真分散），但 EP/CFO 独立十分位净夏普只有 0.17/0.34（vs 动量 0.53）→ "
+           f"mom-EP 相关仅 {corr.loc['mom','ep']:.3f}、mom-CFO {corr.loc['mom','cfo_at']:.3f}（真分散），但 EP/CFO 独立十分位净夏普远低于动量 → "
            "等权掺入把均值拉低、方差降幅不足以补偿→净夏普下降。<b>关4 以夏普为准，不以相关为准。</b>")}
 <h3>成分多空相关（分散度证据）</h3>
 {table_df(corr)}
@@ -590,7 +611,7 @@ def multifactor_card():
 <b>诚实的细节（风险渠道仍有价值）</b>：动量+CFO 全组合 MDD {synf[synf.index=='动量+CFO']['净_mdd'].iloc[0]*100:.1f}%
 （优于纯动量 −35.2%）、2009 崩溃窗 −17.9%（优于纯动量 −26.4%）→ CFO 倾斜<b>降尾部风险</b>，但代价是净夏普。
 <b>关4 以夏普为准→不采纳基本面掺入。</b>
-<b>交叉验证</b>：本脚本纯动量未缩放净夏普 0.534 与方向A 独立实现逐位相等（相关 1.000、最大差 0.0）。
+<b>交叉验证</b>：本脚本纯动量未缩放净夏普 {pa.loc['动量多空','净_sharpe']:.3f} 与方向A 独立实现逐位相等（相关 1.000、最大差 0.0）。
 结论印证核心结论：<b>动量是唯一稳健阿尔法，别用弱基本面稀释它</b>；基本面的价值在风险渠道（降回撤）不在夏普。</div>
 """
     return card("多因子合成 · 关4", "bad", "动量 + 最优基本面 + target-vol（关4 ΔSharpe 检验）", body)
@@ -607,7 +628,7 @@ def alpha_batch_card():
 2005 后、top-90% 市值池内中位月收益从 48bp 塌到 7bp（~85% 消失），扣成本+选择偏差后最佳原始 66bp→6bp，<b>仅 7 个幸存者</b>
 （现金经营盈利、R&D 调整经营盈利、毛利、净外部/股权融资、已实现-隐含波动差、off-season 动量、长周期季节动量）。
 据此 + 正交性 + 本地数据可行性选 <b>10 个零 WRDS 下载候选</b>：6 年报（op/cash_op/rd_op/debt_iss/dgp/droa）+ 1 季报（sue）+ 3 价量（seas_mom/on_mom/oi_tug）。
-复用固定滞后 PIT（年+6mo/季+4mo）、NW-t(6)、行业中性（2 位 SIC 76 行业逐月去均值）、三段子时段、含成本 15bp。经济方向按<b>先验</b>定向（不用实现 IC 挑向）。</p>
+复用 PIT（年+6mo/季rdq真PIT，审计P0-2修复）、NW-t(6)、行业中性（2 位 SIC 76 行业逐月去均值）、三段子时段、含成本 10bp默认。经济方向按<b>先验</b>定向（不用实现 IC 挑向）。</p>
 {intuition("<b>方法学坑（翻转信号必须翻 gross 照扣成本）</b>：on_mom 先验为负（隔夜反转），定向时翻信号 s=−1。"
            "正确做法是翻<b>毛收益</b>再照扣成本：" + F_FLIP +
            "若错误地翻<b>净收益</b>序列（s·r_net），成本项 c_t 也被翻成补贴 → 虚增夏普。已修。"
@@ -658,7 +679,7 @@ target-vol(σ12%/帽1.5) → 合成股指对冲。<b>严格无前视</b>：σ̂ 
 净年化 {g4f.loc['动量+隔夜反转','净_ann']*100:.1f}%（与动量相关仅 0.100，真分散）。动量+三候选 Δ+{g4f.loc['动量+三候选','Δ净夏普']:.2f}、动量倾斜0.6 Δ+{g4f.loc['动量倾斜0.6','Δ净夏普']:.2f} 的小正边际<b>主要由隔夜反转贡献</b>。<br>
 <b>诚实细节（风险渠道仍有价值）</b>：盈利因子虽稀释夏普，却<b>降尾部风险</b>——动量+cash_op_q 净 MDD {g4f.loc['动量+cash_op_q','净_mdd']*100:.1f}%（优于纯动量 −35.2%）、
 2009 崩溃窗 −16.4%（优于纯动量 −26.4%）；动量+cash_op+rd_op 崩溃窗仅 −2.9%。<b>关4 以夏普为准 → 盈利因子不作夏普增强采纳，只可作降尾部风险 tilt。</b><br>
-<b>sanity</b>：纯动量各 overlay 净夏普 0.534/0.779/1.038 与方向A 逐位相等（相关 1.000）。</div>
+<b>sanity</b>：纯动量各 overlay 净夏普 {stats[stats.index=='动量'].set_index('overlay')['净_sharpe'].loc['未缩放']:.3f}/{stats[stats.index=='动量'].set_index('overlay')['净_sharpe'].loc['+目标波动']:.3f}/{stats[stats.index=='动量'].set_index('overlay')['净_sharpe'].loc['+目标波动+对冲']:.3f} 与方向A 逐位相等（相关 1.000）。</div>
 """
     return card("正式关4", "mix", "正式关4 · 候选进方向A 式真实组合（信号级复合 + target-vol + 对冲）", body)
 
@@ -828,7 +849,7 @@ def batch3_card():
     body = f"""
 <p class="note"><b>负责人提问</b>：把能本地测的单因子都测一遍，按<b>四个来源</b>（A 学术论文 / B 机构研报 / C 量化赛事 / D Kaggle+因子库）
 的因子质量，判断哪个方向能<b>真正挖出 alpha</b>。按四来源构造 <b>15 个新因子</b>（A 10 / B 2 / C 2 / D 1），走已验证单因子流水线
-（月频 top3000、含成本 15bp、行业中性、关1 稳健性、定向净夏普、粗筛关4）→ 8 个 ★ 候选送<b>正式关4</b>（真实组合权重+target-vol+对冲）→ <b>beta 渠道核验</b>。
+（月频 top3000、含成本 10bp默认、行业中性、关1 稳健性、定向净夏普、粗筛关4）→ 8 个 ★ 候选送<b>正式关4</b>（真实组合权重+target-vol+对冲）→ <b>beta 渠道核验</b>。
 严格无前视（信号 ≤t、执行 t→t+1、Compustat 固定滞后 PIT、定向翻原始信号非净收益）。
 sanity：mom IC {a3.loc['mom','IC']:+.4f}（基线 +0.0292）、纯动量正式关4 净夏普 {gf.loc['动量','净_sharpe']:.3f} 与方向A 逐位相等。</p>
 {intuition("<b>为什么「低波动族大 Δ」是 beta 渠道假象，不是选股 alpha（本卡核心）</b>：低波动组合 long 低 beta 股 / short 高 beta 股 → "
@@ -951,7 +972,7 @@ pop500 × gen8 × 3 折，fitness = 月均 Spearman IC − 0.05·最大秩相关
 <p class="note"><b>负责人提问</b>：继续寻找因子——一方面直接复用论文/研报/量化竞赛里的因子，另一方面<b>学习构造因子的方法、找到属于自己的因子</b>；
 ML 纳入考量但不大规模。本批按四来源构造 <b>17 个新单因子</b>（A 学术 4 / B 研报 3 / C 赛事 3 / <b>D 自有构造 6</b>），
 新建共享算子语法 <code>alpha_ops.py</code>（ts_rank/ts_zscore/ts_corr/ts_decay_linear/cs_rank/group_demean 等，含<b>无前视自测</b>：窗口追加任意未来行输出不变）。
-走已验证单因子流水线（月频 top3000、含成本 15bp、行业中性照妖镜、关1 稳健性、定向净夏普、粗筛关4）→ 4 个 ★ 送<b>正式关4</b>（真实组合权重+target-vol+对冲）→ <b>beta 渠道核验</b>。
+走已验证单因子流水线（月频 top3000、含成本 10bp默认、行业中性照妖镜、关1 稳健性、定向净夏普、粗筛关4）→ 4 个 ★ 送<b>正式关4</b>（真实组合权重+target-vol+对冲）→ <b>beta 渠道核验</b>。
 另含 B4 波动管理动量（Moreira-Muir 1/σ² 因子级缩放器）、A4 FIP 条件器侧检验、轻量 gplearn 符号回归试点（⑥）。
 严格无前视（信号 ≤t、执行 t→t+1、Compustat 固定滞后 PIT、as-of 行业、定向翻<b>原始信号</b>非净收益、<b>绝不对 realized IC 事后翻先验</b>）。
 sanity：mom IC {a4.loc['mom','IC']:+.4f}（基线 +0.0292）、NW-t {a4.loc['mom','IC_t_NW']:.2f}、纯动量正式关4 净夏普 {gf.loc['动量','净_sharpe']:.3f} 与方向A 逐位相等。</p>
@@ -1220,6 +1241,10 @@ def recent_reeval_card():
     d15m = dsr[(dsr["窗口"] == "15y") & (dsr["选择"].str.startswith("基线"))].iloc[0]
     ap15 = pd.read_csv(RESULTS / "aptree_stats_20220101_s2011.csv", index_col=0)
     ap10 = pd.read_csv(RESULTS / "aptree_stats_20230101_s2016.csv", index_col=0)
+    _ap15s = pd.read_csv(RESULTS / "aptree_series_20220101_s2011.csv",
+                         index_col=0, parse_dates=True)["AP-tree_SDF"].dropna()
+    _apn15 = _ap15s - 2 * 0.0010 * 0.30      # 假设换手0.30，统一口径净
+    _apnsr15 = float(_apn15.mean() / _apn15.std() * 12 ** 0.5)
     body = f"""
 <p class="note"><b>负责人指令①④（2026-11-17）</b>：「古早的市场和现在的市场肯定差别很大」——把窗口缩到近 10/15 年重测 IPCA/AP-tree 及其他因子；
 「不能因为某些因子在某一方面有大的缺陷就直接抛弃」——回访被拒/边缘因子，找原因、换合理维度重估。
@@ -1255,7 +1280,7 @@ high52w、wq_alpha12、pv_diverge、fip_id、rd_q、seas_mom(_hs)。
 <p class="note">近年窗下 AP-tree SDF 毛夏普 {ap15.loc['AP-tree_SDF','sharpe']:.3f}（15y）/{ap10.loc['AP-tree_SDF','sharpe']:.3f}（10y），
 MDD 仅 {ap15.loc['AP-tree_SDF','mdd']*100:.1f}%/{ap10.loc['AP-tree_SDF','mdd']*100:.1f}%，且 15y 不再被等权单排序全面压制（{ap15.loc['等权(单排序)','sharpe']:.3f}）——
 与全样本「无稳健优越性」不同，<b>近年 SDF 是低波分散层候选</b>。但净年化仅 {ap15.loc['AP-tree_SDF','ann']*100:.1f}%/{ap10.loc['AP-tree_SDF','ann']*100:.1f}%（毛）、窗口短、
-假设换手 0.30 计成本后净夏普 1.272（见回访拼腿卡 L5）→ 定位是<b>分散层而非阿尔法引擎</b>。</p>
+假设换手 0.30 计成本后净夏普 {_apnsr15:.3f}（见回访拼腿卡 L5）→ 定位是<b>分散层而非阿尔法引擎</b>。</p>
 <div class="verdict"><b>判定（指令①④）</b>：近年窗口确实让 {len(_flags)} 个因子变好看（低波族/动量族/净发行最强）——「古早市场≠现在市场」部分成立；
 但 <b>IPCA 诚实 K* DSR 15y 失败、R² 仍全负 → 不是阿尔法引擎</b>（协方差渠道真实但属风险模型价值）；AP-tree 近年 SDF＝低波分散层候选（短窗、毛）。
 近年改善的因子进入「回访拼腿」卡做组合增量裁决：<b>wq40 符号学习胜出（新领先候选）</b>，净发行边际、SUE 确认拒绝、BAB 是风险溢价倾斜。</div>
@@ -1638,11 +1663,11 @@ def batch10_card():
 大盘 10.25bp / 小盘 21bp（1998–2013 执行数据，85%永久冲击）；Kissell(2013) 参与率平方根缩放；隔夜腿开盘溢价+2bp（Berkman 2012）。
 按名聚合（与平价 2c·to 恒等）。K=$1M/$10M/$100M 单腿名义。</p>
 <h3>① 各腿有效单边成本与净夏普（全样本）</h3>
-{table_df(zh(legcost))}
+{table_df(zh(legcost.rename(columns={"K": "名义本金K($)"})))}
 <h3>② 组合 O1/O2（2010+ 同窗，FIM vs 平价10bp）</h3>
-{table_df(zh(o12))}
+{table_df(zh(o12.rename(columns={"K": "名义本金K($)"})))}
 <h3>③ 小盘腿权重网格（FIM 成本下，B2核心，描述性）</h3>
-{table_df(zh(wsg))}
+{table_df(zh(wsg.rename(columns={"K": "名义本金K($)"})))}
 {img(RESULTS / "sota_costv2_u3000.png")}
 <div class="verdict"><b>判定：默认10bp 在小资金下偏乐观——FIM 有效单边成本（$1M 单腿）＝小盘 {k1leg.loc['小盘腿','FIM有效单边成本bp']:.1f}bp /
 wq40 {k1leg.loc['wq40腿','FIM有效单边成本bp']:.1f}bp / A4核心 {o1k1['FIM有效单边成本bp']:.1f}bp。</b>
@@ -1771,7 +1796,7 @@ def main():
              execution_capacity_card(), regime_card(), ipca_improve_card(),
              ipca_oos_card(), kselect_card(), aptree_card(), fundamentals_card()]
 
-    cards.append(card("T0 单因子", "mix", "单因子检验（top3000，月频，单边15bp）",
+    cards.append(card("T0 单因子", "mix", "单因子检验（top3000，月频，单边10bp默认）",
         table(RESULTS / "t0_factor_summary.csv") + img(RESULTS / "t0_raw_momentum.png") +
         '<p class="note">仅<b>原始 12-1 动量</b>强显著（IC t=3.82、净夏普 0.56），但其多空承受 '
         '<b>-74% 崩溃</b>（2009）。残差动量弱（月频 t=1.21、日频≈0）；PS 流动性 beta 无干净溢价；'

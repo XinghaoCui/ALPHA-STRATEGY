@@ -22,7 +22,7 @@ import pandas as pd
 from factors import FactorData, prepare, raw_momentum
 from momentum_targetvol import build_ls
 from daily_rebalance import (decile_weights, leg_turnover, run_daily_signal,
-                             to_monthly)
+                             to_monthly, daily_mask, drift_reanchor, C10)
 
 OK = True
 
@@ -66,8 +66,9 @@ sig = pd.DataFrame(np.nan, index=d.close.index, columns=d.close.columns)
 cvv = d.close.values
 sig.iloc[252:] = cvv[231:-21] / cvv[:-252] - 1   # 仅用≤t
 mk = d.ff["mktrf"]
-res = run_daily_signal(d, sig, d.univ.reindex(d.close.index, method="ffill").fillna(False),
-                       mk, overlay=True)
+# 审计 P1-K：用生产 daily_mask（旧版内联复制掩码绕过它）
+mask = daily_mask(d.univ, d.close.index)
+res = run_daily_signal(d, sig, mask, mk, overlay=True)
 t0 = 300
 d2 = synth_d()
 rv2 = d2.ret.values.copy()
@@ -79,23 +80,66 @@ d2 = FactorData(pd.DataFrame(cv2, index=d2.close.index, columns=d2.close.columns
                 d2.mcap, d2.dollarvol, d2.ff, d2.rebal, d2.univ)
 sig2 = pd.DataFrame(np.nan, index=d2.close.index, columns=d2.close.columns)
 sig2.iloc[252:] = cv2[231:-21] / cv2[:-252] - 1
-res2 = run_daily_signal(d2, sig2, d2.univ.reindex(d2.close.index, method="ffill").fillna(False),
-                        mk, overlay=True)
+res2 = run_daily_signal(d2, sig2, daily_mask(d2.univ, d2.close.index), mk, overlay=True)
 cut = d.close.index[t0 + 1]   # 按日期切（net为dropna短序列，iloc会误含未来）
-a = res["net"].loc[:cut].values
-b = res2["net"].loc[:cut].values
-m = np.isfinite(a) & np.isfinite(b)
-check("T2 无前视", m.sum() > 30 and np.allclose(a[m], b[m], atol=1e-12),
+# 审计 P1-K：对齐到同一日索引并比较 NaN 模式（旧版只比双方有限值，NaN 模式差被跳过）
+ia = res["net"].reindex(d.close.index[:t0 + 2])
+ib = res2["net"].reindex(d.close.index[:t0 + 2])
+check("T2 NaN模式一致", np.array_equal(ia.notna().values, ib.notna().values))
+m = ia.notna().values & ib.notna().values
+check("T2 无前视", m.sum() > 30 and np.allclose(ia.values[m], ib.values[m], atol=1e-12),
       f"比对{m.sum()}日")
-ah = res["netH"].loc[:cut].values
-bh = res2["netH"].loc[:cut].values
-mh = np.isfinite(ah) & np.isfinite(bh)
-check("T2 overlay无前视", mh.sum() > 30 and np.allclose(ah[mh], bh[mh], atol=1e-10))
-g = res["gross"].reindex(res["net"].index)
-to = res["to"].reindex(res["net"].index)
-manual = g - 2 * 0.0010 * to
-check("T3 成本时点", np.allclose(manual.values, res["net"].values, atol=1e-12, equal_nan=True))
-check("T3b to范围", bool(((to >= 0) & (to <= 1.0001)).all()))
+ha = res["netH"].reindex(d.close.index[:t0 + 2])
+hb = res2["netH"].reindex(d.close.index[:t0 + 2])
+mh = ha.notna().values & hb.notna().values
+check("T2 overlay无前视", mh.sum() > 30 and np.allclose(ha.values[mh], hb.values[mh], atol=1e-10))
+# T3 独立手算参照（审计 P1-K：旧版用 res 自身 gross/to 重算 net＝恒真）。
+# 这里从信号独立构造十分位名集，手算 gross（名集等权收益差）与 to（名替换比例和），
+# 不经过 run_daily_signal 的任何中间量 → 成本序号贴回/gross timing 突变体必失败。
+rvv = d.ret.values
+svv = sig.values
+mvv = mask.values
+n = len(d.close.index)
+gh = np.full(n, np.nan)
+th = np.zeros(n)
+pL = pS = None
+for t in range(n - 1):
+    w = decile_weights(svv[t], mvv[t])
+    if w is None:
+        pL = pS = None
+        continue
+    li, lw, si, sw = w
+    rn = rvv[t + 1]
+    gl = np.nanmean(rn[li]) if np.isfinite(rn[li]).any() else np.nan
+    gs = np.nanmean(rn[si]) if np.isfinite(rn[si]).any() else np.nan
+    gh[t + 1] = gl - gs
+    if pL is not None:
+        tl = 1 - len(set(li) & pL) / len(pL)
+        ts = 1 - len(set(si) & pS) / len(pS)
+        th[t + 1] = tl + ts
+    pL, pS = set(li), set(si)
+idx = d.close.index
+g_hand = pd.Series(gh, index=idx).dropna()
+t_hand = pd.Series(th, index=idx).reindex(g_hand.index).fillna(0.0)
+net_hand = g_hand - 2 * C10 * t_hand
+common = net_hand.index.intersection(res["net"].index)
+check("T3 独立手算net==引擎net", len(common) > 30 and
+      np.allclose(net_hand.loc[common].values, res["net"].loc[common].values, atol=1e-12),
+      f"比对{len(common)}日")
+check("T3 独立手算to==引擎to",
+      np.allclose(t_hand.loc[common].values, res["to"].reindex(common).values, atol=1e-12))
+# T3b 上界修正（审计 P1-K：to=双腿和，最大2.0；旧版≤1.0001 错界，真实 rev1d to=1.664 必违反）
+to = res["to"]
+check("T3b to范围[0,2]", bool(((to >= 0) & (to <= 2.0001)).all()))
+# T9 beta 直接值断言（审计 P1-K：未来扰动原理上测不出 shift(1)  removal；
+# 直接比对独立重算的 past-only beta，同日泄漏突变体必失败）
+g = res["gross"]
+mka = mk.reindex(g.index)
+beta_ref = g.rolling(126, min_periods=60).cov(mka).shift(1) / \
+    mka.rolling(126, min_periods=60).var().shift(1)
+beta_ref = beta_ref.reindex(g.index).fillna(0.0)
+check("T9 beta==past-only独立重算",
+      np.allclose(res["beta"].values, beta_ref.values, atol=1e-12, equal_nan=True))
 
 print("T8 rev5d 累计乘积比 vs 逐窗参照（合成含NaN）")
 rv = d.ret.values
@@ -164,6 +208,8 @@ mh_, mv_ = rh.rolling(10).mean(), rvol.rolling(10).mean()
 cov = (rh * rvol).rolling(10).mean() - mh_ * mv_
 corr = cov / (rh.rolling(10).std() * rvol.rolling(10).std())
 d6 = []
+d6deg = []
+r6 = []
 for t in dr.rebal[100::80]:
     i = dr.close.index.get_loc(t)
     a = corr.iloc[i].values
@@ -172,13 +218,26 @@ for t in dr.rebal[100::80]:
     ok = np.isfinite(R1).all(0) & np.isfinite(R2).all(0) & np.isfinite(a)
     if ok.sum() < 50:
         continue
-    refc = np.array([np.corrcoef(R1[:, j], R2[:, j])[0, 1] for j in np.where(ok)[0]])
+    idxs = np.where(ok)[0]
+    refc = np.array([np.corrcoef(R1[:, j], R2[:, j])[0, 1] for j in idxs])
     av = a[ok]
-    # 尺度因子 (n-1)/n 常数 → 秩等价检验
+    # 精确数学不变量：滚动公式 cov_pop/(std_samp·std_samp) = (n-1)/n·Pearson（n=10→0.9）。
+    # 良态窗口（秩 std>1e-3）须逐元素 1e-9 成立；近常数秩窗口（std~1e-6，截面底部股）
+    # 滚动 E[XY]−E[X]E[Y] 有 ~1e-4 数值精度底（在线滑窗累积舍入×小方差放大），
+    # 属公式精度限制非逻辑 bug——对十分位排序无影响（诊断证实）。分层断言。
+    sx = R1[:, idxs].std(axis=0, ddof=1)
+    sy = R2[:, idxs].std(axis=0, ddof=1)
+    good = np.minimum(sx, sy) > 1e-3
+    dev = np.abs(av - 0.9 * refc)
+    if good.any():
+        d6.append(dev[good].max())
+    d6deg.append(dev.max())
     ra = pd.Series(av).rank().values
     rb = pd.Series(refc).rank().values
-    d6.append(np.abs(ra - rb).max())
-check("T6 wq40秩等价", max(d6) <= 1, f"maxrankdiff={max(d6):.0f}(ties允许1)")
+    r6.append(np.abs(ra - rb).max())
+check("T6 wq40尺度恒等式(良态窗口)", max(d6) < 5e-9, f"max|av-0.9·refc|={max(d6):.2e}")
+check("T6 wq40退化窗口精度底", max(d6deg) < 5e-4, f"maxdev={max(d6deg):.2e}(近常数秩滚动精度底)")
+check("T6 wq40秩等价(ties容差3)", max(r6) <= 3, f"maxrankdiff={max(r6):.0f}(并列组浮点拆分)")
 # T7 D3 drift 毛收益对账
 from portfolio_multifactor import zscore_frame
 from portfolio_multifactor_strategy import build_intra_mom
@@ -194,23 +253,8 @@ zm = zscore_frame(raw_momentum(dr), dr.univ)
 zi = zscore_frame(build_intra_mom(dr, op, dr.close), dr.univ)
 comp = dyn_composite(zm, zi, wm_iv)
 _, gross_m, _ = build_ls(dr, comp)
-rpos = [dr.close.index.get_loc(t) for t in dr.rebal]
-drift_g = pd.Series(np.nan, index=dr.close.index)
-for k in range(len(dr.rebal) - 1):
-    w = decile_weights(comp.iloc[k].values, dr.univ.iloc[k].values)
-    if w is None:
-        continue
-    li, lw, si, sw = w
-    a, b = rpos[k] + 1, rpos[k + 1] + 1
-    wl, ws_ = lw.copy(), sw.copy()
-    for t in range(a, b):
-        r = rvr[t]
-        vl, vs = np.isfinite(r[li]), np.isfinite(r[si])
-        gl = np.sum(lw[vl] * r[li][vl]) / lw[vl].sum() if vl.any() else 0.0
-        gs = np.sum(sw[vs] * r[si][vs]) / sw[vs].sum() if vs.any() else 0.0
-        drift_g.iloc[t] = gl - gs
-        wl = lw * (1 + np.where(vl, r[li], 0.0)); wl = wl / wl.sum()
-        ws_ = sw * (1 + np.where(vs, r[si], 0.0)); ws_ = ws_ / ws_.sum()
+# 审计 P1-K：直接调用生产 drift_reanchor（旧版内联复制＝测不到生产代码的 bug）
+_, drift_g = drift_reanchor(dr, comp, rvr)
 dm = to_monthly(drift_g.dropna())
 gm = gross_m.copy()
 # build_ls 月收益标记在起始月 t_k（持有 t_k→t_{k+1}）；drift 按持有日历月聚合=t_k+1月

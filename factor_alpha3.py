@@ -6,7 +6,7 @@
   A 学术论文（10）/ B 机构研报（2）/ C 量化赛事（2）/ D Kaggle+因子库（1）
 
 检验口径与 factor_alpha / factor_alpha2 完全一致：RankIC/ICIR、NW(6) HAC t、市值中性 IC、
-行业中性 IC、十分组（等权）、含成本多空（单边 15bp）、换手、三段子时段、universe 内覆盖率。
+行业中性 IC、十分组（等权）、含成本多空（单边COST，默认10bp）、换手、三段子时段、universe 内覆盖率。
 关1稳健性（Harvey-Liu-Zhu 2016）：|NW-t|>=3 且子时段多数同号。经济方向按先验定向
 （EXPECT_SIGN，绝不用实现 IC 挑向 → 防前视）。定向净收益 = s*毛多空 − 成本（翻 gross
 照扣成本，绝不翻 net）。简易关4（等权 50/50 与动量核心）仅粗筛；正式关4（真实组合权重
@@ -140,7 +140,7 @@ def main():
     indneutral.to_csv(RESULTS / "alpha3_indneutral.csv")
     dec_df.to_csv(RESULTS / "alpha3_deciles.csv")
 
-    print("\n===== batch-3 常规检验（top%d, 月调仓, 含成本 15bp）=====" % args.univ)
+    print(f"\n===== batch-3 常规检验（top{args.univ}, 月调仓, 含成本 {COST*1e4:.0f}bp）=====")
     print(zh(summary.drop(columns=["source"])).rename(index=ZH_A3).round(3).to_string())
     print("\n===== 行业中性化对比（2 位 SIC, 当月截面去均值）=====")
     print(zh(indneutral).rename(index=ZH_A3).round(3).to_string())
@@ -245,7 +245,7 @@ def main():
                      f"  NW-t={nw_t(r['ic_series'].values):.1f}", fontsize=9)
         ax.legend(fontsize=7)
     axes.ravel()[-1].axis("off")
-    fig.suptitle(f"batch-3 新因子 多空累计净值（top{args.univ}, 月调仓, 对数轴, 成本单边15bp）",
+    fig.suptitle(f"batch-3 新因子 多空累计净值（top{args.univ}, 月调仓, 对数轴, 成本单边{COST*1e4:.0f}bp）",
                  fontsize=14)
     fig.tight_layout()
     fig.savefig(RESULTS / "alpha3_ls.png", dpi=110)

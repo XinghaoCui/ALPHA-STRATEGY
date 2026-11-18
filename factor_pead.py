@@ -166,7 +166,8 @@ def main():
         gross = {"未缩放": monthly, "+目标波动": w * monthly,
                  "+目标波动+对冲": w * (monthly - beta * mk)}
         to = {"未缩放": to_base, "+目标波动": w * to_base + dw,
-              "+目标波动+对冲": w * to_base + dw + dwbeta}
+              # 期货对冲=单腿名义 w·beta，成交|Δ(w·beta)|→to项÷2（统一口径）
+              "+目标波动+对冲": w * to_base + dw + 0.5 * dwbeta}
         for ov in OVERLAYS:
             g = gross[ov]
             for c, lab in COST_GRID:

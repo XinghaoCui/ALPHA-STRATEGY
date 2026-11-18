@@ -88,8 +88,9 @@ def main():
     core10 = core_net(d, comp, ov_args, COST)
     core15 = core_net(d, comp, ov_args, COST_REF)
     sh10 = perf(core10)["sharpe"]
-    print(f"    [sanity] B2核心@10bp={sh10:.4f}(1.4300)", flush=True)
-    assert abs(sh10 - 1.4300) < 0.002, "sanity 失败：B2 核心不对齐"
+    _sas = pd.read_csv(RESULTS / f"sota_additions_stats_{tag}.csv", index_col=0)
+    print(f"    [sanity] B2核心@10bp={sh10:.4f}(sota_additions {_sas.loc['核心:B2三信号IV(mom/intra/high52w)','净_sharpe']:.4f})", flush=True)
+    assert abs(sh10 - _sas.loc["核心:B2三信号IV(mom/intra/high52w)", "净_sharpe"]) < 0.002, "sanity 失败：B2 核心不对齐"
     corr_a4 = float(core10.reindex(coreA4.index).corr(coreA4))
     same = core10.reindex(idx)
     rows.append(dict(检验="核心诊断", 对象="B2 vs A4 核心相关", 净夏普=corr_a4, n月=len(same)))

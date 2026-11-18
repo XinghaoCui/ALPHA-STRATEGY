@@ -109,8 +109,9 @@ def main():
     sota = static_blend(static_blend(coreA4, sleeve10, 0.3), legL3, 0.2)
     sota_sh = perf(sota)["sharpe"]
     idx = sota.index
-    print(f"    [sanity] SOTA={sota_sh:.4f}(1.7859) {len(idx)}月", flush=True)
-    assert abs(sota_sh - 1.7859) < 0.002
+    _sas = pd.read_csv(RESULTS / f"sota_additions_stats_{tag}.csv", index_col=0)
+    print(f"    [sanity] SOTA={sota_sh:.4f}(sota_additions {_sas.loc['SOTA基线(56/24/20)','净_sharpe']:.4f}) {len(idx)}月", flush=True)
+    assert abs(sota_sh - _sas.loc["SOTA基线(56/24/20)", "净_sharpe"]) < 0.002
 
     print("[2/4] z 帧 + FIP 条件化 + V1 新构造 ...", flush=True)
     d = prepare(None, None, top_univ=args.univ)

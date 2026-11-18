@@ -15,7 +15,7 @@ COL_ZH = {
     "IC_indneu": "行业中性IC", "IC_indneu_NW": "行业中性IC NW-t",
     "coverage": "覆盖率", "cov_indneu": "行业中性覆盖率",
     "LS_ann": "多空年化", "LS_sharpe": "多空夏普",
-    "net_ann": "净年化", "net_sharpe": "净夏普", "turnover": "换手率",
+    "net_ann": "净年化", "net_sharpe": "净夏普", "turnover": "换手(双腿和)",
     "ann": "年化", "sharpe": "夏普", "mdd": "最大回撤", "calmar": "卡玛比",
     "ann_return": "年化收益", "ann_vol": "年化波动", "vol": "年化波动",
     "mean_overnight_bp": "隔夜均值(bp)", "mean_intraday_bp": "日内均值(bp)",
@@ -24,8 +24,10 @@ COL_ZH = {
     "node": "节点", "depth": "深度", "weight": "权重",
     # IPCA 因子数 K 选择（验证集选 K，测试集诚实评估）
     "K": "因子数K", "val_sharpe": "验证夏普", "val_netsharpe": "验证净夏普",
-    "val_r2": "验证预测R²", "test_sharpe": "测试夏普", "test_netsharpe": "测试净夏普",
-    "test_r2": "测试预测R²", "test_ann": "测试年化", "test_mdd": "测试回撤",
+    "val_total_r2": "验证totalR²(横截面拟合)", "val_pred_r2": "验证预测R²",
+    "test_sharpe": "测试夏普", "test_netsharpe": "测试净夏普",
+    "test_total_r2": "测试totalR²(横截面拟合)", "test_pred_r2": "测试预测R²",
+    "test_ann": "测试年化", "test_mdd": "测试回撤",
     "val_to": "验证换手", "test_to": "测试换手",
     "test_maxw": "测试最大权重", "test_effN": "测试有效持仓数",
     # 动量 target-vol 崩溃管理
@@ -36,7 +38,7 @@ COL_ZH = {
     "净_calmar": "净卡玛比", "净_skew": "净偏度", "净_kurt": "净峰度",
     "净_cvar95": "净CVaR95",
     # 完整 IPCA / 多因子合成（2026-11-14 扩展）
-    "换手": "换手率", "overlay": "叠加", "q": "十分位",
+    "换手": "换手(双腿和)", "overlay": "叠加", "q": "十分位",
     "Δ净夏普": "Δ净夏普(关4)",
     # alpha 候选筛选 / 隔夜反转专项 / batch-2（2026-11-14 扩展）
     "NW_t": "NW-t", "定向净夏普": "定向净夏普", "月数": "月数",

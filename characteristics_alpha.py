@@ -2,7 +2,7 @@
 
 来源：四路全网调研 + Chen & Welch 2026《What Useful Alphas?》仅存幸存者 + 正交黑马。
 全部用本地数据（CRSP 日频 + Compustat 年报/季报），零 WRDS 下载。严格沿用现有
-PIT 口径（merge_comp_crsp 固定滞后 as-of：年报 +6mo / 季报 +4mo；绝不 join 日频；
+PIT 口径（merge_comp_crsp as-of：年报 +6mo / 季报 rdq 真 PIT（审计 P0-2 修复）；绝不 join 日频；
 gvkey 字符串；价格信号 t 日用 ≤t 数据）。不改动 characteristics.py / factors.py。
 
 年报 6（盈利质量 / 融资 / 基本面动量）：
@@ -84,26 +84,14 @@ def fundamental_chars_alpha(d: FactorData) -> dict[str, pd.DataFrame]:
 
 
 def quarterly_chars_alpha(d: FactorData) -> dict[str, pd.DataFrame]:
-    """季报 SUE（季节性随机游走），固定滞后 PIT（+4mo as-of）。
+    """季报 SUE —— 委托 characteristics_pead.sue_chars（审计 P0-2 修复）。
 
-    UE = ibq − ibq_{t-4}（去年同季）；SUE = UE / 过去 8 季 UE 的标准差。
-    ibq_lag4 用 shift(4)（季报按 datadate 排序后近似连续季度）；std 用 rolling(8,
-    min_periods=6)，仅用截至当季已公告信息。merge_comp_crsp(freq='q') 月末 as-of。
+    旧版固定 +4mo as-of 对慢公告者前视（2.54% 季报 rdq 滞后>120日），且 shift(4)
+    同比配对在缺季时误配。现统一 PEAD 口径：rdq 真 PIT（空 rdq 回退 +250日）+
+    (gvkey,fyearq−1,fqtr) 键同比 + ibq 总净利润（免疫拆股）/ 过去8季 surprise std。
     """
-    fq = load_comp("q", columns=["gvkey", "datadate", "fyearq", "fqtr", "ibq", "atq"])
-    fq["gvkey"] = fq["gvkey"].astype(str)
-    fq = fq.sort_values(["gvkey", "datadate"])
-    g = fq.groupby("gvkey")
-    fq["ibq_lag4"] = g["ibq"].shift(4)
-    fq["ue"] = fq["ibq"] - fq["ibq_lag4"]
-    fq["ue_std"] = g["ue"].transform(lambda x: x.rolling(8, min_periods=6).std())
-    with np.errstate(divide="ignore", invalid="ignore"):
-        fq["sue"] = fq["ue"] / fq["ue_std"].where(fq["ue_std"] > 0)
-
-    me = crsp_monthend_me()
-    m = merge_comp_crsp(fq, me, freq="q")
-    piv = m.pivot(index="date", columns="permno", values="sue")
-    return {"sue": _to_rebal_frame(piv, d)}
+    from characteristics_pead import sue_chars
+    return sue_chars(d)
 
 
 def _monthly_from_daily(d: FactorData, daily: pd.DataFrame) -> pd.DataFrame:

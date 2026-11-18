@@ -1,16 +1,19 @@
 """示例回测：12-1 动量因子（美股全市场，2000–2025）
 
 策略规则（经典 Jegadeesh-Titman 动量的简化版）：
-  - 股票池：每月末按滞后市值 mvel1 取前 1000 只（流动性代理），价格 >= $5，
+  - 股票池：每月末按滞后市值 mvel1 取前 1000 只（流动性代理），原始价 |prc| >= $5，
     仅限 NYSE/AMEX/NASDAQ 普通股（exchcd 1/2/3）
-  - 因子：过去 12 个月收益跳过最近 1 个月，mom = P(t-21)/P(t-252) - 1
+  - 因子：过去 12 个月收益跳过最近 1 个月，mom = P(t-21)/P(t-252) - 1（adjclose）
   - 组合：每月末选动量最高的 100 只，等权（各 1%），持有到下月末
   - 成本：手续费 10bp + 滑点 5bp（单边），vectorbt 按实际换手扣除
   - 基准：Fama-French 市场因子 mkt（含分红的市场总收益）
 
-防前视：t 日收盘的信号只用 <= t 的数据（动量用 shift，市值用滞后的 mvel1），
-成交价即 t 日收盘复权价 adjclose（已含拆股分红，分红自动再投资）。
-退市处理：CRSP 退市收益已含在价格序列末端；退市后价格前向填充，持仓价值冻结。
+防前视：t 日收盘的信号只用 <= t 的数据（动量用 shift，市值用滞后的 mvel1）；
+价格门槛用原始 |prc|（adjclose 含未来调整因子，不可用于资格过滤，审计 P1-M）。
+退市处理（审计 P0-3 修复）：回测价格用 tot_ret 复利总收益指数（含退市收益 dlret）；
+旧版误称"退市收益已含在 adjclose 末端"为假（adj* 仅拆股分红）。
+目标权重（审计 P0-3 修复）：调仓日未入选股票权重=0（卖出）；旧版 NaN 在 vectorbt
+targetpercent 下=不下单→永不卖出，策略退化为首月买入持有（运行时反例证实）。
 
 运行：py backtest_momentum.py
 输出：控制台绩效对比 + output/momentum_equity.png + output/momentum_daily_returns.csv
@@ -38,17 +41,25 @@ INIT_CASH = 1_000_000.0
 
 
 def build_matrices():
-    """长表 -> 宽矩阵（date x permno）。"""
-    df = load_crsp(columns=["permno", "date", "adjclose", "mvel1", "exchcd"],
+    """长表 -> 宽矩阵（date x permno）。返回 (信号价adjclose, 总收益指数tri, 市值, 原始价)。"""
+    df = load_crsp(columns=["permno", "date", "adjclose", "tot_ret", "mvel1", "exchcd", "prc"],
                    float32=True)
     df = df[df["exchcd"].isin([1, 2, 3])]
-    close = df.pivot(index="date", columns="permno", values="adjclose")
-    mcap = df.pivot(index="date", columns="permno", values="mvel1")
-    return close, mcap
+    close = df.pivot(index="date", columns="permno", values="adjclose").sort_index()
+    mcap = df.pivot(index="date", columns="permno", values="mvel1").sort_index()
+    prc = df.pivot(index="date", columns="permno", values="prc").sort_index()
+    ret = df.pivot(index="date", columns="permno", values="tot_ret").sort_index()
+    # 总收益指数（含分红+退市收益）：退市后 tot_ret 缺失→填0→价值冻结，
+    # 但退市当期损失已由最后一个 tot_ret（含 dlret）计入（审计 P0-3）。
+    tri = (1.0 + ret.fillna(0.0)).cumprod()
+    tri = tri.where(ret.notna().cumsum() > 0)     # 上市前无数据→NaN
+    # 退市归零（tot_ret=−1）→tri=0；vectorbt 要求价格>0，下限 epsilon（持仓价值≈0）
+    tri = tri.clip(lower=1e-8)
+    return close, tri, mcap, prc
 
 
-def target_weights(close: pd.DataFrame, mcap: pd.DataFrame) -> pd.DataFrame:
-    """月末目标权重矩阵：调仓日 100 只各 1%，其余日期 NaN（= 不下单，持有不动）。"""
+def target_weights(close: pd.DataFrame, mcap: pd.DataFrame, prc: pd.DataFrame) -> pd.DataFrame:
+    """月末目标权重矩阵：调仓日 100 只各 1%、其余 0（卖出），非调仓日 NaN（持有不动）。"""
     # 12-1 动量：只用 t-21 与 t-252 的价格，无未来信息
     mom = close.shift(21) / close.shift(252) - 1.0
 
@@ -56,7 +67,8 @@ def target_weights(close: pd.DataFrame, mcap: pd.DataFrame) -> pd.DataFrame:
     s = close.index.to_series()
     rebal = s.groupby([s.index.year, s.index.month]).max()
 
-    elig = (close >= MIN_PRICE) & close.notna() & mcap.notna() & mom.notna()
+    # 价格门槛用原始 |prc|（adjclose 含未来调整因子→前视，审计 P1-M）
+    elig = (prc.abs() >= MIN_PRICE) & close.notna() & mcap.notna() & mom.notna()
     elig_r = elig.loc[rebal]
 
     # 池：滞后市值前 1000；仓：池内动量前 100
@@ -66,7 +78,9 @@ def target_weights(close: pd.DataFrame, mcap: pd.DataFrame) -> pd.DataFrame:
     sel = mom_r.rank(axis=1, ascending=False, method="first") <= TOP_HOLD
 
     W = pd.DataFrame(np.nan, index=close.index, columns=close.columns)
-    W.loc[rebal] = sel.where(sel).astype(float) / TOP_HOLD
+    # False→0→卖出（审计 P0-3：旧版 sel.where(sel) 把未入选置 NaN，vectorbt
+    # targetpercent 下 NaN=不下单→旧持仓永不卖出，策略退化为首月买入持有）。
+    W.loc[rebal] = sel.astype(float) / TOP_HOLD
     return W
 
 
@@ -86,22 +100,24 @@ def perf(x: pd.Series) -> dict:
 
 def main():
     t0 = time.perf_counter()
-    close, mcap = build_matrices()
+    close, tri, mcap, prc = build_matrices()
     print(f"[1/4] 宽矩阵 {close.shape[0]} 天 x {close.shape[1]} 只股票 "
           f"({time.perf_counter() - t0:.1f}s)")
 
     t1 = time.perf_counter()
-    W = target_weights(close, mcap)
-    cols = W.columns[W.notna().any()]          # 只保留曾经持仓的股票，加速模拟
+    W = target_weights(close, mcap, prc)
+    # 只保留曾经【入选】的股票（权重>0）；调仓日未入选=0 而非 NaN，
+    # 不能用 notna 筛列（否则含全部从未持仓股票，价格无效且模拟爆炸）
+    cols = W.columns[(W > 0).any(axis=0)]
     n_rebal = int(W.notna().any(axis=1).sum())
     print(f"[2/4] 信号完成：{n_rebal} 个调仓月，累计入选 {len(cols)} 只股票 "
           f"({time.perf_counter() - t1:.1f}s)")
 
     t2 = time.perf_counter()
     pf = vbt.Portfolio.from_orders(
-        close=close[cols].ffill(),             # 退市后价值冻结（损失已含在末端价格）
+        close=tri[cols].ffill(),               # 总收益指数（含分红+退市收益；退市后冻结）
         size=W[cols],
-        size_type="targetpercent",             # 目标权重下单
+        size_type="targetpercent",             # 目标权重下单（调仓日未入选=0→卖出）
         group_by=True, cash_sharing=True,      # 所有股票共享一个账户
         call_seq="auto",                       # 先卖后买，保证现金够用
         fees=FEES, slippage=SLIPPAGE,

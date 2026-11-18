@@ -1,9 +1,9 @@
 ,choice
-Kstar_valsharpe,6
-Kstar_valr2,13
+Kstar_valsharpe,11
+Kstar_valr2,2
 val_months,36
 test_months,131
 train_months,127
 L,18
-failed_K,"14,15,16,17,18"
+failed_K,"15,16,17,18"
 ridge_K,无

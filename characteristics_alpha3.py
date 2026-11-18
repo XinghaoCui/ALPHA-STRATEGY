@@ -65,9 +65,9 @@ C_CHARS3 = ["wq_alpha101", "wq_alpha12"]
 D_CHARS3 = ["range_vol"]
 ALL_ALPHA3_CHARS = A_CHARS3 + B_CHARS3 + C_CHARS3 + D_CHARS3
 
-# 年报所需列（F-score 9 项 + 资产增长 + 资本投资 + QMJ 杠杆）
+# 年报所需列（F-score 9 项 + 资产增长 + 资本投资 + QMJ 杠杆；ajex 用于拆股调整股本）
 A_COLS3 = ["gvkey", "datadate", "at", "ni", "oancf", "capx", "dltt",
-           "act", "lct", "csho", "sale", "cogs"]
+           "act", "lct", "csho", "sale", "cogs", "ajex"]
 LN2 = np.log(2.0)
 
 
@@ -88,7 +88,10 @@ def fundamental_chars_alpha3(d: FactorData) -> dict[str, pd.DataFrame]:
     fa["gvkey"] = fa["gvkey"].astype(str)
     fa = fa.sort_values(["gvkey", "datadate"])
     g = fa.groupby("gvkey")
-    for c in ["at", "dltt", "act", "lct", "csho", "sale", "cogs"]:
+    # 拆股调整股本（审计 P1-N：原始 csho 不抗拆股，2:1 拆股会被误判为增发；
+    # 与 characteristics.py issuance 同口径 csho×ajex）
+    fa["shares_adj"] = fa["csho"] * fa["ajex"]
+    for c in ["at", "dltt", "act", "lct", "csho", "sale", "cogs", "shares_adj"]:
         fa[c + "_lag"] = g[c].shift(1)
 
     at = fa["at"].where(fa["at"] > 0)
@@ -117,8 +120,8 @@ def fundamental_chars_alpha3(d: FactorData) -> dict[str, pd.DataFrame]:
         f["accr"] = (cfo > roa).astype(float).where(cfo.notna() & roa.notna())
         f["dlever"] = (lever < lever_lag).astype(float).where(lever.notna() & lever_lag.notna())
         f["dliquid"] = (liquid > liquid_lag).astype(float).where(liquid.notna() & liquid_lag.notna())
-        f["eq"] = (fa["csho"] <= fa["csho_lag"]).astype(float).where(
-            fa["csho"].notna() & fa["csho_lag"].notna())
+        f["eq"] = (fa["shares_adj"] <= fa["shares_adj_lag"]).astype(float).where(
+            fa["shares_adj"].notna() & fa["shares_adj_lag"].notna())
         f["dmargin"] = (margin > margin_lag).astype(float).where(margin.notna() & margin_lag.notna())
         f["dturn"] = (turn > turn_lag).astype(float).where(turn.notna() & turn_lag.notna())
         # 9 项齐全才给总分（min_count=9）；任一分量输入缺失 → NaN，绝不以 0 分混入
@@ -176,17 +179,20 @@ def crsp_daily_chars_alpha3(d: FactorData) -> dict[str, pd.DataFrame]:
     N = cv.shape[1]
     cols = d.close.columns
 
-    print("    [batch-3] 加载 5 个新日频列（adjopen/adjhigh/adjlow/vol/shrout）...", flush=True)
-    px = load_crsp(columns=["permno", "date", "adjopen", "adjhigh", "adjlow", "vol", "shrout"],
+    print("    [batch-3] 加载 6 个新日频列（adjopen/adjhigh/adjlow/vol/shrout/cfacshr）...", flush=True)
+    px = load_crsp(columns=["permno", "date", "adjopen", "adjhigh", "adjlow", "vol", "shrout", "cfacshr"],
                    start=d.close.index.min(), end=d.close.index.max(), float32=True)
     panels = {}
-    for c in ["adjopen", "adjhigh", "adjlow", "vol", "shrout"]:
+    for c in ["adjopen", "adjhigh", "adjlow", "vol", "shrout", "cfacshr"]:
         p = px.pivot(index="date", columns="permno", values=c).sort_index()
         panels[c] = p.reindex(index=d.close.index, columns=cols).values
     del px
     gc.collect()
-    ao, ah, al, vol, shr = (panels["adjopen"], panels["adjhigh"], panels["adjlow"],
-                            panels["vol"], panels["shrout"])
+    ao, ah, al, vol, shr, cfs = (panels["adjopen"], panels["adjhigh"], panels["adjlow"],
+                                 panels["vol"], panels["shrout"], panels["cfacshr"])
+    # 拆股调整股本（审计 P1-N）：shrout×cfacshr 跨拆股连续（已数值验证：
+    # adjclose×shares_adj≡|prc|×shrout；AAPL 2014 7:1 拆股处 raw 跳 log7、调整后连续）。
+    shr_adj = shr * cfs
 
     names = ["net_equity_iss", "idio_vol", "max_ret", "amihud", "high52w", "bab",
              "realized_skew", "low_vol", "range_vol", "wq_alpha101", "wq_alpha12", "_beta"]
@@ -223,8 +229,9 @@ def crsp_daily_chars_alpha3(d: FactorData) -> dict[str, pd.DataFrame]:
                 h52 = cv[i, cidx] / hmax
             h52[~np.isfinite(h52)] = np.nan
             out["high52w"].iloc[j, cidx] = np.where(u[cidx], h52, np.nan)
-            # net_equity_iss：log(shrout_t / shrout_{t-252})（Pontiff-Woodgate 2008）
-            s_now, s_lag = shr[i, cidx], shr[i - W252 + 1, cidx]
+            # net_equity_iss：log(shares_adj_t / shares_adj_{t-252})（Pontiff-Woodgate 2008）
+            # 用拆股调整股本（审计 P1-N：原始 shrout 把拆股误判为发行）
+            s_now, s_lag = shr_adj[i, cidx], shr_adj[i - W252 + 1, cidx]
             with np.errstate(divide="ignore", invalid="ignore"):
                 nei = np.log(s_now / s_lag)
             nei[(s_now <= 0) | (s_lag <= 0) | ~np.isfinite(nei)] = np.nan

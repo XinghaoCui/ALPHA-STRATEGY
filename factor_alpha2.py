@@ -5,7 +5,7 @@
   * 季节性动量 horizon：seas_mom（原版，日历月错配）vs seas_mom_hs（Heston-Sadka 正确同月）
   * SUE 换手：sue（月调仓）vs sue_q（季末调仓、季内持有）——验证降换手是否保住净夏普
 检验口径与 factor_alpha 完全一致：RankIC/ICIR、NW(6) HAC t、市值中性 IC、行业中性 IC、
-十分组（等权）、含成本多空（单边15bp）、换手、三段子时段、universe 内覆盖率。
+十分组（等权）、含成本多空（单边COST，默认10bp）、换手、三段子时段、universe 内覆盖率。
 关1稳健性（Harvey-Liu-Zhu 2016）：|NW-t|≥3 且子时段多数同号。经济方向按先验定向
 （不用实现 IC 挑向）。定向净收益 = s*毛多空 − 成本（翻 gross 照扣成本，绝不翻 net）。
 基准 mom（流水线 sanity，IC≈+0.0292）。结果（派生聚合，无原始授权数据）
@@ -155,7 +155,7 @@ def main():
     indneutral.to_csv(RESULTS / "alpha2_indneutral.csv")
     dec_df.to_csv(RESULTS / "alpha2_deciles.csv")
 
-    print("\n===== batch-2 常规检验（top%d, 月调仓, 含成本 15bp）=====" % args.univ)
+    print(f"\n===== batch-2 常规检验（top{args.univ}, 月调仓, 含成本 {COST*1e4:.0f}bp）=====")
     print(zh(summary).rename(index=ZH_A2).round(3).to_string())
     print("\n===== 行业中性化对比（2 位 SIC, 当月截面去均值）=====")
     print(zh(indneutral).rename(index=ZH_A2).round(3).to_string())
@@ -246,7 +246,7 @@ def main():
         ax.set_title(f"{ZH_A2[nm]}  IC={r['ic']['mean']:.3f}"
                      f"  NW-t={nw_t(r['ic_series'].values):.1f}", fontsize=10)
         ax.legend(fontsize=7)
-    fig.suptitle(f"batch-2 新因子 多空累计净值（top{args.univ}, 月调仓, 对数轴, 成本单边15bp）",
+    fig.suptitle(f"batch-2 新因子 多空累计净值（top{args.univ}, 月调仓, 对数轴, 成本单边{COST*1e4:.0f}bp）",
                  fontsize=13)
     fig.tight_layout()
     fig.savefig(RESULTS / "alpha2_ls.png", dpi=110)

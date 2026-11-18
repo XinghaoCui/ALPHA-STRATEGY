@@ -61,9 +61,24 @@ def main():
                               factors_official.T.mean(axis=0), 0.0)
     assert abs(fit.objective - official_obj) < 1e-6 * max(official_obj, 1.0)
 
-    # 非受限 alpha 与 Huber 目标均可计算且有限。
-    fa = fit_ipca(p, 2, alpha=True, tau=0.1, max_iter=30)
-    assert np.isfinite(fa.objective) and fa.alpha.shape == (len(p.names),)
+    # 非受限 alpha（审计 P0-4 加强）：含真 α 面板 → 嵌套目标不等式
+    # obj(alpha=True) ≤ obj(alpha=False)。旧版分块切提取发散到错误驻点，此断言必失败。
+    rng_a = np.random.default_rng(23)
+    Ta, Na, La, Ka = 30, 120, 5, 2
+    times_a = pd.bdate_range("2000-01-31", periods=Ta)
+    Za = [np.column_stack([np.ones(Na), rng_a.normal(size=(Na, La - 1))]) for _ in times_a]
+    Ga = rng_a.normal(size=(La, Ka)) * 0.5
+    alpha_true = rng_a.normal(size=La) * 0.3
+    Fa = rng_a.normal(size=(Ta, Ka))
+    ya = [Z @ alpha_true + Z @ Ga @ Fa[j] + rng_a.normal(0, 0.05, Na) for j, Z in enumerate(Za)]
+    pa = Panel([f"z{i}" for i in range(La)], times_a, Za, ya,
+               [np.arange(Na) + 20000 for _ in times_a])
+    fa = fit_ipca(pa, Ka, alpha=True, tau=0.0, max_iter=80, init="eigen")
+    fn = fit_ipca(pa, Ka, alpha=False, tau=0.0, max_iter=80, init="eigen")
+    oa = _objective(pa, fa.gamma, fa.alpha, fa.factors, fa.lam, 0.0)
+    on = _objective(pa, fn.gamma, None, fn.factors, fn.lam, 0.0)
+    assert oa <= on * 1.05 + 1e-6, f"嵌套目标不等式违反 obj_a={oa:.4f} obj_n={on:.4f}"
+    assert np.isfinite(fa.objective) and fa.alpha.shape == (len(pa.names),)
     fh = fit_ipca(p, 2, huber=True, tau=1.0, max_iter=20)
     assert np.isfinite(fh.objective)
     e = np.array([0.0, 100.0])

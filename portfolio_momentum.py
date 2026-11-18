@@ -13,7 +13,7 @@
 复用已验证逻辑（不重造轮子）：
   - momentum_targetvol.build_ls / realized_vol / perf（日LS复利→月、仅过去波动、绩效）
   - backtest_longshort 的市场前向对齐 + 滚动 past-only beta 对冲口径
-成本：单边 15bp（factor_eval.COST），净=毛−2·COST·换手；换手用实际值
+成本：单边 COST（默认10bp，factor_eval.COST），净=毛−2·COST·换手；换手用实际值
   （成分换手 + 杠杆调整|Δw| + 期货对冲调整|Δbeta| / |Δ(w·beta)|）。
 严格无前视：t 月信号只用 ≤t 数据；前向收益 t→t+1；σ̂/beta 仅用过去。
 结果（派生聚合，无原始授权数据）-> results/portfolio_momentum_*。中文标签。
@@ -122,8 +122,9 @@ def main():
     to = {
         V1: to_base,
         V2: w * to_base + dw,
-        V3: (to_base + dbeta).where(hedged.notna()),
-        V4: (w * to_base + dw + dwbeta).where(combo.notna()),
+        # 期货对冲=单腿名义（V3: beta；V4: w·beta），成交|Δ名义|→to项÷2（统一口径）
+        V3: (to_base + 0.5 * dbeta).where(hedged.notna()),
+        V4: (w * to_base + dw + 0.5 * dwbeta).where(combo.notna()),
         V5: pd.Series(0.0, index=monthly.index),   # 被动买入持有基准
     }
     net = {k: gross[k] - 2 * COST * to[k] for k in VARIANTS}
@@ -175,7 +176,7 @@ def main():
     gcols = ["ann", "sharpe", "mdd", "calmar", "skew", "kurt", "cvar95",
              "turnover", "平均杠杆"]
     print(zh(stats[gcols]).round(3).to_string(), flush=True)
-    print("\n===== 含成本（净，单边15bp，实际换手）=====", flush=True)
+    print(f"\n===== 含成本（净，单边{COST*1e4:.0f}bp，实际换手）=====", flush=True)
     ncols = [c for c in stats.columns if c.startswith("净_")]
     print(zh(stats[ncols].rename(columns=lambda c: c[2:])).round(3).to_string(),
           flush=True)

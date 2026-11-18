@@ -208,6 +208,16 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
     - **P0结果**：论文工具变量使 total R²从旧口径4.49%→20.95%（长）、3.68%→18.72%（15y）、3.15%→15.11%（10y），**风险结构显著改善**；但predictive R²仅长样本−0.09%→+0.10%，近窗仍为负。非受限alpha严重过拟合，排除。
     - **P1/P2/P3结果**：overall仅 long2015 的 P1_tau10 为正（**0.1732%**，净夏普0.429，DSR p=0.295）；recent15y overall P0_complete_K4 **−0.1898%**（DSR p=0.0112），recent10y overall P0_complete_K2 **−0.0178%**（DSR p=0.00067）。P2子空间相似度0.278–0.598全<0.70，且无同时满足稳定与收敛候选。P3 long BetaNet +0.1307%（净−0.050）、recent15y spline −0.2193%、recent10y BetaNet **+0.7952%**（净1.046），但overall规则仍失败，局部非线性亮点不能外推。
     - **最终判定**：**不采用IPCA作为预期收益/alpha引擎，保留协方差/风险载荷用途**。联合目标、动态λ、Huber和非线性只有窗口依赖改善；没有跨窗predictive R²与DSR支持。所有未收敛行仅诊断、不采纳；固定epoch不等于全局最优。`results/ipca_improve_*` 全部入库，dashboard新增第十五层与独立卡。
+35. 独立代码审计修复 + 全量重跑（2026-11-18，负责人「审计出来的代码问题先验证对不对，确实存在就修改，然后重新生成所有结果；多路并行，修改时思考为什么会有这些问题，确保不再犯」；根因与防复发见**第 31 节**）：
+    - 外部审计（temp/alpha_audit_20261118/AUDIT_REPORT.md，12 路并行+变异测试）报 5 项 P0 + 多项 P1。**主审逐条回源码复核，全部属实**，按 lane 修复：
+    - **P0-1 成本半额**：`factor_eval.evaluate` 换手仅多头腿、`build_ls` 取多空平均 → 全项目统一 **to=τL+τS=Σ|Δw|/2，净=毛−2c·to**；期货对冲单腿项 ÷2（10 处 dwbeta/dbeta）；FIM `cost_series` 改全权重差（进入/退出/留仓稀释）+lev 缩放+杠杆 overlay+期货平价；`exact_weight_cost` 换手改 Σ|Δw|/2。新增 `test_cost_convention.py` 跨引擎恒等式闸门。
+    - **P0-2 季报前视**：`add_avail` 季报改 **rdq 真 PIT**（空 rdq 回退 +250 日>p99），缺 rdq 列显式报错；`quarterly_chars_alpha` 委托 PEAD（键同比+rdq）；alpha2 六季报因子加 rdq。
+    - **P0-3 vbt 永不卖出**：`backtest_momentum` 调仓日未入选权重 NaN→**0**；回测价改 **tot_ret 总收益指数**（含退市）；价格门槛改原始 |prc|。
+    - **P0-4 IPCA α 布局**：`fit_ipca` alpha 分支改 **reshape(L,K+1) 交错提取**（kron 行主序）；自测加嵌套目标不等式。
+    - **P0-5 R² 身份**：`oos_eval` 分报 **total（实现 f 横截面拟合）/pred（train λ 真预测）**，K*_R² 只用 pred；交叉校验改独立 lstsq 逐元素断言（官方 predictOOS 对所有 K 有 np.diag bug，旧"仅 K=1 安全"误诊更正）。
+    - **P1 批量**：aptree 拟合/部署同归一（P1-A）；daily IPCA 行改净+非原生窗 NaN+D3 同构月频基线（P1-B/L）；iv3 缺失腿填 0 行和恒 1（P1-F）；nei/f_score 拆股调整股本 cfacshr/ajex（P1-N，数值验证 AAPL 7:1 拆股连续性）；_formation_resid min_obs 生效（P1-O）；prepare/rank_band/V3 价格门槛原始 |prc|（P1-M）；日频 IC 加 **NW-HAC t**（M 类 lags21/D 类 5，P1-G）；成本/容量表 K 改名「名义本金K($)」（P1-Q）；MathJax 回退改 onerror（P1-V）；15bp 硬编码标签改动态 COST（P1-I）；PPT 硬编码数字改读 CSV（P1-S/T/U）。
+    - **测试闸门重建（P1-J/K）**：regime 自测 ≥60 调仓月+直接值断言；daily 自测独立手算参照/NaN 模式/beta 直接值/生产 drift_reanchor；`test_mutations.py` 证明三类历史 bug 突变体均被捕获。T6 秩等价诊断为浮点并列拆分+近常数秩滚动精度底（非 bug），改尺度恒等式分层断言。
+    - **全量重跑**：lane A 因子/B 组合/C IPCA+AP-tree/D FIM+regime+日频/E IC+报告，串行依赖、并行 lane；所有 results/ 与 RESULTS.md/dashboard/PDF/PPT 重生成。**修复前数字一律作废，以重跑后为准**。
 
 ## 4. 读数据的标准方式
 
@@ -259,6 +269,7 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 
 ## 7. 当前状态 / 下一步
 
+- **【最新 2026-11-18】独立审计修复 + 全量重跑已完成**（第 3 节 35 / 第 31 节）：5 项 P0 + P1 批量全部修复，四回归闸门（test_cost_convention/test_pit_features/test_ipca_fixes/test_mutations）+ 重建 regime/daily/IPCA 自测全过；RESULTS.md/dashboard/PDF/PPT/IC 表全部重生成，跨引擎一致性核验 ALL PASS（O2=V0=regime FIM 1.2740 逐位相等；隐含成本=10.0000bp；evaluate 换手==build_ls 0.6188）。**修复后头条数字（统一全额成本@10bp）**：方向A核心 **0.735**（MDD −29.9%）；旗舰 C1+20%小盘 **1.015**（C1 核心 0.860>C0 0.743）；SOTA O1(A4/24/20) **1.245** / O2(B2/24/20) **1.390**（2010+ 190月）；FIM@$1M O1 1.105/O2 1.274（核心有效成本 17.5/14.7bp、小盘腿 28.1bp）；方案二 V2 季调 **1.330** 候选/V0T 1.439（总资金口径）；方案三 R1/R2 不采纳。**修复前数字（1.7859/1.8639/1.362/1.038 等）一律作废**。batch-4 修复后下修：intra_mom NW-t 2.35<3 落★但正式复合 Δ+0.117（63%信号渠道）、quiet Δ+0.017 近零靠对冲；IPCA pred R² 仍全负、改进实验 overall 仅 long2015 P1_tau10 +0.18%（DSR 不通过）→非 alpha 引擎判定不变。**待负责人**：⑪ O2 采纳、⑩-c/d、V2 季调候选拍板；4 个未跟踪 IC 脚本建议下次 commit 纳入版本控制；flagship_lecture_zh.html 为旧数字静态件（已被 RESULTS.md/dashboard 取代）。
 - 数据加载与 vectorbt 回测流水线已跑通（动量示例，结果见第 3 节）。
 - 因子调研三轮完成；WRDS 订阅已确认并核实产品内容（第 8 节地图）。
 - **T0 单因子检验已完成**（第 3 节第 9 项）：仅原始动量强显著（t 3.82、净夏普 0.56）但多空 -74% 崩溃；残差动量月频弱（t 1.21）、日频无信号；PS beta 无溢价；Comomentum 有择时内容但二元实现欠佳。结果与图在 `output/univ3000/`（仅本地）。
@@ -1160,6 +1171,25 @@ sanity mom IC +0.0292 逐位对齐。结果 `results/alpha2_*`/`q_field_semantic
 ### 30.3 正确性自审（运行前必需）
 
 `_ipca_improve_selftest.py` 覆盖：单月直接最小二乘与正规方程同解、官方 IPCA 子空间及 total 目标值、受限/非受限 alpha、Huber、历史均值未来不变、子空间稳定度、EWMA 未来扰动、FIM 权重变化、BetaNet 有限差分与端到端尺度。开发中实际抓出并修复：Kronecker 顺序、Gamma reshape 顺序、尺度识别、变量遮蔽、半窗奇异、Panel 切片和成本索引。官方对照子空间=1.0、目标值在浮点误差内一致后才允许全量实验。
+
+## 31. 审计根因分析与防复发机制（2026-11-18，负责人「修改的时候也思考为什么代码会存在之前的问题，确保不再犯类似的错误」）
+
+### 31.1 五类根因（不是孤立笔误，是系统性模式）
+
+1. **成本口径漂移（P0-1/P1-C/D/E/R）**：项目有两个成本引擎（月频平价 evaluate/build_ls/core_net 与 FIM/日频），各自独立演化，**从未有一个共享的口径定义**。evaluate 写「to=多头腿替换比例」、build_ls 写「to=多空平均」、FIM 写「to=双腿和」——三个都叫"换手"，净收益公式都写 `−2c·to`，于是同一策略在不同脚本里成本差一倍。FIM 核心成本又漏了杠杆缩放与 overlay/对冲交易，O2 诊断列误用 ccA。**根因＝"换手"这个词没有唯一定义，公式复制时语义随作者漂移。**
+2. **标签与代码脱节（P0-5/P1-B/I/Q/S/T/U）**：COST 从 15bp 改 10bp 时只改了常量，十几处 docstring/print/图标题/PPT 仍写 15bp；"预测 R²" 标签贴在了 total R² 计算上；"净夏普" 列填了毛收益；"因子数K" 全局映射污染了本金 K 表；PPT 大量硬编码数字。**根因＝数字/标签手写而非从单一事实来源（CSV/常量）生成，改一处漏十处。**
+3. **空真/弱测试闸门（P1-J/K/P）**：regime 自测只传 1 个调仓日+700 天（<expanding min_periods=60）→ 阈值恒 NaN、状态恒 False，assert_frame_equal 比 NaN==NaN 永真；daily 自测 T3 用引擎自身 gross/to 重算 net＝恒真，T2 内联复制掩码绕过生产 daily_mask，T7 内联复制 drift 逻辑；predictOOS 交叉校验只打印长度从不 assert。**根因＝测试写来"证明通过"而非"尝试杀死 bug"，没有变异测试验证闸门捕获力。**
+4. **矩阵布局假设未验证（P0-4）**：kron(zz,outer(fa,fa)) 的解向量是行主序交错 [α_l,γ_l1..γ_lK]，作者按直觉 [全部α|全部Γ] 分块切。非 alpha 分支 reshape(L,K) 恰好对（因为只有一种排列），alpha 分支多一列就错。**根因＝向量化布局靠直觉，没有"与直接回归逐元素对照"的单元测试。**
+5. **PIT/复权语义混淆（P0-2/P0-3/P1-M/N/O）**：固定 +4mo 滞后被当成 PIT（慢公告者前视）；adjclose 被当成"含退市"（实际仅拆股分红）且被用于价格门槛（含未来调整因子）；shrout/csho 原始股本被当成可跨拆股比较；min_obs 参数写了但函数体没用。**根因＝对数据列的语义假设没有数值验证（如拆股连续性、rdq 滞后分布），参数没有生效断言。**
+
+### 31.2 防复发机制（已落地）
+
+- **唯一成本口径**：factor_eval.py 头部明文定义 to=Σ|Δw|/2、净=毛−2c·to、期货单腿 ÷2；所有引擎共用 cost_series/build_ls；`test_cost_convention.py` 用合成数据断言 evaluate/build_ls/core_net/FIM 逐位一致 + 隐含成本恒等式 (毛−净)/(24·to)=c。
+- **单一事实来源**：报告/PPT/仪表盘数字一律读重跑后 CSV；成本标签 f-string 引用 COST；K 表渲染前改名；sanity 锚动态化。
+- **变异测试闸门**：`test_mutations.py` 植入全样本阈值/半额成本/iv3 行和三类历史 bug，断言闸门必失败；regime/daily 自测改直接值断言+生产函数调用+NaN 模式比较。
+- **布局单元测试**：`test_ipca_fixes.py` 多月聚合正规方程恢复真 Θ + 嵌套目标不等式 + R² 身份不等式（total≥pred）+ 独立手算对照。
+- **PIT 数值验证**：`test_pit_features.py` 断言 rdq 慢公告不前视/回退 250 日/缺 rdq 报错/min_obs 生效/原始价门槛；cfacshr 拆股连续性用 AAPL 真实数据验证（raw 跳 log7、调整后连续、adjclose×shares_adj≡|prc|×shrout）。
+- **规则**：今后新增成本路径必须过 test_cost_convention；新增自测必须配一个"已知 bug 突变体必失败"的证明；任何"换手/R²/净"列必须在 docstring 写明定义式。
 
 ## 参考文献（核心方法，持续补全；规范见第 6 节）
 

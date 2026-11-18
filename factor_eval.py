@@ -26,7 +26,13 @@ from factors import (prepare, raw_momentum, residual_momentum,
 OUT = Path(__file__).resolve().parent / "output"
 # 单边比例成本（整体当滑点）。负责人 2026-11-16：「以后回测如果我不说默认滑点10bp」
 # → 默认 0.0010（单边 10bp）替代旧 0.0015。历史已提交结果均 @15bp（见 results/ 旧 CSV
-# 与 slippage_sensitivity_*）；无滑点=0bp(毛)。net = ls − 2·COST·换手（买卖两腿）。
+# 与 slippage_sensitivity_*）；无滑点=0bp(毛)。
+# 【全项目统一成本口径】（2026-11-18 审计 P0-1 修复）：
+#   多空两腿各名义 1，τL/τS=各腿成分替换比例 → 总成交 Σ|Δw| = 2(τL+τS)，
+#   单边成本 c 的全成本 = c·Σ|Δw| = 2c·(τL+τS)。
+#   约定换手 to ≡ τL+τS = Σ|Δw|/2（双腿替换比例之和），净 = 毛 − 2·c·to。
+#   evaluate/build_ls/core_net/FIM平价/日频引擎全部同此口径（test_cost_convention.py 回归）。
+#   旧版 evaluate 仅计多头腿、build_ls 取多空平均 → 系统性少扣约一半，已修复。
 COST = 0.0010          # 单边 10bp（新默认；旧参照 15bp=0.0015）
 NQ = 10
 
@@ -57,11 +63,16 @@ def monthly_rf(d) -> pd.Series:
 
 
 def evaluate(sig, d, fwd, name, cost=COST, nq=NQ, ppy=12):
-    """ppy = rebalance periods per year (12 monthly, 52 weekly) for annualization."""
+    """ppy = rebalance periods per year (12 monthly, 52 weekly) for annualization.
+
+    换手 to = τL+τS（多/空腿成分替换比例之和 = Σ|Δw|/2），净 = 毛 − 2·cost·to
+    （统一成本口径，见模块头部）。首月建仓成本不计（与历史口径一致，to 从第2月起）。
+    """
     ics, ics_neu, ls_list, to_list = [], [], [], []
     dates = []
     dec_ew, dec_vw = [], []
     prev_long = None
+    prev_short = None
     for t in sig.index:
         s = sig.loc[t]
         f = fwd.loc[t]
@@ -87,9 +98,12 @@ def evaluate(sig, d, fwd, name, cost=COST, nq=NQ, ppy=12):
         dec_vw.append(vw)
         ls_list.append(ew.iloc[-1] - ew.iloc[0])
         long_names = set(df.index[df["q"] == nq - 1])
+        short_names = set(df.index[df["q"] == 0])
         if prev_long is not None:
-            to_list.append(1 - len(long_names & prev_long) / max(len(prev_long), 1))
-        prev_long = long_names
+            tl = 1 - len(long_names & prev_long) / max(len(prev_long), 1)
+            ts = 1 - len(short_names & prev_short) / max(len(prev_short), 1)
+            to_list.append(tl + ts)          # 双腿和（统一口径；旧版仅多头腿=半额成本）
+        prev_long, prev_short = long_names, short_names
 
     ic = pd.Series(ics, index=pd.DatetimeIndex(dates), name="IC")
     ic_neu = pd.Series(ics_neu, index=pd.DatetimeIndex(dates), name="IC_neu")
@@ -141,11 +155,13 @@ def comomentum_timing(d, fwd, mom_sig, comom, cost=COST):
     thr = cm.rolling(60, min_periods=24).median()
     weight = (cm <= thr).astype(float)            # 低拥挤满仓，高拥挤空仓
     timed = weight * ls + (1 - weight) * rf.reindex(ls.index)
-    net_ls = ls - 2 * cost * 0.5                   # 动量月换手约 50%（粗略）
-    # 对称成本：投入部分每月承担动量组合换手成本（与 net_ls 同口径），overlay 切换
-    # 额外承担 |Δweight| 调仓成本。修复旧版「稳态投入月零成本」对择时净收益的低估。
-    net_timed = (timed - 2 * cost * 0.5 * weight
-                 - 2 * cost * 0.5 * weight.diff().abs().fillna(0))
+    # 统一成本口径：动量多空每腿月换手≈50% → to=τL+τS≈1.0，成本=2c·to。
+    mom_to = 1.0
+    net_ls = ls - 2 * cost * mom_to
+    # 稳态投入月按 weight 承担成分换手成本；overlay 切换时长/空腿各调整 |Δweight|
+    # 名义 → Σ|Δw|=2|Δweight| → 成本 2c|Δweight|（与净收益同口径）。
+    net_timed = (timed - 2 * cost * mom_to * weight
+                 - 2 * cost * weight.diff().abs().fillna(0))
 
     def perf(x):
         c = (1 + x).cumprod()

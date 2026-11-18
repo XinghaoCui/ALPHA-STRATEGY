@@ -8,7 +8,7 @@
 经济方向按 EXPECT_SIGN 先验定向（debt_iss 预期负），不用实现 IC 定向，避免样本内挑向。
 
 基准：mom（12-1 动量，流水线 sanity）+ gp（毛利率，已测盈利水平因子）。
-全部掩码到 top-N universe，月调仓，含成本单边 15bp。结果（派生聚合，无原始授权数据）
+全部掩码到 top-N universe，月调仓，含成本单边 COST（默认10bp）。结果（派生聚合，无原始授权数据）
 -> results/alpha_factors_*。中文标签。不改动任何其他文件。
 
 用法：PYTHONIOENCODING=utf-8 py factor_alpha.py [--univ 3000]
@@ -151,7 +151,7 @@ def main():
     indneutral.to_csv(RESULTS / "alpha_factors_indneutral.csv")
     dec_df.to_csv(RESULTS / "alpha_factors_deciles.csv")
 
-    print("\n===== 新 alpha 候选 常规检验（top%d, 月调仓, 含成本 15bp）=====" % args.univ)
+    print(f"\n===== 新 alpha 候选 常规检验（top{args.univ}, 月调仓, 含成本 {COST*1e4:.0f}bp）=====")
     print(zh(summary).rename(index=ZH_ALPHA).round(3).to_string())
     print("\n===== 行业中性化对比（2 位 SIC, 当月截面去均值）=====")
     print(zh(indneutral).rename(index=ZH_ALPHA).round(3).to_string())
@@ -228,7 +228,7 @@ def main():
         ax.set_title(f"{ZH_ALPHA[nm]}  IC={r['ic']['mean']:.3f}"
                      f"  NW-t={nw_t(r['ic_series'].values):.1f}", fontsize=10)
         ax.legend(fontsize=7)
-    fig.suptitle(f"新 alpha 候选 多空累计净值（top{args.univ}, 月调仓, 对数轴, 成本单边15bp）",
+    fig.suptitle(f"新 alpha 候选 多空累计净值（top{args.univ}, 月调仓, 对数轴, 成本单边{COST*1e4:.0f}bp）",
                  fontsize=13)
     fig.tight_layout()
     fig.savefig(RESULTS / "alpha_factors_ls.png", dpi=110)

@@ -60,15 +60,37 @@ COSTS_BP = [5, 15, 25, 50, 75]          # 单边 bp 扫描
 LEG_WEIGHTS = [0.0, 0.1, 0.2, 0.3]      # 小盘腿资本权重（容量受限→小权重）
 
 
+_PRC_CACHE: dict = {}
+
+
+def raw_price_panel(d: FactorData) -> pd.DataFrame:
+    """原始收盘价面板（prc，负值=买卖中点）。价格门槛必须用原始价：adjclose 含
+    未来拆股/分红调整因子，用其做资格过滤会引入前视（审计 P1-M 修复）。
+    按 (起止日, 列名) 进程内缓存，只加载一次。"""
+    key = (d.close.index[0], d.close.index[-1], tuple(d.close.columns))
+    if key not in _PRC_CACHE:
+        px = load_crsp(columns=["permno", "date", "prc"],
+                       start=d.close.index.min(), end=d.close.index.max(), float32=True)
+        p = px.pivot(index="date", columns="permno", values="prc").sort_index()
+        _PRC_CACHE[key] = p.reindex(index=d.close.index, columns=d.close.columns)
+        del px
+        gc.collect()
+    return _PRC_CACHE[key]
+
+
 def rank_band(d: FactorData, dates, lo: int, hi: int,
               top: int = 3000, min_price: float = 5.0) -> pd.DataFrame:
     """在 top-universe 内按【滞后市值秩】取 band (lo, hi]（逐日，无前视）。
-    lo=0,hi=top 时复现 prepare 的 univ（用于 sanity）。"""
+    lo=0,hi=top 时复现 prepare 的 univ（用于 sanity）。价格门槛用原始 |prc|。"""
     mask = pd.DataFrame(False, index=dates, columns=d.close.columns)
+    if d.close.shape[1] <= lo:
+        return mask                    # 空 band（合成 toy 安全短路，不加载原始价）
+    raw = raw_price_panel(d)
     for t in dates:
         c = d.close.loc[t]
+        p = raw.loc[t].abs()           # 原始价门槛（无前视；旧版 adjclose 含未来因子）
         m = d.mcap.loc[t]
-        elig = (c >= min_price) & c.notna() & m.notna()
+        elig = (p >= min_price) & c.notna() & m.notna()
         ranks = m.where(elig).rank(ascending=False, method="first")
         mask.loc[t] = elig & (ranks > lo) & (ranks <= hi)
     return mask
@@ -242,10 +264,11 @@ def main():
     dw = w.diff().abs().fillna(0.0)
     dwbeta = (w * beta).diff().abs().fillna(0.0)
     core_gross = w * (mom_monthly - beta * mk)
-    core_to = w * to_base + dw + dwbeta
+    # 期货对冲=单腿名义 w·beta，成交|Δ(w·beta)|→to项÷2（统一口径）
+    core_to = w * to_base + dw + 0.5 * dwbeta
     core_net = core_gross - 2 * COST * core_to.where(core_gross.notna())
     core_ps = perf(core_net)
-    print(f"    [sanity] 方向A核心 净夏普={core_ps['sharpe']:.3f}（已知≈1.038）"
+    print(f"    [sanity] 方向A核心 净夏普={core_ps['sharpe']:.3f}（对照 portfolio_momentum_stats 同口径值）"
           f" 净MDD={core_ps['mdd']*100:.1f}% 净年化={core_ps['ann']*100:.1f}%", flush=True)
     del mom, mom_daily, sigma, w, mk, beta, core_gross, core_to; gc.collect()
 

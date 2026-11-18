@@ -91,8 +91,9 @@ def main():
     del fr; gc.collect()
     sota = static_blend(static_blend(coreA4, sleeve10, 0.3), legL3, 0.2)
     sota_sh = perf(sota)["sharpe"]
-    print(f"    [sanity] SOTA={sota_sh:.4f}(1.7859) {len(sota)}月", flush=True)
-    assert abs(sota_sh - 1.7859) < 0.002
+    _sas = pd.read_csv(RESULTS / f"sota_additions_stats_{tag}.csv", index_col=0)
+    print(f"    [sanity] SOTA={sota_sh:.4f}(sota_additions {_sas.loc['SOTA基线(56/24/20)','净_sharpe']:.4f}) {len(sota)}月", flush=True)
+    assert abs(sota_sh - _sas.loc["SOTA基线(56/24/20)", "净_sharpe"]) < 0.002
 
     print("[2/5] 重建 B2 核心 + 新腿序列（保存复用）...", flush=True)
     d = prepare(None, None, top_univ=args.univ)
@@ -135,8 +136,8 @@ def main():
         + zh52.fillna(0.0).mul(w3["h"], axis=0)
     coreB2 = core_net(d, comp, ov_args, c10)
     b2_sh = perf(coreB2)["sharpe"]
-    print(f"    [sanity] B2核心={b2_sh:.4f}(1.4300)", flush=True)
-    assert abs(b2_sh - 1.4300) < 0.002
+    print(f"    [sanity] B2核心={b2_sh:.4f}(sota_additions {_sas.loc['核心:B2三信号IV(mom/intra/high52w)','净_sharpe']:.4f})", flush=True)
+    assert abs(b2_sh - _sas.loc["核心:B2三信号IV(mom/intra/high52w)", "净_sharpe"]) < 0.002
     del zm, zi, zh52, ls_m, ls_i, ls_h, w3, comp, d, fwd; gc.collect()
     pd.DataFrame({"coreB2": coreB2, **{f"leg_{k}": v for k, v in legs_new.items()}}).to_csv(
         RESULTS / f"sota_optimize2_legs_{tag}.csv", index_label="date")
