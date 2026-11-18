@@ -88,6 +88,13 @@ def oos_eval(zsub, months, Gamma, lam, covf, D_master, mpos, nm, model=None,
     sse_pred = 0.0
     prev = None
     checked = False
+    # 弱识别守卫（审计修复补充）：K 接近 L 时 ALS 可落到病态解——Γ 虽单位化，
+    # 因子均值 λ 爆至 ~12/月（隐含 μ=Γλ 达 1200%/月，实测 K=14 pred R²≈−7416），
+    # 而 K≤13 的 |λ|~0.004。隐含 μ 尺度 >0.5/月（50%，远超真实月收益量级）即判弱识别，
+    # pred R² 置 NaN（total R² 与组合不受影响：拟合/切线对尺度不变）。
+    gnorm = np.linalg.norm(Gamma, axis=0)
+    mu_scale = float(np.sqrt(np.mean((Gamma @ lam) ** 2)))
+    weak_id = bool(gnorm.max() / max(gnorm.min(), 1e-12) > 1e4 or mu_scale > 0.5)
     for t in months:
         g = zsub[zsub["t"] == t]
         if len(g) < 100:
@@ -135,7 +142,7 @@ def oos_eval(zsub, months, Gamma, lam, covf, D_master, mpos, nm, model=None,
     r = pd.Series(rets, index=pd.DatetimeIndex(used), name="ret")
     to_mean = float(np.mean(tos)) if tos else np.nan
     r2_total = 1 - sse / sst if sst > 0 else np.nan
-    r2_pred = 1 - sse_pred / sst if sst > 0 else np.nan
+    r2_pred = (1 - sse_pred / sst if sst > 0 else np.nan) if not weak_id else np.nan
     cm = np.mean(conc, axis=0) if conc else (np.nan, np.nan)
     return r, to_mean, r2_total, r2_pred, cm
 

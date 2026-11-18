@@ -218,6 +218,7 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
     - **P1 批量**：aptree 拟合/部署同归一（P1-A）；daily IPCA 行改净+非原生窗 NaN+D3 同构月频基线（P1-B/L）；iv3 缺失腿填 0 行和恒 1（P1-F）；nei/f_score 拆股调整股本 cfacshr/ajex（P1-N，数值验证 AAPL 7:1 拆股连续性）；_formation_resid min_obs 生效（P1-O）；prepare/rank_band/V3 价格门槛原始 |prc|（P1-M）；日频 IC 加 **NW-HAC t**（M 类 lags21/D 类 5，P1-G）；成本/容量表 K 改名「名义本金K($)」（P1-Q）；MathJax 回退改 onerror（P1-V）；15bp 硬编码标签改动态 COST（P1-I）；PPT 硬编码数字改读 CSV（P1-S/T/U）。
     - **测试闸门重建（P1-J/K）**：regime 自测 ≥60 调仓月+直接值断言；daily 自测独立手算参照/NaN 模式/beta 直接值/生产 drift_reanchor；`test_mutations.py` 证明三类历史 bug 突变体均被捕获。T6 秩等价诊断为浮点并列拆分+近常数秩滚动精度底（非 bug），改尺度恒等式分层断言。
     - **全量重跑**：lane A 因子/B 组合/C IPCA+AP-tree/D FIM+regime+日频/E IC+报告，串行依赖、并行 lane；所有 results/ 与 RESULTS.md/dashboard/PDF/PPT 重生成。**修复前数字一律作废，以重跑后为准**。
+    - **重跑后结论校准（诚实记录）**：① universe 消除 adjclose 前视后**动量月频 IC 0.029→0.016、NW-t 3.64→2.08（<3）**，日频 NW-t≈3.95 仍过、子时段全正但 2016–25 衰减至 0.007；「唯一稳健 alpha」校准为「可投选股信号仅动量族一家（mom/quiet/intra 冗余一个押注），独立分散腿仍仅隔夜反转」。② **quiet_mom 月频统计最强**（NW-t 5.09、三子时段≥0.014）但正式复合 Δ+0.017≈0（增益靠对冲腿）；intra_mom 落★（NW-t 2.35）但正式复合 Δ+0.117 仍正（63%信号渠道）。③ **cash_op_q 正式 Δ −0.12→+0.019≈0**，「稀释」弱化为「近零边际+降尾部」。④ **AP-tree「低波分散层候选」撤销**：拟合/部署归一一致后近年 SDF 1.48/2.18→0.36/−0.15，低于等权单排序/市值权基线；旧数字是归一不一致产物。⑤ 低波族 beta 假象结论**强化**（对冲占比>100%、信号 Δ 负）。⑥ IPCA pred R² K=1..13 均≈−0.17（结论不变）；**K≥14 弱识别（Γ 列范数比>1e4）pred 置 NaN**（新增守卫）；K* 变 2015=11/2010=10（协方差渠道净 1.41/1.14 但年化仅 3.1%/2.5%）。⑦ SUE rdq 真 PIT 后 NW-t 5.37 仍真异象、无新可投腿（不变）。⑧ 日频调仓不采纳（不变）。⑨ gplearn 试点未重跑（修复前 vintage，零 survivor 结论保守）。
 
 ## 4. 读数据的标准方式
 

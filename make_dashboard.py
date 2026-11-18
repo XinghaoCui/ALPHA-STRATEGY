@@ -173,6 +173,7 @@ def verdict_card():
     a15 = pd.read_csv(RESULTS / "aptree_stats_20150101.csv", index_col=0)
     a10 = pd.read_csv(RESULTS / "aptree_stats_20100101.csv", index_col=0)
     pa = pd.read_csv(RESULTS / "portfolio_momentum_stats.csv", index_col=0)
+    a4 = pd.read_csv(RESULTS / "alpha4_summary.csv", index_col=0)
     pc15 = pd.read_csv(RESULTS / "ipca_full_choice_20150101.csv", index_col=0)
     pc10 = pd.read_csv(RESULTS / "ipca_full_choice_20100101.csv", index_col=0)
     pm15 = pd.read_csv(RESULTS / "ipca_full_meta_20150101.csv", index_col=0)["choice"]
@@ -250,6 +251,7 @@ def verdict_card():
     mkt = pa.loc["市场基准"]
     body = f"""
 <div class="verdict"><b>结论（本次更新，诚实分十五层）：</b><br>
+<b>【审计修复后校准】</b>动量月频 NW-t {a4.loc['mom','IC_t_NW']:.2f}（&lt;3，universe 消除前视后下修；日频≈3.95 仍过、子时段全正）——可投选股信号仅动量族一家（mom/quiet/intra 冗余一个押注；quiet 月频统计最强 NW-t {a4.loc['quiet_mom','IC_t_NW']:.2f} 但复合边际近零），独立分散腿仍仅隔夜反转；cash_op_q 正式 Δ≈0（稀释→近零+降尾部）；AP-tree 近年候选撤销；IPCA K≥14 pred 弱识别置 NaN。<br>
 <b>① 预测判据不变</b>：IPCA 的 μ 在<b>所有 K、所有切分</b>的样本外预测 R² <b>仍全为负</b>（{_plo:.2f}~{_phi:.2f}），
 AP-tree 仍无稳健 OOS 优越性 → <b>IPCA 不是阿尔法引擎</b>这一判定没被推翻。<br>
 <b>② 决策判据部分翻案</b>：特征面板 L=8→<b>L=18</b> + <b>只在验证集选 K</b>（K=1..13 全扫描）后，IPCA 切线组合
@@ -289,7 +291,7 @@ MDD <b>{full['净_mdd']*100:.1f}%</b>、2009 崩溃窗 {_tcg*100:.1f}%→{_tcn*1
 <b>滑点新默认</b>：2026-11-16 起单边 10bp（整体当滑点），历史各批@15bp 保留参照，敏感性并列 0/10/15bp。
 PEAD/SUE 为<b>真实异象</b>（NW-t {pgate.loc['盈余惊喜SUE','NW-t']:.2f}、小盘带更强、方向正确），但正式关4 稀释核心、独立小盘 SUE 腿资本混合无增益 → <b>不产出新独立可投腿</b>（独立≠可投）。<br>
 <b>⑨ batch-6 优化专题（负责人四项指令：近年窗口重估 / 两层权重优化 / 小盘配比 / 回访被拒因子）</b>（见「batch-6 近年窗口重估」「batch-6 权重优化」「batch-6 回访拼腿」三卡）：
-近年窗口重估 <b>{nflag6} 个因子「近年改善」★</b>（低波族/动量族/净发行近年最强），但 <b>IPCA 诚实 K* 的 DSR 15y 失败</b>（p {d15h['DSR_p']:.3f}）、测试 R² 仍全负 → 不是阿尔法引擎；AP-tree 近年 SDF＝低波分散层候选（毛、短窗）。
+近年窗口重估 <b>{nflag6} 个因子「近年改善」★</b>（低波族/动量族/净发行近年最强），但 <b>IPCA 诚实 K* 的 DSR 15y 失败</b>（p {d15h['DSR_p']:.3f}）、测试 R² 仍全负 → 不是阿尔法引擎；AP-tree 近年 SDF 修复后低于简单基线，候选撤销（毛、短窗）。
 两层权重优化：信号层 <b>A4 逆波动是唯一诚实动态增强</b>（{fos6.loc['A4信号逆波动36月','净_sharpe']:.3f} vs 固定0.5 {fos6.loc['A1静态 wm=0.5','净_sharpe']:.3f}）；资本层动态（风险平价/最大夏普/夏普比例）<b>OOS 全输固定 20% 先验</b>（Δ−0.04~−0.12，DeMiguel 2009 估计误差文献佐证）→ 保留固定先验；小盘 30% 全样本略高（描述性）。
 回访头条＝<b>wq_alpha40 walk-forward 符号学习</b>（训练窗 IC +0.0254 → 学到 +1，先验 −1 错；仅 2 试验、事前规定规则）→ 2010+ 同窗 wx=0.2 拼腿净夏普 <b>{mix6['净_sharpe']:.3f}</b>
 （Δvs同窗base {mix6['Δvs基线']:+.3f} / Δvs旗舰同窗 {mix6['净_sharpe']-fsw6['净_sharpe']:+.3f}，MDD {mix6['净_mdd']*100:.1f}%）＝<b>新领先候选</b>（有效资本 A4核心56% + 隔夜小盘24% + wq40学习定向20%；wx 网格描述性，采纳须负责人⑩拍板 + 纸面交易）。<br>
@@ -1279,10 +1281,10 @@ high52w、wq_alpha12、pv_diverge、fip_id、rd_q、seas_mom(_hs)。
 <tr><td>{table(RESULTS / "aptree_stats_20220101_s2011.csv")}</td><td>{table(RESULTS / "aptree_stats_20230101_s2016.csv")}</td></tr></table>
 <p class="note">近年窗下 AP-tree SDF 毛夏普 {ap15.loc['AP-tree_SDF','sharpe']:.3f}（15y）/{ap10.loc['AP-tree_SDF','sharpe']:.3f}（10y），
 MDD 仅 {ap15.loc['AP-tree_SDF','mdd']*100:.1f}%/{ap10.loc['AP-tree_SDF','mdd']*100:.1f}%，且 15y 不再被等权单排序全面压制（{ap15.loc['等权(单排序)','sharpe']:.3f}）——
-与全样本「无稳健优越性」不同，<b>近年 SDF 是低波分散层候选</b>。但净年化仅 {ap15.loc['AP-tree_SDF','ann']*100:.1f}%/{ap10.loc['AP-tree_SDF','ann']*100:.1f}%（毛）、窗口短、
+修复后（拟合/部署归一一致）近年 SDF <b>低于等权单排序/市值权基线，「低波分散层候选」撤销</b>（旧 1.48/2.18 是归一不一致产物）。净年化仅 {ap15.loc['AP-tree_SDF','ann']*100:.1f}%/{ap10.loc['AP-tree_SDF','ann']*100:.1f}%（毛）、窗口短、
 假设换手 0.30 计成本后净夏普 {_apnsr15:.3f}（见回访拼腿卡 L5）→ 定位是<b>分散层而非阿尔法引擎</b>。</p>
 <div class="verdict"><b>判定（指令①④）</b>：近年窗口确实让 {len(_flags)} 个因子变好看（低波族/动量族/净发行最强）——「古早市场≠现在市场」部分成立；
-但 <b>IPCA 诚实 K* DSR 15y 失败、R² 仍全负 → 不是阿尔法引擎</b>（协方差渠道真实但属风险模型价值）；AP-tree 近年 SDF＝低波分散层候选（短窗、毛）。
+但 <b>IPCA 诚实 K* DSR 15y 失败、R² 仍全负 → 不是阿尔法引擎</b>（协方差渠道真实但属风险模型价值）；AP-tree 近年 SDF 修复后低于简单基线，候选撤销（短窗、毛）。
 近年改善的因子进入「回访拼腿」卡做组合增量裁决：<b>wq40 符号学习胜出（新领先候选）</b>，净发行边际、SUE 确认拒绝、BAB 是风险溢价倾斜。</div>
 """
     return card("batch-6 近年窗口重估", "mix", "batch-6 · 近年窗口重估 + IPCA/AP-tree 近10/15年 + DSR（指令①④）", body)
@@ -1398,7 +1400,7 @@ def flagship_revisit_card():
     n_oos = int(l3sub[l3sub["子时段"] == "全OOS(2010+)"]["n月"].iloc[0])
     body = f"""
 <p class="note"><b>负责人指令④（2026-11-17）</b>：「有一些夏普高的策略/因子，再看看有没有值得参考的方向……不能因为某些因子在某一方面有大的缺陷就直接抛弃」。
-回访五条被拒/边缘腿：L1 低波对冲 BAB（batch-3 beta 渠道证伪）、L2 净发行（关4 稀释）、L3 wq_alpha40（先验方向错）、L4 SUE 小盘（batch-5 无增益）、L5 AP-tree SDF（近年低波分散层）。
+回访五条被拒/边缘腿：L1 低波对冲 BAB（batch-3 beta 渠道证伪）、L2 净发行（关4 稀释）、L3 wq_alpha40（先验方向错）、L4 SUE 小盘（batch-5 无增益）、L5 AP-tree SDF（修复后低于基线，候选撤销）。
 base＝A4 逆波动核心 + 30% 隔夜小盘腿（容量从宽后的先验上移，见权重优化卡）；拼腿 wx∈{{0.1,0.2,0.3}} 静态网格＝<b>描述性</b>。
 <b>纪律</b>：L3 用事前规定的 <b>walk-forward 符号学习</b>（训练窗 IC 定符号、OOS 应用），不是事后翻先验。脚本：flagship_revisit.py / revisit_l3_check.py。</p>
 {intuition("<b>符号学习 ≠ 事后翻向</b>：batch-4 纪律「绝不对 realized IC 事后翻先验」防的是用全样本结果挑方向（数百次隐含试验）。"

@@ -270,7 +270,7 @@ slv_oncorr = float(slv_meta["SUE腿vs隔夜腿相关"])
 slv_3way_max = float(slv_meta["3way最大Δ净夏普@10bp"])
 
 exec_rows = [
-    ["① 唯一稳健阿尔法", "动量（12-1）。其余信号或为行业/大盘倾斜，或成本后为负；新 alpha 三路深化未找到新的可投夏普增强阿尔法。"],
+    ["① 唯一稳健阿尔法（校准）", f"可投选股信号仅动量族一家（mom/quiet/intra 彼此 corr 0.80–0.81＝一个押注）。审计修复后 mom 月频 NW-t {a4_sum.loc['mom','IC_t_NW']:.2f}（<3，universe 消除前视后下修；日频≈3.95 仍过）；quiet 月频统计最强（NW-t {a4_sum.loc['quiet_mom','IC_t_NW']:.2f}）但复合边际近零。独立分散腿仍仅隔夜反转小盘。其余信号或为行业/大盘倾斜，或成本后为负。"],
     ["② 动量可投化（关键正面）", f"目标波动缩放 + 合成股指对冲把动量多空净夏普 {pure_sr:.2f}→{full_sr:.2f}、最大回撤 {pct(pa.loc['动量多空','净_mdd'])}→{pct(full_mdd)}、偏度由负转近对称，2009 崩溃腰斩。核心可交易腿。"],
     ["③ IPCA 是风险模型非阿尔法引擎", f"L=18 + 验证选 K 后，协方差渠道净夏普首次稳定跑赢基线（{ip15:.2f}/{ip10:.2f}）；但所有 K 的 OOS 预测 R² 全负，高夏普来自极端分散 + 低波（净年化仅 {choice['20150101'].loc[f'IPCA_K{k15}','净_ann']*100:.1f}%/{choice['20100101'].loc[f'IPCA_K{k10}','净_ann']*100:.1f}%）。"],
     ["④ 基本面不硬加（正式关 4）", f"信号级真实组合下盈利因子（年 cash_op/rd_op + 季 cash_op_q）边际净夏普全负（{cq_d:.2f}~{crd_d:.2f}）→ 稀释动量；只作降尾部 tilt（cash_op_q 回撤 {pct(g4_full.loc['动量+cash_op_q','净_mdd'])} 优于纯动量 {pct(g4_full.loc['动量','净_mdd'])}）。"],
