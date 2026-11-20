@@ -131,7 +131,7 @@ td.name{{font-weight:600}}
 .tag{{display:inline-block;background:var(--light);border-radius:4px;padding:1px 7px;font-size:11px;color:var(--gray);margin-left:6px}}
 </style></head><body><div class="wrap">
 <h1>全因子日频 IC / RankIC / ICIR 汇总表</h1>
-<div class="sub">CRSP 美股 2000–2025 · top3000 股票池 · <b>日频</b>（信号 t 收盘 → 次日收益 t+1）· {n} 个唯一因子 · 生成于 2026-11-15 · 严格无前视</div>
+<div class="sub">CRSP 美股 2000–2025 · top3000 股票池 · <b>日频</b>（信号 t 收盘 → 次日收益 t+1）· {n} 个唯一因子 · 生成于 {pd.Timestamp.now():%Y-%m-%d} · 严格无前视</div>
 
 <div class="defs">
 <div class="def"><b>IC（Pearson）</b><span>信号与次日收益的<b>线性</b>截面相关。对异常值敏感（如 amihud 被极值主导）。</span></div>
@@ -268,7 +268,7 @@ def build_pdf(df: pd.DataFrame, out: Path = RESULTS / "factor_ic_daily_zh.pdf") 
 
     d = df.sort_values(["_src", "factor"]).reset_index(drop=True)
     story = [Spacer(1, 4), P("全因子日频 IC / RankIC / ICIR 汇总表", "title"),
-             P(f"CRSP 美股 2000–2025 · top3000 · 日频（信号 t 收盘→次日收益 t+1）· {len(d)} 个唯一因子 · 生成于 2026-11-15 · 严格无前视", "sub"),
+             P(f"CRSP 美股 2000–2025 · top3000 · 日频（信号 t 收盘→次日收益 t+1）· {len(d)} 个唯一因子 · 生成于 {pd.Timestamp.now():%Y-%m-%d} · 严格无前视", "sub"),
              HRFlowable(width="100%", thickness=0.8, color=LINE, spaceBefore=3, spaceAfter=6)]
 
     story.append(P("口径与三指标定义", "h1"))

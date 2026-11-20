@@ -94,11 +94,10 @@ def build_ls(d, mom):
         daily_val.extend(dl)
         m_dates.append(t)
         m_val.append(float(np.nanprod(1.0 + dl) - 1.0))
-        # 成分换手（统一口径：双腿替换比例之和 τL+τS = Σ|Δw|/2；旧版取平均=半额成本）
+        # 成分换手（统一口径：全权重差/2，R2-P1-1 修复；恒腿规模时=τL+τS）
         if prev_long is not None:
-            tl = 1 - len(set(long_i) & prev_long) / max(len(prev_long), 1)
-            ts = 1 - len(set(short_i) & prev_short) / max(len(prev_short), 1)
-            m_to.append(tl + ts)
+            from factor_eval import _leg_to
+            m_to.append(_leg_to(set(long_i), prev_long) + _leg_to(set(short_i), prev_short))
         else:
             m_to.append(np.nan)
         prev_long, prev_short = set(long_i), set(short_i)

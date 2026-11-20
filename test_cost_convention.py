@@ -155,17 +155,17 @@ def test_cost_series_full_weight_diff():
     assert cost.iloc[1] > mutant2
     # lev=2 常数：|Δw| 与 Q 同乘 2 → 成本×2^1.5（part=2aw<1 未触帽）
     cost2, to2 = cost_series(d, changed, K, False, dates=d.rebal,
-                             lev=np.full(3, 2.0))
+                             lev=pd.Series(2.0, index=d.rebal))
     np.testing.assert_allclose(cost2.values, cost.values * 2 ** 1.5, rtol=1e-12)
     np.testing.assert_allclose(to2.values, to.values * 2, rtol=1e-12)
-    # dw overlay：m2 |Δlev|=0.1 → 存量 3+3 名各交易 0.1/3
-    dw = np.array([0.0, 0.1, 0.0])
+    # dw overlay：m2 |Δlev|=0.1 → 存量 3+3 名各交易 0.1/3（R2-N1：不乘 lev）
+    dw = pd.Series([0.0, 0.1, 0.0], index=d.rebal)
     cost3, to3 = cost_series(d, changed, K, False, dates=d.rebal, dw=dw)
     ov2 = 2 * 3 * _fim(0.1 / 3)
     np.testing.assert_allclose(cost3.values, [ref1, ref2 + ov2, ref3], rtol=1e-12)
     np.testing.assert_allclose(to3.values, [1.0, 2 / 3 + 0.1, 2.0], rtol=1e-12)
     # dwbeta 期货单腿：平价 C10×|Δ(w·beta)|；to 项 +dwbeta/2
-    db = np.array([0.0, 0.2, 0.0])
+    db = pd.Series([0.0, 0.2, 0.0], index=d.rebal)
     cost4, to4 = cost_series(d, changed, K, False, dates=d.rebal, dwbeta=db)
     np.testing.assert_allclose(cost4.values, [ref1, ref2 + C10 * 0.2, ref3], rtol=1e-12)
     np.testing.assert_allclose(to4.values, [1.0, 2 / 3 + 0.1, 2.0], rtol=1e-12)
@@ -175,6 +175,106 @@ def test_cost_series_full_weight_diff():
     np.testing.assert_allclose(cost5.values - cost.values,
                                np.array(prem) * OPEN_PREMIUM_BP * 1e-4, rtol=1e-12)
     print("  T4 cost_series 全权重差/留仓稀释/lev^1.5/overlay/期货/开盘溢价：PASS", flush=True)
+
+
+def test_varying_leg_size_cross_engine():
+    """R2-P1-1 回归：变腿规模月 evaluate/build_ls/cost_series 全权重差逐位一致。
+    旧名替换口径 τL+τS 在宇宙收缩/扩张月漏留仓稀释 → 必与全权重差分叉。"""
+    from rerun_sota_costv2 import ls_names
+    d = _toy_factor_data(n_months=8, n_stocks=60)
+    base = np.arange(60, dtype=float)
+    sig = pd.DataFrame([np.roll(base, 7 * k) for k in range(len(d.rebal))],
+                       index=d.rebal, columns=d.close.columns)
+    # 逐月剔除前 cut 名 → 有效宇宙 60/50/55/60/52/57/60/54（十分位腿规模随之变化）
+    for k, cut in enumerate([0, 10, 5, 0, 8, 3, 0, 6]):
+        sig.iloc[k, :cut] = np.nan
+    fwd = forward_returns(d)
+    res = evaluate(sig, d, fwd, "vary", cost=C)
+    _, _, base_to = build_ls(d, sig)
+    gross, changed = ls_names(d, sig)
+    cs, to_cs = cost_series(d, changed, 1e6, False, dates=gross.index)
+    # 三引擎逐月换手逐位一致（首月建仓：evaluate/build_ls 不计，cost_series 计 → 对齐 [1:]）
+    np.testing.assert_allclose(base_to.iloc[1:].values, to_cs.iloc[1:].values, rtol=1e-12)
+    np.testing.assert_allclose(res["turnover"], float(base_to.iloc[1:].mean()), rtol=1e-10)
+    # 判别力探针：旧名替换口径（仅对称差×新权重）在变规模月必须与全权重差分叉
+    old_to = []
+    for newL, prevL, newS, prevS in changed[1:]:
+        t = 0.0
+        for new, prev in ((newL, prevL), (newS, prevS)):
+            if not new:
+                continue
+            t += len(new - prev) / len(new)     # 旧口径：进入名×1/n_new，漏退出/留仓
+        old_to.append(t)
+    assert not np.allclose(old_to, to_cs.iloc[1:].values, rtol=1e-6), \
+        "玩具必须含变腿规模月（否则本闸门无判别力）"
+    print("  T6 变腿规模月 evaluate==build_ls==cost_series 全权重差（旧口径分叉探针）：PASS",
+          flush=True)
+
+
+def test_cost_series_lev_transition_and_alignment():
+    """R2-N1/N2/N10 回归：overlay 不二次乘 lev、退出名按旧杠杆、索引错位必报错。"""
+    d = _toy_cost_data()
+    A, B, Cc, D = 1, 2, 3, 4
+    changed = [
+        ({A, B}, set(), {Cc, D}, set()),        # m1 建仓 2+2，lev=1
+        ({A}, {A, B}, {Cc}, {Cc, D}),           # m2 缩腿 2→1，lev 1→2（dw=1）
+        ({A, B}, {A}, {Cc, D}, {Cc}),           # m3 扩腿 1→2，lev 2→1（dw=1）
+    ]
+    K = 1e6
+    lev = pd.Series([1.0, 2.0, 1.0], index=d.rebal)
+    dw = lev.diff().abs().fillna(0.0)
+    cost, to = cost_series(d, changed, K, False, dates=d.rebal, lev=lev, dw=dw)
+    # 手算 m2（每腿）：退出 B/D aw=lev_old·1/2=0.5；留仓 A/Cc aw=lev·|1−1/2|=1.0；
+    #   overlay dw/n_new=1/1=1.0（R2-N1：不乘 lev=2）→ _fim(0.5)+2·_fim(1.0)
+    ref2 = 2 * (_fim(0.5) + 2 * _fim(1.0))
+    # 手算 m3（每腿）：进入 B/D aw=1·1/2=0.5；留仓 A/Cc aw=1·|1/2−1|=0.5；
+    #   overlay 1/2=0.5×2 名 → 4·_fim(0.5)
+    ref3 = 2 * 4 * _fim(0.5)
+    ref1 = 4 * _fim(0.5)
+    np.testing.assert_allclose(cost.values, [ref1, ref2, ref3], rtol=1e-12)
+    np.testing.assert_allclose(to.values, [1.0, 2 * 1.0 + 1.0, 1 * 1.0 + 1.0], rtol=1e-12)
+    # N1 突变体（overlay×lev）：m2 overlay aw=2 → 成本更高，必须被区分
+    mut_n1 = 2 * (_fim(0.5) + _fim(1.0) + _fim(2.0))
+    assert cost.iloc[1] < mut_n1
+    # N2 突变体（退出按新 lev）：m2 退出 aw=2·0.5=1.0 → 成本更高，必须被区分
+    mut_n2 = 2 * (2 * _fim(1.0) + _fim(1.0))
+    assert cost.iloc[1] < mut_n2
+    # N10：索引错位/位置数组/dates=None 必须显式报错（绝不静默贴回）
+    bad_idx = pd.Series([1.0, 2.0, 1.0], index=d.rebal + pd.Timedelta(days=1))
+    try:
+        cost_series(d, changed, K, False, dates=d.rebal, lev=bad_idx)
+        raise AssertionError("索引错位未报错")
+    except ValueError:
+        pass
+    try:
+        cost_series(d, changed, K, False, dates=d.rebal, lev=np.array([1.0, 2.0, 1.0]))
+        raise AssertionError("位置数组未报错")
+    except TypeError:
+        pass
+    try:
+        cost_series(d, changed, K, False, dates=None)
+        raise AssertionError("dates=None 未报错")
+    except ValueError:
+        pass
+    print("  T7 lev 过渡手算（退出旧lev/overlay不乘lev）+ 索引错位三探针：PASS", flush=True)
+
+
+def test_skip_month_prev_reset():
+    """R2-N5-B1/E1-6 回归：跳月（有效名<50）evaluate 与 build_ls 同重置 prev。
+    旧版 evaluate 保留陈旧 prev → 跨缺口月计名替换换手，与 build_ls 的 NaN 均值分裂。"""
+    d = _toy_factor_data(n_months=8, n_stocks=60)
+    base = np.arange(60, dtype=float)
+    sig = pd.DataFrame([np.roll(base, 7 * k) for k in range(len(d.rebal))],
+                       index=d.rebal, columns=d.close.columns)
+    sig.iloc[3, :25] = np.nan        # 第4月仅35有效名 <50 → 三引擎均跳过
+    fwd = forward_returns(d)
+    res = evaluate(sig, d, fwd, "skip", cost=C)
+    _, _, base_to = build_ls(d, sig)
+    # base_to 索引=[m0,m1,m2,m4,m5,m6]（m3 跳过）；m4=跳月后首有效月 → iloc[3]=NaN
+    assert np.isnan(base_to.iloc[3]), "跳月后首有效月 build_ls 应为 NaN（prev 重置）"
+    # evaluate 标量均值 == build_ls NaN-aware 均值（旧版 evaluate 不重置 → 分叉）
+    np.testing.assert_allclose(res["turnover"], float(base_to.mean()), rtol=1e-10)
+    print("  T8 跳月 prev 重置 evaluate==build_ls（陈旧prev突变体被捕获）：PASS", flush=True)
 
 
 def test_iv3_weights_row_sums():
@@ -202,5 +302,8 @@ if __name__ == "__main__":
     test_build_ls_and_cross_engine()
     test_core_net_overlay_convention()
     test_cost_series_full_weight_diff()
+    test_varying_leg_size_cross_engine()
+    test_cost_series_lev_transition_and_alignment()
+    test_skip_month_prev_reset()
     test_iv3_weights_row_sums()
-    print("全部 PASS ✓（半额成本/留仓漏收/期货双倍/iv3行和 突变体均被捕获）", flush=True)
+    print("全部 PASS ✓（半额成本/留仓漏收/期货双倍/iv3行和/overlay二次lev/退出新lev/索引错位 突变体均被捕获）", flush=True)

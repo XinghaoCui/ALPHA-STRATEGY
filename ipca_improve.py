@@ -71,6 +71,10 @@ def beta_of(fit: FitResult, Z: np.ndarray) -> np.ndarray:
 
 
 def alpha_of(fit: FitResult, Z: np.ndarray) -> np.ndarray:
+    """逐名异常截距 a=Zα。注意（R2-N9，模型内在）：α 单独【不可识别】——
+    α→α+Γc、f→f−c 保持拟合不变（gauge 自由，官方 IPCA intercept=True 同病）；
+    可识别的是 b=α+Γλ（λ=E[f]）。解读 α 必须固定 gauge（如投影到 orth(Γ)），
+    组合/预测只用 b，不受 gauge 影响。"""
     return np.zeros(len(Z)) if fit.alpha is None else Z @ fit.alpha
 
 
@@ -274,11 +278,18 @@ def fim_weight_cost(weights, adv, small, K=1e6):
 
 def evaluate_model(fit: FitResult, panel: Panel, adv, small, dynamic_lambda=False,
                    half_life=60, K_FIM=1e6):
-    """论文 total/predictive R²、截面 IC 与 FIM 净组合；动态 λ 当月先用后更新。"""
+    """论文 total/predictive R²、截面 IC 与 FIM 净组合；动态 λ 当月先用后更新。
+
+    R2-N4：复用 ipca_kselect 的弱识别守卫——截面隐含 μ RMS > 0.5·y_scale
+    （50%/月，y_scale 把阈值换到拟合 y 单位：线性 fit=1 小数收益，BetaNet=100 百分数）
+    → pred R²（raw/cs）置 NaN + metrics['weak_id']=True。total R²/切线组合尺度不变。
+    """
     lam_state = fit.lam.copy()
     decay = 1 - np.exp(-np.log(2) / half_life)
     sse_t = sse_p = sst_raw = sst_cs = 0.0
     records, weights = [], {}
+    weak_id = False
+    mu_thresh = 0.5 * fit.y_scale
     for i, t in enumerate(panel.times):
         lam = lam_state if dynamic_lambda else fit.lam
         Z = panel.Zs[i]
@@ -287,6 +298,8 @@ def evaluate_model(fit: FitResult, panel: Panel, adv, small, dynamic_lambda=Fals
         a = alpha_of(fit, Z)
         f = _factor_from_beta(Z, y - a, B)
         mu = a + B @ lam
+        if not weak_id and float(np.sqrt(np.mean(mu ** 2))) > mu_thresh:
+            weak_id = True
         e0, e1 = y - a - B @ f, y - mu
         sse_t += float(e0 @ e0)
         sse_p += float(e1 @ e1)
@@ -309,8 +322,11 @@ def evaluate_model(fit: FitResult, panel: Panel, adv, small, dynamic_lambda=Fals
         prev = cur
     ic_mean = ser["ic"].mean()
     ic_t = ic_mean / ser["ic"].std() * np.sqrt(ser["ic"].notna().sum()) if ser["ic"].std() else np.nan
-    metrics = dict(total_r2=1 - sse_t / sst_raw, pred_r2=1 - sse_p / sst_raw,
-                   total_cs_r2=1 - sse_t / sst_cs, pred_cs_r2=1 - sse_p / sst_cs,
+    metrics = dict(total_r2=1 - sse_t / sst_raw,
+                   pred_r2=(1 - sse_p / sst_raw) if not weak_id else np.nan,
+                   total_cs_r2=1 - sse_t / sst_cs,
+                   pred_cs_r2=(1 - sse_p / sst_cs) if not weak_id else np.nan,
+                   weak_id=weak_id,
                    ic=ic_mean, ic_t=ic_t, gross_sharpe=perf(ser["gross"])["sharpe"],
                    net_sharpe=perf(ser["net"])["sharpe"], net_mdd=perf(ser["net"])["mdd"],
                    turnover=float(ser["turnover"].mean()), fim_cost_bp=float(ser["fim_cost"].mean() * 1e4))
@@ -343,6 +359,9 @@ class BetaNet:
         return np.tanh(Z @ self.W1 + self.b1) @ self.W2 + self.b2
 
     def _loss_grad(self, Z, y, f_fixed=None):
+        # R3 H1-4 披露：profiled 梯度（f 随参数隐式变化）缺内层 ridge envelope 项，
+        # 与完整梯度 max_rel~5e-2；fixed-f（f_fixed 传入）梯度正确。训练影响小，
+        # BetaNet 仅作实验性变体（overall 规则已失败、不采纳）。
         N = len(Z)
         h = np.tanh(Z @ self.W1 + self.b1)
         B = h @ self.W2 + self.b2

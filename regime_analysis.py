@@ -289,6 +289,7 @@ def main():
     meta = pd.Series({"高风险月数": int(risk_off.sum()), "高波动月数": int(high_vol.sum()),
                       "vol过去中位_期末": float(vol_med.iloc[-1]),
                       "R1高风险用A4": True, "R2 vol>过去0.7分位 wq40减半": True,
+                      "FIM成本K": K_MAIN, "平价对冲成本bp": COST * 1e4,   # R2-N7-B1（COST=10bp，本模块未导入C10）
                       "固定O2净夏普": out.loc["固定O2(B2)", "FIM净夏普"],
                       "切换净夏普": out.loc["R1核心切换+R2 wq40减半", "FIM净夏普"],
                       "条件beta净夏普": core_out.loc["B2条件beta核心", "FIM净夏普"]},

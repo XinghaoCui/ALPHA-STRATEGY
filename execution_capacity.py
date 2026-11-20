@@ -504,7 +504,11 @@ def main():
         cost_h = C10 * hedge_n.diff().abs().fillna(0.0)
         cost = cb + sb.reindex(cb.index).fillna(0.0) + wb.reindex(cb.index).fillna(0.0) \
             + cost_h.reindex(cb.index).fillna(0.0)
-        turnover = tb + ts.reindex(tb.index).fillna(0.0) + tw.reindex(tb.index).fillna(0.0)
+        # R2-N3-B2 修复：换手列与成本同覆盖——期货对冲单腿 |Δhedge_n|/2 计入 to
+        # （旧版成本含对冲腿、换手列漏 → 隐含成本bp被高估、跨变体换手不可比）。
+        to_h = 0.5 * hedge_n.diff().abs().fillna(0.0)
+        turnover = tb + ts.reindex(tb.index).fillna(0.0) + tw.reindex(tb.index).fillna(0.0) \
+            + to_h.reindex(tb.index).fillna(0.0)
         net = gross - cost
         p50 = (ws_eff * partS["p50_unit"]).reindex(idx2010).median()
         p90 = (ws_eff * partS["p90_unit"]).reindex(idx2010).median()
@@ -538,6 +542,7 @@ def main():
                       "单腿口径最优": stats[stats["成本口径"] == "单腿$1M近似"]["FIM净夏普"].idxmax(),
                       "总资金口径最优": stats[stats["成本口径"] == "总资金$1M逐名权重"]["FIM净夏普"].idxmax(),
                       "容量帽最大触发比例": stats["容量帽触发月占比"].max(), "K": K_MAIN,
+                      "平价对冲成本bp": C10 * 1e4,   # R2-N7-B1：期货对冲腿平价成本档显式记录
                       "首版变体结果作废": True, "数值复现闸门": "PASS"}, name="value")
     meta.to_csv(R / "execution_capacity_meta_u3000.csv")
 

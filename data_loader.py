@@ -165,7 +165,12 @@ _COMP_STRING_COLS = ("gvkey", "tic", "conm", "cusip", "fic",
 COMP_AVAIL_LAG_MONTHS = {"a": 6}
 NULL_RDQ_FALLBACK_DAYS = 250      # >p99(221) 公告滞后，保守绝不前视
 # staleness: drop fundamentals older than this (days) at the as-of date.
-COMP_MAX_AGE_DAYS = {"a": 549, "q": 274}
+# R2-A-P2-1 修复：q 旧值 274 与回退 avail 交互产生【首月即 stale】——空 rdq 回退
+# datadate+250 日再 snap 到月末可达 +280 日，首个可用月 age≈275-280>274 恒被丢弃
+# （实测 32314 行 3.33% 首月即 stale + 6729 行 0.69%，合计 ~4% 季报覆盖损失）。
+# 放宽到 365 日：avail 已保证无前视，stale 只控制 freshness；>1 年无新报告才丢弃
+# （正常公司下季报告 ~40-90 日即至，365 仅命中真正停止报告者）。年报 549 不变。
+COMP_MAX_AGE_DAYS = {"a": 549, "q": 365}
 
 
 def _read_comp(path, columns, expr, float32, categorize):
@@ -229,6 +234,9 @@ def add_avail(df: pd.DataFrame, freq: str = "a") -> pd.DataFrame:
         rdq = pd.to_datetime(df["rdq"], errors="coerce")
         fallback = df["datadate"] + pd.Timedelta(days=NULL_RDQ_FALLBACK_DAYS)
         base = rdq.fillna(fallback)
+        # R2-A-P2-2 修复：异常 rdq<datadate（实测 92 行 0.0095%，公告日早于季末=
+        # 数据错误）会使 avail 早于报告期末 → 前视。avail 不得早于 datadate。
+        base = base.where(base >= df["datadate"], df["datadate"])
     else:
         base = df["datadate"] + pd.DateOffset(months=COMP_AVAIL_LAG_MONTHS[freq])
     df["avail"] = (base.dt.to_period("M").dt.to_timestamp(how="end").dt.normalize())

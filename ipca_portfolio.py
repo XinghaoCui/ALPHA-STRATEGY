@@ -45,6 +45,9 @@ from labels_zh import zh
 RESULTS = Path(__file__).resolve().parent / "results"
 CHARS = ["size", "mom", "rev", "bm", "gp", "ag", "accr", "lev"]
 D_FLOOR = 0.0025          # 月度 idio 方差下限（≈5% idio 波动），防退化集中
+# R3 H1-5 披露：D_FLOOR 按【小数收益²】标定（0.0025≈(5%)²）。线性 IPCA 变体 y 为小数
+# → 托底生效；BetaNet 变体 y 为百分数（×100）→ 方差×1e4，D_FLOOR 相对可忽略（≈0% 托底）。
+# 两类协方差托底口径不可直接比较（BetaNet 已不采纳，影响有限）；严格版应按 y_scale² 缩放 D_FLOOR。
 
 
 def perf(x: pd.Series) -> dict:
@@ -256,7 +259,7 @@ def main():
     rets = pd.DataFrame({k: pd.Series(v, index=idx) for k, v in series.items()})
     stats = pd.DataFrame({k: perf(rets[k]) for k in rets}).T
     to_mean = {k: float(np.mean(v)) if v else np.nan for k, v in turnover.items()}
-    to_mean["动量多空"] = 0.294   # T0 十分位多空月换手（基线也计成本，公平对比）
+    to_mean["动量多空"] = 0.588   # T0 十分位多空月换手（统一双腿口径 to=Σ|Δw|/2，R2-N8-B1：旧0.294为单腿语义；基线也计成本，公平对比）
     net = rets.copy()
     for k in rets:
         c = to_mean.get(k, np.nan)

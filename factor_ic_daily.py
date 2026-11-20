@@ -9,7 +9,8 @@
   2. 频率改 **日频**：前向收益 fwd[t]=tot_ret[t+1]（t 收盘信号→次日收益，含退市），
      每个交易日做一次截面相关；ICIR=mean(IC 序列)/std(IC 序列)（与项目口径一致，
      基于 RankIC 序列；另附 Pearson 版 ICIR）。
-  3. 股票池统一 **top3000**（滞后市值 mvel1 排名，价≥$5，exchcd∈{1,2,3}），逐日重建。
+  3. 股票池统一 **top3000**（滞后市值 mvel1 排名，【原始价 |prc|】≥$5——与 prepare
+     同口径，R2-P1-14：adjclose 含未来调整因子会前视；exchcd∈{1,2,3}），逐日重建。
 
 无前视（零容忍）：
   * 价量因子：直接复用 factors.py / characteristics_alpha3.py 里**已验证**的日频函数
@@ -102,24 +103,37 @@ SRC["mom"] = SRC["rev"] = "T0 量价"
 FREQ = {**{n: "M" for n in MONTHLY_NAMES}, **{n: "D" for n in DAILY_NAMES}}
 
 
-def daily_universe(close: pd.DataFrame, mcap: pd.DataFrame,
+def daily_universe(prc: pd.DataFrame, close: pd.DataFrame, mcap: pd.DataFrame,
                    top_univ: int = TOP_UNIV, min_price: float = MIN_PRICE) -> pd.DataFrame:
-    """逐日 top-N 股票池：滞后市值 mvel1 排名，价≥min_price，exchcd 已在 prepare 过滤。
+    """逐日 top-N 股票池：滞后市值 mvel1 排名，【原始价 |prc|】≥min_price。
 
-    与 factors.prepare 的月频 univ 完全同定义（m.where(elig).rank(desc, 'first')<=N），
-    只是把「月末」换成「每个交易日」。向量化 axis=1 rank。
+    与 factors.prepare 的月频 univ 完全同定义（elig=|prc|≥min_price & close.notna
+    & mcap.notna；m.where(elig).rank(desc,'first')<=N），只是把「月末」换成「每个交易日」。
+    R2-P1-14 修复：旧版用 adjclose 做价格门槛——adjclose 含未来拆股/分红调整因子，
+    构成 universe 选择前视（与 prepare 的 P1-M 修复同根因）；现改原始 prc（负值=买卖
+    中点取绝对值），月频/日频 universe 定义逐字一致。向量化 axis=1 rank。
     """
-    elig = (close >= min_price) & close.notna() & mcap.notna()
+    p = prc.abs()
+    elig = (p >= min_price) & close.notna() & mcap.notna()
     ranks = mcap.where(elig).rank(axis=1, ascending=False, method="first")
     univ = elig & (ranks <= top_univ)
-    del ranks
+    del ranks, p
     gc.collect()
     return univ
 
 
 def make_daily(dm: FactorData, top_univ: int) -> FactorData:
-    """由月频 dm 复用同一批日频面板，构造「rebal=全部交易日、univ=逐日 top-N」的 dd。"""
-    univ = daily_universe(dm.close, dm.mcap, top_univ)
+    """由月频 dm 复用同一批日频面板，构造「rebal=全部交易日、univ=逐日 top-N」的 dd。
+    价格筛用原始 prc（与 prepare 同口径，R2-P1-14）；FactorData 不携带 prc，此处单独载入。"""
+    px = load_crsp(columns=["permno", "date", "prc"], float32=True)
+    px = px[px["permno"].isin(dm.close.columns)]
+    prc = px.pivot(index="date", columns="permno", values="prc").sort_index()
+    prc = prc.reindex(index=dm.close.index, columns=dm.close.columns)
+    del px
+    gc.collect()
+    univ = daily_universe(prc, dm.close, dm.mcap, top_univ)
+    del prc
+    gc.collect()
     return FactorData(dm.close, dm.ret, dm.mcap, dm.dollarvol, dm.ff,
                       rebal=dm.close.index, univ=univ)
 

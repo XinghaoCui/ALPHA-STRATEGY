@@ -7,9 +7,12 @@
   隔夜小盘腿 standalone（band1000-3000，open→open，含开盘溢价+2bp）
   wq40 学习定向腿 standalone（先验学习+1，2010+ OOS）
 成本变体：flat10bp / flat15bp / FIM(K)，K∈{$1M,$10M,$100M}（单腿名义）。
-FIM 成本按名聚合（见 cost_model.py）。overlay 沿用 core_net 后乘杠杆。
+FIM 成本按名聚合（见 cost_model.py）。overlay=|Δlev| 存量交易（不乘当前 lev，R2-N1）；
+退出名按旧杠杆计费（R2-N2）。
 另：K=$1M/$10M 下小盘腿权重网格 {0.1,0.2,0.24,0.3}（描述性，回答是否调载荷）。
-sanity：FIM(K=$1M) 小盘腿有效成本 ~8-9bp ≈ 默认10bp；K=$10M → ~28bp；K=$100M → ~88bp。
+sanity（实测，sota_costv2_stats；R2-E1-9 旧"~8-9bp@1M/~28bp@10M"锚作废）：
+小盘腿有效成本 K=$1M→28.09bp/月、K=$10M→65.17bp、K=$100M→120.07bp
+（to≈1.13 高换手+开盘溢价；平价 10bp 同腿≈22.6bp/月，小资金同量级）。
 结果 -> results/sota_costv2_*。用法：PYTHONIOENCODING=utf-8 py rerun_sota_costv2.py
 """
 from __future__ import annotations
@@ -91,25 +94,39 @@ def ls_names(d, sig: pd.DataFrame, valid: pd.DataFrame | None = None):
     return pd.Series(m_val, index=pd.DatetimeIndex(m_dates)), changed
 
 
-def cost_series(d, changed, K: float, open_premium: bool, dates=None,
+def cost_series(d, changed, K: float, open_premium: bool, dates,
                 lev=None, dw=None, dwbeta=None) -> pd.Series:
     """FIM 按名成本（收益单位），统一成本口径 to=Σ|Δw|/2（审计 P1-C/E 修复版）。
 
     changed 元素 = (newL, prevL, newS, prevS) 持仓名集。成分交易全权重差计费：
-      进入名 |Δw|=1/n_new；退出名 |Δw|=1/n_prev（旧版误按新权重）；
-      留仓名 |Δw|=|1/n_new−1/n_prev|（腿规模变化引起的稀释，旧版完全漏收）。
+      进入名 |Δw|=lev·1/n_new；退出名 |Δw|=lev_old·1/n_prev（R2-N2 修复：退出名
+      按【旧】杠杆持有，旧版误按新杠杆计费）；留仓名 |Δw|=lev·|1/n_new−1/n_prev|。
     lev  : 逐月杠杆（核心 target-vol）→ 成分 |Δw| 与 Q 同乘 lev（K=单腿名义本金）。
-    dw   : 逐月 |Δlev| → 存量持仓按比例 overlay 交易（逐名 |Δw|=dw/n_new）。
+    dw   : 逐月 |Δlev| → 存量持仓按比例 overlay 交易（逐名 |Δw|=dw/n_new，
+           R2-N1 修复：dw 本身已是实际权重变化，【不再】乘当前 lev，旧版二次缩放）。
     dwbeta: 逐月 |Δ(lev·beta)| → 股指期货对冲单腿交易，按平价 C10 计（高流动性）。
     open_premium: 开盘执行腿按成交名义 Σ|Δw| 加 2bp（旧版半额已修）。
+    dates 必传（R2-N10：旧版 dates=None 静默取 adv.index[:len]，序号贴回可错位）；
+    lev/dw/dwbeta 必须是按 dates 索引的 pd.Series，入口断言索引逐位相等（防位置传参
+    在 build_ls 掩码与 ls_names 名集分叉时静默错位）。
     返回 (cost, to)；to 为统一口径全换手 = lev·base_to + dw + 0.5·dwbeta
     （lev/dw/dwbeta 缺省时退化为 base_to=双腿 Σ|Δw_base|/2，供平价对照）。
     """
+    if dates is None:
+        raise ValueError("cost_series: dates 必传（禁止 adv.index 序号贴回，R2-N10）")
     adv = adv_median(d)
     small = rank_band(d, d.rebal, 1000, 3000, top=3000)
-    idx = adv.index[:len(changed)] if dates is None else pd.DatetimeIndex(dates)
+    idx = pd.DatetimeIndex(dates)
     if len(idx) != len(changed):
         raise ValueError("dates 与 changed 长度不一致")
+    for nm, s in (("lev", lev), ("dw", dw), ("dwbeta", dwbeta)):
+        if s is None:
+            continue
+        if not isinstance(s, pd.Series):
+            raise TypeError(f"cost_series: {nm} 必须为 pd.Series（按月索引），"
+                            f"禁止位置数组（R2-N10 防错位）")
+        if not s.index.equals(idx):
+            raise ValueError(f"cost_series: {nm} 索引与 dates 不一致（R2-N10 防错位）")
     cols = d.close.columns
     out, tos = [], []
     for k, (newL, prevL, newS, prevS) in enumerate(changed):
@@ -117,14 +134,15 @@ def cost_series(d, changed, K: float, open_premium: bool, dates=None,
         finite = adv_row.values[np.isfinite(adv_row.values)]
         adv_med = float(np.nanmedian(finite)) if len(finite) else ADV_MED_FALLBACK
         sm_row = small.loc[idx[k]]
-        lv = 1.0 if lev is None else float(lev[k])
-        dwk = 0.0 if dw is None else float(dw[k])
-        dbk = 0.0 if dwbeta is None else float(dwbeta[k])
+        lv = 1.0 if lev is None else float(lev.iloc[k])
+        lv_old = 1.0 if lev is None or k == 0 else float(lev.iloc[k - 1])
+        dwk = 0.0 if dw is None else float(dw.iloc[k])
+        dbk = 0.0 if dwbeta is None else float(dwbeta.iloc[k])
         cost = 0.0
 
-        def charge(names, aw_base):
+        def charge(names, aw):
+            """aw = 逐名实际成交 |Δw|（调用方已含 lev/overlay 语义，此处不再缩放）。"""
             nonlocal cost
-            aw = lv * aw_base
             if aw <= 0:
                 return
             for perm in names:
@@ -146,13 +164,13 @@ def cost_series(d, changed, K: float, open_premium: bool, dates=None,
             w_new = 1.0 / n_new if n_new else 0.0
             w_old = 1.0 / n_prev if n_prev else 0.0
             enter, exit_, ret = new - prev, prev - new, new & prev
-            charge(enter, w_new)
-            charge(exit_, w_old)
-            charge(ret, abs(w_new - w_old))
+            charge(enter, lv * w_new)
+            charge(exit_, lv_old * w_old)      # R2-N2：退出名按旧杠杆计费
+            charge(ret, lv * abs(w_new - w_old))
             base_to += 0.5 * (len(enter) * w_new + len(exit_) * w_old
                               + len(ret) * abs(w_new - w_old))
             if dwk > 0 and n_new:
-                charge(new, dwk / n_new)      # 杠杆变化 overlay（存量按比例）
+                charge(new, dwk / n_new)      # R2-N1：overlay 不乘 lev（dw 已是权重差）
         if dbk > 0:
             cost += C10 * dbk                 # 期货对冲单腿，平价单边10bp
         out.append(cost)
@@ -170,10 +188,11 @@ def core_components(d, comp, args):
 
 
 def core_cost_inputs(w, beta):
-    """由 w/beta 生成 cost_series 的 lev/dw/dwbeta 逐月数组。"""
+    """由 w/beta 生成 cost_series 的 lev/dw/dwbeta 逐月【Series】（R2-N10：
+    按月索引，cost_series 入口断言与 dates 逐位相等，禁止位置数组静默错位）。"""
     dw = w.diff().abs().fillna(0.0)
     dwbeta = (w * beta).diff().abs().fillna(0.0)
-    return w.values, dw.values, dwbeta.values
+    return w, dw, dwbeta
 
 
 def main():
@@ -336,9 +355,10 @@ def main():
     df.to_csv(R / "sota_costv2_stats_u3000.csv", index=False)
     gdf.to_csv(R / "sota_costv2_ws_grid_u3000.csv", index=False)
     fig, ax = plt.subplots(1, 2, figsize=(15, 5.5))
-    for leg, color in [("小盘腿", "tab:green"), ("wq40腿", "tab:orange"), ("核心", "tab:blue")]:
+    for leg, color in [("小盘腿", "tab:green"), ("wq40腿", "tab:orange"), ("O2(B2)", "tab:blue")]:
         sub = df[(df["对象"] == leg) & (df["窗口"] == "全样本")]
-        ax[0].plot(sub["K"], sub["FIM有效单边成本bp"], "o-", color=color, label=leg)
+        ax[0].plot(sub["K"], sub["FIM有效单边成本bp"], "o-", color=color,
+                   label="核心O2" if leg == "O2(B2)" else leg)   # R2-G-4：旧"核心"标签无匹配行→空曲线
     ax[0].set_xscale("log"); ax[0].set_xlabel("单腿名义本金 K（美元）")
     ax[0].set_ylabel("FIM 有效单边成本（bp）")
     ax[0].axhline(10, color="red", ls="--", lw=1, label="默认10bp")
@@ -354,8 +374,11 @@ def main():
     plt.close(fig)
     meta = pd.Series({"模型": "FIM冲击按市值档×Kissell参与率平方根", "K网格": str(KGRID),
                       "开盘溢价bp": OPEN_PREMIUM_BP,
-                      "成本口径": "统一to=Σ|Δw|/2；核心FIM含lev缩放+杠杆overlay+期货flat10bp；"
-                                  "O1/O2成本列=核心腿；平价10bp与FIM覆盖同一组交易"},
+                      "平价成本bp": C10 * 1e4, "参照成本bp": C15 * 1e4,   # R2-N7-B1：成本档显式记录
+                      "flat10跨引擎残差": "vs sota_optimize2 ≈0.003 Sharpe（R2-N3-B1 披露：本脚本平价用"
+                                          "逐月to序列，optimize2/core_net用标量均值换手fillna→微差）",
+                      "成本口径": "统一to=Σ|Δw|/2；核心FIM含lev缩放+杠杆overlay(不乘lev)+期货flat10bp；"
+                                  "退出名按旧lev；O1/O2成本列=核心腿；平价10bp与FIM覆盖同一组交易"},
                      name="value")
     meta.to_csv(R / "sota_costv2_meta_u3000.csv")
     print(f"已存 {R}: sota_costv2_stats/ws_grid/meta_u3000.csv + png", flush=True)

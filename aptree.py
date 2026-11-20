@@ -125,9 +125,11 @@ def grow_tree(ranks, excess, univ, max_depth, min_leaf):
 
 
 def prune_weights(R_fit, depths, delta, lam1):
-    """弹性网 MV 剪枝（LassoLars 增广），返回去均值+归一权重。
+    """弹性网 MV 剪枝（LassoLars 增广），返回 (去均值+归一权重, 去均值【前】非零数)。
     优化在深度归一收益 R/√2^depth 上进行；【部署/验证必须用同一归一】
-    （审计 P1-A：旧版拟合归一、部署用原始 R → 优化目标≠部署组合）。"""
+    （审计 P1-A：旧版拟合归一、部署用原始 R → 优化目标≠部署组合）。
+    R2-B2-7 修复：nz 必须在去均值【前】计数——去均值把 Lasso 的零系数变成非零
+    （w−mean），旧版在 main 里对去均值后权重数 nz，稀疏性守卫 nz<2 形同虚设。"""
     Rn = R_fit / np.sqrt(2.0 ** np.asarray(depths))[None, :]
     ok = np.isfinite(Rn).all(1)
     Rn = Rn[ok]
@@ -142,9 +144,10 @@ def prune_weights(R_fit, depths, delta, lam1):
     X = np.vstack([Sq, np.sqrt(LAM2) * np.eye(k)])
     y = np.concatenate([ISq @ mu_t, np.zeros(k)])
     w = LassoLars(alpha=lam1, fit_intercept=False).fit(X, y).coef_
+    nz = int((np.abs(w) > 1e-6).sum())          # 去均值前（R2-B2-7）
     w = w - w.mean()
     g = np.abs(w).sum()
-    return w / g if g > 0 else w
+    return (w / g if g > 0 else w), nz
 
 
 def main():
@@ -171,7 +174,9 @@ def main():
     excess = (fwd.loc[months] - rf.reindex(months).values[:, None]).to_numpy(float)
     univ = d.univ.loc[months].to_numpy(bool)
     mcap = d.mcap.loc[months].to_numpy(float)
-    ranks = np.stack([chars[c].loc[months].rank(axis=1, pct=True).where(d.univ.loc[months])
+    # R2-B2-8 修复：先 where(univ) 再 rank——秩必须在【universe 内】计算（百分位），
+    # 旧版先全截面 rank 再掩码，universe 外股票参与排名 → 分裂阈值口径混杂。
+    ranks = np.stack([chars[c].loc[months].where(d.univ.loc[months]).rank(axis=1, pct=True)
                       .to_numpy(float) for c in CHARS], axis=2)
     mi = {t: i for i, t in enumerate(months)}
     idx_fit = [mi[t] for t in tr_fit]
@@ -198,8 +203,7 @@ def main():
     best = None
     for delta in [0.3, 0.6]:
         for lam1 in [1e-4, 1e-3, 1e-2]:
-            w = prune_weights(R_fit, depths, delta, lam1)
-            nz = int((np.abs(w) > 1e-6).sum())
+            w, nz = prune_weights(R_fit, depths, delta, lam1)   # nz=去均值前（R2-B2-7）
             if nz < 2:
                 continue
             vsh = perf(R_val_n @ w)["sharpe"]

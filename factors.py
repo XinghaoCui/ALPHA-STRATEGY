@@ -283,7 +283,13 @@ def _monthly(d: FactorData):
     for k in range(len(d.rebal)):
         a = rpos[k - 1] + 1 if k > 0 else 0
         b = rpos[k] + 1
-        mret.iloc[k] = np.nanprod(1.0 + rv[a:b], axis=0) - 1.0
+        seg = rv[a:b]
+        mr = np.nanprod(1.0 + seg, axis=0) - 1.0
+        # R2-A-P2-5 修复：全 NaN 月 nanprod=1 → mret=0，会掩蔽月频 min_obs 闸门
+        # （退市股 13 个空月被当作 0 收益进入残差动量，实测 −10.34 有限值）。
+        # 与 factor_eval.forward_returns 的 cnt==0 守卫同口径。
+        mr[np.isnan(seg).all(axis=0)] = np.nan
+        mret.iloc[k] = mr
         mmkt.iloc[k] = np.nanprod(1.0 + mk[a:b]) - 1.0
         mrf.iloc[k] = np.nanprod(1.0 + rf[a:b]) - 1.0
     return mret, mmkt, mrf

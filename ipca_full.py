@@ -72,12 +72,13 @@ def covf_stable(covf, K):
 
 def eval_segments(val, months_val, test, months_test, Gamma, lam, cf,
                   D_master, mpos, nm, model, crosscheck):
-    """val + test 两段 OOS 评估（切线组合 + total/pred 两个 R²），全部用 train 参数。"""
-    vr, vto, vr2t, vr2p, vcm = oos_eval(val, months_val, Gamma, lam, cf, D_master,
-                                        mpos, nm, model=model, crosscheck=crosscheck)
-    tr, tto, tr2t, tr2p, tcm = oos_eval(test, months_test, Gamma, lam, cf, D_master,
-                                        mpos, nm)
-    return vr, vto, vr2t, vr2p, vcm, tr, tto, tr2t, tr2p, tcm
+    """val + test 两段 OOS 评估（切线组合 + total/pred 两个 R² + 弱识别标记），
+    全部用 train 参数。"""
+    vr, vto, vr2t, vr2p, vcm, vweak = oos_eval(val, months_val, Gamma, lam, cf, D_master,
+                                               mpos, nm, model=model, crosscheck=crosscheck)
+    tr, tto, tr2t, tr2p, tcm, tweak = oos_eval(test, months_test, Gamma, lam, cf, D_master,
+                                               mpos, nm)
+    return vr, vto, vr2t, vr2p, vcm, tr, tto, tr2t, tr2p, tcm, vweak, tweak
 
 
 def net_perf(r, to):
@@ -120,14 +121,14 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
         # --- 评估（cov_f 病态 → 本脚本内加岭重试一次）---
         cf, ridged = covf_stable(covf, K)
         try:
-            vr, vto, vr2t, vr2p, vcm, tr, tto, tr2t, tr2p, tcm = eval_segments(
+            vr, vto, vr2t, vr2p, vcm, tr, tto, tr2t, tr2p, tcm, vweak, tweak = eval_segments(
                 val, months_val, test, months_test, Gamma, lam, cf,
                 D_master, mpos, nm, model, crosscheck=(K == 1))
         except Exception as e1:
             try:
                 cf = covf + RIDGE * np.eye(K)
                 ridged = True
-                vr, vto, vr2t, vr2p, vcm, tr, tto, tr2t, tr2p, tcm = eval_segments(
+                vr, vto, vr2t, vr2p, vcm, tr, tto, tr2t, tr2p, tcm, vweak, tweak = eval_segments(
                     val, months_val, test, months_test, Gamma, lam, cf,
                     D_master, mpos, nm, model, crosscheck=False)
                 print(f"  K={K} 原 cov_f 评估异常（{type(e1).__name__}: {e1}），"
@@ -146,8 +147,10 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
                    test_sharpe=ts["sharpe"], test_netsharpe=tns["sharpe"],
                    test_total_r2=tr2t, test_pred_r2=tr2p,
                    test_ann=ts["ann"], test_mdd=ts["mdd"],
-                   test_to=tto, test_maxw=tcm[0], test_effN=tcm[1])
-        bad = [k for k, v in row.items() if k != "K" and not np.isfinite(v)]
+                   test_to=tto, test_maxw=tcm[0], test_effN=tcm[1],
+                   val_weak_id=vweak, test_weak_id=tweak)
+        bad = [k for k, v in row.items()
+               if k != "K" and not isinstance(v, bool) and not np.isfinite(v)]
         if bad:
             print(f"  K={K} 警告：非有限值列 {bad}", flush=True)
         grid.append(row)
@@ -169,10 +172,11 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
     if ridge_used:
         print(f"  cov_f 加岭 K：{ridge_used}", flush=True)
 
-    # --- 只在验证集选 K ---
-    Kstar = int(gdf["val_netsharpe"].idxmax()) if gdf["val_netsharpe"].notna().any() else None
+    # --- 只在验证集选 K（R2-N4：排除弱识别 K——守卫既护指标也护决策）---
+    elig = gdf["val_netsharpe"].notna() & ~gdf["val_weak_id"].astype(bool)
+    Kstar = int(gdf.loc[elig, "val_netsharpe"].idxmax()) if elig.any() else None
     Kstar_r2 = int(gdf["val_pred_r2"].idxmax()) if gdf["val_pred_r2"].notna().any() else None
-    print(f"  → 验证集选 K*={Kstar}（净夏普）/ K*_R²={Kstar_r2}（预测R²）；"
+    print(f"  → 验证集选 K*={Kstar}（净夏普，排除弱识别K）/ K*_R²={Kstar_r2}（预测R²）；"
           f"参考 K=4（旧硬编码）", flush=True)
 
     # --- 测试集诚实对比：K* / K*_R² / K=4 / OLS期望+IPCA(K*)协方差 / 基线 ---

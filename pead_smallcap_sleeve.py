@@ -127,11 +127,30 @@ def main():
             if col not in mf.columns:
                 raise SystemExit(f"MF series 缺列 {col}")
             core_net[(cname, lab)] = mf[col].astype(float)
-    # sanity：C0@15bp 应≈方向A 1.038；隔夜腿@15bp 净夏普应≈0.617
+    # R2-P1-8 跨 CSV 新鲜度闸门：mf series 与 mf stats 必须同批。旧 laneB 把 pead
+    # 排在 mf_strategy 之前 → pead 读修复前核心（ws=0 基线 1.0699 vs 当前 0.7428），
+    # 公开渲染陈旧 corr/旗舰。此处用 mf stats 的旗舰 C1+20% 净夏普做参照，按同窗
+    # （C1∩隔夜，不含 SUE 裁剪）重算并断言一致；不匹配=输入陈旧，硬失败。
+    # 容差 1e-3：窗口对齐可能有微差，但陈旧 vintage 差距 ~0.3 ≫ 容差，必被捕获。
+    mfs = pd.read_csv(RESULTS / "portfolio_mf_strategy_stats_u3000.csv", index_col=0)
+    ref_flag = float(mfs.loc[(mfs.index == "C1动量+日内") & (mfs["成本"] == "10bp默认")
+                             & (mfs["小盘权重"] == 0.2), "净夏普"].iloc[0])
+    cc1_chk = core_net[("C1动量+日内", "10bp默认")]
+    onn_chk = on_net["10bp默认"]
+    idx_chk = cc1_chk.index.intersection(onn_chk.index)
+    flag_chk = perf((1 - ON_WEIGHT) * cc1_chk.reindex(idx_chk)
+                    + ON_WEIGHT * onn_chk.reindex(idx_chk))["sharpe"]
+    if abs(flag_chk - ref_flag) > 1e-3:
+        raise SystemExit(f"[R2-P1-8] pead 旗舰基线 {flag_chk:.6f} != mf_stats {ref_flag:.6f}"
+                         " —— mf series/stats 非同批（陈旧核心）；先重跑 "
+                         "portfolio_multifactor_strategy 再跑 pead")
+    ref_c0_15 = float(mfs.loc[(mfs.index == "C0纯动量核心") & (mfs["成本"] == "15bp参照")
+                              & (mfs["小盘权重"] == 0.0), "净夏普"].iloc[0])
     c0_15 = _sharpe(core_net[("C0纯动量核心", "15bp参照")].values)
     on_15 = _sharpe(on_net["15bp参照"].values)
-    print(f"    [sanity] C0纯动量核心@15bp 净夏普={c0_15:.3f}（方向A≈1.038）"
-          f" / 隔夜小盘腿@15bp={on_15:.3f}（≈0.617）", flush=True)
+    print(f"    [sanity] C0纯动量核心@15bp 净夏普={c0_15:.3f}（mf_stats={ref_c0_15:.3f}）"
+          f" / 隔夜小盘腿@15bp={on_15:.3f} / 旗舰C1+20%跨CSV校验={flag_chk:.6f}"
+          f"=={ref_flag:.6f} ✓", flush=True)
 
     print("[3/4] 相关矩阵（月净收益；换手标量→净相关==毛相关，成本不变）...", flush=True)
     # 对齐到共同非空索引（核心/隔夜/SUE 各有 warmup/覆盖缺口）
@@ -156,6 +175,7 @@ def main():
     print("[4/4] 资本级混合（2-way 核心+SUE；3-way 核心+20%隔夜+SUE）× 成本 ...", flush=True)
     blend_rows = []
     series_store = {}
+    flag10 = None
     for c, lab in COST_GRID:
         cidx = core_net[("C1动量+日内", lab)].index
         for sr in [on_net[lab], sue_net[lab], core_net[("C0纯动量核心", lab)]]:
@@ -168,6 +188,8 @@ def main():
         cc1, cc0, onn, suen = cc1[ok], cc0[ok], onn[ok], suen[ok]
         base_c1 = perf(cc1); base_c0 = perf(cc0)
         flag = perf((1 - ON_WEIGHT) * cc1 + ON_WEIGHT * onn)   # 旗舰 C1+20%隔夜
+        if lab == "10bp默认":
+            flag10 = float(flag["sharpe"])
         series_store[f"旗舰C1+20%隔夜|{lab}"] = (1 - ON_WEIGHT) * cc1 + ON_WEIGHT * onn
         # 2-way：C0 核心 + SUE 腿
         for ws in SUE_WEIGHTS:
@@ -212,10 +234,13 @@ def main():
         verdict = ("候选第二分散腿（低相关+正增益）；但容量受限（成交额中位$%.1fM/日），"
                    "采纳须负责人拍板，且与隔夜腿共享小盘容量预算。" % cap_med)
     elif independent and not additive:
+        # R2-C2-9：判定数字动态（旧硬编码 0.512/1.362 为修复前陈旧值）。
+        sue10 = _sharpe(sue_net["10bp默认"].values)
         verdict = ("不采纳【独立但无增益】：SUE小盘腿与隔夜腿低相关(%.3f)=独立信息渠道，"
-                   "但 standalone 净夏普(0.512)远低于旗舰(1.362)、且与核心相关(%.3f)偏高"
+                   "但 standalone 净夏普(%.3f)远低于旗舰(%.3f)、且与核心相关(%.3f)偏高"
                    "→资本级混合 Δ≤0，不改善策略。独立≠可投：腿还须够强且与核心够疏。"
-                   "PEAD 是真实异象但不产出新的独立可投腿。" % (corr_sue_on, corr_sue_core))
+                   "PEAD 是真实异象但不产出新的独立可投腿。"
+                   % (corr_sue_on, sue10, flag10, corr_sue_core))
     else:
         verdict = ("不采纳【冗余】：与隔夜小盘腿高相关(%.3f)=同一小盘误定价重复暴露，"
                    "或资本级混合无增益。PEAD 是真实异象但不产出新的独立可投腿。" % corr_sue_on)

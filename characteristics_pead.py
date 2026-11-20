@@ -14,7 +14,8 @@ PEAD 未被数据封锁（旧笔记误以为需 WRDS/IBES，已更正）。个�
 真 PIT（rdq，比固定滞后更准）：信号仅在公告日 rdq 后可用。实测 rdq−datadate 中位 40 日、
 p99=221 日 → 旧固定 +4mo(120日) 滞后对慢公告者(p99>120)反而【前视】！故用 rdq：
   avail = rdq（非空）；rdq 空(8.8%)→保守回退 datadate+250日（>p99，绝不前视）。
-  月末 as-of：每个 CRSP 月末 t 取最新 avail<=t 的 SUE（merge_comp_crsp，freq=q stale 274日）。
+  月末 as-of：每个 CRSP 月末 t 取最新 avail<=t 的 SUE（merge_comp_crsp，freq=q stale 365日，
+  R2-A-P2-1：旧 274 与回退 avail 交互致首月即 stale ~4% 覆盖损失）。
   方向先验 EXPECT_SIGN=+1（正惊喜→正漂移）。行业中性/小盘倾斜由评估器处理。
 
 文献保留：Martineau 2021(JFE) 大盘股 PEAD 2000 后消失、小盘/低关注度仍存 → 评估器报
@@ -47,6 +48,13 @@ def build_sue_panel() -> pd.DataFrame:
     fq = load_comp("q", columns=PEAD_COLS)
     fq["gvkey"] = fq["gvkey"].astype(str)
     fq = fq.sort_values(["gvkey", "datadate"]).reset_index(drop=True)
+    # R2-A4 修复：重述报告使同 (gvkey,fyearq,fqtr) 键重复（实测 526 键/595 多余行
+    # 0.06%），同比 merge 会笛卡尔积行爆炸且 surprise 配错版本。按键取最新 datadate
+    # 一行（PIT 安全：该行自带 rdq/avail）。fyearq/fqtr 缺失行不参与同比配对，保留不合并。
+    key_ok = fq["fyearq"].notna() & fq["fqtr"].notna()
+    fq = pd.concat([fq[key_ok].drop_duplicates(subset=["gvkey", "fyearq", "fqtr"],
+                                               keep="last"),
+                    fq[~key_ok]]).sort_values(["gvkey", "datadate"]).reset_index(drop=True)
     # 同比配对：(gvkey,fyearq,fqtr) ← (gvkey,fyearq−1,fqtr) 的 ibq（正确处理缺季）
     cur = fq[["gvkey", "datadate", "fyearq", "fqtr", "rdq", "ibq"]].copy()
     lag = fq[["gvkey", "fyearq", "fqtr", "ibq"]].copy()
@@ -66,7 +74,10 @@ def build_sue_panel() -> pd.DataFrame:
     #  避 pandas3 merge_asof us/ns 冲突）；月末>=rdq → 对月末 as-of 严格 PIT 安全（rdq<=月末）。
     rdq = pd.to_datetime(cur["rdq"], errors="coerce")
     fallback = cur["datadate"] + pd.Timedelta(days=NULL_RDQ_FALLBACK_DAYS)
-    cur["avail"] = (rdq.fillna(fallback).dt.to_period("M")
+    base = rdq.fillna(fallback)
+    # R2-A-P2-2 同口径：异常 rdq<datadate 不得使 avail 早于季末（与 add_avail 一致）。
+    base = base.where(base >= cur["datadate"], cur["datadate"])
+    cur["avail"] = (base.dt.to_period("M")
                     .dt.to_timestamp(how="end").dt.normalize())
     n_rdq = int(rdq.notna().sum())
     print(f"    [SUE] {len(cur)} 季报告；rdq 非空 {n_rdq}（{n_rdq/len(cur):.3f}），"
@@ -82,7 +93,7 @@ def sue_chars(d: FactorData) -> dict[str, pd.DataFrame]:
     """SUE 月末 as-of（rdq 真 PIT）→ (rebal×permno)。"""
     panel = build_sue_panel()
     me = crsp_monthend_me()
-    m = merge_comp_crsp(panel, me, freq="q")     # 用 panel 自带 avail=rdq；stale 274日
+    m = merge_comp_crsp(panel, me, freq="q")     # 用 panel 自带 avail=rdq；stale 365日
     del panel, me
     gc.collect()
     piv = m.pivot(index="date", columns="permno", values="sue")

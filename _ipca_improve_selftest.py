@@ -111,12 +111,39 @@ def main():
     adv = pd.DataFrame(1e7, index=p2.times, columns=p2.perms[0])
     small = pd.DataFrame(False, index=p2.times, columns=p2.perms[0])
     m1, s1 = evaluate_model(fit2, p2, adv, small, dynamic_lambda=True)
+    # R2-P1-13①：旧版只查 iloc[:5]，扰动月 5/6 的当月前视穿透。现双重探针：
+    # (a) 扰动月5 → 月前缀[:5]不变 且 月5本身必须变（证明扰动有效、非死测试）；
+    # (b) 仅扰动月6 → 月前缀[:6]（含月5）不变 且 月6变 → 抓「λ当月先更新后使用」前视。
+    # 注：扰动须非常数（常数平移不改变秩IC/美元中性gross），用随机向量。
+    _rng = np.random.default_rng(42)
+    _d5 = _rng.normal(0, 5, len(p2.ys[5]))
+    _d6 = _rng.normal(0, 5, len(p2.ys[6]))
     p3 = Panel(p2.names, p2.times, p2.Zs.copy(), p2.ys.copy(), p2.perms.copy())
-    p3.ys[5] = p3.ys[5] + 100.0
-    p3.ys[6] = p3.ys[6] - 100.0
+    p3.ys[5] = p3.ys[5] + _d5
+    p3.ys[6] = p3.ys[6] - _d6
     m3, s3 = evaluate_model(fit2, p3, adv, small, dynamic_lambda=True)
     pd.testing.assert_series_equal(s1["ic"].iloc[:5], s3["ic"].iloc[:5])
     pd.testing.assert_series_equal(s1["gross"].iloc[:5], s3["gross"].iloc[:5])
+    assert not np.isclose(s1["ic"].iloc[5], s3["ic"].iloc[5]), "月5扰动未生效（死测试）"
+    p4 = Panel(p2.names, p2.times, p2.Zs.copy(), p2.ys.copy(), p2.perms.copy())
+    p4.ys[6] = p4.ys[6] - _d6
+    m4, s4 = evaluate_model(fit2, p4, adv, small, dynamic_lambda=True)
+    pd.testing.assert_series_equal(s1["ic"].iloc[:6], s4["ic"].iloc[:6])
+    pd.testing.assert_series_equal(s1["gross"].iloc[:6], s4["gross"].iloc[:6])
+    assert not np.isclose(s1["ic"].iloc[6], s4["ic"].iloc[6]), "月6扰动未生效（死测试）"
+    # (c) 「先用后更新」语义钉死：月5 IC 必须等于 λ 冻结至月4 的独立参照
+    #     （抓「当月先更新λ后算μ」突变体——探针a/b对该突变体均穿透）。
+    from scipy.stats import spearmanr
+    decay = 1 - np.exp(-np.log(2) / 60)
+    lam_ref = fit2.lam.copy()
+    for j in range(5):
+        Zj, yj = p2.Zs[j], p2.ys[j]
+        fj = _factor_from_beta(Zj, yj, Zj @ fit2.gamma)
+        lam_ref = (1 - decay) * lam_ref + decay * fj
+    mu5 = (p2.Zs[5] @ fit2.gamma) @ lam_ref
+    ic5_ref = spearmanr(mu5, p2.ys[5]).statistic
+    assert np.isclose(s1["ic"].iloc[5], ic5_ref, atol=1e-12), \
+        "动态λ须先用后更新（月5 IC == 冻结λ参照）"
 
     # FIM：首月建仓收费，名单/权重不变时次月不再收费；权重变化必须收费。
     w = {p2.times[0]: pd.Series([0.2, -0.2], index=[10000, 10001]),

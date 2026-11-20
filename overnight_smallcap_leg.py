@@ -1,10 +1,11 @@
 """隔夜反转「小盘分散腿」：与方向A核心（动量+目标波动+对冲）组合的可投性检验。
 
 负责人 2026-11-14 拍板「作小盘分散腿试试」。背景（已验证，results/on_mom_verify_*）：
-隔夜反转 on_mom（过去12-1月隔夜收益复利，IC≈−0.020/NW-t≈−4.60）定向后净夏普≈0.57，
+隔夜反转 on_mom（过去12-1月隔夜收益复利，修复后 IC≈−0.010/NW-t≈−2.40）定向后净夏普≈0.34
+（旧≈0.57 为修复前 universe/成本口径，作废；见 on_mom_verify_summary.csv），
 但【容量受限】——top3000 有效、top1000≈−0.05、top500≈0.07（大盘几乎消失）。故阿尔法
 集中在 top3000 的【小盘段】（市值秩 ~1000–3000）。正式关4 的 50/50 信号级复合给 Δ净夏普
-+0.49，但那是把隔夜反转塞进同一 top3000 universe、且未计小盘容量/真实开盘执行成本。
+≈+0.57（修复后；旧+0.49 作废），但那是把隔夜反转塞进同一 top3000 universe、且未计小盘容量/真实开盘执行成本。
 
 本脚本回答 AGENT.md §7 下一步⑨ 的三轴 + 组合腿：
   ① 更小盘池：把隔夜反转限制到小盘段（500-3000 / 1000-3000 / 1500-3000）， standalone
@@ -14,7 +15,7 @@
      核心」的成本上限。真实开盘执行（t+1 open→open，建仓价在信号之后）。
   ③ 日频化：同一隔夜反转经济信号，月频(12-1)→周频(过去21日)→日频(过去5日)，换手飙升
      后含成本净夏普是否被杀？（探索性，诚实记录负结果。）
-  ④ 分散腿组合：方向A核心（top3000 动量+目标波动+对冲，净夏普≈1.04）+ 小盘隔夜腿
+  ④ 分散腿组合：方向A核心（top3000 动量+目标波动+对冲，修复后净夏普≈0.73）+ 小盘隔夜腿
      （1000-3000，开盘执行）按资本权重 w∈{0,0.1,0.2,0.3} 混合（容量受限→小权重），
      测 Δ净夏普/回撤/相关。与正式关4 的 50/50 信号复合 +0.49 对照，给出【可投】的现实增量。
 
@@ -201,7 +202,7 @@ def main():
     print(f"    band sanity: rank_band(0,{args.univ})==univ → {same}", flush=True)
 
     # ---------------------------------------------------------------- ① 更小盘池
-    print("\n[2/7] ① 更小盘池：隔夜反转 standalone（定向，月频，含成本15bp）...", flush=True)
+    print(f"\n[2/7] ① 更小盘池：隔夜反转 standalone（定向，月频，含成本{COST*1e4:.0f}bp）...", flush=True)
     pool_rows = []
     pool_store = {}
     for nm, band in bands.items():
@@ -227,11 +228,21 @@ def main():
                   f"成交额中位=${cap_med:.1f}M 名数={n_names:.0f}", flush=True)
     pool_tab = pd.DataFrame(pool_rows).set_index(["池", "前向"])
 
-    # sanity 锚：top3000 收盘定向净夏普应≈0.566（on_mom_verify）
+    # sanity 锚：top3000 定向净夏普对 on_mom_verify 同批 CSV（R2-P1-10：旧硬编码
+    # ≈0.566/0.538 是修复前 universe/成本口径的陈旧锚，现动态引用；并列秩处理差异
+    # 允许 ~0.003 Sharpe 有界差，N6-B1）。
     anchor = pool_tab.loc[("全top3000", "收盘tot_ret"), "净夏普"]
     anchor_open = pool_tab.loc[("全top3000", "开盘open→open"), "净夏普"]
-    print(f"\n    [sanity] top3000 收盘定向净夏普={anchor:.3f}（on_mom_verify≈0.566）"
-          f" / 开盘={anchor_open:.3f}（≈0.538）", flush=True)
+    try:
+        omv = pd.read_csv(RESULTS / "on_mom_verify_summary.csv", index_col=0)
+        ref_cc = float(omv.loc["基线top3000", "定向净夏普"])
+        ref_op = float(omv.loc["开盘执行open→open", "定向净夏普"])
+        print(f"\n    [sanity] top3000 收盘定向净夏普={anchor:.3f}（on_mom_verify={ref_cc:.3f}，"
+              f"Δ={anchor-ref_cc:+.4f}） / 开盘={anchor_open:.3f}（={ref_op:.3f}，"
+              f"Δ={anchor_open-ref_op:+.4f}）", flush=True)
+    except (FileNotFoundError, KeyError):
+        print(f"\n    [sanity] top3000 收盘定向净夏普={anchor:.3f} / 开盘={anchor_open:.3f}"
+              f"（on_mom_verify_summary.csv 不在，跳过对照）", flush=True)
 
     # ---------------------------------------------------------------- ② 成本敏感性
     print("\n[3/7] ② 执行成本敏感性（开盘执行，定向净夏普 vs 单边bp）...", flush=True)
@@ -253,7 +264,7 @@ def main():
 
     # ---------------------------------------------------------------- ④ 分散腿组合
     print("\n[4/7] ④ 方向A核心 + 小盘隔夜腿（资本权重混合，月频净收益）...", flush=True)
-    # 核心：top3000 动量 + 目标波动 + 对冲（复现方向A，净夏普≈1.04）
+    # 核心：top3000 动量 + 目标波动 + 对冲（复现方向A，修复后净夏普≈0.73；旧≈1.04 作废）
     mom = raw_momentum(d)
     mom_daily, mom_monthly, mom_to = build_ls(d, mom.where(d.univ))
     sigma = realized_vol(mom_daily, mom_monthly.index, args.window)
@@ -299,7 +310,8 @@ def main():
             if abs(ws - 0.2) < 1e-9:
                 leg_series[f"核心+20%腿@{bp}bp"] = comb
     leg_tab = pd.DataFrame(leg_rows).set_index(["成本bp", "小盘权重"])
-    print("\n    组合净夏普（行=小盘腿资本权重）：", flush=True)
+    print("\n    组合净夏普（行=小盘腿资本权重；核心腿恒@10bp，成本bp档仅作用于小盘腿；"
+          "ws=0行=纯核心@10bp，不随档变）：", flush=True)
     piv = leg_tab.reset_index().pivot(index="小盘权重", columns="成本bp", values="净夏普")
     print(zh(piv).round(3).to_string(), flush=True)
     print("\n    Δ净夏普 vs 纯核心：", flush=True)
@@ -379,7 +391,7 @@ def main():
     ax[0, 0].bar(x + 0.2, oo, 0.4, label="开盘open→open", color="tab:blue")
     ax[0, 0].set_xticks(x); ax[0, 0].set_xticklabels(bnames, fontsize=9)
     ax[0, 0].axhline(0, color="k", lw=0.6); ax[0, 0].legend(fontsize=9)
-    ax[0, 0].set_ylabel("定向净夏普（含成本15bp）")
+    ax[0, 0].set_ylabel(f"定向净夏普（含成本{COST*1e4:.0f}bp）")   # R2-P1-10：标签随 COST，旧硬编码15bp误标
     ax[0, 0].set_title("① 更小盘池：隔夜反转 standalone 净夏普")
     # (b) 成本敏感性
     for nm, color in [("全top3000", "tab:red"), ("小盘1000-3000", "tab:blue"),

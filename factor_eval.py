@@ -62,11 +62,30 @@ def monthly_rf(d) -> pd.Series:
     return pd.Series(out, name="rf_fwd")
 
 
+def _leg_to(new: set, prev: set) -> float:
+    """单腿换手贡献 = Σ|Δw|/2（等权目标权重差，统一口径）。
+    进入 1/n_new、退出 1/n_prev、留仓 |1/n_new−1/n_prev|；恒规模时 = 名替换比例。"""
+    n_new, n_prev = len(new), len(prev)
+    if n_new == 0 and n_prev == 0:
+        return 0.0
+    w_new = 1.0 / n_new if n_new else 0.0
+    w_old = 1.0 / n_prev if n_prev else 0.0
+    enter, exit_, ret = new - prev, prev - new, new & prev
+    return 0.5 * (len(enter) * w_new + len(exit_) * w_old + len(ret) * abs(w_new - w_old))
+
+
 def evaluate(sig, d, fwd, name, cost=COST, nq=NQ, ppy=12):
     """ppy = rebalance periods per year (12 monthly, 52 weekly) for annualization.
 
     换手 to = τL+τS（多/空腿成分替换比例之和 = Σ|Δw|/2），净 = 毛 − 2·cost·to
     （统一成本口径，见模块头部）。首月建仓成本不计（与历史口径一致，to 从第2月起）。
+
+    已披露近似（R3 P2，负责人认可标注、不改行为以免破坏基线可比性）：
+      * C1-7：分组前 dropna(f) 用【下月】收益可得性筛股——轻度前视，会剔除早退市者
+        略美化（量级小，全项目历史口径一致）；严格无前视版应仅按 ≤t 信号/市值筛。
+      * B1-4：净收益用标量均值换手（net=ls−2c·mean(to)），故 net.std()==ls.std()，
+        净夏普=毛夏普−常数拖动（非逐月换手净）；逐月净见 build_ls/core_net。
+      * C1-9：首月建仓按均值换手近似（非逐名建仓成本）。
     """
     ics, ics_neu, ls_list, to_list = [], [], [], []
     dates = []
@@ -80,6 +99,9 @@ def evaluate(sig, d, fwd, name, cost=COST, nq=NQ, ppy=12):
         df = pd.DataFrame({"s": s, "f": f, "m": m}).dropna(subset=["s", "f", "m"])
         df = df[df["m"] > 0]
         if len(df) < nq * 5:
+            # R2-N5-B1/E1-6：跳月必须重置 prev（与 build_ls/ls_names 同口径）——
+            # 旧版保留陈旧 prev，跨缺口月按名替换计换手 → 与 build_ls 的 NaN 均值分裂。
+            prev_long = prev_short = None
             continue
         dates.append(t)
         ics.append(df["s"].corr(df["f"], method="spearman"))
@@ -100,9 +122,9 @@ def evaluate(sig, d, fwd, name, cost=COST, nq=NQ, ppy=12):
         long_names = set(df.index[df["q"] == nq - 1])
         short_names = set(df.index[df["q"] == 0])
         if prev_long is not None:
-            tl = 1 - len(long_names & prev_long) / max(len(prev_long), 1)
-            ts = 1 - len(short_names & prev_short) / max(len(prev_short), 1)
-            to_list.append(tl + ts)          # 双腿和（统一口径；旧版仅多头腿=半额成本）
+            # 全权重差/2（R2-P1-1 修复）：进入|Δw|=1/n_new、退出=1/n_prev、
+            # 留仓=|1/n_new−1/n_prev|。恒腿规模时退化为 τL+τS；变规模月不再漏稀释。
+            to_list.append(_leg_to(long_names, prev_long) + _leg_to(short_names, prev_short))
         prev_long, prev_short = long_names, short_names
 
     ic = pd.Series(ics, index=pd.DatetimeIndex(dates), name="IC")
@@ -240,6 +262,13 @@ def main():
         r["decile_ew_ann"].to_csv(OUT / f"deciles_{r['name']}.csv")
     summary = pd.DataFrame(rows).set_index("factor")
     summary.to_csv(OUT / "factor_summary.csv")
+    # R3：top3000 跑同时刷新报告读取的 T0 canonical 文件（旧 t0_factor_summary.csv 无脚本
+    # 写入＝陈旧 orphan；现由本流水线统一生成，与 alpha4 同 universe/同 evaluate 口径）。
+    if args.univ == 3000:
+        _res = Path(__file__).resolve().parent / "results"
+        _res.mkdir(parents=True, exist_ok=True)
+        summary.to_csv(_res / "t0_factor_summary.csv")
+        print(f"    [T0] 已刷新 results/t0_factor_summary.csv（top3000，修复后口径）")
 
     print("\n===== 截面因子检验（成本后，月调仓，top1000 池）=====")
     print(summary.round(3).to_string())

@@ -5,14 +5,17 @@
   D1 日频快信号（每日打分、持仓1天）：rev1d / rev5d / on1d(小盘带) / intra1d / wq40d(符号学习)
   D2 日频慢信号（每日打分但信号慢变）：mom12-1 / high52w / lowvol126
   D3 实施频率对照：月频核心信号·日频drift回锚（月内目标权重每日回锚，只付drift成本）
-     + 同构月频基线（同一核心信号·月频买入持有·无overlay无腿，审计 P1-L 补齐可比性）
+     + 同构月频基线（同一核心信号·月频调仓·月内每日等权再平衡·无overlay无腿，
+       审计 P1-L 补齐可比性；R2-N4-D：build_ls 毛收益=月内每日等权再平衡复利，
+       并非"买入持有"，旧标签不实）
   基准：月频 SOTA O1/O2（同窗切片）+ IPCA K*切线 / AP-tree SDF（其原生近年OOS窗 2022+/2023+，
-        日频结果同窗切片对齐；AP-tree 净=毛−2c·0.30 假设换手，沿用 batch-6 标注）
+        日频结果同窗切片对齐；AP-tree 净=毛−2c·0.60 假设换手，R2-N8-B1 统一双腿口径）
 
 口径（与月频可比）：
   * 每日 t 收盘用 ≤t 数据打分 → 持仓 t→t+1；gross[t+1]=mean(多腿ret[t+1])−mean(空腿ret[t+1])
   * 十分位等权多空（top3000 当月掩码 ffill 到日；小盘带 band1000-3000 月频 ffill）
-  * 单边换手 to_t = 0.25·(Σ|ΔwL|+Σ|ΔwS|)（等权下与月频 name-based 口径数学等价）；首日0
+  * 单边换手 to_t = 0.5·(Σ|ΔwL|+Σ|ΔwS|)（统一口径 to=Σ|Δw|/2，双腿和；
+    R2-D-1：旧 docstring 0.25 为笔误，代码一直是 0.5/腿；等权下与月频 name-based 口径数学等价）；首日0
   * net[t+1] = gross[t+1] − 2·c·to_t（c=10bp 默认；另报15bp）
   * overlay 变体：w_t=min(0.12/σ̂_t,1.5)，σ̂=std(过去126日gross LS)·√252（≤t）；
     β̂_t=rolling126日 OLS(gross LS, mktrf) shift(1)；
@@ -50,7 +53,10 @@ C10, C15 = 0.0010, 0.0015
 NQ = 10
 WINDOWS = {"2011+": "2011-01-01", "2016+": "2016-01-01",
            "2022+": "2022-01-01", "2023+": "2023-01-01"}
-APT_TO = 0.30
+# R2-N8-B1 修复：统一成本口径 to=Σ|Δw|/2（双腿和）。旧值 0.30 是 batch-6 单腿替换
+# 比例语义（τL≈τS≈0.30），双腿 to≈0.60；净=毛−2c·to 不变 → 旧版少扣一半成本，
+# 偏袒 AP-tree 基线。0.60 为假设值（标注为假设，非实测）。
+APT_TO = 0.60
 
 
 def daily_mask(monthly: pd.DataFrame, daily_idx: pd.DatetimeIndex) -> pd.DataFrame:
@@ -137,6 +143,12 @@ def drift_reanchor(d, comp, rv):
 
     月内每日回锚到目标权重，只付 drift 回锚交易 + 月边界成分换手成本。
     返回 (drift_net 日, drift_gross 日)。成本口径 to=Σ|Δw|/2（双腿和），净=毛−2c·to。
+
+    已披露近似（R2-D-5/N12，量级≤0.28bp/月，不改变结论方向）：
+      * 月边界成本 b_to 按【目标→目标】名集计，忽略月内累积漂移（漂移部分在边界
+        被免费回锚）→ 轻微少收；精确版需跨月追踪漂移权重。
+      * 停牌名（r=NaN）gross 按有效名归一、漂移保旧权 → 次日回锚对停牌名计交易
+        （实际未成交）；top3000 停牌稀少，影响可忽略。
     """
     rpos = [d.close.index.get_loc(t) for t in d.rebal]
     drift_net = pd.Series(np.nan, index=d.close.index)
@@ -170,6 +182,9 @@ def drift_reanchor(d, comp, rv):
 
 
 def to_monthly(s: pd.Series) -> pd.Series:
+    """日净收益按日历月复利→月序列。披露（R2-D-7）：日 t 净收益对应 t−1 收盘信号
+    的持有期，日历月聚合与月频 rebal→rebal 窗口在月边界错开约 1 个交易日（非 1 月）；
+    同窗切片对比时边界月含跨月持有段，属口径近似，夏普影响≪0.01。"""
     return (1 + s).groupby(s.index.to_period("M")).prod() - 1
 
 
@@ -177,6 +192,19 @@ def sharpe_m(s): return perf(to_monthly(s.dropna()))["sharpe"]
 def sharpe_d(s):
     x = s.dropna()
     return x.mean() / x.std() * np.sqrt(252) if x.std() else np.nan
+
+
+def rev5d_signal(rv: np.ndarray) -> np.ndarray:
+    """rev5d 原始信号＝过去5日累计乘积比 C[t]/C[t−5]−1（NaN填0计乘积＋有效日计数==5守卫）。
+    生产函数（R2-P1-13④：自审 T8 直接调用本函数，不再内联复制＝测不到生产 bug）。
+    返回原始值（取负定向由调用方做）。"""
+    fin = np.isfinite(rv)
+    C = np.cumprod(1 + np.where(fin, rv, 0.0), axis=0)
+    cnt5 = pd.DataFrame(fin.astype(float)).rolling(5).sum().values
+    out = np.full(rv.shape, np.nan)
+    out[5:] = C[5:] / C[:-5] - 1
+    out[cnt5 < 5] = np.nan
+    return out
 
 
 def main():
@@ -209,15 +237,10 @@ def main():
     print("[2/5] 日频信号构造（全部 ≤t）...", flush=True)
     sigs = {}
     sigs["rev1d"] = pd.DataFrame(-rv, index=d.close.index, columns=d.close.columns).astype("float32")
-    # rev5d：向量化累计乘积比 C[t]/C[t-5]-1（NaN 填0计乘积 + 有效日计数==5 守卫）
-    fin = np.isfinite(rv)
-    C = np.cumprod(1 + np.where(fin, rv, 0.0), axis=0)
-    cnt5 = pd.DataFrame(fin.astype(float), index=d.close.index).rolling(5).sum().values
-    cum5v = np.full((n, N), np.nan)
-    cum5v[5:] = C[5:] / C[:-5] - 1
-    cum5v[cnt5 < 5] = np.nan
+    # rev5d：生产函数（R2-P1-13④：自审 T8 直接绑定）
+    cum5v = rev5d_signal(rv)
     sigs["rev5d"] = pd.DataFrame(-cum5v, index=d.close.index, columns=d.close.columns).astype("float32")
-    del C, cnt5, cum5v, fin; gc.collect()
+    del cum5v; gc.collect()
     with np.errstate(divide="ignore", invalid="ignore"):
         on1 = ov[1:] / cv[:-1] - 1
     on1d = pd.DataFrame(np.nan, index=d.close.index, columns=d.close.columns)
@@ -322,13 +345,14 @@ def main():
     store["D3月信号·日drift回锚"] = dict(net=drift_net.dropna())
     print(f"    D3 drift回锚: 2011+ {row['净夏普2011+']:.3f} / 2016+ {row['净夏普2016+']:.3f}",
           flush=True)
-    # 同构月频基线（审计 P1-L）：同一核心信号·月频调仓买入持有·无overlay无腿，
+    # 同构月频基线（审计 P1-L）：同一核心信号·月频调仓·无overlay无腿，
     # 与 D3（日drift回锚）严格同信号同口径，隔离"实施频率"效应。旧版只对比含
     # overlay+腿的 O1/O2，信号/结构不同→不可比。
+    # R2-N4-D：build_ls 毛收益=月内【每日等权再平衡】复利（非买入持有），标签如实。
     from momentum_targetvol import build_ls
     _, core_m, core_to = build_ls(d, comp_m)
     core_m_net = core_m - 2 * C10 * core_to.fillna(float(core_to.mean()))
-    row = dict(信号="月频核心(无overlay)买入持有", 类型="实施频率对照", 日均换手=np.nan)
+    row = dict(信号="月频核心(无overlay,月内每日等权再平衡)", 类型="实施频率对照", 日均换手=np.nan)
     for wn, ws in WINDOWS.items():
         row[f"净夏普{wn}"] = perf(core_m_net.loc[ws:])["sharpe"]
         row[f"日夏普{wn}"] = np.nan
@@ -359,7 +383,7 @@ def main():
     aptnet = aptser - 2 * C10 * APT_TO
     aptnet10 = aptser10 - 2 * C10 * APT_TO
     for nm, ms, ms10 in [("IPCA K*切线(月频OOS,净)", ipser, ipser10),
-                         ("AP-tree SDF(月频OOS,假设to0.30)", aptnet, aptnet10)]:
+                         (f"AP-tree SDF(月频OOS,假设to{APT_TO:.2f})", aptnet, aptnet10)]:
         row = dict(信号=nm, 类型="月频模型OOS", 日均换手=np.nan)
         for wn, ws in WINDOWS.items():
             # 审计 P1-B：IPCA/AP-tree 序列自 2022/2023 起，2011+/2016+ 非原生窗→NaN

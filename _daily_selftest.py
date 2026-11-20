@@ -22,7 +22,7 @@ import pandas as pd
 from factors import FactorData, prepare, raw_momentum
 from momentum_targetvol import build_ls
 from daily_rebalance import (decile_weights, leg_turnover, run_daily_signal,
-                             to_monthly, daily_mask, drift_reanchor, C10)
+                             to_monthly, daily_mask, drift_reanchor, rev5d_signal, C10)
 
 OK = True
 
@@ -94,8 +94,8 @@ hb = res2["netH"].reindex(d.close.index[:t0 + 2])
 mh = ha.notna().values & hb.notna().values
 check("T2 overlay无前视", mh.sum() > 30 and np.allclose(ha.values[mh], hb.values[mh], atol=1e-10))
 # T3 独立手算参照（审计 P1-K：旧版用 res 自身 gross/to 重算 net＝恒真）。
-# 这里从信号独立构造十分位名集，手算 gross（名集等权收益差）与 to（名替换比例和），
-# 不经过 run_daily_signal 的任何中间量 → 成本序号贴回/gross timing 突变体必失败。
+# R2-P1-13④：分组也用独立 pd.qcut（旧版与引擎共享 decile_weights → 多空互换突变体穿透）。
+# 不经过 run_daily_signal/decile_weights 的任何中间量 → 成本序号贴回/gross timing/多空互换突变体必失败。
 rvv = d.ret.values
 svv = sig.values
 mvv = mask.values
@@ -104,11 +104,14 @@ gh = np.full(n, np.nan)
 th = np.zeros(n)
 pL = pS = None
 for t in range(n - 1):
-    w = decile_weights(svv[t], mvv[t])
-    if w is None:
+    ok_t = mvv[t] & np.isfinite(svv[t])
+    idxs = np.where(ok_t)[0]
+    if len(idxs) < 50:
         pL = pS = None
         continue
-    li, lw, si, sw = w
+    sv = pd.Series(svv[t, idxs], index=idxs)
+    q = pd.qcut(sv.rank(method="first"), 10, labels=False).values
+    li, si = idxs[q == 9], idxs[q == 0]      # 独立分组：顶组做多/底组做空
     rn = rvv[t + 1]
     gl = np.nanmean(rn[li]) if np.isfinite(rn[li]).any() else np.nan
     gs = np.nanmean(rn[si]) if np.isfinite(rn[si]).any() else np.nan
@@ -140,15 +143,46 @@ beta_ref = g.rolling(126, min_periods=60).cov(mka).shift(1) / \
 beta_ref = beta_ref.reindex(g.index).fillna(0.0)
 check("T9 beta==past-only独立重算",
       np.allclose(res["beta"].values, beta_ref.values, atol=1e-12, equal_nan=True))
+# T3c netH 直接值断言（R2-P1-13④：旧版 netH 只测无前视、无值断言 → 漏对冲项突变体穿透）。
+# 独立编码 overlay 公式（w/β 从 gross 独立 rolling 重算，to 用 T3 已验证的引擎值）：
+# netH = w·(gross−β·mk) − 2c·(w·to + |Δw| + |Δ(w·β)|/2)。
+g_ = res["gross"]
+tos_ = res["to"].reindex(g_.index).fillna(0.0)
+sd_ref = g_.rolling(126, min_periods=60).std().shift(1) * np.sqrt(252)
+w_ref = (0.12 / sd_ref).clip(upper=1.5).where(sd_ref.notna(), 1.0).reindex(g_.index).fillna(1.0)
+mka_ = mk.reindex(g_.index)
+b_ref = (g_.rolling(126, min_periods=60).cov(mka_).shift(1) /
+         mka_.rolling(126, min_periods=60).var().shift(1)).reindex(g_.index).fillna(0.0)
+lev_to_ref = w_ref * tos_ + w_ref.diff().abs().fillna(0.0) \
+    + 0.5 * (w_ref * b_ref).diff().abs().fillna(0.0)
+netH_ref = w_ref * (g_ - b_ref * mka_) - 2 * C10 * lev_to_ref
+check("T3c netH==独立手算overlay公式",
+      np.allclose(res["netH"].values, netH_ref.values, atol=1e-12))
+# 对冲成本探针：|Δ(wβ)|>0 的日子，netH 必须低于「漏对冲成本」突变体
+nohedge = w_ref * (g_ - b_ref * mka_) - 2 * C10 * (w_ref * tos_ + w_ref.diff().abs().fillna(0.0))
+act_h = (w_ref * b_ref).diff().abs().fillna(0.0) > 1e-8
+check("T3c 对冲成本探针（漏项突变体必失败）",
+      bool(act_h.any()) and bool((res["netH"][act_h] < nohedge[act_h]).all()))
+# T10 时变 universe 无前视（R2-P1-13④：旧版 univ 恒 True → daily_mask bfill 前视穿透）。
+# 未来 rebal 的 univ 改变，不得改变此前任何 net（ffill 只用 ≤t 的最近月掩码）。
+univ_a = d.univ.copy()
+univ_b = d.univ.copy()
+late_rebal = d.rebal[-3]
+univ_b.loc[late_rebal:, 0] = False        # 仅最后3个调仓月剔除股0（未来信息）
+da = FactorData(d.close, d.ret, d.mcap, d.dollarvol, d.ff, d.rebal, univ_a)
+db = FactorData(d.close, d.ret, d.mcap, d.dollarvol, d.ff, d.rebal, univ_b)
+ra = run_daily_signal(da, sig, daily_mask(univ_a, d.close.index), mk, overlay=False)
+rb = run_daily_signal(db, sig, daily_mask(univ_b, d.close.index), mk, overlay=False)
+cut_b = d.close.index[d.close.index.get_loc(late_rebal)]   # 该 rebal 日起掩码才变
+pa = ra["net"].reindex(d.close.index[d.close.index < cut_b])
+pb = rb["net"].reindex(d.close.index[d.close.index < cut_b])
+check("T10 时变univ无前视（未来剔除不泄漏）",
+      np.array_equal(pa.notna().values, pb.notna().values) and
+      np.allclose(pa.values[pa.notna().values], pb.values[pb.notna().values], atol=1e-12))
 
-print("T8 rev5d 累计乘积比 vs 逐窗参照（合成含NaN）")
+print("T8 rev5d 生产函数 vs 逐窗参照（合成含NaN；R2-P1-13④ 绑定生产 rev5d_signal）")
 rv = d.ret.values
-fin = np.isfinite(rv)
-C = np.cumprod(1 + np.where(fin, rv, 0.0), axis=0)
-cnt = pd.DataFrame(fin.astype(float)).rolling(5).sum().values
-vec = np.full(rv.shape, np.nan)
-vec[5:] = C[5:] / C[:-5] - 1
-vec[cnt < 5] = np.nan
+vec = rev5d_signal(rv)                     # 生产函数（旧版内联复制＝测不到生产 bug）
 ref = np.full(rv.shape, np.nan)
 for t in range(5, len(rv)):
     w = rv[t - 4:t + 1]
@@ -156,8 +190,9 @@ for t in range(5, len(rv)):
     pr = np.nanprod(1 + w, axis=0) - 1
     ref[t] = np.where(okc, pr, np.nan)
 mm = np.isfinite(vec) & np.isfinite(ref)
-check("T8", mm.sum() > 1000 and np.allclose(vec[mm], ref[mm], atol=1e-10),
-      f"比对{mm.sum()}点")
+check("T8", mm.sum() > 1000 and np.allclose(vec[mm], ref[mm], atol=1e-10)
+      and np.array_equal(np.isfinite(vec), np.isfinite(ref)),
+      f"比对{mm.sum()}点（含NaN模式逐位）")
 
 print("T4-T7 真实数据月末对齐 ...", flush=True)
 dr = prepare(None, None, top_univ=3000)

@@ -2,4 +2,7 @@
 模型,FIM冲击按市值档×Kissell参与率平方根
 K网格,"[1000000.0, 10000000.0, 100000000.0]"
 开盘溢价bp,2.0
-成本口径,统一to=Σ|Δw|/2；核心FIM含lev缩放+杠杆overlay+期货flat10bp；O1/O2成本列=核心腿；平价10bp与FIM覆盖同一组交易
+平价成本bp,10.0
+参照成本bp,15.0
+flat10跨引擎残差,vs sota_optimize2 ≈0.003 Sharpe（R2-N3-B1 披露：本脚本平价用逐月to序列，optimize2/core_net用标量均值换手fillna→微差）
+成本口径,统一to=Σ|Δw|/2；核心FIM含lev缩放+杠杆overlay(不乘lev)+期货flat10bp；退出名按旧lev；O1/O2成本列=核心腿；平价10bp与FIM覆盖同一组交易

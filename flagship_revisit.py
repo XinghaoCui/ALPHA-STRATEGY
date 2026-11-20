@@ -68,7 +68,7 @@ PRIMARY_BAND = (1000, 3000)
 WX_GRID = [0.1, 0.2, 0.3]          # 静态三腿候选腿权重（描述性）
 IV_WIN = 36                        # 多资产逆波动滚动窗
 IV_CAP = 0.5                       # 单腿权重帽（先验，防低波腿独大）
-APTREE_TO_ASSUME = 0.30            # AP-tree 假设月换手（标注为假设）
+APTREE_TO_ASSUME = 0.60            # AP-tree 假设月换手（统一双腿口径 to=Σ|Δw|/2，R2-N8-B1；旧0.30为单腿语义）
 SIGN_TRAIN_END = "2010-01-01"      # wq40 符号学习训练窗截止
 SQRT12 = np.sqrt(12.0)
 
@@ -255,8 +255,11 @@ def main():
     warm = w.sum(axis=1) == 0
     w.loc[warm] = prior.values
     gross_mix = (w * leg_df).sum(axis=1)
-    rebal_to = w.diff().abs().sum(axis=1).fillna(0.0)
-    comb_iv = gross_mix - 2 * c10 * rebal_to
+    rebal_to = w.diff().abs().sum(axis=1).fillna(0.0)      # Σ_i|Δw_i| = 总成交名义
+    # 统一成本口径（R2-N2-B1）：全成本 = c·Σ|Δw| = 2c·to（to=Σ|Δw|/2）。
+    # 旧版 2c·Σ|Δw_i| 把双腿和再乘 2 → 双倍计费（与 flagship_optimize.blend 的
+    # 2c|Δw| 分裂；两腿权重移 Δ 时 Σ|Δw_i|=2|Δw|，c·Σ|Δw_i|=2c|Δw| 才一致）。
+    comb_iv = gross_mix - c10 * rebal_to
     oos_start = idx[IV_WIN]
     base_oos = perf(base.reindex(idx).loc[oos_start:])["sharpe"]
     iv_oos = perf(comb_iv.loc[oos_start:])
@@ -278,7 +281,7 @@ def main():
     w2 = iv_weights(sub, IV_WIN, IV_CAP).fillna(0.0)
     warm2 = w2.sum(axis=1) == 0
     w2.loc[warm2] = prior[["A4核心", "小盘隔夜"]].reindex(sub.columns).fillna(0.0).values
-    comb_iv2 = (w2 * sub).sum(axis=1) - 2 * c10 * w2.diff().abs().sum(axis=1).fillna(0.0)
+    comb_iv2 = (w2 * sub).sum(axis=1) - c10 * w2.diff().abs().sum(axis=1).fillna(0.0)   # R2-N2-B1 同口径
     iv2_oos = perf(comb_iv2.loc[oos_start:])
     rows.append(dict(方案="C2b四腿逆波动36月", 类型="滚动OOS(先验子集)",
                      **{f"净_{k}": v for k, v in perf(comb_iv2).items()},
