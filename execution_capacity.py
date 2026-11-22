@@ -46,11 +46,16 @@ NQ = 10
 K_MAIN = 1e6
 
 
-def ls_names2(d, sig, mask=None, banding=False, with_daily=False, stock_monthly=None):
+def ls_names2(d, sig, mask=None, banding=False, with_daily=False, stock_monthly=None,
+              pit_selection=False, fallback_monthly=None):
     """十分位等权 LS，返回毛收益和真实持仓变化；banding 为 10% 入场/20% 退出。
 
     stock_monthly 可传入 open→open 个股月收益；否则用 d.ret 生成 close→close 收益。
     with_daily=True 时额外返回日收益，供核心 target-vol 覆盖层使用。
+
+    pit_selection=True（提示词 Section 二·1 修正）：选股宇宙仅按 ≤t 信号+市值（不再按
+      未来月收益可得性筛股，消除建仓前视）；缺失未来收益按明文规则回退——
+      fallback_monthly（tot_ret 含退市现金流）→ 再缺失记 0（现金回收）。默认 False 保基线。
     """
     if stock_monthly is not None and with_daily:
         raise ValueError("个股月收益模式不支持 with_daily")
@@ -71,8 +76,12 @@ def ls_names2(d, sig, mask=None, banding=False, with_daily=False, stock_monthly=
         else:
             # 严格复现 evaluate 的 dropna：按调仓日标签取市值（mcap 可为日频）。
             mc = d.mcap.loc[d.rebal[k]].values
-            mask_k = (mask.iloc[k].values & s.notna().values
-                      & stock_monthly.iloc[k].notna().values & pd.notna(mc) & (mc > 0))
+            if pit_selection:
+                # 修正：仅 ≤t 信号+市值选股，不按未来月收益可得性筛（消除建仓前视）。
+                mask_k = (mask.iloc[k].values & s.notna().values & pd.notna(mc) & (mc > 0))
+            else:
+                mask_k = (mask.iloc[k].values & s.notna().values
+                          & stock_monthly.iloc[k].notna().values & pd.notna(mc) & (mc > 0))
         idx = np.where(mask_k)[0]
         if len(idx) < NQ * 5:
             prevL = prevS = None
@@ -118,6 +127,13 @@ def ls_names2(d, sig, mask=None, banding=False, with_daily=False, stock_monthly=
                 daily_val.extend(dl)
         else:
             mr = stock_monthly.iloc[k].values
+            if pit_selection:
+                # 缺失退出价 → fallback（tot_ret 含退市现金流）→ 再缺失记 0（现金回收）。
+                if fallback_monthly is not None:
+                    fb = fallback_monthly.iloc[k].values
+                    mr = np.where(np.isfinite(mr), mr, np.where(np.isfinite(fb), fb, 0.0))
+                else:
+                    mr = np.where(np.isfinite(mr), mr, 0.0)
             with np.errstate(invalid="ignore"):
                 mret = float(np.nanmean(mr[li]) - np.nanmean(mr[si]))
         m_dates.append(d.rebal[k])

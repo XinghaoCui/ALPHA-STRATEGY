@@ -74,15 +74,20 @@ def _leg_to(new: set, prev: set) -> float:
     return 0.5 * (len(enter) * w_new + len(exit_) * w_old + len(ret) * abs(w_new - w_old))
 
 
-def evaluate(sig, d, fwd, name, cost=COST, nq=NQ, ppy=12):
+def evaluate(sig, d, fwd, name, cost=COST, nq=NQ, ppy=12,
+             pit_selection=False, fwd_fallback=None):
     """ppy = rebalance periods per year (12 monthly, 52 weekly) for annualization.
 
     换手 to = τL+τS（多/空腿成分替换比例之和 = Σ|Δw|/2），净 = 毛 − 2·cost·to
     （统一成本口径，见模块头部）。首月建仓成本不计（与历史口径一致，to 从第2月起）。
 
+    pit_selection=True（提示词 Section 二·1 修正）：分组前仅 dropna(信号,市值)（≤t），
+      不再按【下月】收益可得性筛股（消除 C1-7 建仓前视）；缺失未来收益按明文规则
+      fwd_fallback（tot_ret 含退市）→ 再缺失记 0（现金）。默认 False 保基线可比。
+
     已披露近似（R3 P2，负责人认可标注、不改行为以免破坏基线可比性）：
       * C1-7：分组前 dropna(f) 用【下月】收益可得性筛股——轻度前视，会剔除早退市者
-        略美化（量级小，全项目历史口径一致）；严格无前视版应仅按 ≤t 信号/市值筛。
+        略美化（量级小，全项目历史口径一致）；严格无前视版 pit_selection=True。
       * B1-4：净收益用标量均值换手（net=ls−2c·mean(to)），故 net.std()==ls.std()，
         净夏普=毛夏普−常数拖动（非逐月换手净）；逐月净见 build_ls/core_net。
       * C1-9：首月建仓按均值换手近似（非逐名建仓成本）。
@@ -96,7 +101,13 @@ def evaluate(sig, d, fwd, name, cost=COST, nq=NQ, ppy=12):
         s = sig.loc[t]
         f = fwd.loc[t]
         m = d.mcap.loc[t]
-        df = pd.DataFrame({"s": s, "f": f, "m": m}).dropna(subset=["s", "f", "m"])
+        if pit_selection:
+            # 修正：仅 ≤t 信号+市值选股；缺失未来收益回退 fallback（含退市）→ 现金 0。
+            fb = fwd_fallback.loc[t] if fwd_fallback is not None else pd.Series(np.nan, index=s.index)
+            f = f.where(f.notna(), fb).fillna(0.0)
+            df = pd.DataFrame({"s": s, "f": f, "m": m}).dropna(subset=["s", "m"])
+        else:
+            df = pd.DataFrame({"s": s, "f": f, "m": m}).dropna(subset=["s", "f", "m"])
         df = df[df["m"] > 0]
         if len(df) < nq * 5:
             # R2-N5-B1/E1-6：跳月必须重置 prev（与 build_ls/ls_names 同口径）——
