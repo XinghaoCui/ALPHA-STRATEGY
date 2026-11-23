@@ -2013,6 +2013,21 @@ py make_ppt.py                                        # 重建内部汇报 PPT
 ```
 """)
 
+    # §31 新基线采纳（2026-11-24 验证通过：旗舰×0.8 + OLS+IPCA协方差×0.2）
+    if (RESULTS / "new_baseline_stats.csv").exists():
+        S.append(f"""## 31. 新基线采纳：旗舰 + OLS+IPCA 协方差分散腿（2026-11-24 验证通过）
+
+**采纳判定**：OLS期望+IPCA协方差 作 20% 分散腿，滚动 60 月窗 **11/11 为正**、弱段 2016–20 **0.874→1.053**、与旗舰负相关 −0.22、MDD 下降。IPCA 价值在**协方差/风险估计**（total R²~20%）非预测收益（pred R² 负）；完整 IPCA 当 alpha 对 K 脆弱（K1/K4 不显著），**OLS+IPCA 协方差稳健最优**。新基线＝原旗舰×0.8 + OLS+IPCA×0.2（B2核心 44.8% / 小盘 19.2% / WQ40 16% / OLS+IPCA 20%）。旧旗舰保留为历史锚点。
+
+### 31.1 同口径对照（flat10bp，共同窗）
+{md(RESULTS / "new_baseline_stats.csv")}
+
+### 31.2 子时段净夏普
+{md(RESULTS / "new_baseline_subperiod.csv")}
+
+**caveat**：协方差部分 K 稳健性 + FIM 逐名成本复核 staged；历史已用于开发，实盘前需真正独立样本。复现：`py rerun_new_baseline.py` / `py rerun_ipca_validation.py` / `py rerun_ipca_krobust.py`。
+""")
+
     out = RESULTS / "RESULTS.md"
     out.write_text("\n".join(S), encoding="utf-8")
     print(f"已重建 {out}（{out.stat().st_size/1024:.1f} KB，{len(out.read_text(encoding='utf-8').splitlines())} 行）")
