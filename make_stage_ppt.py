@@ -420,6 +420,30 @@ def chart_ff():
 chart_ff()
 
 
+def chart_riskparity():
+    """新基线（风险平价iv）vs 旧固定先验，同窗2015+OOS。"""
+    rp = pd.read_csv(R / "riskparity_baseline_stats.csv")
+    n = rp[(rp["策略"] == "风险平价iv(新基线)") & (rp["窗"] == "2015+OOS")].iloc[0]
+    o = rp[(rp["策略"] == "旧固定先验") & (rp["窗"] == "2015+OOS")].iloc[0]
+    metrics = ["净夏普", "年化净(%)", "波动(%)", "MDD(%)", "ES5(%)"]
+    nv = [n["净夏普"], n["年化净"] * 100, n["波动"] * 100, n["MDD"] * 100, n["ES5"] * 100]
+    ov = [o["净夏普"], o["年化净"] * 100, o["波动"] * 100, o["MDD"] * 100, o["ES5"] * 100]
+    x = np.arange(len(metrics)); w = 0.38
+    fig, ax = plt.subplots(figsize=(6.5, 3.4), dpi=150)
+    ax.bar(x - w / 2, ov, w, label="旧固定先验", color=C_MUT)
+    ax.bar(x + w / 2, nv, w, label="新基线·风险平价", color=C_BLUE)
+    ax.set_xticks(x); ax.set_xticklabels(metrics, fontsize=9)
+    ax.axhline(0, color="#999", lw=0.6); ax.legend(fontsize=8.5)
+    ax.set_title("新基线 vs 旧固定先验（同窗 2015+ OOS，131月）", fontsize=11)
+    for i, (a, b) in enumerate(zip(ov, nv)):
+        ax.text(i - w / 2, a + (0.2 if a >= 0 else -0.8), f"{a:.2f}", ha="center", fontsize=7.5)
+        ax.text(i + w / 2, b + (0.2 if b >= 0 else -0.8), f"{b:.2f}", ha="center", fontsize=7.5)
+    fig.tight_layout(); fig.savefig(CH / "riskparity.png"); plt.close(fig)
+
+
+chart_riskparity()
+
+
 # ===== 幻灯片（机构路演风格：业绩证据先行＋行动导向标题＋克制配色）=====
 # 01 封面
 s = prs.slides.add_slide(BLANK); PAGE[0] += 1
@@ -428,9 +452,9 @@ rect(s, 0.9, 1.42, 1.7, 0.06, GOLD)
 tb(s, 0.9, 1.62, 11.5, 1.0, "ALPHA STRATEGY", 46, WHITE, True)
 tb(s, 0.9, 2.72, 11.5, 0.6, "美股系统化量化策略 · 阶段性研究成果", 22, RGBColor(0xC9, 0xD4, 0xE3), True)
 # 封面大数字 KPI（业绩证据先行）
-cov_kpi = [("1.553", "已采纳基线净夏普", "旗舰×0.8 + OLS+IPCA×0.2"),
-           ("−8.6%", "最大回撤（旧 −13.3%）", "IPCA 分散腿显著削尾"),
-           ("11/11", "滚动60月窗增量全正", "2010+ 样本外验证")]
+cov_kpi = [("1.978", "新基线净夏普（风险平价）", "5腿滚动逆波动 · 2015+ OOS"),
+           ("−4.39%", "最大回撤（旧 −7.13%）", "波动近乎减半 4.82%→2.64%"),
+           ("11/11", "IPCA滚动60月窗增量全正", "独立样本方向一致＋参数稳健")]
 for i, (v, lab, sub) in enumerate(cov_kpi):
     x = 0.9 + i * 4.0
     tb(s, x, 4.05, 3.7, 0.85, v, 40, GOLD, True)
@@ -443,22 +467,23 @@ tb(s, 0.9, 6.45, 11.5, 0.6, [
 ], 11.5, RGBColor(0xC9, 0xD4, 0xE3))
 
 # 02 业绩仪表盘（机构路演：证据先行）
-s = slide("02 · 业绩", "已采纳基线：风险调整后收益显著改善", "新基线＝旗舰×0.8 + OLS期望+IPCA协方差×0.2 · 2010+ 共同窗 191 月 · 净@flat10bp")
-nb = pd.read_csv(R / "new_baseline_stats.csv")
-o, n = nb.iloc[0], nb.iloc[1]
-cards = [(f"{n['净夏普']:.3f}", "净夏普", f"旧旗舰 {o['净夏普']:.3f} → +{n['净夏普']-o['净夏普']:.3f}", NAVY),
-         (f"{n['MDD']*100:.1f}%", "最大回撤", f"旧 {o['MDD']*100:.1f}% → 改善 {(n['MDD']-o['MDD'])*100:.1f}pct", GREEN),
+s = slide("02 · 业绩", "新基线：滚动逆波动风险平价（已采纳）", "5腿风险平价 · 2015+ OOS 131月 · 同窗对比旧固定先验 · 净@flat10bp")
+rp = pd.read_csv(R / "riskparity_baseline_stats.csv")
+n = rp[(rp["策略"] == "风险平价iv(新基线)") & (rp["窗"] == "2015+OOS")].iloc[0]
+o = rp[(rp["策略"] == "旧固定先验") & (rp["窗"] == "2015+OOS")].iloc[0]
+cards = [(f"{n['净夏普']:.3f}", "净夏普", f"旧固定先验 {o['净夏普']:.3f} → +{n['净夏普']-o['净夏普']:.3f}", NAVY),
+         (f"{n['MDD']*100:.1f}%", "最大回撤", f"旧 {o['MDD']*100:.1f}% → 改善 {(o['MDD']-n['MDD'])*100:.1f}pct", GREEN),
          (f"{n['波动']*100:.2f}%", "年化波动", f"旧 {o['波动']*100:.2f}% → 降 {(o['波动']-n['波动'])*100:.2f}pct", NAVY),
-         (f"{n['ES5']*100:.1f}%", "ES5 尾部损失", f"旧 {o['ES5']*100:.1f}% → 改善 {(n['ES5']-o['ES5'])*100:.1f}pct", GREEN)]
+         (f"{n['ES5']*100:.1f}%", "ES5 尾部损失", f"旧 {o['ES5']*100:.1f}% → 改善 {(o['ES5']-n['ES5'])*100:.1f}pct", GREEN)]
 for i, (v, lab, sub, acc) in enumerate(cards):
     kpi(s, 0.45 + i * 3.13, 1.5, 2.95, 1.75, v, lab, sub, acc)
-pic(s, CH / "baseline.png", 0.4, 3.5, 6.5, 3.3)
+pic(s, CH / "riskparity.png", 0.4, 3.5, 6.5, 3.3)
 rect(s, 7.1, 3.5, 5.78, 3.3, LIGHT, LINE)
 tb(s, 7.28, 3.62, 5.5, 0.35, "解读", 13, NAVY, True)
 bullets(s, 7.28, 4.05, 5.5, 2.6, [
-    ("权衡", "绝对收益 9.15%→7.86% 略降，但波动/MDD/ES5 大降——风险调整后更优"),
-    ("来源", "IPCA 非选股 alpha（预测R²负），是低相关风险分散层（协方差渠道，corr−0.22）"),
-    ("验证", "滚动60月窗 11/11 正、前后半都正、弱段 0.874→1.053；2010+ 已 OOS"),
+    ("机制", "按波动倒数配权（w∝1/σ），不预测收益→抗估计误差；低波分散腿自动获高权重"),
+    ("权衡", "绝对收益 6.10%→5.32% 略降，波动近乎减半 4.82%→2.64%——风险调整后大幅更优"),
+    ("验证", "独立样本方向一致＋OOS CI排除0＋参数稳健（1.918–1.996）；与batch-6差异在用波动非收益预测"),
 ], 11, 6)
 
 # 03 研究概览
