@@ -128,7 +128,9 @@ def main():
     act = d.close.columns[d.univ.any(axis=0).values]
     d = FactorData(d.close[act], d.ret[act], d.mcap[act], d.dollarvol[act], d.ff, d.rebal, d.univ[act])
     g4 = all_chars_alpha4(d)
-    sig = g4["wq_alpha40"].where(d.univ)     # 生产符号 +1（walk-forward 学习定向）
+    # 生产符号 +1（walk-forward 学习定向，与 exp_allfactor_freq_refresh SIGN_OVERRIDE 一致；
+    # ES4 先验 −1 但实测 +IC，raw 信号须 ×(+1) 才是可交易方向）
+    sig = (1 * g4["wq_alpha40"]).where(d.univ)
     del g4; gc.collect()
 
     print("[2/3] 训练段排名→收益映射 + 经济校准缓冲宽度 ...", flush=True)
