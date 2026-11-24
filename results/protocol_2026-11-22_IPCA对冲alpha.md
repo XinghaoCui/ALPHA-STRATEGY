@@ -144,3 +144,27 @@ ann+ord−total残差0（分解正确）。公告事件418616。控制总动量�
 | 0.55 | 0.15 | 0.15 | 0.0 | 0.15 | 1.547 | 1.550 | 1.068 |
 
 **最优 core45/small15/WQ40Q15/neissQ10/IPCA15 全样本1.693 vs 新基线1.553 ΔCI[0.011,0.284]排除0；近年1.871弱段1.073。** 增益=WQ40季频+净股权融资季频+IPCA分散+降核心增分散。**caveat：网格搜索选择偏差（点估计向上偏，CI未计多重配比），需独立样本验证；次优(无neissQ/IPCA25)弱段1.186更稳健。** 注：exp_hetero_freq 另有Q腿reindex非季月NaN bug（已作废，exp_weight_opt用ffill正确）。CSV exp_weight_grid.csv / exp_weight_best.csv。
+
+## 全因子刷新频次扫描 + 多配比法（2026-11-24 夜，负责人「每个调仓日刷新信号/多组合方法/晨审」）
+
+**根因修复（声称完成≠磁盘完成）**：前轮 exp_allfactor_freq_refresh.py 三档（M/SM/W）日志均 EXIT=1 崩溃于 qmj_safety `b[ok]` IndexError，**无 CSV 产出**（摘要误以为完成）。根因：bool univ 经 `reindex(日频index)` 引入 NaN→dtype 退化 object，ffill/fillna 不恢复，`(u & isfinite)` 成 object 数组不能索引。修复：`univ_ff=...fillna(False).astype(bool)`＋断言全 bool。M 档重跑 18 因子全过，raw_momentum M=0.3515 / net_equity_iss M=0.7829 与 exp_factor_freq 0.352/0.783 吻合（口径正确）。SM/W 串行重跑（防 OOM）。
+
+**多配比法 exp_combo_methods.py（夜任务3）**：复用 exp_weight_opt 已验证 5 腿（core M overlay/small M/WQ40 Q/neiss Q/OLS+IPCA M，腿已扣 flat10）。方法分两类严格区分：
+- IS 锚点（仅参照，含前视/选择偏差）：equal 等权 / iv_full 全样本逆波动 / grid 网格最优。
+- 滚动 OOS（可信证据，权重只用 ≤t，每 6 月重估）：iv_roll 滚动逆波动 / erc_roll 真·等风险贡献（Spinu 对数障碍，scipy L-BFGS-B）/ mv_roll 均值方差（Ledoit-Wolf 协方差 max-Sharpe long-only）/ rf_roll 随机森林（扩展窗，浅树 max_depth3 防过拟合）/ tree_roll 回归树（AP-tree 代理，如实标注非论文横截面 AP-tree）。
+- 新腿增量（夜任务1）：pv_diverge/idio_vol/quiet_mom 各 +10%/+20% 并入基线，配对 CI。
+- 基线＝已采纳新基线（旗舰 WQ40 为 M，与 exp_weight_opt 完全一致）。
+
+**闸门 probe_combo_audit.py（变异测试，先审后跑）**：T1 滚动 iv 权重无前视（扰动未来收益 t 月权重不变）/ T2 ERC 风险贡献相等（相对极差 1.86e-8）/ T3 ML 训练目标月严格<t / T4 apply_w 加权正确；M1/M2 独立变异反例（全样本 iv 前视 / ML 含未来目标）均被检出→闸门非空。**全过**。
+
+**评价纪律**：主指标净夏普全样本/近年2021+/弱段2016-20 三段＋共同窗（所有 OOS 方法有效月）公平对比；采纳判据＝OOS>基线 且 CI 排除 0 且 弱段不恶化；IS 锚点不参与采纳。全局/近年取舍：周频仅近年优判 regime 依赖不作核心切换；近年强势因子作条件候选呈报负责人拍板。
+
+**staged**：#145 成本感知换手（设计已定：WQ40 无缓冲/固定缓冲带/成本感知替换＋换手匹配对照，训练段估排名→收益映射 OOS 应用）；#146 IPCA/AP-tree 论文复现（需原文+作者代码）。CSV exp_allfreq_refresh_{M,SM,W}/exp_combo_methods/exp_combo_addleg/exp_combo_loo/combo_legs。
+
+**频次扫描实测（M/SM 已出，W 跑中）**：半月频对多数因子更差——raw_momentum M0.352→SM0.285、net_equity_iss 0.783→0.563、idio_vol 0.422→0.293、wq_alpha40 0.307→−0.060、小盘隔夜 0.437→0.280（提频增换手成本）；少数 max_ret/low_vol/amihud SM 略优幅度小。**印证「价量月频稳健、慢基本面季频优、提频近年 regime 依赖」先验**。M 档 18 因子全过、sanity 对齐 exp_factor_freq。
+
+**#145 成本感知换手已写＋闸门过（probe_cost_turnover_audit T1-T4+M1/M2）**：WQ40 腿四组（无缓冲/固定1decile/成本感知经济校准/换手匹配），训练段(<2016)估 decile spread 校准缓冲宽度、测试段 OOS；select_buffered 超额修剪保 |名集合|=n_target；闸门变异反例用随机扰动改秩（uniform 平移不改秩→平凡通过教训）。待核心实验跑完后跑。
+
+**W 挂起事故＋处理（2026-11-24 晨）**：W 进程 01:27 启动后 01:30 加载完数据即挂起，9.5h 墙钟仅 833s CPU（≈14min），占 10GB 空转——非慢是 hung（阻塞）。监视器超时才发现（教训：须查进程 CPU 时间而非只看日志 mtime）。晨 10:59 杀进程释放内存（空闲 19.6GB/总 31.4GB），重跑 W＋组合实验并行（合计~14GB 安全），加健康监视器（CPU 6min 无增长报警）。M/SM 已完整，W 重跑中。
+
+**组合实验 NaN 崩溃＋修复**：首跑 EXIT=1，LedoitWolf 收 0 样本。根因：5 腿对齐 coreM 全索引（2004 起）但 ipca 腿 2010 起才有数据，早期滚动窗 hist.tail(60).dropna() 删光→空数组。修复：①分析期限制 2010+（191 月，与基线评估窗一致）；②erc/mv 加 len(h)<24 等权回退守卫。重跑中。
