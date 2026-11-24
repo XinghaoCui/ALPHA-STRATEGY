@@ -213,7 +213,7 @@ def make_xy(legs):
 
 
 def rolling_ml(legs, kind, warmup=60, reest=6):
-    """扩展窗 ML 配比：t 月训练只用目标月 <t 的样本；预测当月特征→正预测归一。"""
+    """扩展窗 ML 配比：训练目标月严格 ≤k-1（不含当月 legs[k]）；预测用 X.iloc[k-1]。"""
     X, Y = make_xy(legs)
     idx = legs.index
     W = pd.DataFrame(np.nan, index=idx, columns=legs.columns)
@@ -222,8 +222,11 @@ def rolling_ml(legs, kind, warmup=60, reest=6):
         if k < warmup:
             continue
         if model is None or (k - warmup) % reest == 0:
-            t = idx[k]
-            mask = Y.index < t                       # 目标月严格 <t → 无前视
+            # P0-2 完整修复（第二轮）：Y=legs.shift(-1) 使 Y[j]=legs[j+1]。旧 mask=Y.index<idx[k]
+            # 选中 j≤k-1，含 j=k-1 → Y[k-1]=legs[k]＝当月收益进训练标签＝同期前视（即使预测端
+            # 已用 X[k-1]，重估月仍用 legs[k] 当标签训练）。改 mask=Y.index<idx[k-1]：j≤k-2，
+            # 目标 Y[j]=legs[j+1]≤legs[k-1]，训练完全不含当月 legs[k]。
+            mask = Y.index < idx[k - 1]              # 目标月严格 ≤k-1 → 无同期前视
             Xtr = X.loc[mask].dropna()
             Ytr = Y.loc[Xtr.index].dropna()
             common = Xtr.index.intersection(Ytr.index)
@@ -235,7 +238,10 @@ def rolling_ml(legs, kind, warmup=60, reest=6):
                     model = DecisionTreeRegressor(max_depth=3, min_samples_leaf=12, random_state=3)
                 model.fit(Xtr.loc[common].values, Ytr.loc[common].values)
         if model is not None:
-            xk = X.iloc[k].values
+            # P0-2 修复：预测特征改用 X.iloc[k-1]（严格 ≤k-1 月），与 iv/erc/mv 的 hist=legs.iloc[:k]
+            # 约定对齐。旧版 X.iloc[k] 的 rolling 特征含当月 legs[k]，而 W[k] 又乘回 legs[k]
+            # （apply_w）＝同期前视（权重依赖被加权的当月收益）。k>=warmup>=60 故 k-1 安全。
+            xk = X.iloc[k - 1].values
             if np.isfinite(xk).all():
                 pred = model.predict(xk.reshape(1, -1))[0]
                 pos = np.clip(pred, 0.0, None)
@@ -257,8 +263,12 @@ def main():
     cand = cand.loc["2010-01-01":]
     legs = legs_all[LEGS]                          # 配比只用 5 腿；wq40M 仅供基线
     print(f"    腿月数 {len(legs)}，{legs.index.min().date()} → {legs.index.max().date()}", flush=True)
-    # 基线＝已采纳新基线（旗舰 WQ40 为 M 月频，与 exp_weight_opt 完全一致）
+    # 已采纳新基线（旗舰 WQ40 为 M 月频，与 exp_weight_opt 完全一致）——含频率差，作总效应参照
     base = 0.8 * (0.56 * legs["core"] + 0.24 * legs["small"] + 0.20 * legs_all["wq40M"]) + 0.2 * legs["ipca"]
+    # P1-2 修复：配比腿含 wq40Q/neissQ（Q频），已采纳基线用 wq40M（M频）→"OOS>基线"混入频率选择效应。
+    # 增设【同腿等权基线】（与配比法用完全相同的 Q 腿），CI_vs同腿等权 隔离纯配比法效应（无频率混淆）；
+    # CI_vs已采纳基线 保留作总效应（含频率差）参照。两者并报，结论以同腿对比为准。
+    base_sameleg = legs.mean(axis=1)
 
     print("[2/4] in-sample 锚点 ...", flush=True)
     series = {}
@@ -290,14 +300,19 @@ def main():
     rows = []
     for nm, s in series.items():
         ss = pd.Series(s)
-        lo, med, hi = boot_diff(ss, base)
+        lo, med, hi = boot_diff(ss, base_sameleg)      # 同腿等权：纯配比法效应（无频率混淆）
+        lo2, med2, hi2 = boot_diff(ss, base)           # 已采纳基线：总效应（含Q/M频率差）
         rows.append(dict(方法=nm, 全样本=sh(ss), 近年=sh(ss.loc["2021-01-01":]),
                          弱段=sh(ss.loc["2016-01-01":"2020-12-31"]),
-                         共同窗=sh(ss.loc[common]), CI_lo=lo, CI_hi=hi,
+                         共同窗=sh(ss.loc[common]),
+                         CI同腿_lo=lo, CI同腿_hi=hi,
+                         CI采纳_lo=lo2, CI采纳_hi=hi2,
                          月数=int(ss.dropna().shape[0])))
     tbl = pd.DataFrame(rows)
     tbl.to_csv(R / "exp_combo_methods.csv", index=False)
     print(tbl.round(4).to_string(index=False), flush=True)
+    print("    注：CI同腿=vs同腿等权（纯配比效应，无频率混淆，采纳判据以此为准）；"
+          "CI采纳=vs已采纳基线（含Q/M频率差，总效应参照）", flush=True)
 
     # 逐一移除（固定 grid 锚点上做，量各腿边际；OOS 采纳另判）
     print("    逐一移除（grid 锚点）:", flush=True)
@@ -312,18 +327,19 @@ def main():
     print(pd.DataFrame(loo).round(4).to_string(index=False), flush=True)
 
     # 夜任务1：近年强势/稳健新腿并入基线增量（w=10%/20%，其余腿按基线比例缩放）
+    # P2-1 修复：列名"单独全样本"误导——+w% 行实为【组合】序列且窗为 2010+。改"全样本2010+"＋"类型"列。
     print("    新腿并入基线增量:", flush=True)
     add_rows = []
     for c in cand.columns:
         cs = cand[c]
-        add_rows.append(dict(新腿=c, 单独全样本=sh(cs), 单独近年=sh(cs.loc["2021-01-01":]),
-                             单独弱段=sh(cs.loc["2016-01-01":"2020-12-31"]),
+        add_rows.append(dict(新腿=c, 类型="单独腿", 全样本2010=sh(cs), 近年=sh(cs.loc["2021-01-01":]),
+                             弱段=sh(cs.loc["2016-01-01":"2020-12-31"]),
                              与基线相关=float(cs.corr(base))))
         for w in [0.10, 0.20]:
             s = (1 - w) * base + w * cs
             lo, med, hi = boot_diff(s, base)
-            add_rows.append(dict(新腿=f"{c}+{int(w*100)}%", 单独全样本=sh(s),
-                                 单独近年=sh(s.loc["2021-01-01":]), 单独弱段=sh(s.loc["2016-01-01":"2020-12-31"]),
+            add_rows.append(dict(新腿=f"{c}+{int(w*100)}%", 类型="组合", 全样本2010=sh(s),
+                                 近年=sh(s.loc["2021-01-01":]), 弱段=sh(s.loc["2016-01-01":"2020-12-31"]),
                                  与基线相关=np.nan, CI_lo=lo, CI_hi=hi))
     add = pd.DataFrame(add_rows)
     add.to_csv(R / "exp_combo_addleg.csv", index=False)

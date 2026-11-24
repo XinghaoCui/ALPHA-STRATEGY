@@ -100,7 +100,33 @@ def m2_mutate_lookahead():
     print("M2 PASS 变异（未来信号）被检出 → 闸门非空")
 
 
+def t5_cross_pipeline_integer_cols():
+    """P0-1 加固：整数 permno 列（如真实 CRSP 10001+）下，run_buffer(0) 收益须非退化，
+    且与 leg_from_signal 同信号高相关。旧版 get_indexer(位置) 在整数列上全 −1→win[:,-1]
+    退化伪组合（std≈0、相关≈0），此闸门可抓。"""
+    from exp_factor_freq import leg_from_signal
+    rng = np.random.default_rng(7)
+    n, N = 80, 200
+    idx = pd.date_range("2015-01-31", periods=n, freq="ME")
+    cols = pd.Index([10001 + i for i in range(N)])      # 整数 permno（关键：复现 P0-1 条件）
+    close = pd.DataFrame(100 * np.exp(np.cumsum(rng.normal(0, 0.05, (n, N)), axis=0)), index=idx, columns=cols)
+    ret = close.pct_change().fillna(0.0)
+    mcap = pd.DataFrame(rng.uniform(1e8, 1e10, (n, N)), index=idx, columns=cols)
+    univ = pd.DataFrame(True, index=idx, columns=cols)
+    ff = pd.DataFrame({"mktrf": rng.normal(0.005, 0.02, n)}, index=idx)
+    d = FactorData(close, ret, mcap, mcap * 0.01, ff, idx, univ)
+    sig = pd.DataFrame(rng.normal(0, 1, (n, N)), index=idx, columns=cols)
+    net, to, gross = run_buffer(d, sig, 0)
+    assert gross.std() > 1e-4, f"T5: run_buffer 收益退化（std={gross.std():.2e}）＝位置索引 bug"
+    ref = leg_from_signal(d, lambda t, i: sig.loc[t].values if t in sig.index else None, idx)
+    common = net.index.intersection(ref.index)
+    corr = float(net.loc[common].corr(ref.loc[common]))
+    assert corr > 0.9, f"T5: run_buffer(0) vs leg_from_signal 相关 {corr:.3f}<0.9（跨流水线不一致）"
+    print(f"T5 PASS 整数permno列收益非退化 + 跨流水线 corr={corr:.4f}")
+
+
 if __name__ == "__main__":
     t1_buffer0(); t2_count(); t3_turnover_monotone(); t4_no_lookahead()
+    t5_cross_pipeline_integer_cols()
     m1_mutate_count(); m2_mutate_lookahead()
-    print("=== #145 闸门全过（含 2 变异反例）===")
+    print("=== #145 闸门全过（含 2 变异反例 + 跨流水线一致性）===")

@@ -61,14 +61,22 @@ def main():
              "**滚动 OOS**（逆波动/ERC风险平价/均值方差/随机森林/回归树AP代理）权重只用 ≤t 数据，是可信证据。"
              "共同窗＝所有 OOS 方法都有效的月份，公平对比。\n")
     combo = rd("exp_combo_methods.csv")
-    L.append(md_table(combo, ["方法", "全样本", "近年", "弱段", "共同窗", "CI_lo", "CI_hi", "月数"]))
-    L.append("\n判据：OOS 净夏普>基线 且 CI 排除 0 且 弱段不恶化 才可采纳；IS 锚点不参与采纳。\n")
+    if combo is not None and "CI同腿_lo" in combo.columns:
+        L.append(md_table(combo, ["方法", "全样本", "近年", "弱段", "共同窗", "CI同腿_lo", "CI同腿_hi", "CI采纳_lo", "CI采纳_hi", "月数"]))
+        L.append("\nCI同腿=vs同腿等权（隔离Q/M频率混淆，纯配比效应，采纳判据以此为准）；CI采纳=vs已采纳基线（含频率差总效应）。"
+                 "**随机森林完整修复同期前视后不显著（CI同腿含0），从正线索剔除**；逆波动/ERC 同腿CI排除0＝唯一稳健正线索。\n")
+    else:
+        L.append(md_table(combo, ["方法", "全样本", "近年", "弱段", "共同窗", "CI_lo", "CI_hi", "月数"]))
+    L.append("\n判据：OOS 净夏普>基线 且 CI同腿排除 0 且 弱段不恶化 才可采纳；IS 锚点不参与采纳。\n")
 
     # 3. 新腿增量
     L.append("## 3. 近年强势/稳健新腿并入基线增量（夜任务1）\n")
     add = rd("exp_combo_addleg.csv")
-    L.append(md_table(add, ["新腿", "单独全样本", "单独近年", "单独弱段", "与基线相关", "CI_lo", "CI_hi"]))
-    L.append("\n+10%/+20% 行＝(1−w)·基线 + w·新腿；CI 为 vs 基线的净夏普差区间。\n")
+    if add is not None and "类型" in add.columns:
+        L.append(md_table(add, ["新腿", "类型", "全样本2010", "近年", "弱段", "与基线相关", "CI_lo", "CI_hi"]))
+    else:
+        L.append(md_table(add, ["新腿", "单独全样本", "单独近年", "单独弱段", "与基线相关", "CI_lo", "CI_hi"]))
+    L.append("\n+10%/+20% 行＝(1−w)·基线 + w·新腿（组合序列，2010+窗）；CI 为 vs 基线的净夏普差区间。\n")
 
     # 4. 逐一移除
     L.append("## 4. 逐一移除（网格锚点上量各腿边际）\n")

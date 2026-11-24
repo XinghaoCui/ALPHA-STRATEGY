@@ -53,7 +53,7 @@ def leg_from_signal(d, sig_at, rebal):
         with np.errstate(invalid="ignore"):
             dl = np.nanmean(win[:, li], axis=1) - np.nanmean(win[:, si], axis=1)
         mret = float(np.nanprod(1.0 + dl) - 1.0)
-        mh = max((nxt - t).days / 30.44, 0.25)
+        mh = max((nxt - t).days / 30.44, 0.1)   # P2-3：floor 0.25→0.1，周频真实≈0.23 不被截断
         nl, ns = set(L), set(S)
         to = (_leg_to(nl, prevL) + _leg_to(ns, prevS)) if prevL is not None else 0.0
         rets.append((1.0 + mret) ** (1.0 / mh) - 1.0); tos.append(to / mh); dates.append(t)

@@ -14,7 +14,6 @@ import pandas as pd
 
 from data_loader import load_crsp
 from factors import FactorData, prepare, raw_momentum
-from characteristics_alpha import _monthly_from_daily
 from characteristics_alpha3 import all_chars_alpha3, EXPECT_SIGN as ES3
 from characteristics_alpha4 import all_chars_alpha4, EXPECT_SIGN as ES4
 from overnight_smallcap_leg import rank_band
@@ -60,20 +59,25 @@ def main():
             sgn = SIGN_OVERRIDE.get(nm, ES4.get(nm, 1))
             sigs[nm] = (sgn * g4[nm]).where(univ_ff)
     del g3, g4; gc.collect()
-    # 小盘隔夜反转（刷新：用日频隔夜收益滚动）
+    # 小盘隔夜反转（P1-1 修复：固定 252 日回看，跨频可比 + 逐调仓日刷新）
+    # 旧版 onv[j-12:j] 按 rebal 期数回看：W 档 12 周≈3 月、SM 档 12 半月≈6 月，与 M 档 12 月
+    # 不是同一因子（定义随频率缩水）。改用固定 252 交易日隔夜收益复利，止于 t（≤t 无前视）。
     with np.errstate(divide="ignore", invalid="ignore"):
         on = op / d.close.shift(1) - 1.0
-    on_m = _monthly_from_daily(d_freq, on); onv = on_m.values
+    onv_d = on.values
+    cnt_d = (~np.isnan(onv_d)).astype(float)
+    log1p_on = np.log1p(np.where(np.isnan(onv_d), 0.0, onv_d))
+    roll_sum = pd.DataFrame(log1p_on, index=d.close.index).rolling(252, min_periods=120).sum().values
+    roll_cnt = pd.DataFrame(cnt_d, index=d.close.index).rolling(252, min_periods=120).sum().values
     on_mom = pd.DataFrame(np.nan, index=rebal, columns=d.close.columns)
     for j in range(len(rebal)):
-        if j < 13:
-            continue
-        block = onv[j - 12:j]; cnt = (~np.isnan(block)).sum(0)
-        cum = np.nanprod(1.0 + block, axis=0) - 1.0; cum[cnt < 8] = np.nan
+        i = d.close.index.get_loc(rebal[j])
+        cum = np.expm1(roll_sum[i])
+        cum[roll_cnt[i] < 120] = np.nan
         on_mom.iloc[j] = np.where(univ_ff.iloc[j].values, cum, np.nan)
     band = rank_band(d_freq, rebal, 1000, 3000, top=3000)
     sigs["小盘隔夜反转"] = (-on_mom).where(band)
-    del on, on_m, onv; gc.collect()
+    del on, onv_d, log1p_on, roll_sum, roll_cnt; gc.collect()
 
     rows = []
     for fname, sig in sigs.items():

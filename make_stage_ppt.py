@@ -200,6 +200,25 @@ combo = pd.read_csv(R / "exp_combo_methods.csv")
 addleg = pd.read_csv(R / "exp_combo_addleg.csv")
 allbest = pd.read_csv(R / "exp_allfreq_best.csv")
 roll = pd.read_csv(R / "ipca_validation_rolling.csv")
+# P1-3 修复：最优月频计数动态读 CSV（旧手写 14/18 错，实为 13/18）
+n_m_opt = int((allbest["最优频次"] == "M").sum())
+n_fac = len(allbest)
+# 配比法动态数据（重跑后 rf 完整修复不显著，显著性按 CI同腿_lo>0，禁硬编码）
+cb = pd.read_csv(R / "exp_combo_methods.csv")
+def crow(m):
+    return cb[cb["方法"] == m].iloc[0]
+def csig(m):
+    r = crow(m)
+    lo = r.get("CI同腿_lo", r.get("CI_lo", np.nan))
+    return bool(lo > 0)
+def cci(m):
+    r = crow(m)
+    lo = r.get("CI同腿_lo", r.get("CI_lo", np.nan)); hi = r.get("CI同腿_hi", r.get("CI_hi", np.nan))
+    return f"[{lo:.3f},{hi:.3f}]" + ("✓" if lo > 0 else "✗")
+def clo(m):
+    return float(crow(m).get("CI同腿_lo", crow(m).get("CI_lo", np.nan)))
+def chi(m):
+    return float(crow(m).get("CI同腿_hi", crow(m).get("CI_hi", np.nan)))
 
 
 # ===== 图表 =====
@@ -270,9 +289,10 @@ def chart_combo():
     fig, ax = plt.subplots(figsize=(6.4, 3.6), dpi=150)
     oos = combo[combo["方法"].isin(["iv_roll", "erc_roll", "mv_roll", "rf_roll", "tree_roll(AP代理)"])]
     labels = oos["方法"].tolist()
-    base = 1.553
-    delta = (oos["共同窗"] - base).tolist()      # Δvs基线（CI 是差值区间，量纲一致）
-    lo = oos["CI_lo"].tolist(); hi = oos["CI_hi"].tolist()
+    # CI同腿=vs同腿等权（隔离频率混淆）；delta 用同腿等权共同窗作基线，量纲一致
+    eq_common = float(combo[combo["方法"] == "equal"]["共同窗"].iloc[0])
+    delta = (oos["共同窗"] - eq_common).tolist()
+    lo = oos["CI同腿_lo"].tolist(); hi = oos["CI同腿_hi"].tolist()
     y = np.arange(len(labels))
     colors = [C_GREEN if l > 0 else C_MUT for l in lo]
     ax.barh(y, delta, color=colors, alpha=0.85)
@@ -280,8 +300,8 @@ def chart_combo():
                 fmt="none", ecolor="#333", capsize=3, lw=1)
     ax.axvline(0, color=C_RED, ls="--", lw=1, label="Δ=0（无增量）")
     ax.set_yticks(y); ax.set_yticklabels(labels, fontsize=9); ax.invert_yaxis()
-    ax.set_xlabel("Δ净夏普 vs 基线（共同窗2015+）+ 95%CI", fontsize=9)
-    ax.set_title("滚动 OOS 配比法增量（CI排除0=显著）", fontsize=11)
+    ax.set_xlabel("Δ净夏普 vs 同腿等权（共同窗2015+）+ 95%CI", fontsize=9)
+    ax.set_title("滚动 OOS 配比法增量（CI同腿排除0=显著）", fontsize=11)
     ax.legend(fontsize=8); fig.tight_layout(); fig.savefig(CH / "combo.png"); plt.close(fig)
 
 
@@ -310,24 +330,29 @@ def chart_ranking():
         a1.text(v + 0.01, i, f"{v:.3f}", va="center", fontsize=8.5)
     a1.set_xlim(1.2, 2.2); a1.set_title("2010+ 全样本（191月）", fontsize=11)
     a1.tick_params(axis="y", labelsize=8.5); a1.set_xlabel("净夏普", fontsize=9)
-    # 2015+ 滚动OOS面板
-    oos = [
-        ("逆波动 iv_roll", 1.978), ("ERC风险平价 erc_roll", 1.921),
-        ("随机森林 rf_roll", 1.730), ("均值方差 mv_roll", 1.591),
-        ("回归树 tree_roll", 1.521),
-    ]
+    # 2015+ 滚动OOS面板（动态读 exp_combo_methods.csv；显著性按 CI同腿_lo>0，rf 完整修复后不显著）
+    cb = pd.read_csv(R / "exp_combo_methods.csv")
+    oos_names = {"iv_roll": "逆波动 iv_roll", "erc_roll": "ERC风险平价 erc_roll",
+                 "rf_roll": "随机森林 rf_roll", "mv_roll": "均值方差 mv_roll",
+                 "tree_roll(AP代理)": "回归树 tree_roll"}
+    oos = []
+    for _, r in cb.iterrows():
+        if r["方法"] in oos_names:
+            sig = r.get("CI同腿_lo", r.get("CI_lo", np.nan)) > 0
+            oos.append((oos_names[r["方法"]], float(r["全样本"]), bool(sig)))
     oos = sorted(oos, key=lambda x: x[1])
     n2 = [o[0] for o in oos]; v2 = [o[1] for o in oos]
-    a2.barh(n2, v2, color=C_GREEN)
+    c2 = [C_GREEN if o[2] else C_MUT for o in oos]   # 显著绿/不显著灰
+    a2.barh(n2, v2, color=c2)
     for i, v in enumerate(v2):
         a2.text(v + 0.01, i, f"{v:.3f}", va="center", fontsize=8.5)
     a2.set_xlim(1.2, 2.2); a2.set_title("2015+ 滚动OOS（131月，权重只用≤t）", fontsize=11)
     a2.tick_params(axis="y", labelsize=8.5); a2.set_xlabel("净夏普", fontsize=9)
     from matplotlib.patches import Patch
     fig.legend(handles=[Patch(color=C_AMBER, label="IS（含选择/前视，参照上限）"),
-                        Patch(color=C_GREEN, label="滚动OOS（可信）"),
+                        Patch(color=C_GREEN, label="滚动OOS显著（CI同腿排除0）"),
                         Patch(color=C_BLUE, label="已采纳（固定先验OOS）"),
-                        Patch(color=C_MUT, label="简单参照")],
+                        Patch(color=C_MUT, label="不显著/简单参照")],
                loc="lower center", ncol=4, fontsize=8.5, bbox_to_anchor=(0.5, -0.04))
     fig.suptitle("策略表现排行榜（净@flat10bp，按夏普排序）", fontsize=13, y=1.0)
     fig.tight_layout(); fig.savefig(CH / "ranking.png", bbox_inches="tight"); plt.close(fig)
@@ -353,7 +378,7 @@ tb(s, 0.9, 6.7, 11.5, 0.4, "2026-11-24 · 内部汇报 · 数字均从 results/ 
 s = slide("02 · 概览", "研究概览：一批高夏普策略与优化方法")
 bullets(s, 0.45, 1.35, 6.1, 5.4, [
     ("核心 alpha", "动量（12-1）是唯一稳健选股 alpha；target-vol + 合成对冲治崩溃"),
-    ("高夏普优化", "滚动逆波动风险平价 1.978 / ERC 1.921 / 随机森林 1.730（OOS）"),
+    ("高夏普优化", "滚动逆波动风险平价 1.978 / ERC 1.921（OOS显著）；随机森林修复后不显著"),
     ("权重优化", "网格最优 core45/small15/WQ40Q15/neissQ10/IPCA15 = 1.693"),
     ("频次优化", "慢基本面季频（WQ40 月0.29→季1.28）；价量月频稳健"),
     ("分散腿", "隔夜反转小盘（corr≈0）+ IPCA 协方差（corr−0.22）"),
@@ -374,9 +399,9 @@ tb(s, 7.1, 5.3, 5.6, 1.3, [
 s = slide("03 · 排行榜", "策略表现排行榜（按净夏普排序）", "净@flat10bp · 分窗口公平比较 · IS=含选择/前视参照上限，OOS=权重只用≤t可信")
 pic(s, CH / "ranking.png", 0.35, 1.35, 12.6, 4.0)
 data = [["策略", "窗", "全样本", "近年", "弱段", "口径"],
-        ["逆波动 iv_roll", "2015+", "1.978", "2.692", "1.463", "滚动OOS"],
-        ["ERC风险平价 erc_roll", "2015+", "1.921", "2.487", "1.510", "滚动OOS"],
-        ["随机森林 rf_roll", "2015+", "1.730", "2.353", "1.188", "滚动OOS"],
+        ["逆波动 iv_roll", "2015+", f"{crow('iv_roll')['全样本']:.3f}", f"{crow('iv_roll')['近年']:.3f}", f"{crow('iv_roll')['弱段']:.3f}", "OOS显著✓"],
+        ["ERC风险平价 erc_roll", "2015+", f"{crow('erc_roll')['全样本']:.3f}", f"{crow('erc_roll')['近年']:.3f}", f"{crow('erc_roll')['弱段']:.3f}", "OOS显著✓"],
+        ["随机森林 rf_roll", "2015+", f"{crow('rf_roll')['全样本']:.3f}", f"{crow('rf_roll')['近年']:.3f}", f"{crow('rf_roll')['弱段']:.3f}", "OOS不显著✗"],
         ["网格最优 45/15/15/10/15", "2010+", "1.693", "1.871", "1.073", "IS网格"],
         ["等权 equal", "2010+", "1.692", "1.898", "0.961", "简单参照"],
         ["新基线 +IPCA20%", "2010+", "1.553", "—", "1.053", "固定先验OOS"]]
@@ -384,25 +409,26 @@ table(s, data, 0.45, 5.45, 12.4, col_w=[3.2, 1, 1.2, 1.2, 1.2, 2], fs=9.5, row_h
 
 # 04 头部策略
 s = slide("04 · 头部", "头部策略：滚动风险平价（OOS 冠军）", "逆波动/ERC 风险平价：不预测收益，按风险配权 → 高夏普且稳健")
-data = [["策略", "全样本", "近年", "弱段", "Δvs基线CI", "含义"],
-        ["iv_roll 逆波动", "1.978", "2.692", "1.463", "[0.045,1.594]✓", "OOS显著"],
-        ["erc_roll ERC", "1.921", "2.487", "1.510", "[0.082,1.373]✓", "弱段最稳"],
-        ["rf_roll 随机森林", "1.730", "2.353", "1.188", "[0.050,0.924]✓", "非线性配权"],
-        ["iv_full 逆波动", "2.028", "2.399", "1.654", "[−0.071,1.198]", "IS上限参照"]]
+data = [["策略", "全样本", "近年", "弱段", "CI同腿(vs等权)", "判定"],
+        ["iv_roll 逆波动", f"{crow('iv_roll')['全样本']:.3f}", f"{crow('iv_roll')['近年']:.3f}", f"{crow('iv_roll')['弱段']:.3f}", cci('iv_roll'), "OOS显著"],
+        ["erc_roll ERC", f"{crow('erc_roll')['全样本']:.3f}", f"{crow('erc_roll')['近年']:.3f}", f"{crow('erc_roll')['弱段']:.3f}", cci('erc_roll'), "弱段最稳"],
+        ["rf_roll 随机森林", f"{crow('rf_roll')['全样本']:.3f}", f"{crow('rf_roll')['近年']:.3f}", f"{crow('rf_roll')['弱段']:.3f}", cci('rf_roll'), "不显著(剔除)"],
+        ["iv_full 逆波动", f"{crow('iv_full(IS锚点)')['全样本']:.3f}", f"{crow('iv_full(IS锚点)')['近年']:.3f}", f"{crow('iv_full(IS锚点)')['弱段']:.3f}", "IS含前视", "上限参照"]]
 table(s, data, 0.45, 1.4, 12.4, col_w=[2.6, 1.2, 1.2, 1.2, 2.6, 2], fs=10.5, row_h=0.46, highlight=[1, 2])
 bullets(s, 0.45, 3.7, 12.4, 3.0, [
     ("为什么高夏普", "风险平价按波动倒数配权，低波腿（IPCA/小盘）获更高权重 → 组合波动降、夏普升；不靠预测收益（避开估计误差）"),
-    ("iv_roll 是 OOS 冠军", "权重只用≤t数据滚动估，1.978 是样本外成绩；近年2.692、弱段1.463 都强，CI排除0"),
-    ("iv_full 2.028 是上限", "全样本逆波动含前视，是理论天花板参照；iv_roll 1.978 几乎追平且真实可交易——这是最有价值的发现"),
-    ("ERC 弱段最稳", "等风险贡献（真风险平价）弱段1.510，比逆波动更均衡；与逆波动互为稳健性印证"),
-], 12, 8)
+    ("iv_roll 是 OOS 冠军", f"权重只用≤t数据滚动估，{crow('iv_roll')['全样本']:.3f} 是样本外成绩；近年{crow('iv_roll')['近年']:.3f}、弱段{crow('iv_roll')['弱段']:.3f} 都强，CI同腿排除0"),
+    ("iv_full 是上限", f"全样本逆波动含前视，是理论天花板参照；iv_roll {crow('iv_roll')['全样本']:.3f} 几乎追平且真实可交易——这是最有价值的发现"),
+    ("ERC 弱段最稳", f"等风险贡献（真风险平价）弱段{crow('erc_roll')['弱段']:.3f}，比逆波动更均衡；与逆波动互为稳健性印证"),
+    ("rf 剔除", "随机森林完整修复同期前视后不显著（CI同腿含0），从正线索剔除；原1.730「显著」是泄漏伪影"),
+], 11.5, 6)
 
 # 05 优化方法①频次
 s = slide("05 · 优化①", "高夏普优化方法①：频次匹配信号衰减", "18因子×月/半月/周刷新扫描（信号逐调仓日重算）+ 慢基本面季频")
 pic(s, CH / "freq.png", 0.4, 1.4, 6.6, 4.0)
 tb(s, 7.2, 1.5, 5.65, 5.0, [
     ("慢基本面季频远优", "WQ40 月0.287→季1.284（4.5倍）；净股权融资 月0.783→季1.116"),
-    ("价量月频稳健", "动量/小盘隔夜月频最优；14/18因子最优月频"),
+    ("价量月频稳健", f"动量/小盘隔夜月频最优；{n_m_opt}/{n_fac}因子最优月频"),
     ("提频成本杀", "WQ40 月0.307→周−0.326；小盘 月0.437→周−0.007（换手爆炸）"),
     ("近年 regime", "动量周频近年0.604>月0.517，但全样本月最优→近年依赖，作条件候选"),
     ("机制", "信号衰减慢→低频省换手匹配衰减；衰减快→高频捕捉；错配=纯付成本"),
@@ -427,17 +453,17 @@ tb(s, 7.25, 4.75, 5.5, 1.8, [
 # 07 优化方法③滚动配比
 s = slide("07 · 优化③", "高夏普优化方法③：滚动配比法（OOS）", "权重只用≤t数据，每6月重估 → 样本外可信证据")
 pic(s, CH / "combo.png", 0.4, 1.4, 6.6, 4.0)
-data = [["方法", "全样本", "CI_lo", "CI_hi", "显著"],
-        ["iv_roll 逆波动", "1.978", "0.045", "1.594", "✓"],
-        ["erc_roll ERC", "1.921", "0.082", "1.373", "✓"],
-        ["rf_roll 随机森林", "1.730", "0.050", "0.924", "✓"],
-        ["mv_roll 均值方差", "1.591", "−0.068", "0.876", "✗"],
-        ["tree_roll 回归树", "1.521", "−0.157", "0.632", "✗"]]
-table(s, data, 7.2, 1.5, 5.65, col_w=[2.6, 1.1, 1, 1, 0.8], fs=10, row_h=0.40, highlight=[1, 2, 3])
+data = [["方法", "全样本", "CI同腿lo", "CI同腿hi", "显著"],
+        ["iv_roll 逆波动", f"{crow('iv_roll')['全样本']:.3f}", f"{clo('iv_roll'):.3f}", f"{chi('iv_roll'):.3f}", "✓" if csig('iv_roll') else "✗"],
+        ["erc_roll ERC", f"{crow('erc_roll')['全样本']:.3f}", f"{clo('erc_roll'):.3f}", f"{chi('erc_roll'):.3f}", "✓" if csig('erc_roll') else "✗"],
+        ["rf_roll 随机森林", f"{crow('rf_roll')['全样本']:.3f}", f"{clo('rf_roll'):.3f}", f"{chi('rf_roll'):.3f}", "✓" if csig('rf_roll') else "✗"],
+        ["mv_roll 均值方差", f"{crow('mv_roll')['全样本']:.3f}", f"{clo('mv_roll'):.3f}", f"{chi('mv_roll'):.3f}", "✓" if csig('mv_roll') else "✗"],
+        ["tree_roll 回归树", f"{crow('tree_roll(AP代理)')['全样本']:.3f}", f"{clo('tree_roll(AP代理)'):.3f}", f"{chi('tree_roll(AP代理)'):.3f}", "✓" if csig('tree_roll(AP代理)') else "✗"]]
+table(s, data, 7.2, 1.5, 5.65, col_w=[2.6, 1.1, 1, 1, 0.8], fs=10, row_h=0.40, highlight=[1, 2])
 tb(s, 7.2, 4.2, 5.65, 2.5, [
-    ("结论", "风险平价类（逆波动/ERC）+随机森林 OOS 显著；均值方差/回归树不显著"),
+    ("结论", "风险平价类（逆波动/ERC）OOS 显著（CI同腿排除0）；随机森林完整修复后不显著、均值方差/回归树不显著"),
     ("机制", "风险平价不预测收益→抗估计误差（DeMiguel 2009）；均值方差依赖μ估计→噪声放大"),
-    ("口径", "OOS窗2015+（131月）；与batch-6资本层结论的张力待独立样本对齐"),
+    ("口径", "CI同腿=vs同腿等权（隔离Q/M频率混淆）；OOS窗2015+（131月）；与batch-6张力待独立样本对齐"),
 ], 11.5, INK)
 
 # 08 配比详解①逆波动
@@ -605,7 +631,7 @@ s = slide("16 · 结论", "结论与下一步")
 rect(s, 0.45, 1.4, 6.0, 5.2, LIGHT, LINE)
 tb(s, 0.6, 1.5, 5.7, 0.4, "已确立的成果", 14, NAVY, True)
 bullets(s, 0.6, 2.0, 5.7, 4.4, [
-    ("高夏普策略群", "滚动逆波动1.978/ERC1.921/RF1.730（OOS）；网格最优1.693"),
+    ("高夏普策略群", "滚动逆波动1.978/ERC1.921（OOS显著）；网格最优1.693；RF修复后不显著"),
     ("已采纳新基线", "旗舰×0.8+IPCA×0.2 = 1.553，滚动11/11正"),
     ("优化方法", "频次匹配衰减 + 权重网格 + 滚动风险平价"),
     ("核心 alpha", "动量选股 + target-vol/对冲治崩溃"),
@@ -636,6 +662,6 @@ refs = [
     "Maillard, S., Roncalli, T., Teïletche, J. (2010). The Properties of Equally Weighted Risk Contribution Portfolios. JPM 36(4):60–70. [ERC 风险平价]",
 ]
 tb(s, 0.45, 1.4, 12.4, 5.4, [(r, 10.5, False, INK, ZH) for r in refs], leading=1.25)
-OUT = R / "ALPHA_STRATEGY_阶段汇报_2026-11-24.pptx"
+OUT = R / "ALPHA_STRATEGY_阶段汇报_2026-11-24_重跑版.pptx"
 prs.save(str(OUT))
 print(f"已生成 {OUT}（{PAGE[0]} 页）")

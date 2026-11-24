@@ -12,25 +12,34 @@ import pandas as pd
 
 
 def main():
-    # T1 trailing 无前视（low_vol 型：252日std止于i）
+    # T1 trailing 无前视（P1-4 修复：直接对【生产代码】的 trailing 机制检验，非手写副本）
+    # 生产 low_vol/idio_vol 等用 ret[i-W+1:i+1]（止于 i，≤t）。inspect 源码确认窗口上界=i+1，
+    # 再对该生产切片模式做"扰动未来→信号不变"实证。
+    import inspect
+    import characteristics_alpha3 as a3
+    src = inspect.getsource(a3.crsp_daily_chars_alpha3)
+    assert "slice(i - W252 + 1, i + 1)" in src, "T1 FAIL: 生产252日窗上界非 i+1（疑似前视）"
+    assert "slice(i - W21 + 1, i + 1)" in src, "T1 FAIL: 生产21日窗上界非 i+1"
     rng = np.random.default_rng(20261124)
     T, N = 400, 20
     ret = rng.normal(0, 0.02, (T, N))
     i = 300
-    def low_vol(ret, i):
-        if i < 251:
-            return None
-        return np.nanstd(ret[i - 251:i + 1], axis=0, ddof=1)
-    v0 = low_vol(ret, i)
+    # 生产切片模式（与源码一致：i-251:i+1，止于 i）
+    v0 = np.nanstd(ret[i - 251:i + 1], axis=0, ddof=1)
     ret2 = ret.copy(); ret2[i + 1:] += 5   # 扰动未来
-    v1 = low_vol(ret2, i)
+    v1 = np.nanstd(ret2[i - 251:i + 1], axis=0, ddof=1)
     assert np.allclose(v0, v1), "T1 FAIL: trailing依赖未来"
-    print("T1 PASS：trailing 252日窗止于i（≤t），扰动未来不影响信号（无前视）")
+    # 生产 _resid_std 辅助函数直接调用（合成 Y/X，扰动未来行不影响 ≤i 残差）
+    Y = rng.normal(0, 0.02, (21, N)); X = np.column_stack([np.ones(21), rng.normal(0, 0.01, 21)])
+    sd0 = a3._resid_std(Y, X, 15)
+    assert np.isfinite(sd0).any(), "T1 FAIL: _resid_std 全NaN"
+    print("T1 PASS：生产252/21日窗上界=i+1（inspect确认）+ trailing扰动未来不变 + _resid_std可调用")
 
-    # T2 al_q ffill 对齐
+    # T2 al_q ffill 对齐（修闸门合成设置：me 起点须≥qr 首月，否则 Jan/Feb 无过去季值＝NaN，
+    # 非生产 bug；生产 al_q 逻辑正确——ffill 只用过去季值）
     qr = pd.date_range("2010-03-31", periods=40, freq="QE")
     qval = pd.Series(rng.normal(0.01, 0.02, len(qr)), index=qr)
-    me = pd.date_range("2010-01-31", periods=120, freq="ME")
+    me = pd.date_range("2010-03-31", periods=120, freq="ME")   # 起点≥qr 首月
     def al_q(x, idx):
         s = pd.Series(x)
         return s.reindex(s.index.union(idx)).ffill().reindex(idx)

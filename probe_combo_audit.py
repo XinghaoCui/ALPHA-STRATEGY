@@ -49,7 +49,20 @@ def t3_no_lookahead_ml():
     pert.iloc[k + 1:] = pert.iloc[k + 1:] + 5.0     # 改未来（含目标月>=k）
     Wp = rolling_ml(pert, "rf", warmup=60, reest=6)
     assert np.allclose(W.iloc[k].values, Wp.iloc[k].values, equal_nan=True), "T3: ML 权重泄漏未来"
-    print("T3 PASS ML 训练/预测无前视")
+    print("T3 PASS ML 训练/预测无前视（扰动未来）")
+
+
+def t3b_same_month_no_lookahead():
+    """P0-2 加固：扰动【当月 k】收益 → W[k] 必须不变（预测用 X.iloc[k-1]，不含当月）。
+    旧版 X.iloc[k] 含当月 legs[k]，W[k] 乘回 legs[k]＝同期前视，此反例可抓。"""
+    legs = synth()
+    W = rolling_ml(legs, "rf", warmup=60, reest=6)
+    k = 90
+    pert = legs.copy()
+    pert.iloc[k] = pert.iloc[k] + 5.0               # 只改当月 k
+    Wp = rolling_ml(pert, "rf", warmup=60, reest=6)
+    assert np.allclose(W.iloc[k].values, Wp.iloc[k].values, equal_nan=True), "T3b: ML 同期前视（W[k]依赖legs[k]"
+    print("T3b PASS ML 预测不含当月（扰动当月 k → W[k] 不变）")
 
 
 def t4_apply_w():
@@ -119,11 +132,49 @@ def m2_mutate_ml_includes_future():
     print("M2 PASS 变异（ML 含未来目标）被闸门检出 → 闸门非空")
 
 
+def m3_mutate_ml_same_month():
+    """变异（P0-2）：预测用 X.iloc[k]（含当月 legs[k]）→ T3b 必须失败。"""
+    legs = synth()
+
+    def bad_ml_same(legs, warmup=60, reest=6):
+        X, Y = make_xy(legs)
+        idx = legs.index
+        W = pd.DataFrame(np.nan, index=idx, columns=legs.columns)
+        from sklearn.ensemble import RandomForestRegressor
+        model = None
+        for k in range(len(idx)):
+            if k < warmup:
+                continue
+            if model is None or (k - warmup) % reest == 0:
+                t = idx[k]
+                mask = Y.index < t
+                Xtr = X.loc[mask].dropna(); Ytr = Y.loc[Xtr.index].dropna()
+                common = Xtr.index.intersection(Ytr.index)
+                if len(common) >= 36:
+                    model = RandomForestRegressor(n_estimators=60, max_depth=3,
+                                                  min_samples_leaf=8, random_state=3)
+                    model.fit(Xtr.loc[common].values, Ytr.loc[common].values)
+            if model is not None and np.isfinite(X.iloc[k].values).all():
+                pred = model.predict(X.iloc[k].values.reshape(1, -1))[0]   # 变异：X.iloc[k] 含当月
+                pos = np.clip(pred, 0, None)
+                W.iloc[k] = pos / pos.sum() if pos.sum() > 0 else 0.2
+        return W
+
+    W = bad_ml_same(legs); k = 90
+    pert = legs.copy(); pert.iloc[k] += 5.0          # 只改当月 k
+    Wp = bad_ml_same(pert)
+    leaked = not np.allclose(W.iloc[k].values, Wp.iloc[k].values)
+    assert leaked, "M3: 闸门空！ML 同期前视未被检出"
+    print("M3 PASS 变异（ML 同期前视 X.iloc[k]）被闸门检出 → 闸门非空")
+
+
 if __name__ == "__main__":
     t1_no_lookahead_iv()
     t2_erc_equal_rc()
     t3_no_lookahead_ml()
+    t3b_same_month_no_lookahead()
     t4_apply_w()
     m1_mutate_iv_fullsample()
     m2_mutate_ml_includes_future()
-    print("=== 全部闸门通过（含 2 个独立变异反例）===")
+    m3_mutate_ml_same_month()
+    print("=== 全部闸门通过（含 3 个独立变异反例）===")

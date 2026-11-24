@@ -74,7 +74,7 @@ def run_freq(d, rebal, label):
             dl = np.nanmean(win[:, li], axis=1) - np.nanmean(win[:, si], axis=1)
         mret = float(np.nanprod(1.0 + dl) - 1.0)
         # 年化到月（持有期可能≠1月）：按持有月数折算月收益用于夏普
-        months_held = max((nxt - t).days / 30.44, 0.25)
+        months_held = max((nxt - t).days / 30.44, 0.1)   # P2-3：floor 0.25→0.1，周频真实≈0.23 不被截断
         mret_monthly = (1.0 + mret) ** (1.0 / months_held) - 1.0
         nl, ns = set(L), set(S)
         to = (_leg_to(nl, prevL) + _leg_to(ns, prevS)) if prevL is not None else 0.0
