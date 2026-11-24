@@ -32,6 +32,15 @@ for fp in ["C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/simhei.ttf"]:
         font_manager.fontManager.addfont(fp)
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
+plt.rcParams.update({
+    "figure.facecolor": "white", "axes.facecolor": "white",
+    "axes.edgecolor": "#C9D4E3", "axes.linewidth": 0.8,
+    "axes.grid": True, "grid.color": "#E8EEF6", "grid.linewidth": 0.6, "grid.alpha": 0.8,
+    "axes.axisbelow": True, "xtick.color": "#5B6B7F", "ytick.color": "#5B6B7F",
+    "axes.labelcolor": "#1A2332", "text.color": "#1A2332",
+    "xtick.labelsize": 9, "ytick.labelsize": 9, "axes.titlesize": 11,
+    "axes.spines.top": False, "axes.spines.right": False,
+})
 
 NAVY = RGBColor(0x0F, 0x24, 0x40); BLUE = RGBColor(0x25, 0x63, 0xEB)
 GREEN = RGBColor(0x05, 0x96, 0x69); AMBER = RGBColor(0xD9, 0x77, 0x06)
@@ -87,20 +96,25 @@ def tb(s, x, y, w, h, lines, size=12, color=INK, bold=False, align=PP_ALIGN.LEFT
 
 def slide(tag, title, subtitle=None):
     s = prs.slides.add_slide(BLANK); PAGE[0] += 1
-    rect(s, 0, 0, 13.333, 0.92, NAVY); rect(s, 0, 0.92, 13.333, 0.045, BLUE)
-    tb(s, 0.45, 0.10, 1.7, 0.3, tag, 10.5, RGBColor(0x9D, 0xB8, 0xE8), True)
-    tb(s, 0.45, 0.32, 12.4, 0.55, title, 21, WHITE, True)
+    rect(s, 0, 0, 13.333, 0.92, NAVY)
+    rect(s, 0, 0.92, 13.333, 0.05, BLUE)
+    rect(s, 0.45, 0.24, 0.07, 0.46, BLUE)               # 标题左侧蓝色竖条
+    tb(s, 0.66, 0.13, 3.0, 0.26, tag, 10, RGBColor(0x9D, 0xB8, 0xE8), True)
+    tb(s, 0.66, 0.34, 12.2, 0.52, title, 21, WHITE, True)
     if subtitle:
-        tb(s, 0.45, 0.99, 12.4, 0.3, subtitle, 10.5, MUT)
-    tb(s, 0.45, 7.14, 11, 0.3, "ALPHA STRATEGY · 阶段汇报 · 2026-11-24 · CRSP 美股 2000–2025 · top3000 · 日频数据·月频调仓（慢基本面季频）· 净@单边10bp",
+        tb(s, 0.45, 1.02, 12.4, 0.3, subtitle, 10.5, MUT)
+    rect(s, 0.45, 7.06, 12.43, 0.014, LINE)             # 页脚分隔线
+    tb(s, 0.45, 7.13, 11.4, 0.3, "ALPHA STRATEGY · 阶段汇报 · 2026-11-24 · CRSP 美股 2000–2025 · top3000 · 日频数据·月频调仓（慢基本面季频）· 净@单边10bp",
        8.5, MUT)
-    tb(s, 12.35, 7.14, 0.6, 0.3, f"{PAGE[0]:02d}", 9, MUT, True, PP_ALIGN.RIGHT)
+    rect(s, 12.55, 7.12, 0.33, 0.26, NAVY)              # 页码徽章
+    tb(s, 12.55, 7.135, 0.33, 0.24, f"{PAGE[0]:02d}", 9, WHITE, True, PP_ALIGN.CENTER)
     return s
 
 
 def table(s, data, x, y, w, col_w=None, fs=10, header=True, row_h=0.30, highlight=None):
     rows, cols = len(data), len(data[0])
     gt = s.shapes.add_table(rows, cols, Inches(x), Inches(y), Inches(w), Inches(row_h * rows)).table
+    gt.first_row = False; gt.horz_banding = False
     if col_w:
         tot = sum(col_w)
         for j, cw in enumerate(col_w):
@@ -109,18 +123,19 @@ def table(s, data, x, y, w, col_w=None, fs=10, header=True, row_h=0.30, highligh
         gt.rows[i].height = Inches(row_h)
         for j, val in enumerate(row):
             cell = gt.cell(i, j)
-            cell.margin_left = cell.margin_right = Pt(4); cell.margin_top = cell.margin_bottom = Pt(1)
+            cell.margin_left = cell.margin_right = Pt(7); cell.margin_top = cell.margin_bottom = Pt(2)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE; cell.fill.solid()
             if header and i == 0:
                 cell.fill.fore_color.rgb = NAVY
             elif highlight and i in highlight:
-                cell.fill.fore_color.rgb = RGBColor(0xE8, 0xF0, 0xFE)
+                cell.fill.fore_color.rgb = RGBColor(0xE3, 0xED, 0xFD)
             else:
-                cell.fill.fore_color.rgb = WHITE if i % 2 else LIGHT
+                cell.fill.fore_color.rgb = WHITE if i % 2 else RGBColor(0xF6, 0xF8, 0xFC)
             tf = cell.text_frame; tf.word_wrap = True
             p = tf.paragraphs[0]; p.alignment = PP_ALIGN.LEFT if j == 0 else PP_ALIGN.CENTER
             r = p.add_run(); r.text = str(val)
-            _font(r, fs, header and i == 0, WHITE if (header and i == 0) else INK)
+            is_head = header and i == 0
+            _font(r, fs, is_head or j == 0, WHITE if is_head else (NAVY if j == 0 else INK))
     return gt
 
 
