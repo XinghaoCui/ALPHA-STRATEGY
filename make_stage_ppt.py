@@ -715,6 +715,6 @@ refs = [
     "Maillard, S., Roncalli, T., Teïletche, J. (2010). The Properties of Equally Weighted Risk Contribution Portfolios. JPM 36(4):60–70. [ERC 风险平价]",
 ]
 tb(s, 0.45, 1.4, 12.4, 5.4, [(r, 10.5, False, INK, ZH) for r in refs], leading=1.25)
-OUT = R / "ALPHA_STRATEGY_阶段汇报_2026-11-24_重跑版.pptx"
+OUT = R / "ALPHA_STRATEGY_汇报讨论_2026-11-24.pptx"
 prs.save(str(OUT))
 print(f"已生成 {OUT}（{PAGE[0]} 页）")
