@@ -386,6 +386,40 @@ def chart_ranking():
 chart_ranking()
 
 
+def chart_ff():
+    """FF4 暴露：R²（FF解释力，低）vs alpha t（真alpha显著性，高）。"""
+    ff = pd.read_csv(R / "exp_ff_exposure.csv")
+    keys = ["新基线", "腿_core", "wq_alpha40", "net_equity_iss", "pv_diverge",
+            "腿_ipca", "idio_vol", "max_ret", "quiet_mom", "intra_mom", "raw_momentum", "小盘隔夜反转"]
+    lab = {"腿_core": "核心腿", "腿_ipca": "IPCA腿", "wq_alpha40": "WQ40",
+           "net_equity_iss": "净股权融资", "pv_diverge": "量价背离", "idio_vol": "特质波动",
+           "max_ret": "MAX", "quiet_mom": "安静动量", "intra_mom": "日内动量",
+           "raw_momentum": "动量", "小盘隔夜反转": "小盘隔夜"}
+    sub = ff.set_index("因子").loc[[k for k in keys if k in ff["因子"].values]]
+    names = [lab.get(i, i) for i in sub.index]
+    y = np.arange(len(sub))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.4, 4.0), dpi=150, sharey=True)
+    a1.barh(y, sub["R2"] * 100, color=C_MUT)
+    a1.set_yticks(y); a1.set_yticklabels(names, fontsize=9); a1.invert_yaxis()
+    a1.set_xlabel("R²（%）", fontsize=9); a1.set_xlim(0, 12)
+    a1.set_title("FF4 解释力 R²（越低＝越非风险溢价）", fontsize=11)
+    for i, v in enumerate(sub["R2"] * 100):
+        a1.text(v + 0.2, i, f"{v:.1f}", va="center", fontsize=8)
+    tval = sub["alpha_t"].values
+    a2.barh(y, tval, color=[C_GREEN if t > 2 else C_MUT for t in tval])
+    a2.axvline(2, color=C_RED, ls="--", lw=1, label="t=2 显著线")
+    a2.set_xlabel("alpha t 值", fontsize=9); a2.set_xlim(0, 6.5)
+    a2.set_title("FF4 调整后 alpha 显著性（越高＝真alpha越强）", fontsize=11)
+    for i, v in enumerate(tval):
+        a2.text(v + 0.1, i, f"{v:.1f}", va="center", fontsize=8)
+    a2.legend(fontsize=8, loc="lower right")
+    fig.suptitle("FF4 暴露：低 R² + 高 alpha t ＝ 真 alpha，非 FF 风险补偿", fontsize=13, y=1.0)
+    fig.tight_layout(); fig.savefig(CH / "ff.png", bbox_inches="tight"); plt.close(fig)
+
+
+chart_ff()
+
+
 # ===== 幻灯片（机构路演风格：业绩证据先行＋行动导向标题＋克制配色）=====
 # 01 封面
 s = prs.slides.add_slide(BLANK); PAGE[0] += 1
@@ -655,8 +689,27 @@ tb(s, 6.7, 4.0, 6.15, 2.8, [
     ("滚动", "IPCA 滚动60月窗 11/11 正；风险平价近年/弱段都强"),
 ], 11.5, INK)
 
-# 15 新腿检验
-s = slide("15 · 检验", "新腿并入检验（补充证据）", "近年强势因子 +10%/+20% 并入，配对区块自助 CI")
+# 15 真alpha（FF暴露）
+s = slide("15 · 真alpha", "FF4 暴露：收益是真 alpha，非风险补偿", "因子毛LS ~ mktrf/smb/hml/umd 时序回归（月频，Newey-West(6)，statsmodels）")
+pic(s, CH / "ff.png", 0.35, 1.4, 7.0, 4.0)
+ffe = pd.read_csv(R / "exp_ff_exposure.csv").set_index("因子")
+frows = [["对象", "年化α", "α t", "R²", "市场β"],
+         ["新基线", f"{ffe.loc['新基线','年化alpha']*100:.1f}%", f"{ffe.loc['新基线','alpha_t']:.1f}", f"{ffe.loc['新基线','R2']*100:.1f}%", f"{ffe.loc['新基线','beta_mktrf']:.2f}"],
+         ["核心腿", f"{ffe.loc['腿_core','年化alpha']*100:.1f}%", f"{ffe.loc['腿_core','alpha_t']:.1f}", f"{ffe.loc['腿_core','R2']*100:.1f}%", f"{ffe.loc['腿_core','beta_mktrf']:.2f}"],
+         ["WQ40", f"{ffe.loc['wq_alpha40','年化alpha']*100:.1f}%", f"{ffe.loc['wq_alpha40','alpha_t']:.1f}", f"{ffe.loc['wq_alpha40','R2']*100:.1f}%", f"{ffe.loc['wq_alpha40','beta_mktrf']:.2f}"],
+         ["净股权融资", f"{ffe.loc['net_equity_iss','年化alpha']*100:.1f}%", f"{ffe.loc['net_equity_iss','alpha_t']:.1f}", f"{ffe.loc['net_equity_iss','R2']*100:.1f}%", f"{ffe.loc['net_equity_iss','beta_mktrf']:.2f}"],
+         ["量价背离", f"{ffe.loc['pv_diverge','年化alpha']*100:.1f}%", f"{ffe.loc['pv_diverge','alpha_t']:.1f}", f"{ffe.loc['pv_diverge','R2']*100:.1f}%", f"{ffe.loc['pv_diverge','beta_mktrf']:.2f}"],
+         ["IPCA腿", f"{ffe.loc['腿_ipca','年化alpha']*100:.1f}%", f"{ffe.loc['腿_ipca','alpha_t']:.1f}", f"{ffe.loc['腿_ipca','R2']*100:.1f}%", f"{ffe.loc['腿_ipca','beta_mktrf']:.2f}"]]
+table(s, frows, 7.6, 1.5, 5.28, col_w=[2, 1.2, 0.9, 1, 1], fs=10, row_h=0.40, highlight=[1, 2])
+tb(s, 7.6, 4.5, 5.28, 2.3, [
+    ("R² 极低", "FF4 几乎解释不了因子收益（核心0.4%/新基线3.3%）→非市场/规模/价值/动量风险溢价"),
+    ("alpha 显著", "核心 t=5.3、新基线 t=5.6、WQ40 t=4.8 → 真异常收益"),
+    ("市场近中性", "核心/新基线市场β≈0.03–0.05，多空剥离市场暴露"),
+    ("低波族", "原始LS负市场β（BAB做空市场本质）；加overlay后转正＝风险在overlay、alpha在选股"),
+], 10.5, INK)
+
+# 16 新腿检验
+s = slide("16 · 检验", "新腿并入检验（补充证据）", "近年强势因子 +10%/+20% 并入，配对区块自助 CI")
 data = [["新腿", "单独全样本", "单独近年", "单独弱段", "+10% CI", "+20% CI"],
         ["pv_diverge 量价背离", "0.033", "0.851", "−0.448", "[−0.105,0.058]", "[−0.260,0.086]"],
         ["idio_vol 特质波动", "0.307", "0.951", "−0.704", "[−0.344,−0.002]", "[−0.686,−0.126]"],
@@ -668,8 +721,8 @@ tb(s, 0.45, 3.5, 12.4, 3.0, [
     ("教义", "独立≠可投；新腿须过同口径组合增量 CI；近年强≠全样本稳健"),
 ], 12, INK)
 
-# 16 口径与保留
-s = slide("16 · 口径", "方法口径与诚实保留", "口径透明是公平比较的前提，不是否定策略")
+# 17 口径与保留
+s = slide("17 · 口径", "方法口径与诚实保留", "口径透明是公平比较的前提，不是否定策略")
 bullets(s, 0.45, 1.4, 12.4, 5.2, [
     ("窗口差异", "2010+全样本（191月）vs 2015+滚动OOS（131月）——排行榜分窗标注，不混比"),
     ("IS vs OOS", "iv_full/网格含选择/前视＝参照上限；iv_roll/erc_roll/新基线＝OOS可信。两者都列出，按表现排"),
@@ -679,8 +732,8 @@ bullets(s, 0.45, 1.4, 12.4, 5.2, [
     ("成本口径", "本汇报净@flat10bp；FIM@$1M另列（小盘24.9/wq40 35.1/核心19.1bp）；不同成本/池须敏感性"),
 ], 12.5, 9)
 
-# 17 结论下一步
-s = slide("17 · 结论", "结论与下一步")
+# 18 结论下一步
+s = slide("18 · 结论", "结论与下一步")
 rect(s, 0.45, 1.4, 6.0, 5.2, LIGHT, LINE)
 tb(s, 0.6, 1.5, 5.7, 0.4, "已确立的成果", 14, NAVY, True)
 bullets(s, 0.6, 2.0, 5.7, 4.4, [
@@ -698,8 +751,8 @@ bullets(s, 6.85, 2.0, 5.85, 4.4, [
     ("论文复现", "IPCA/AP-tree原文+作者代码定位第一分歧（staged）"),
 ], 12, 8)
 
-# 18 参考文献
-s = slide("18 · 文献", "关键参考文献", "完整62条见 AGENT.md 参考文献节 / RESULTS.md · 方法/结论均可追溯")
+# 19 参考文献
+s = slide("19 · 文献", "关键参考文献", "完整62条见 AGENT.md 参考文献节 / RESULTS.md · 方法/结论均可追溯")
 refs = [
     "Jegadeesh, N., Titman, S. (1993). Returns to Buying Winners and Selling Losers. JF 48(1):65–91. [动量]",
     "Barroso, P., Santa-Clara, P. (2015). Momentum has its moments. JFE 116(1):111–120. [target-vol]",
