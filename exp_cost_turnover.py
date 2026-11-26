@@ -107,7 +107,10 @@ def run_buffer(d, sig, buffer_deciles, rebal=None):
         L = select_buffered(s, u, prevL, buffer_deciles, nt)
         # 空头：信号最低 nt（对 −sig 做同样缓冲）
         S = select_buffered(-s, u, prevS, buffer_deciles, nt)
-        li = close.columns.get_indexer(list(L)); si = close.columns.get_indexer(list(S))
+        # P0-1 修复：select_buffered 返回的是【位置索引】（np.where 子集），不是 permno 标签。
+        # 旧版 get_indexer(list(L)) 期望标签→整数位置几乎不匹配 permno→返回 −1→win[:,-1]
+        # 静默取最后一列，多空均退化成伪组合。直接用位置索引 win[:, list(L)]。
+        li = list(L); si = list(S)
         nxt = rl[k + 1]; j = close.index.get_loc(nxt)
         win = d.ret.values[i + 1:j + 1]
         if len(win) == 0:
