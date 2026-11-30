@@ -14,7 +14,7 @@ from scipy.stats import spearmanr
 
 from characteristics import ALL_FUND_CHARS, build_panel, standardize
 from factor_eval import forward_returns, monthly_rf
-from ipca_portfolio import clean_D, perf, tangency_ls
+from ipca_portfolio import clean_D, perf, period_ledger, tangency_ls
 
 R = Path(__file__).resolve().parent / "results"
 TAUS = (0.1, 1.0, 10.0)
@@ -44,6 +44,12 @@ class Panel:
             ys.append(g[ycol].to_numpy(float))
             perms.append(g["permno"].to_numpy())
         return cls(names, times, Zs, ys, perms)
+
+    def observed(self):
+        valid = [np.isfinite(y) for y in self.ys]
+        kept = [i for i, ok in enumerate(valid) if ok.any()]
+        return Panel(self.names, self.times[kept], [self.Zs[i][valid[i]] for i in kept],
+                     [self.ys[i][valid[i]] for i in kept], [self.perms[i][valid[i]] for i in kept])
 
     def subset(self, mask):
         idx = np.arange(len(self.times))[mask] if isinstance(mask, slice) else np.where(mask)[0]
@@ -236,7 +242,7 @@ def prepare_frames(d, chars_dict):
     rf = monthly_rf(d)
     complete["raw_ret"] = complete["ret"]
     complete["ret"] = complete["raw_ret"] - complete["t"].map(rf)
-    complete = complete.dropna(subset=["ret"] + features).reset_index(drop=True)
+    complete = complete.dropna(subset=features).reset_index(drop=True)
     missing = panel.copy()
     missing["raw_ret"] = missing["ret"]
     missing["ret"] = missing["raw_ret"] - missing["t"].map(rf)
@@ -244,13 +250,13 @@ def prepare_frames(d, chars_dict):
         if feature in missing:
             missing[feature + "__miss"] = missing[feature].isna().astype(float)
             missing[feature] = missing[feature].fillna(missing.groupby("t")[feature].transform("median"))
-    missing = missing.dropna(subset=["ret"] + features).reset_index(drop=True)
+    missing = missing.dropna(subset=features).reset_index(drop=True)
     legacy = complete.copy()
     legacy["ret"] = legacy["raw_ret"]
     return complete, missing, legacy, features, coverage
 
 
-def fim_weight_cost(weights, adv, small, K=1e6):
+def fim_weight_cost(weights, adv, small, K=1e6, end_weights=None):
     """逐名 signed 权重差的 FIM 成本（总资金 K，权重 gross=1）。"""
     from cost_model import FIM_MI_BP
     costs, prev = [], pd.Series(dtype=float)
@@ -272,7 +278,7 @@ def fim_weight_cost(weights, adv, small, K=1e6):
             part = min(K * aw / a, 1.0)
             cost += aw * mi * np.sqrt(part / 0.01) * 1e-4
         costs.append(cost)
-        prev = cur
+        prev = end_weights[t] if end_weights is not None else cur
     return pd.Series(costs, index=pd.DatetimeIndex(list(weights.keys())))
 
 
@@ -287,7 +293,8 @@ def evaluate_model(fit: FitResult, panel: Panel, adv, small, dynamic_lambda=Fals
     lam_state = fit.lam.copy()
     decay = 1 - np.exp(-np.log(2) / half_life)
     sse_t = sse_p = sst_raw = sst_cs = 0.0
-    records, weights = [], {}
+    records, weights, end_weights = [], {}, {}
+    previous = None
     weak_id = False
     mu_thresh = 0.5 * fit.y_scale
     for i, t in enumerate(panel.times):
@@ -296,30 +303,27 @@ def evaluate_model(fit: FitResult, panel: Panel, adv, small, dynamic_lambda=Fals
         y = panel.ys[i] * fit.y_scale
         B = beta_of(fit, Z)
         a = alpha_of(fit, Z)
-        f = _factor_from_beta(Z, y - a, B)
+        ok = np.isfinite(y)
+        f = _factor_from_beta(Z[ok], (y - a)[ok], B[ok]) if ok.any() else lam.copy()
         mu = a + B @ lam
         if not weak_id and float(np.sqrt(np.mean(mu ** 2))) > mu_thresh:
             weak_id = True
-        e0, e1 = y - a - B @ f, y - mu
+        e0, e1 = (y - a - B @ f)[ok], (y - mu)[ok]
         sse_t += float(e0 @ e0)
         sse_p += float(e1 @ e1)
-        sst_raw += float(y @ y)
-        sst_cs += float(np.sum((y - y.mean()) ** 2))
-        ic = spearmanr(mu, y).statistic if len(y) > 2 else np.nan
+        sst_raw += float(y[ok] @ y[ok])
+        sst_cs += float(np.sum((y[ok] - y[ok].mean()) ** 2)) if ok.any() else 0.0
+        ic = spearmanr(mu[ok], y[ok]).statistic if ok.sum() > 2 else np.nan
         D = clean_D(fit.idio_var.reindex(panel.perms[i]).to_numpy())
         w = tangency_ls(mu, B, fit.covf, D)
-        gross = float(w @ y / fit.y_scale)
-        records.append((t, gross, ic))
         weights[t] = pd.Series(w, index=panel.perms[i])
+        gross, traded, previous = period_ledger(weights[t], y / fit.y_scale, previous)
+        end_weights[t] = previous
+        records.append((t, gross, ic, traded))
         lam_state = (1 - decay) * lam_state + decay * f
-    ser = pd.DataFrame(records, columns=["date", "gross", "ic"]).set_index("date")
-    ser["fim_cost"] = fim_weight_cost(weights, adv, small, K_FIM)
+    ser = pd.DataFrame(records, columns=["date", "gross", "ic", "turnover"]).set_index("date")
+    ser["fim_cost"] = fim_weight_cost(weights, adv, small, K_FIM, end_weights=end_weights)
     ser["net"] = ser["gross"] - ser["fim_cost"]
-    ser["turnover"] = 0.0
-    prev = pd.Series(dtype=float)
-    for t, cur in weights.items():
-        ser.loc[t, "turnover"] = 0.5 * float(cur.subtract(prev, fill_value=0.0).abs().sum())
-        prev = cur
     ic_mean = ser["ic"].mean()
     ic_t = ic_mean / ser["ic"].std() * np.sqrt(ser["ic"].notna().sum()) if ser["ic"].std() else np.nan
     metrics = dict(total_r2=1 - sse_t / sst_raw,

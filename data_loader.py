@@ -239,7 +239,7 @@ def add_avail(df: pd.DataFrame, freq: str = "a") -> pd.DataFrame:
         base = base.where(base >= df["datadate"], df["datadate"])
     else:
         base = df["datadate"] + pd.DateOffset(months=COMP_AVAIL_LAG_MONTHS[freq])
-    df["avail"] = (base.dt.to_period("M").dt.to_timestamp(how="end").dt.normalize())
+    df["avail"] = base.dt.normalize() + (pd.Timedelta(days=1) if freq == "q" else pd.Timedelta(0))
     return df
 
 
@@ -249,22 +249,24 @@ def attach_permno(comp: pd.DataFrame, link: pd.DataFrame | None = None) -> pd.Da
         link = load_comp_link()
     lk = link[["gvkey", "permno", "linkdt", "linkenddt"]].copy()
     lk["gvkey"] = lk["gvkey"].astype(str)
-    lk = lk.drop_duplicates("gvkey")           # each gvkey -> one permno
+    lk = lk.drop_duplicates()
     df = comp.copy()
     df["gvkey"] = df["gvkey"].astype(str)
     df = df.merge(lk, on="gvkey", how="inner")
-    return df[(df["datadate"] >= df["linkdt"]) & (df["datadate"] <= df["linkenddt"])]
+    valid = (df["linkdt"].isna() | df["datadate"].ge(df["linkdt"])) & (df["linkenddt"].isna() | df["datadate"].le(df["linkenddt"]))
+    identity = ["gvkey", "permno", "datadate"] + (["avail"] if "avail" in df else [])
+    return df.loc[valid].drop_duplicates(identity)
 
 
-def crsp_monthend_me(start=None, end=None) -> pd.DataFrame:
-    """Month-end market equity ($ millions) per permno from CRSP mktcap ($ thousands)."""
+def crsp_monthend_me(start=None, end=None, decisions=None) -> pd.DataFrame:
+    """Market equity on actual decision dates, in millions of dollars."""
     df = load_crsp(columns=["permno", "date", "mktcap"], start=start, end=end, float32=True)
-    df = df[df["mktcap"].notna()]
-    df["month"] = df["date"].dt.to_period("M")
-    me = df.sort_values("date").groupby(["permno", "month"], as_index=False).last()
-    me["date"] = me["month"].dt.to_timestamp(how="end").dt.normalize()
-    me["ME"] = me["mktcap"] / 1000.0
-    return me[["permno", "date", "ME"]]
+    if decisions is None:
+        dates = pd.DatetimeIndex(df["date"].unique()).sort_values()
+        decisions = dates.to_series().groupby(dates.to_period("M")).max()
+    me = df.loc[df["date"].isin(decisions) & df["mktcap"].notna(), ["permno", "date", "mktcap"]].copy()
+    me["ME"] = me.pop("mktcap") / 1000.0
+    return me
 
 
 def merge_comp_crsp(comp: pd.DataFrame, me: pd.DataFrame, freq: str = "a",
@@ -277,8 +279,10 @@ def merge_comp_crsp(comp: pd.DataFrame, me: pd.DataFrame, freq: str = "a",
     df = attach_permno(comp, link)
     if "avail" not in df.columns:
         df = add_avail(df, freq)
-    df = df.sort_values(["avail", "permno"])
+    df = df.sort_values(["avail", "permno", "datadate"])
     me = me.sort_values(["date", "permno"])
+    me["date"] = pd.to_datetime(me["date"]).astype("datetime64[ns]")
+    df["avail"] = pd.to_datetime(df["avail"]).astype("datetime64[ns]")
     out = pd.merge_asof(me, df, left_on="date", right_on="avail",
                         by="permno", direction="backward")
     age = (out["date"] - out["datadate"]).dt.days

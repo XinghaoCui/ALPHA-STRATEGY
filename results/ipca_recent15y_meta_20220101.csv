@@ -1,6 +1,6 @@
 ,choice
-Kstar_valsharpe,8
-Kstar_valr2,9
+Kstar_valsharpe,7
+Kstar_valr2,8
 val_months,36
 test_months,47
 train_months,84

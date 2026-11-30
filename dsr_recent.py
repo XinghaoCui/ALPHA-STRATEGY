@@ -48,9 +48,10 @@ def main():
         meta = pd.read_csv(RESULTS / f"ipca_recent{label}_meta_{tag}.csv", index_col=0)
         rets = pd.read_csv(RESULTS / f"ipca_recent{label}_returns_{tag}.csv",
                            index_col=0, parse_dates=True)
-        choice = pd.read_csv(RESULTS / f"ipca_recent{label}_choice_{tag}.csv", index_col=0)
-        # returns CSV 存的是毛收益 → 净 = 毛 − 2·COST·换手（与 ipca_full 同口径）
-        net = rets.subtract(2 * COST * choice["换手"].reindex(rets.columns), axis=1)
+        turnover = pd.read_csv(RESULTS / f"ipca_recent{label}_turnover_{tag}.csv", index_col=0, parse_dates=True)
+        if not rets.index.equals(turnover.index) or not rets.columns.equals(turnover.columns):
+            raise ValueError("Unaligned gross and turnover inputs")
+        net = rets - 2 * COST * turnover
         kstar = int(meta.loc["Kstar_valsharpe", "choice"])
         # 各 K 的月频净夏普（年化/√12）＝试验离散度
         trials = (grid["test_netsharpe"] / np.sqrt(12)).to_numpy(float)

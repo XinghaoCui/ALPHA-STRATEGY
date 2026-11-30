@@ -24,6 +24,13 @@ def ic_t(x):
     return float(x.mean() / x.std() * np.sqrt(len(x))) if len(x) > 3 and x.std() > 0 else float("nan")
 
 
+def market_holding_return(market, left, right):
+    window = market.loc[(market.index > left) & (market.index <= right)]
+    if window.empty or window.isna().any():
+        return np.nan
+    return float((1 + window).prod() - 1)
+
+
 def main():
     print("[1/3] 数据 + upside beta ...", flush=True)
     d = prepare(None, None, top_univ=3000)
@@ -60,9 +67,9 @@ def main():
     # 每月取底动量 quintile（空头候选），按 upside beta 中位分低/高，比下一月收益
     lo_ret, hi_ret, spread, spread_dates = [], [], [], []
     rebound_spread, normal_spread = [], []
-    for k, t in enumerate(d.rebal):
+    for k, t in enumerate(d.rebal[:-1]):
         m = mom.loc[t]; ub = upbeta.loc[t]; ff = fwd.loc[t]
-        ok = m.notna() & ub.notna() & ff.notna()
+        ok = m.notna() & ub.notna()
         if ok.sum() < 100:
             continue
         df = pd.DataFrame({"m": m[ok], "ub": ub[ok], "f": ff[ok]})
@@ -72,8 +79,12 @@ def main():
         med = bottom["ub"].median()
         lo = bottom.loc[bottom["ub"] <= med, "f"].mean()   # 低上涨敏感空头
         hi = bottom.loc[bottom["ub"] > med, "f"].mean()    # 高上涨敏感空头
+        if not (np.isfinite(lo) and np.isfinite(hi)):
+            continue
         lo_ret.append(lo); hi_ret.append(hi); spread.append(lo - hi); spread_dates.append(t)
-        mk_t = mkv[rpos[k]] if rpos[k] < len(mkv) else 0
+        mk_t = market_holding_return(mk, t, d.rebal[k + 1])
+        if not np.isfinite(mk_t):
+            continue
         if mk_t > 0.02:
             rebound_spread.append(lo - hi)
         else:

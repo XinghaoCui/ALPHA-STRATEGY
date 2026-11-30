@@ -42,8 +42,19 @@ def ff_monthly(path=None, cols=FF4):
     return m
 
 
+def realized_month(formation_returns):
+    """Index a t to next-month return by its calendar month of realization."""
+    result = formation_returns.copy()
+    result.index = pd.DatetimeIndex(result.index).to_period("M") + 1
+    if not result.index.is_unique:
+        raise ValueError("Expected one observation per formation month")
+    return result
+
+
 def regress(name, ls, ffm, cols):
-    df = pd.concat([ls.rename("y"), ffm], axis=1).dropna()
+    factors = ffm.copy()
+    factors.index = pd.DatetimeIndex(factors.index).to_period("M")
+    df = pd.concat([realized_month(ls).rename("y"), factors], axis=1).dropna()
     if len(df) < 36:
         return None
     y = df["y"].values
@@ -57,6 +68,8 @@ def regress(name, ls, ffm, cols):
 
 def build_all_ls():
     """重建价值因子 + 组合腿 + 基线 的 LS 月收益 dict（毛收益，无前视）。"""
+    legs = current_returns("combo_legs.csv", ["exp_combo_methods.py", "holdings_ledger.py"])
+    baseline = current_returns("new_baseline_series.csv", ["rerun_new_baseline.py", "holdings_ledger.py"])
     d = prepare(None, None, top_univ=3000)
     act = d.close.columns[d.univ.any(axis=0).values]
     d = FactorData(d.close[act], d.ret[act], d.mcap[act], d.dollarvol[act], d.ff, d.rebal, d.univ[act])
@@ -89,12 +102,24 @@ def build_all_ls():
     del g3, g4, on, on_m, onv, op; gc.collect()
     ls_dict = {}
     for nm, sig in sigs.items():
-        ls_dict[nm] = evaluate(sig.where(d.univ), d, fwd, nm)["ls_series"]
-    legs = pd.read_csv(R / "combo_legs.csv", index_col=0, parse_dates=True)
+        ls_dict[nm] = evaluate(sig.where(d.univ), d, fwd, nm, pit_selection=True)["ls_series"]
+    del d
+    gc.collect()
     for c in ["core", "small", "wq40Q", "neissQ", "ipca"]:
         ls_dict[f"腿_{c}"] = legs[c]
-    ls_dict["新基线"] = 0.8 * (0.56 * legs["core"] + 0.24 * legs["small"] + 0.20 * legs["wq40M"]) + 0.2 * legs["ipca"]
+    ls_dict["新基线"] = baseline["新旗舰_含OLS_IPCA"]
     return ls_dict
+
+
+def current_returns(name, inputs):
+    path = R / name
+    deps = [((ROOT if item.endswith(".py") else R) / item) for item in inputs]
+    if not path.is_file() or any(not src.is_file() or src.stat().st_mtime_ns > path.stat().st_mtime_ns for src in deps):
+        raise RuntimeError(f"Missing or stale {path}. Regenerate from {', '.join(inputs)} first.")
+    result = pd.read_csv(path, index_col=0, parse_dates=True)
+    if result.empty or not result.index.is_unique or not result.index.is_monotonic_increasing:
+        raise ValueError(f"Invalid formation-month series: {path}")
+    return result
 
 
 def main():

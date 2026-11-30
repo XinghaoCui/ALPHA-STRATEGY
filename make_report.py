@@ -17,6 +17,7 @@ import pandas as pd
 import numpy as np
 
 from labels_zh import zh
+from report_status import report_status
 from factor_eval import COST as DEFAULT_COST   # 成本标签单一来源（R2-P1-10）
 
 RESULTS = Path(__file__).resolve().parent / "results"
@@ -174,7 +175,10 @@ CRSP 美股 2000–2025 · top3000 股票池 · 除注明外月频调仓 · 成�
         return f"{format(min(v), fmt)}~{format(max(v), fmt)}" if v else "n/a"
     b4vm = raw(RESULTS / "alpha4_b4_volmanaged.csv")       # index=缩放器
     fip4 = raw(RESULTS / "alpha4_fip_condition.csv")       # index=ID分组
-    gpm = raw(RESULTS / "gplearn_pilot_meta.csv")["meta"]  # N_trials/hurdle/var_sr_proxy...
+    gpm = raw(RESULTS / "gplearn_pilot_meta.csv")["meta"]
+    gp_dsr_method = ("同折决赛程序按训练方向形成组合，以共同测试月的净收益计算 Sharpe 分布。"
+                     if gpm.get("dsr_uses_fold_net_returns", 0) == 1 else
+                     "历史输出采用 ICIR 方差代理，不能解释为定向组合收益的 DSR。")
     gpt = pd.read_csv(RESULTS / "gplearn_pilot_trials.csv")     # 全列（fold/rank/program...）
     gpg = raw(RESULTS / "gplearn_gate.csv")                # index=因子(gp_e*)
     # batch-5：滑点新默认10bp + 多因子旗舰策略 + PEAD/SUE 新腿检验（2026-11-16 第 21 节）
@@ -1023,10 +1027,9 @@ sanity：mom IC **{a4.loc['mom','IC']:+.4f}**、NW-t **{a4.loc['mom','IC_t_NW']:
 - **规模（真轻量）**：population=500，generations=8，tournament=20，n_jobs=1（串行避 Windows joblib 复制），
   parsimony=0.002，p_crossover=0.7，random_state=42+fold。总试验 **N_trials={int(gpm['N_trials'])}**（12000 进化 + 1500 末代复评）。
 - **最终关（HLZ 多重检验 + DSR）**：`|NW-t| ≥ max(3, √(2·ln N_trials)) = √(2·ln {int(gpm['N_trials'])}) = {gpm['hurdle']:.3f}` **且** DSR ≥ 0.95
-  **且** 正式关4 Δ净夏普 > 0 **且** 低波族须 beta 证伪。DSR 用 logged trial-Sharpe 方差代理 var_sr={gpm['var_sr_proxy']:.4f}
-  （15 个 top-5 条目 OOS IC 序列夏普的方差，文档化为**保守代理**）+ 候选净序列 skew/kurt。
+  **且** 粗筛关4 Δ净夏普 > 0。{gp_dsr_method} 全搜索试验数用于 IC 门槛。
 
-**结果（全样本核验，零 strict survivor）**——每折 top-1 程序（种群已收敛为重复副本）：
+**每折 top-1 程序及样本外结果**
 """)
     gp_top = gpt[gpt["rank"] == 1]
     gp_tbl = pd.DataFrame({
@@ -1040,17 +1043,7 @@ sanity：mom IC **{a4.loc['mom','IC']:+.4f}**、NW-t **{a4.loc['mom','IC_t_NW']:
     S.append("survivor 全样本严格关（同一 evaluate + 行业中性 + 定向 + 粗筛关4 + DSR）：\n")
     S.append(md_sel(RESULTS / "gplearn_gate.csv",
                     ["表达式", "NW-t", "行业中性NW-t", "定向净夏普", "Δ净夏普", "DSR", "严格关"]))
-    S.append(f"""- **宽松筛 {int(gpm['n_fold_survivors'])} 个 survivor 实为折2同一程序的重复副本**（gp_e2 是数学恒等的冗余包装
-  `min(min(neg(low_vol20), sub(high52w, ts_rank_close60)), sub(high52w, ts_rank_close60))`）——**种群收敛到单点**，
-  不是 5 个独立发现。折1/3 的 top5 全是**单特征单调包装**（neg(sqrt(·))/abs(inv(·))），OOS 即死，无构造性 alpha。
-- **唯一 OOS 存活的是低波族复合** `min(−low_vol20, high52w − ts_rank_close60)`：全样本 NW-t **{gpg.loc['gp_e1','NW-t']:+.2f} 过 {gpm['hurdle']:.2f} 关**、
-  行业中性 **{gpg.loc['gp_e1','行业中性NW-t']:+.2f} 提纯**、3/3 子时段同号——**统计上真**。但正式口径 **Δ净夏普 {gpg.loc['gp_e1','Δ净夏普']:.2f}**（重包装已有低波/52周高特征，
-  无边际增量）+ **DSR {gpg.loc['gp_e1','DSR']:.3f}**（月净夏普 ~{gpg.loc['gp_e1','定向净夏普']/12**0.5:.3f} 远低于 N={int(gpm['N_trials'])} 试验下零假设 E[max] ~0.50）→ **严格关不过**。
-- 这与 batch-3 低波族结论**完全一致**：低波统计真实但无独立可投增量（且本质是 beta/BAB 渠道）。**该复合从未进正式关4，
-  故本批无需 beta 证伪；若未来采纳，须先证伪其 beta 渠道**（低波族强制规则）。
-- **零 strict survivor 是记录在案的诚实结果，非失败**：符合 GKX2020 OOS 截面 R² 天花板 ~0.2–0.4% 的预期——
-  在 {int(gpm['N_trials'])} 次试验 + √(2lnN)={gpm['hurdle']:.2f} + DSR 的严格纪律下，轻量 GP 搜不出能击败方向A核心的新独立 alpha。
-  `gplearn_selected.json = []`（空）→ **无需 --gp 正式关4 重跑**。
+    S.append(f"""本次有 {int(gpm['n_fold_survivors'])} 个候选进入严格筛选，{int(gpm['n_strict_survivors'])} 个通过。各自的定向净收益、组合增量及 DSR 见上表。
 
 **API 踩坑记录（供复现，已修复并 smoke-test）**：
 1. `SymbolicRegressor` **无 `hall_of_fame` 参数**（仅 `SymbolicTransformer` 有）→ 移除该 kwarg；代码本就对末代全 500
@@ -2013,20 +2006,24 @@ py make_ppt.py                                        # 重建内部汇报 PPT
 ```
 """)
 
-    # §31 新基线采纳（2026-11-24 验证通过：旗舰×0.8 + OLS+IPCA协方差×0.2）
-    if (RESULTS / "new_baseline_stats.csv").exists():
-        S.append(f"""## 31. 新基线采纳：旗舰 + OLS+IPCA 协方差分散腿（2026-11-24 验证通过）
-
-**采纳判定**：OLS期望+IPCA协方差 作 20% 分散腿，滚动 60 月窗 **11/11 为正**、弱段 2016–20 **0.874→1.053**、与旗舰负相关 −0.22、MDD 下降。IPCA 价值在**协方差/风险估计**（total R²~20%）非预测收益（pred R² 负）；完整 IPCA 当 alpha 对 K 脆弱（K1/K4 不显著），**OLS+IPCA 协方差稳健最优**。新基线＝原旗舰×0.8 + OLS+IPCA×0.2（B2核心 44.8% / 小盘 19.2% / WQ40 16% / OLS+IPCA 20%）。旧旗舰保留为历史锚点。
-
-### 31.1 同口径对照（flat10bp，共同窗）
-{md(RESULTS / "new_baseline_stats.csv")}
-
-### 31.2 子时段净夏普
-{md(RESULTS / "new_baseline_subperiod.csv")}
-
-**caveat**：协方差部分 K 稳健性 + FIM 逐名成本复核 staged；历史已用于开发，实盘前需真正独立样本。复现：`py rerun_new_baseline.py` / `py rerun_ipca_validation.py` / `py rerun_ipca_krobust.py`。
-""")
+    files = ["new_baseline_stats.csv", "new_baseline_subperiod.csv", "ipca_validation_rolling.csv"]
+    status = report_status(RESULTS, ["rerun_new_baseline", "rerun_ipca_validation", "ipca_full"], files)
+    S.append("## 31. 旗舰增加 OLS＋IPCA 协方差分散腿的历史对照\n")
+    S.append(status + "\n")
+    if all((RESULTS / f).exists() for f in files):
+        stats = pd.read_csv(RESULTS / files[0]).set_index("策略")
+        rolling = pd.read_csv(RESULTS / files[2])["Δ"].dropna()
+        old = stats.loc["旧旗舰56/24/20"]
+        new = stats.loc["新旗舰+OLS_IPCA20%"]
+        diff = new["净夏普"] - old["净夏普"]
+        S.append(f"旧旗舰覆盖 {int(old['月数'])} 个月，加入分散腿的组合覆盖 {int(new['月数'])} 个月。"
+                 f"表列净夏普差 {diff:+.3f}，最大回撤分别为 {old['MDD']:.2%} 和 {new['MDD']:.2%}。")
+        if len(rolling):
+            S.append(f"滚动 60 月窗口中，{int(rolling.gt(0).sum())}/{len(rolling)} 个窗口的净夏普差为正。"
+                     "相邻窗口重叠。")
+        S.append("\n### 31.1 策略统计（单边 10bp）\n" + md(RESULTS / files[0]))
+        S.append("\n### 31.2 子时段净夏普\n" + md(RESULTS / files[1]))
+        S.append("\n这些数字描述所列历史窗口；单凭组合净夏普差无法将贡献归因到预测收益或协方差。\n")
 
     out = RESULTS / "RESULTS.md"
     out.write_text("\n".join(S), encoding="utf-8")

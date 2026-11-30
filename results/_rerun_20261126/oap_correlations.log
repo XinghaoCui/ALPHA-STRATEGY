@@ -1,0 +1,14 @@
+组合或策略腿             外部因子  Pearson相关  重叠月数   首个实现月   最后实现月
+neissQ              RoE   0.783854   300 2001-01 2025-12
+neissQ             FEPS   0.751612   300 2001-01 2025-12
+  core       DelBreadth   0.634992   263 2004-02 2025-12
+  core       FirmAgeMom   0.632774   263 2004-02 2025-12
+  ipca            VarCF  -0.596863   191 2010-02 2025-12
+  ipca          IntanSP   0.579585   191 2010-02 2025-12
+风险平价iv     AnalystValue   0.574249   131 2015-02 2025-12
+风险平价iv             XFIN   0.556335   131 2015-02 2025-12
+ small       IdioVolAHT   0.514328   298 2001-03 2025-12
+ small NetEquityFinance   0.461371   298 2001-03 2025-12
+ wq40Q        Mom6mJunk  -0.318849   309 2000-04 2025-12
+ wq40Q       STreversal   0.317816   309 2000-04 2025-12
+rows 3816 factors 212

@@ -138,7 +138,7 @@ def test_weak_id_guard_and_nan_poison():
     rows, Zs, ys = [], [], []
     for t in months:
         Z = rng.normal(size=(N, L)); Z[:, 0] = 1.0
-        f = rng.normal(size=K)
+        f = rng.normal(0.0, 0.03, size=K)
         y = (Z @ Gamma) @ f + rng.normal(0, 0.02, N)
         Zs.append(Z); ys.append(y)
         rows.append(pd.DataFrame({"permno": np.arange(N), "t": t, "ret": y,

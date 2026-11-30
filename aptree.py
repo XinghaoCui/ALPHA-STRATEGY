@@ -46,7 +46,7 @@ LAM2 = 1e-4
 def perf(x):
     x = pd.Series(x).dropna()
     c = (1 + x).cumprod()
-    mdd = float((c / c.cummax() - 1).min())
+    mdd = float((c / c.cummax().clip(lower=1.0) - 1).min())
     ann = x.mean() * 12
     sh = ann / (x.std() * np.sqrt(12)) if x.std() else np.nan
     return dict(ann=ann, sharpe=sh, mdd=mdd, calmar=ann / abs(mdd) if mdd else np.nan)
@@ -209,7 +209,8 @@ def main():
             vsh = perf(R_val_n @ w)["sharpe"]
             if best is None or vsh > best[0]:
                 best = (vsh, delta, lam1, w, nz)
-    if best is None:
+    fallback = best is None
+    if fallback:
         # 所有剪枝都 <2 非零节点：退化为等权全节点 SDF（明确告警，不静默崩溃）
         w = np.ones(len(nodes)) / max(len(nodes), 1)
         nz, delta, lam1 = len(nodes), float("nan"), float("nan")
@@ -217,7 +218,9 @@ def main():
         print("    [警告] 弹性网剪枝无≥2非零节点解，AP-tree 退化为等权全节点", flush=True)
     else:
         vsh, delta, lam1, w, nz = best
-    ap_te = R_te_n @ w
+    deployed = w / dscale.ravel()
+    net_exposure = float(deployed.sum())
+    ap_te = R_te @ deployed
     print(f"    选 δ={delta}, λ₁={lam1}, 非零节点 {nz}/{len(nodes)}, val夏普 {vsh:.2f}", flush=True)
 
     # 基线：单排序（8 特征中位数多空）切线
@@ -242,6 +245,8 @@ def main():
     baselines = {"AP-tree_SDF": ap_te, "单排序切线": single_te,
                  "等权(单排序)": St.mean(1), "市值权": vw_te,
                  "动量多空": single[1][idx_te]}
+    baselines["同净敞口市值权"] = net_exposure * vw_te
+    baselines["现金(超额)"] = np.zeros(len(te))
     stats = pd.DataFrame({k: perf(v) for k, v in baselines.items()}).T
     print("\n===== AP-tree vs 常规排序（OOS, top%d, split=%s）=====" % (args.univ, args.split))
     print(zh(stats).round(3).to_string())
@@ -254,14 +259,16 @@ def main():
     ax[0].set_yscale("log"); ax[0].legend(fontsize=8); ax[0].set_title("AP-tree OOS 累计（log）")
     for k in ["AP-tree_SDF", "单排序切线"]:
         c = (1 + pd.Series(baselines[k])).cumprod()
-        ax[1].plot((c / c.cummax() - 1).values, label=k)
+        ax[1].plot((c / c.cummax().clip(lower=1.0) - 1).values, label=k)
     ax[1].legend(fontsize=8); ax[1].set_title("OOS 回撤")
     fig.tight_layout(); fig.savefig(RESULTS / f"aptree_oos_{tag}.png", dpi=110); plt.close(fig)
     stats.to_csv(RESULTS / f"aptree_stats_{tag}.csv")
     pd.DataFrame(baselines, index=pd.DatetimeIndex(te)).to_csv(
         RESULTS / f"aptree_series_{tag}.csv")   # OOS 月收益序列（供组合层拼腿）
     pd.DataFrame({"node": ["/".join(f"{CHARS[c]}{s}" for c, s in n.path) or "root" for n in nodes],
-                  "depth": depths, "weight": w}).to_csv(RESULTS / f"aptree_nodes_{tag}.csv")
+                  "depth": depths, "weight": w, "deployed_weight": deployed,
+                  "net_exposure": net_exposure, "cash_weight": 1.0 - net_exposure,
+                  "equal_weight_fallback": fallback}).to_csv(RESULTS / f"aptree_nodes_{tag}.csv")
     # RESULTS.md 由 make_report.py 统一从 CSV 生成（避免重复追加）。
     print(f"\n已存到 {RESULTS}")
 

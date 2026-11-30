@@ -325,24 +325,23 @@ def main():
                          OOS净夏普=fixed_oos["sharpe"], OOS净MDD=fixed_oos["mdd"],
                          OOSΔvs固定20=0.0, 平均w_s=0.2, w_s最大=0.2))
 
-    print("[7/7] 最优组合（先验规则：OOS 窗净夏普最高的动态方案）+ 图 + CSV ...", flush=True)
-    # 信号层最优（OOS 同窗对比 A2/A3/A4；A1 静态不参与择优）
-    sig_oos = {nm: perf(s.loc[oos_start:])["sharpe"]
-               for nm, s in sig_series.items() if nm != "A1静态0.5"}
-    best_sig = max(sig_oos, key=sig_oos.get)
-    best_cap = max(cap_dyn, key=lambda nm: perf(cap_dyn[nm].loc[oos_start:])["sharpe"])
-    print(f"    信号层 OOS 最优＝{best_sig}（{sig_oos[best_sig]:.4f}）；"
-          f"资本层 OOS 最优＝{best_cap}", flush=True)
-    # 最优信号核心 × 最优资本方案（诚实标注：两层各自 OOS 择优后再组合＝轻度选择偏差，
-    # 数字作候选参考，采纳前须负责人拍板 + 纸面交易验证）
+    # Select on the first half of common post-warmup dates and evaluate once on the rest.
+    candidates = {nm: v for nm, v in sig_series.items() if nm != "A1静态0.5"}
+    common = pd.concat([*candidates.values(), *cap_dyn.values()], axis=1).loc[oos_start:].dropna().index
+    if len(common) < 24:
+        raise ValueError("选择窗与留出窗各至少需要12个共同月份")
+    split = len(common) // 2
+    select_dates, test_dates = common[:split], common[split:]
+    best_sig = max(candidates, key=lambda nm: perf(candidates[nm].loc[select_dates])["sharpe"])
+    best_cap = max(cap_dyn, key=lambda nm: perf(cap_dyn[nm].loc[select_dates])["sharpe"])
     best_core = sig_series[best_sig]
     ws_best = ws_store[best_cap]
     final = blend(best_core, sleeve10, ws_best, c10, True)
     p_final = perf(final)
-    p_final_oos = perf(final.loc[oos_start:])
+    p_final_oos = perf(final.loc[test_dates])
     print(f"    [候选旗舰2] {best_sig} × {best_cap}：全样本净夏普={p_final['sharpe']:.4f} "
           f"OOS={p_final_oos['sharpe']:.4f} 净MDD={p_final['mdd']*100:.1f}% "
-          f"vs 旗舰1.3625 Δ={p_final['sharpe']-flag20:+.4f}", flush=True)
+          f"vs 旗舰{flag20:.4f} Δ={p_final['sharpe']-flag20:+.4f}", flush=True)
     sig_series["候选旗舰2"] = final
     cap_dyn["候选旗舰2"] = final
 
@@ -395,11 +394,12 @@ def main():
         "sanity_C1核心10bp": base, "sanity_旗舰20pct10bp": flag20,
         "OOS起点": str(oos_start.date()),
         "信号层OOS最优": best_sig, "资本层OOS最优": best_cap,
+        "选择截止": str(select_dates[-1].date()), "候选留出起点": str(test_dates[0].date()),
         "候选旗舰2全样本净夏普": p_final["sharpe"],
         "候选旗舰2OOS净夏普": p_final_oos["sharpe"],
         "候选旗舰2净MDD": p_final["mdd"],
         "候选旗舰2Δvs旗舰": p_final["sharpe"] - flag20,
-        "固定20pctOOS净夏普": fixed_oos["sharpe"],
+        "固定20pctOOS净夏普": perf(blend(ca, sa, pd.Series(0.2, index=idx), c10, False).loc[test_dates])["sharpe"],
     }, name="value")
     meta.to_csv(RESULTS / f"flagship_opt_meta_{tag}.csv")
     print(f"\n已存到 {RESULTS}: flagship_opt_signal_{tag}.csv / _capital_{tag}.csv /"

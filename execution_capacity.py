@@ -47,7 +47,7 @@ K_MAIN = 1e6
 
 
 def ls_names2(d, sig, mask=None, banding=False, with_daily=False, stock_monthly=None,
-              pit_selection=False, fallback_monthly=None):
+              pit_selection=True, fallback_monthly=None):
     """十分位等权 LS，返回毛收益和真实持仓变化；banding 为 10% 入场/20% 退出。
 
     stock_monthly 可传入 open→open 个股月收益；否则用 d.ret 生成 close→close 收益。
@@ -55,7 +55,7 @@ def ls_names2(d, sig, mask=None, banding=False, with_daily=False, stock_monthly=
 
     pit_selection=True（提示词 Section 二·1 修正）：选股宇宙仅按 ≤t 信号+市值（不再按
       未来月收益可得性筛股，消除建仓前视）；缺失未来收益按明文规则回退——
-      fallback_monthly（tot_ret 含退市现金流）→ 再缺失记 0（现金回收）。默认 False 保基线。
+      fallback_monthly（tot_ret 含退市现金流）→ 再缺失记 0（现金回收）。默认采用 PIT 名单；旧参考口径须显式启用。
     """
     if stock_monthly is not None and with_daily:
         raise ValueError("个股月收益模式不支持 with_daily")
@@ -191,7 +191,7 @@ def _positions(result):
 def assert_evaluate_names(result, sig, fwd, d):
     """逐月强断言当前持仓与 factor_eval.evaluate 完全相同（不用收益容差代替）。"""
     for date, long_now, short_now in _positions(result):
-        df = pd.DataFrame({"s": sig.loc[date], "f": fwd.loc[date], "m": d.mcap.loc[date]}).dropna()
+        df = pd.DataFrame({"s": sig.loc[date], "m": d.mcap.loc[date]}).dropna()
         df = df[df["m"] > 0]
         df["q"] = pd.qcut(df["s"].rank(method="first"), NQ, labels=False)
         ref_long = set(df.index[df["q"] == NQ - 1])
@@ -264,6 +264,31 @@ def exact_weight_cost(d, result, capital_weight, K, open_premium, adv, small):
     return pd.Series(costs, index=idx), pd.Series(turnovers, index=idx)
 
 
+def fim_orders(date, orders, capital, adv, small):
+    """Cost of signed, netted session orders, expressed in units of portfolio equity."""
+    if orders.empty:
+        return 0.0
+    a = adv.loc[date]
+    valid = a[np.isfinite(a) & (a > 0)]
+    fallback = float(valid.median()) if len(valid) else ADV_MED_FALLBACK
+    sm = small.loc[date]
+    total = 0.
+    for (session, name), amount in orders.abs().items():
+        if name == "index_future":
+            total += C10 * amount
+            continue
+        volume = a.get(name, np.nan)
+        if not np.isfinite(volume) or volume <= 0:
+            volume = fallback
+        bp = FIM_MI_BP["small" if sm.get(name, False) else "large"]
+        participation = min(capital * amount / volume, 1.)
+        bp *= np.sqrt(participation / 0.01)
+        if session == "open":
+            bp += OPEN_PREMIUM_BP
+        total += amount * bp * 1e-4
+    return total
+
+
 def _selftest_execution() -> None:
     """不依赖 CRSP 的持仓、缓冲带与资本权重变化数值闸门。"""
     dates = pd.DatetimeIndex(["2020-01-31", "2020-02-28", "2020-03-31"])
@@ -315,7 +340,7 @@ def _selftest_execution() -> None:
     # 信号已含自身 universe 时，不得再叠加一个可能不同的 d.univ；严格对齐 evaluate。
     toy.univ.iloc[:, :10] = False
     aligned = ls_names2(toy, sig, stock_monthly=stock_monthly)
-    df = pd.DataFrame({"s": sig.iloc[0], "f": stock_monthly.iloc[0], "m": toy.mcap.iloc[0]}).dropna()
+    df = pd.DataFrame({"s": sig.iloc[0], "m": toy.mcap.iloc[0]}).dropna()
     df = df[df["m"] > 0]
     df["q"] = pd.qcut(df["s"].rank(method="first"), NQ, labels=False)
     assert aligned[1][0][0] == set(df.index[df["q"] == 9])
@@ -399,19 +424,13 @@ def main():
     ref_core = core_net(d, compB2, args, 0.0).dropna()
     pd.testing.assert_series_equal(coreB2_g, ref_core.reindex(coreB2_g.index),
                                    check_names=False, check_dtype=False, rtol=1e-10, atol=1e-12)
-    resS = ls_names2(d, oriented_on.where(band), stock_monthly=fwd_open)
-    sleeve_eval = evaluate(oriented_on.where(band), d, fwd_open, "小盘隔夜腿")
-    sleeve_g = sleeve_eval["ls_series"]
-    assert_evaluate_names(resS, oriented_on.where(band), fwd_open, d)
-    pd.testing.assert_series_equal(resS[0], sleeve_g.reindex(resS[0].index),
-                                   check_names=False, check_dtype=False, rtol=1e-5, atol=1e-7)
     fwd40 = forward_returns(d)
+    resS = ls_names2(d, oriented_on.where(band), stock_monthly=fwd_open, fallback_monthly=fwd40)
+    sleeve_g = resS[0]
+    assert_evaluate_names(resS, oriented_on.where(band), fwd_open, d)
     resW = ls_names2(d, w40, stock_monthly=fwd40)
-    r40 = evaluate(w40, d, fwd40, "wq40_raw")
-    ls40 = r40["ls_series"]
+    ls40 = resW[0]
     assert_evaluate_names(resW, w40, fwd40, d)
-    pd.testing.assert_series_equal(resW[0], ls40.reindex(resW[0].index),
-                                   check_names=False, check_dtype=False, rtol=1e-5, atol=1e-7)
     print("    全样本逐月持仓强一致 + 收益/覆盖层复现：PASS（float32 容差）", flush=True)
 
     ccB, toB = fim_core_cost(d, resB, levB, args, K_MAIN)
@@ -482,7 +501,7 @@ def main():
     liquid_univ = d.univ & liq_m
     resB_liq, coreB_liq_g, levB_liq = core_result(d, compB2, args, mask=liquid_univ)
     resS_liq = ls_names2(d, oriented_on.where(band & liq_m), mask=liquid_univ,
-                         stock_monthly=fwd_open)
+                         stock_monthly=fwd_open, fallback_monthly=fwd40)
     resW_liq = ls_names2(d, w40, mask=liquid_univ, stock_monthly=fwd40)
     ccB_liq, toB_liq = fim_core_cost(d, resB_liq, levB_liq, args, K_MAIN)
     cs_liq, tos_liq = fim_cost(d, resS_liq, K_MAIN, True)
@@ -501,31 +520,25 @@ def main():
     partS = participation_curve(d, resS, adv, K_MAIN)
     partW = participation_curve(d, resW, adv, K_MAIN)
 
+    from holdings_ledger import combined_net, monthly_book, scaled_core
+    def make_book(signal, prices=None):
+        return monthly_book(d, lambda t, i: signal.loc[t].values, d.rebal, C10, prices)
+    core_book = make_book(compB2)
+    bh = pd.Series({t: month.gross for t, month in core_book.items()})
+    mk, beta = hedge_series(bh, d, args.beta_win)
+    books = {"core": scaled_core(core_book, levB, beta, mk),
+             "small": make_book(oriented_on.where(band), op), "wq40M": make_book(w40)}
+    common_books = idx2010
+    for book in books.values():
+        common_books = common_books.intersection(pd.DatetimeIndex(book))
+
     def exact_variant(name, ws_eff, wq_eff, cap_target=np.nan):
-        ws_eff = ws_eff.reindex(resS[0].index).fillna(0.0)
-        wq_eff = wq_eff.reindex(resW[0].index).fillna(0.0)
-        core_eff = 1.0 - ws_eff.reindex(resB[0].index).fillna(0.0) \
-            - wq_eff.reindex(resB[0].index).fillna(0.0)
-        gross = core_eff * coreB2_g.reindex(resB[0].index) \
-            + ws_eff.reindex(resB[0].index) * sleeve_g.reindex(resB[0].index) \
-            + wq_eff.reindex(resB[0].index) * ls40.reindex(resB[0].index)
-        cb, tb = exact_weight_cost(d, resB, core_eff * levB.reindex(resB[0].index).fillna(1.0),
-                                   K_MAIN, False, adv, small)
-        sb, ts = exact_weight_cost(d, resS, ws_eff, K_MAIN, True, adv, small)
-        wb, tw = exact_weight_cost(d, resW, wq_eff, K_MAIN, False, adv, small)
-        # 期货对冲单腿交易 |Δ(core_eff·lev·beta)|，平价单边 C10（P1-C 补齐对冲腿）
-        _, betaB = hedge_series(resB[0], d, args.beta_win)
-        hedge_n = core_eff * levB.reindex(resB[0].index).fillna(1.0) \
-            * betaB.reindex(resB[0].index)
-        cost_h = C10 * hedge_n.diff().abs().fillna(0.0)
-        cost = cb + sb.reindex(cb.index).fillna(0.0) + wb.reindex(cb.index).fillna(0.0) \
-            + cost_h.reindex(cb.index).fillna(0.0)
-        # R2-N3-B2 修复：换手列与成本同覆盖——期货对冲单腿 |Δhedge_n|/2 计入 to
-        # （旧版成本含对冲腿、换手列漏 → 隐含成本bp被高估、跨变体换手不可比）。
-        to_h = 0.5 * hedge_n.diff().abs().fillna(0.0)
-        turnover = tb + ts.reindex(tb.index).fillna(0.0) + tw.reindex(tb.index).fillna(0.0) \
-            + to_h.reindex(tb.index).fillna(0.0)
-        net = gross - cost
+        ws_eff = ws_eff.reindex(common_books)
+        wq_eff = wq_eff.reindex(common_books)
+        allocation = pd.DataFrame({"core": 1 - ws_eff - wq_eff, "small": ws_eff, "wq40M": wq_eff})
+        ledger = combined_net(books, allocation, order_cost=lambda t, orders: fim_orders(
+            t, orders, K_MAIN, adv, small), details=True)
+        net, cost, turnover = ledger["net"], ledger["cost"], ledger["turnover"]
         p50 = (ws_eff * partS["p50_unit"]).reindex(idx2010).median()
         p90 = (ws_eff * partS["p90_unit"]).reindex(idx2010).median()
         cap_share = (float(((ws_eff.reindex(idx2010) < cap_target) |

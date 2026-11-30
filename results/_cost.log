@@ -1,0 +1,18 @@
+[1/3] 数据 + WQ40 信号 ...
+    [A1] 年报覆盖：cogs 230808/239331，xsga 191273/239331，两者齐全 191269/239331（0.799）
+    [batch-4] 加载 5 个新日频列（adjopen/adjhigh/adjlow/vol/turnover）...
+[2/3] 训练段排名→收益映射 + 经济校准缓冲宽度 ...
+    训练段 decile spread=0.00540/月，n_avg=297，双边成本≈0.00001，成本感知缓冲≈1 decile
+[3/3] 四组对照 ...
+  nobuffer(缓冲0decile) 完成
+  fixed1(缓冲1decile) 完成
+  costaware(缓冲1decile) 完成
+  换手匹配固定缓冲=1 decile（目标换手1.572）
+           组    全样本     近年      弱段   月均换手    毛夏普
+    nobuffer 0.3004 0.5868 -0.1665 1.7805 0.8926
+      fixed1 0.3630 0.6740 -0.2716 1.5720 0.8631
+   costaware 0.3630 0.6740 -0.2716 1.5720 0.8631
+matched(缓冲1) 0.3630 0.6740 -0.2716 1.5720 0.8631
+    costaware vs nobuffer：年化省成本 50.1bp，年化错过毛收益 -7.0bp，净差 0.0626
+已存 results/exp_cost_turnover.csv / exp_cost_turnover_decomp.csv
+COST_EXIT=0

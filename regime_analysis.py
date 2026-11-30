@@ -301,7 +301,7 @@ def main():
                          ("条件beta加强(单独)", mix_fix_cb, "tab:blue")]:
         c = (1 + s.dropna()).cumprod()
         ax[0].plot(c.index, c.values, label=nm, color=color, lw=1.0)
-        ax[1].plot(c.index, (c / c.cummax() - 1).values, label=nm, color=color, lw=1.0)
+        ax[1].plot(c.index, (c / c.cummax().clip(lower=1.0) - 1).values, label=nm, color=color, lw=1.0)
     ax[0].set_yscale("log"); ax[0].legend(fontsize=8)
     ax[0].set_title("regime 切换 vs 固定（FIM，2010+，log）")
     ax[1].legend(fontsize=8); ax[1].set_title("回撤对比")

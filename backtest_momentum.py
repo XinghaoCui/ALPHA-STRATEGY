@@ -94,7 +94,7 @@ def perf(x: pd.Series) -> dict:
         "年化收益": f"{cum.iloc[-1] ** (1 / years) - 1:+.2%}",
         "年化波动": f"{x.std() * np.sqrt(252):.2%}",
         "夏普(rf=0)": f"{x.mean() / x.std() * np.sqrt(252):.2f}",
-        "最大回撤": f"{(cum / cum.cummax() - 1).min():.2%}",
+        "最大回撤": f"{(cum / cum.cummax().clip(lower=1.0) - 1).min():.2%}",
     }
 
 

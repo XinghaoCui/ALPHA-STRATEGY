@@ -35,9 +35,9 @@ def perf(s):
     s = pd.Series(s).dropna()
     ann = float(s.mean() * 12); vol = float(s.std() * np.sqrt(12))
     sh = ann / vol if vol > 0 else float("nan")
-    curve = (1 + s).cumprod(); dd = curve / curve.cummax() - 1
+    curve = (1 + s).cumprod(); dd = curve / curve.cummax().clip(lower=1.0) - 1
     mdd = float(dd.min())
-    es = float(s[s <= s.quantile(0.05)].mean() * 12) if len(s) > 20 else float("nan")
+    es = float(s[s <= s.quantile(0.05)].mean()) if len(s) > 20 else float("nan")
     under = (dd < -1e-9).astype(int); rec = cur = 0
     for v in under:
         cur = cur + 1 if v else 0; rec = max(rec, cur)
@@ -88,63 +88,43 @@ def main():
         on_mom.iloc[j] = np.where(d.univ.iloc[j].values, cum, np.nan)
     band = rank_band(d, d.rebal, 1000, 3000, top=3000)
     sigS = (-on_mom).where(band)
-    rpos = [d.close.index.get_loc(t) for t in d.rebal]; opv = op.values
-    fo_arr = np.full((len(d.rebal), opv.shape[1]), np.nan, dtype=np.float32)
-    for k in range(len(d.rebal) - 1):
-        a, b = rpos[k] + 1, rpos[k + 1] + 1
-        if b >= opv.shape[0]:
-            continue
-        with np.errstate(divide="ignore", invalid="ignore"):
-            fo_arr[k] = opv[b] / opv[a] - 1.0
-    fwd_open = pd.DataFrame(fo_arr, index=d.rebal, columns=d.close.columns)
     g4 = all_chars_alpha4(d); w40 = g4["wq_alpha40"].where(d.univ)
-    fwd40 = forward_returns(d)
     del g4, on, on_m, on_mom, onv, opv, fo_arr, ls_m, ls_i, ls_h, w3; gc.collect()
 
-    monthlyB, changedB, dailyB = ls_names2(d, compB2, with_daily=True)
-    core_hedged, levB = core_overlay(dailyB, monthlyB, d, args)   # 核心对冲后
-    mk, beta_core = hedge_series(monthlyB, d, args.beta_win)
-    bh_monthly, bh_to = buyhold_core_monthly(d, compB2)
-    mk_bh, beta_bh = hedge_series(bh_monthly, d, args.beta_win)
-    core_bh_hedged = (bh_monthly - beta_bh * mk_bh) * levB.reindex(bh_monthly.index).fillna(1.0)
-    core_bh_unhedged = bh_monthly * levB.reindex(bh_monthly.index).fillna(1.0)
-    toB = pd.Series([_leg_to(c[0], c[1]) + _leg_to(c[2], c[3]) for c in changedB], index=monthlyB.index)
-    resS = ls_names2(d, sigS, stock_monthly=fwd_open, pit_selection=True, fallback_monthly=fwd40)
-    resW = ls_names2(d, w40, stock_monthly=fwd40, pit_selection=True, fallback_monthly=fwd40)
-    def leg(res):
-        g = res[0]
-        t = pd.Series([_leg_to(c[0], c[1]) + _leg_to(c[2], c[3]) for c in res[1]], index=g.index)
-        return g, t
-    gS, tS = leg(resS); gW, tW = leg(resW)
-    idx = core_bh_hedged.dropna().index
-    def al(x):
-        return pd.Series(x).reindex(idx)
-    gS = al(gS); gW = al(gW); tS = al(tS).fillna(0); tW = al(tW).fillna(0)
-    core_bh_h = al(core_bh_hedged); core_bh_u = al(core_bh_unhedged)
-    toB_a = al(bh_to).fillna(0); lev_a = al(levB).fillna(1)
-    mk_a = al(mk_bh).fillna(0)
-    # 腿净
-    gS_n = gS - 2 * C10 * tS; gW_n = gW - 2 * C10 * tW
-    core_bh_net = core_bh_h - 2 * C10 * toB_a * lev_a
-    # ① 现有核心对冲旗舰（修正版）
-    flag_core = 0.56 * core_bh_net + 0.24 * gS_n + 0.20 * gW_n
-    # ② 全组合滚动beta对冲：先构造未对冲旗舰gross，再滚beta对冲
-    flag_unhedged = 0.56 * core_bh_u + 0.24 * gS + 0.20 * gW
-    beta_full = roll_beta(flag_unhedged, mk_a, 36).shift(1)   # ≤t
-    hedge_full = beta_full * mk_a
-    flag_fullh_g = flag_unhedged - hedge_full
-    # 全组合对冲成本：核心/腿换手 + 期货对冲单腿10bp×|Δbeta|
-    to_full = 0.56 * toB_a * lev_a + 0.24 * tS + 0.20 * tW
-    hedge_to = beta_full.diff().abs().fillna(0)
-    flag_fullh_net = flag_fullh_g - 2 * C10 * to_full - C10 * hedge_to
-    # ④ 无对冲
-    flag_noh_g = flag_unhedged
-    flag_noh_net = flag_noh_g - 2 * C10 * to_full
-    # ③ 同比例降仓（风险匹配到核心对冲旗舰的波动）
-    target_vol = float(flag_core.std() * np.sqrt(12))
-    scale_noh = target_vol / (flag_noh_g.std() * np.sqrt(12))
-    flag_derisk = flag_noh_g * scale_noh - 2 * C10 * to_full * scale_noh
-
+    from holdings_ledger import Month, monthly_book, book_series, scaled_core, combined_net
+    book = monthly_book(d, lambda t, _: compB2.loc[t], d.rebal, cost=C10)
+    small = monthly_book(d, lambda t, _: sigS.loc[t], d.rebal, cost=C10, open_prices=op)
+    wq40 = monthly_book(d, lambda t, _: w40.loc[t], d.rebal, cost=C10)
+    core = book_series(book)["gross"]
+    market, core_beta = hedge_series(core, d, args.beta_win)
+    _, _, daily = ls_names2(d, compB2, with_daily=True)
+    vol = realized_vol(daily, core.index, args.window)
+    lev = (args.target / vol.where(vol > 0)).clip(upper=args.cap)
+    elig = core_beta.dropna().index.intersection(lev.dropna().index)
+    covered = scaled_core(book, lev, core_beta.reindex(elig), market)
+    bare = scaled_core(book, lev, core_beta.reindex(elig) * 0.0, market)
+    idx = pd.DatetimeIndex(sorted(set(covered) & set(bare) & set(small) & set(wq40)))
+    mk_a = market.reindex(idx)
+    weights = pd.DataFrame({"core": 0.56, "small": 0.24, "wq40": 0.20}, index=idx)
+    sleeves = {"core": bare, "small": small, "wq40": wq40}
+    unhedged = sum(weights[name] * pd.Series({t: leg[t].gross for t in idx}) for name, leg in sleeves.items())
+    covered_gross = unhedged - 0.56 * core_beta.reindex(idx) * lev.reindex(idx) * mk_a
+    beta_full = roll_beta(unhedged, mk_a, 36)
+    risk_u = unhedged.rolling(36, min_periods=24).std().shift(1)
+    risk_h = covered_gross.rolling(36, min_periods=24).std().shift(1)
+    scale = (risk_h / risk_u.where(risk_u > 0)).clip(0, 1)
+    scale = scale.where(scale > 0)
+    common = idx[beta_full.notna() & scale.notna() & mk_a.notna()]
+    weights = weights.loc[common]
+    flag_core = combined_net(dict(sleeves, core=covered), weights, C10)
+    flag_noh_net = combined_net(sleeves, weights, C10)
+    flag_derisk = combined_net(sleeves, weights.mul(scale.loc[common], axis=0), C10)
+    hedges = {}
+    for t in common:
+        position = pd.Series({"index_future": -beta_full[t]})
+        hedges[t] = Month(-beta_full[t] * mk_a[t], position, position * (1 + mk_a[t]))
+    full_weights = weights.assign(market_hedge=1.0)
+    flag_fullh_net = combined_net(dict(sleeves, market_hedge=hedges), full_weights, C10)
     print("[2/3] 风险匹配对照 ...", flush=True)
     variants = {"①现有核心对冲": flag_core, "②全组合滚动beta对冲": flag_fullh_net,
                 "③同比例降仓(风险匹配)": flag_derisk, "④无对冲": flag_noh_net}
@@ -169,7 +149,7 @@ def main():
     weak = diff.loc["2016-01-01":"2020-12-31"]
     print(f"全组合对冲 vs 核心对冲：市场上涨月年化增量 {save_up:+.4f}，下跌月 {save_dn:+.4f}", flush=True)
     print(f"2016-20弱段年化增量 {float(weak.mean()*12):+.4f}（弱段净夏普 ①{perf(flag_core.loc['2016-01-01':'2020-12-31'])['净夏普']:.3f} ②{perf(flag_fullh_net.loc['2016-01-01':'2020-12-31'])['净夏普']:.3f}）", flush=True)
-    print(f"对冲期货换手均值 {float(hedge_to.mean()):.4f}/月，成本 {float((C10*hedge_to).mean()*12):.4f}/年", flush=True)
+    print(f"共同评价月数 {len(common)}，股票与期货订单统一按单边 {C10*1e4:.0f}bp 计费", flush=True)
     print("已存 results/risk_hedge_comparison.csv", flush=True)
 
 

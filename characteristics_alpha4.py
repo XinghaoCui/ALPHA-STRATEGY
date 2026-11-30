@@ -94,7 +94,7 @@ def fundamental_chars_alpha4(d: FactorData) -> dict[str, pd.DataFrame]:
     at = fa["at"].where(fa["at"] > 0)
     with np.errstate(divide="ignore", invalid="ignore"):
         fa["op_lev"] = (fa["cogs"] + fa["xsga"]) / at     # NaN 传播＝严格缺失
-    me = crsp_monthend_me()
+    me = crsp_monthend_me(decisions=d.rebal)
     m = merge_comp_crsp(fa, me, freq="a")
     del fa, me
     gc.collect()
@@ -119,7 +119,7 @@ def _r2(Y: np.ndarray, X: np.ndarray, beta: np.ndarray, ok: np.ndarray) -> np.nd
 
 
 def crsp_daily_chars_alpha4(d: FactorData) -> dict[str, pd.DataFrame]:
-    """CRSP 日频 14 因子 + _max_ret 辅助。一次载 5 新列（adjopen/adjhigh/adjlow/vol/turnover），
+    """CRSP 日频 14 因子 + _max_ret 辅助。一次载 6 新列（adjopen/adjhigh/adjlow/high/vol/turnover），
     其余复用 FactorData（ret=tot_ret/close=adjclose/mcap=mvel1滞后/ff）。窗口止于 rebal 日 i
     （<=t，无前视）；formation 窗止于 i-21。逐 rebal 切片算 → 立即 del+gc。
     """
@@ -130,17 +130,17 @@ def crsp_daily_chars_alpha4(d: FactorData) -> dict[str, pd.DataFrame]:
     cols = d.close.columns
     N = cv.shape[1]
 
-    print("    [batch-4] 加载 5 个新日频列（adjopen/adjhigh/adjlow/vol/turnover）...", flush=True)
-    px = load_crsp(columns=["permno", "date", "adjopen", "adjhigh", "adjlow", "vol", "turnover"],
+    print("    [batch-4] 加载 6 个新日频列（adjopen/adjhigh/adjlow/high/vol/turnover）...", flush=True)
+    px = load_crsp(columns=["permno", "date", "adjopen", "adjhigh", "adjlow", "high", "vol", "turnover"],
                    start=d.close.index.min(), end=d.close.index.max(), float32=True)
     panels = {}
-    for c in ["adjopen", "adjhigh", "adjlow", "vol", "turnover"]:
+    for c in ["adjopen", "adjhigh", "adjlow", "high", "vol", "turnover"]:
         p = px.pivot(index="date", columns="permno", values=c).sort_index()
         panels[c] = p.reindex(index=d.close.index, columns=cols).values
     del px
     gc.collect()
-    ao, ah, al, vol, to = (panels["adjopen"], panels["adjhigh"], panels["adjlow"],
-                           panels["vol"], panels["turnover"])
+    ao, ah, al, raw_high, vol, to = (panels["adjopen"], panels["adjhigh"], panels["adjlow"],
+                                     panels["high"], panels["vol"], panels["turnover"])
 
     names = ["price_delay", "salience", "_max_ret", "fip_id", "pv_diverge", "abnormal_to",
              "to_split_rev", "wq_alpha40", "clv_mom", "to_zscore", "quiet_mom", "intra_mom",
@@ -284,7 +284,10 @@ def crsp_daily_chars_alpha4(d: FactorData) -> dict[str, pd.DataFrame]:
         # ---- wq_alpha40 (C1)：10d，−corr(cs_rank(high), cs_rank(vol))，全截面秩 ----
         if i >= 9:
             s10 = slice(i - 9, i + 1)
-            ah10 = ah[s10]                     # 10×N 全截面（WQ 语义）
+            # WQ40 ranks an observed price level across stocks. A future split
+            # rewrites historical adjusted-price levels and would therefore alter
+            # an old cross-sectional rank. Raw high is the point-in-time level.
+            ah10 = raw_high[s10]               # 10×N 全截面（WQ 语义）
             vol10 = vol[s10]
             rh = np.empty((10, N), dtype=float)
             rvol = np.empty((10, N), dtype=float)

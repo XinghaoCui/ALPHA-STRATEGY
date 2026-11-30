@@ -122,10 +122,9 @@ try:
     if abs(_pead_c0 - _mf_c0) < 1e-3:
         check("10 pead核心输入新鲜（==mf C0）", True, f"pead={_pead_c0:.4f} mf={_mf_c0:.4f}")
     else:
-        print(f"  [PENDING-RERUN] 10 pead核心输入陈旧：pead ws0={_pead_c0:.4f} != mf C0={_mf_c0:.4f}"
-              f"（Δ{_pead_c0-_mf_c0:+.4f}）——须按 rerun_laneB4.sh 顺序重跑 pead（非代码失败）")
+        check("10 pead核心输入陈旧", False, f"pead={_pead_c0:.4f} mf={_mf_c0:.4f}")
 except (FileNotFoundError, IndexError, KeyError) as _e:
-    print(f"  [PENDING-RERUN] 10 pead/mf CSV 缺文件或缺行（{_e}）——重跑后核验")
+    check("10 pead/mf CSV 缺文件或缺行", False, str(_e))
 
 print("\n==== 一致性核验:", "ALL PASS" if OK else "存在 FAIL", "====")
 raise SystemExit(0 if OK else 1)

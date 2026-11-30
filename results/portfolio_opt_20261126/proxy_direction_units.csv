@@ -1,0 +1,3 @@
+signal,raw_sign,source_weight,endpoint_error,daily_monthly_corr,monthly_to_daily_vol_ratio,original_paper_monthly_percent,raw_window_mean,adopted_monthly_scale
+DivSeason,1.0,EW,9.414691248821327e-14,0.2615999525064602,0.5784494167025298,0.36,0.329163575195313,0.01
+CustomerMomentum,1.0,VW,3.9745984281580604e-14,0.9966136189607578,0.9865730123900076,1.578,1.0924331983952034,0.01

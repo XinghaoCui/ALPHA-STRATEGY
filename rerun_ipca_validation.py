@@ -15,6 +15,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
+from ipca_full import load_net_leg
 from data_loader import load_crsp
 from factors import FactorData, prepare, raw_momentum
 from factor_eval import forward_returns, _leg_to
@@ -95,11 +96,7 @@ def main():
         return pd.Series(x).reindex(idx)
     cb = al(core_net); gS = al(gS); gW = al(gW)
     base = 0.56 * cb + 0.24 * gS + 0.20 * gW
-    r10 = pd.read_csv(R / "ipca_full_returns_20100101.csv", index_col=0, parse_dates=True)
-    ch10 = pd.read_csv(R / "ipca_full_choice_20100101.csv", index_col=0)
-    olscov = r10["OLS期望+IPCA协方差"]
-    to = float(ch10.loc["OLS期望+IPCA协方差", "换手"])
-    ip = al(olscov - 2 * C10 * to)
+    ip = al(load_net_leg(R, "20100101", "OLS期望+IPCA协方差", C10))
     combo = 0.80 * base + 0.20 * ip
     common = base.dropna().index.intersection(combo.dropna().index)
     base, combo, ip = base.loc[common], combo.loc[common], ip.loc[common]
@@ -124,7 +121,7 @@ def main():
     print(f"\n滚动60月窗 {len(roll)}个，Δ>0 占 {n_pos}/{len(roll)}；Δ均值 {roll['Δ'].mean():+.4f}，范围[{roll['Δ'].min():+.3f},{roll['Δ'].max():+.3f}]", flush=True)
     # 扩展：前半vs后半
     mid = common[len(common) // 2]
-    h1b, h1c = base.loc[:mid], combo.loc[:mid]
+    h1b, h1c = base[base.index < mid], combo[combo.index < mid]
     h2b, h2c = base.loc[mid:], combo.loc[mid:]
     print(f"前半(≤{mid.date()}) Δ{sh(h1c)-sh(h1b):+.4f}；后半 Δ{sh(h2c)-sh(h2b):+.4f}（两段都正→稳健）", flush=True)
     seg.to_csv(R / "ipca_validation_subperiod.csv", index=False)

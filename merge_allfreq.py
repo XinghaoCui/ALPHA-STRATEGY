@@ -14,20 +14,31 @@ import pandas as pd
 
 R = Path(__file__).resolve().parent / "results"
 FREQS = ["M", "SM", "W"]
+EXPECTED_FACTORS = {
+    "raw_momentum", "net_equity_iss", "idio_vol", "max_ret", "low_vol",
+    "range_vol", "high52w", "realized_skew", "amihud", "f_score", "asset_growth",
+    "wq_alpha12", "quiet_mom", "intra_mom", "pv_diverge", "to_split_rev",
+    "wq_alpha40", "小盘隔夜反转",
+}
 
 
 def main():
     parts = []
     for f in FREQS:
         p = R / f"exp_allfreq_refresh_{f}.csv"
-        if p.exists():
-            parts.append(pd.read_csv(p))
-        else:
-            print(f"[warn] 缺 {p.name}（该档未完成）")
-    if not parts:
-        print("无任何刷新频次结果，退出"); return
+        frame = pd.read_csv(p)
+        if frame.empty or frame["因子"].isna().any() or frame["因子"].duplicated().any():
+            raise ValueError(f"{p.name} 因子缺失或重复")
+        if not frame["频率"].eq(f).all():
+            raise ValueError(f"{p.name} 频率标签错误")
+        names = set(frame["因子"])
+        if names != EXPECTED_FACTORS:
+            raise ValueError(f"{p.name} 因子清单有差异：{sorted(EXPECTED_FACTORS ^ names)}")
+        parts.append(frame)
     tbl = pd.concat(parts, ignore_index=True)
-    tbl.to_csv(R / "exp_allfreq_refresh_merged.csv", index=False)
+    counts = tbl.groupby("因子")["频率"].nunique()
+    if not counts.eq(len(FREQS)).all():
+        raise ValueError(f"频率覆盖不完整：{counts[counts != len(FREQS)].to_dict()}")
     print(f"合并 {len(tbl)} 行（{tbl['因子'].nunique()} 因子 × {tbl['频率'].nunique()} 频次）")
 
     # 每因子最优频次（按全样本净夏普）
@@ -45,6 +56,7 @@ def main():
             row[f"近年_{f}"] = float(sub["近年"].iloc[0]) if len(sub) else np.nan
         rows.append(row)
     best = pd.DataFrame(rows).sort_values("全样本", ascending=False)
+    tbl.to_csv(R / "exp_allfreq_refresh_merged.csv", index=False)
     best.to_csv(R / "exp_allfreq_best.csv", index=False)
     print("\n=== 各因子最优频次（按全样本净夏普）===")
     print(best[["因子", "最优频次", "全样本", "近年", "弱段"]].round(4).to_string(index=False))

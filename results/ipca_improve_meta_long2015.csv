@@ -5,5 +5,5 @@ split_date,2015-01-01
 N_variants,22
 val_months,36
 failed,0
-coverage_median,0.6956975615378137
+coverage_median,0.6929237609322985
 note,22预登记变体；val选参，test仅评估；DSR含全部变体

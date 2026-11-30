@@ -1,0 +1,10 @@
+===== Long-short + market hedge (monthly, top3000, EW deciles) =====
+                 ann  sharpe    mdd  calmar
+LS_gross       0.085   0.411 -0.661   0.128
+LS_net         0.070   0.338 -0.669   0.104
+LS_hedged_net  0.089   0.471 -0.587   0.151
+market(mktrf)  0.082   0.526 -0.514   0.159
+
+mean rolling beta=-0.32, cost/mo=0.0013, turnover=0.626
+
+saved to C:\Users\21696\Desktop\ALphalab Trading Strategy\results

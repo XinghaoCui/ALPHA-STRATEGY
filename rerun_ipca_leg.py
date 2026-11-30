@@ -13,6 +13,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
+from ipca_full import load_net_leg
 from data_loader import load_crsp
 from factors import FactorData, prepare, raw_momentum
 from factor_eval import forward_returns, _leg_to
@@ -109,21 +110,18 @@ def main():
         t = pd.Series([_leg_to(c[0], c[1]) + _leg_to(c[2], c[3]) for c in res[1]], index=g.index)
         return g - 2 * C10 * t
     gS = leg_net(sigS, fwd_open); gW = leg_net(w40, fwd40)
-    # IPCA K10 净（2010+ OOS）：gross − 2c·to（to 用 choice 表 IPCA_K10 换手）
-    ipca_g = pd.read_csv(R / "ipca_full_returns_20100101.csv", index_col=0, parse_dates=True)["IPCA_K10"]
-    ch = pd.read_csv(R / "ipca_full_choice_20100101.csv", index_col=0)
-    ipca_to = float(ch.loc["IPCA_K10", "换手"])
-    ipca_net = ipca_g - 2 * C10 * ipca_to
+    ipca_net = load_net_leg(R, "20100101", "IPCA_K10", C10)
     idx = core_net.dropna().index
     def al(x):
         return pd.Series(x).reindex(idx)
     cb = al(core_net); gS = al(gS); gW = al(gW); ip = al(ipca_net)
     base = 0.56 * cb + 0.24 * gS + 0.20 * gW
     common = base.dropna().index.intersection(ip.dropna().index)
+    base, cb, gS, gW, ip = (series.loc[common] for series in (base, cb, gS, gW, ip))
     corr_ip = float(base.loc[common].corr(ip.loc[common]))
 
     print("[2/2] IPCA 入旗舰组合增量 ...", flush=True)
-    print(f"IPCA_K10 净夏普 {sh(ip):.3f}（2021+ {sh(ip.loc['2021-01-01':]):.3f}），与旗舰相关 {corr_ip:.3f}，换手 {ipca_to:.3f}", flush=True)
+    print(f"IPCA_K10 净夏普 {sh(ip):.3f}（2021+ {sh(ip.loc['2021-01-01':]):.3f}），与旗舰相关 {corr_ip:.3f}", flush=True)
     rows = []
     variants = {
         "旗舰基线": base,
@@ -135,8 +133,8 @@ def main():
     }
     for nm, s in variants.items():
         lo, med, hi = boot_diff(s, base)
-        rows.append(dict(变体=nm, 净夏普=sh(s), Δ=sh(s) - sh(base), CI_lo=lo, CI_hi=hi,
-                         MDD=float(((1 + s.dropna()).cumprod() / (1 + s.dropna()).cumprod().cummax() - 1).min()),
+        rows.append(dict(变体=nm, 样本月数=len(common), 净夏普=sh(s), Δ=sh(s) - sh(base), CI_lo=lo, CI_hi=hi,
+                         MDD=float(((1 + s.dropna()).cumprod() / (1 + s.dropna()).cumprod().cummax().clip(lower=1.0) - 1).min()),
                          弱段16_20=sh(s.loc["2016-01-01":"2020-12-31"]), 近年21_25=sh(s.loc["2021-01-01":])))
     tbl = pd.DataFrame(rows)
     tbl.to_csv(R / "cand_ipca_flagship.csv", index=False)

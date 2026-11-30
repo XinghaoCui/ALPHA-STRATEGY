@@ -49,7 +49,7 @@ def perf(x: pd.Series, ppy: int = 12) -> dict:
         return dict(ann=np.nan, sharpe=np.nan, mdd=np.nan, calmar=np.nan,
                     skew=np.nan, kurt=np.nan, cvar95=np.nan)
     c = (1 + x).cumprod()
-    mdd = float((c / c.cummax() - 1).min())
+    mdd = float((c / c.cummax().clip(lower=1.0) - 1).min())
     ann = float(x.mean() * ppy)
     sd = float(x.std())
     sharpe = ann / (sd * np.sqrt(ppy)) if sd else np.nan
@@ -208,7 +208,7 @@ def main():
     ax[0].set_title("动量多空 累计净值（含成本，log）")
     for name, color in [("未缩放", "tab:red"), (f"目标12%_帽{args.cap}", "tab:blue")]:
         c = (1 + series_store[name]).cumprod()
-        ax[1].plot(c.index, (c / c.cummax() - 1).values, label=name, color=color)
+        ax[1].plot(c.index, (c / c.cummax().clip(lower=1.0) - 1).values, label=name, color=color)
     ax[1].axvspan(pd.Timestamp("2008-09-01"), pd.Timestamp("2009-06-01"),
                   color="grey", alpha=0.2)
     ax[1].legend(fontsize=9); ax[1].set_title("回撤（灰影=2009崩溃）")

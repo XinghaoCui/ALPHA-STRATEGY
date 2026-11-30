@@ -42,49 +42,42 @@ def main():
     fq = fq.dropna(subset=["rdq"])
     fq = fq.merge(link, on="gvkey", how="inner")
     fq = fq[fq["permno"].isin(d.close.columns)]
-    # 公告反应收益：首个交易日 >= rdq 的 ret
-    ret = d.ret
-    rdates = ret.index.values
-    rv = ret.values
-    colpos = {c: i for i, c in enumerate(ret.columns)}
-    reactions = []
-    for row in fq.itertuples(index=False):
-        p = row.permno
-        if p not in colpos:
-            continue
-        rdq = row.rdq
-        pos = np.searchsorted(rdates, np.datetime64(rdq), side="left")
-        if pos >= len(rdates):
-            continue
-        r = rv[pos, colpos[p]]
-        if not np.isfinite(r):
-            continue
-        ann_me = pd.Timestamp(rdates[pos]) + pd.offsets.MonthEnd(0)
-        reactions.append(dict(permno=p, rdq=rdq, ann_me=ann_me, reaction=float(r)))
-    ann = pd.DataFrame(reactions)
-    print(f"    公告反应样本 {len(ann)}（permno×rdq）", flush=True)
-    # 行业调整反应：减同 sic2 同 ann_me 其他公告者均值（剔事件公司）
-    # 用公告日所在月的行业（as-of 近似：用 ann_me 对应 rebal 的行业）
+    # Report dates have no release times. Observe the full response on the next
+    # trading day and use the last known month-end classification/universe.
     rebal_me = d.rebal
-    ann["sic2"] = np.nan
-    # 映射每个公告到其 ann_me 最近的 rebal 行业
-    me_to_rebal = {me: t for t, me in zip(rebal_me, rebal_me)}
-    ann_ind = []
-    for row in ann.itertuples(index=False):
-        # 找 <= ann_me 的最近 rebal
-        idx = rebal_me.searchsorted(row.ann_me, side="right") - 1
-        if idx < 0:
-            ann_ind.append(np.nan); continue
-        t = rebal_me[idx]
-        ann_ind.append(ind.loc[t].get(row.permno, np.nan))
-    ann["sic2"] = ann_ind
-    ann = ann.dropna(subset=["sic2"])
-    grp = ann.groupby(["ann_me", "sic2"])["reaction"]
-    ann["ind_mean"] = grp.transform("mean")
-    ann["ind_n"] = grp.transform("count")
-    # 剔自身：ind_adj = (sum - self)/(n-1)
-    ann["ind_adj"] = (ann["ind_mean"] * ann["ind_n"] - ann["reaction"]) / (ann["ind_n"] - 1).replace(0, np.nan)
-    ann = ann[ann["ind_n"] >= 3]   # 至少3家公告才有意义
+    dates = d.ret.index
+    events = fq[["permno", "rdq"]].drop_duplicates().copy()
+    events = events[(events["rdq"] >= dates.min()) & (events["rdq"] <= dates.max())]
+    pos = dates.searchsorted(events["rdq"], side="right")
+    events = events.loc[pos < len(dates)].copy()
+    events["response_date"] = dates.take(pos[pos < len(dates)])
+    events["period"] = events["response_date"].dt.to_period("M")
+    raw_counts = events.groupby("period").size()
+    reactions = []
+    for day, announced in events.groupby("response_date"):
+        j = rebal_me.searchsorted(day, side="left") - 1
+        if j < 0:
+            continue
+        known = rebal_me[j]
+        panel = pd.concat([d.ret.loc[day].rename("r"), ind.loc[known].rename("sic2")], axis=1)
+        panel = panel.loc[d.univ.loc[known]].dropna()
+        peers = panel.groupby("sic2")["r"]
+        count = peers.transform("count") - 1
+        peer_return = (peers.transform("sum") - panel["r"]) / count.where(count > 0)
+        panel["ind_adj"] = panel["r"] - peer_return
+        selected = panel.reindex(announced["permno"].unique()).dropna()
+        selected.index.name = "permno"
+        selected["period"] = day.to_period("M")
+        reactions.append(selected.reset_index()[["permno", "sic2", "period", "ind_adj"]])
+    ann = pd.concat(reactions, ignore_index=True) if reactions else pd.DataFrame(
+        columns=["permno", "sic2", "period", "ind_adj"])
+    # Average repeated releases by issuer before aggregating across peers.
+    ann["ind_adj"] = pd.to_numeric(ann["ind_adj"])
+    ann = ann.groupby(["period", "sic2", "permno"], as_index=False)["ind_adj"].mean()
+    group_size = ann.groupby(["period", "sic2"])["permno"].transform("size")
+    ann = ann[group_size >= 3]
+    counts = pd.concat([raw_counts.rename("原始事件"), ann.groupby("period").size().rename("保留公司事件")], axis=1)
+    counts.reindex(rebal_me.to_period("M")).fillna(0).astype(int).to_csv(R / "exp_industry_pead_coverage.csv")
 
     print("[2/4] 构造溢出信号（月末 t 同 sic2 近期公告者 ind_adj 均值，剔自身）...", flush=True)
     # 对每个 rebal t，用 ann_me == t 的公告（rdq<=t），按 sic2 聚合 ind_adj
@@ -92,10 +85,13 @@ def main():
     own_ann = pd.DataFrame(False, index=rebal_me, columns=d.close.columns)  # 自身当月公告标记
     cols = pd.Series(d.close.columns)
     for t in rebal_me:
-        a_t = ann[ann["ann_me"] == t]
+        period = t.to_period("M")
+        a_t = ann[ann["period"] == period]
+        announced_names = events.loc[(events["period"] == period) & (events["response_date"] <= t), "permno"]
+        own_ann.loc[t, announced_names.unique()] = True
         if len(a_t) == 0:
             continue
-        own_ann.loc[t, a_t["permno"].unique()] = True
+
         g = a_t.groupby("sic2")["ind_adj"].agg(["sum", "count"])
         s2 = pd.Series(ind.loc[t].values)
         ssum = s2.map(g["sum"]).values
@@ -111,7 +107,7 @@ def main():
 
     print("[3/4] 检验：溢出信号 vs 自身PEAD vs 行业动量 ...", flush=True)
     rows = []
-    res = evaluate(sig, d, fwd, "行业PEAD溢出")
+    res = evaluate(sig, d, fwd, "行业PEAD溢出", pit_selection=True)
     rows.append(dict(信号="行业PEAD溢出", IC=res["ic"]["mean"], IC_t=res["ic"]["tstat"],
                      净夏普=res["net_sharpe"], 换手=res["turnover"]))
     # 自身 PEAD（SUE）对照
@@ -124,7 +120,7 @@ def main():
             if row.permno in sue_p.columns:
                 sue_p.loc[t, row.permno] = row.sue
     sue_p = sue_p.where(d.univ)
-    res_sue = evaluate(sue_p, d, fwd, "自身PEAD_SUE")
+    res_sue = evaluate(sue_p, d, fwd, "自身PEAD_SUE", pit_selection=True)
     rows.append(dict(信号="自身PEAD_SUE", IC=res_sue["ic"]["mean"], IC_t=res_sue["ic"]["tstat"],
                      净夏普=res_sue["net_sharpe"], 换手=res_sue["turnover"]))
     # 行业内动量对照（动量减行业均值）
@@ -135,12 +131,12 @@ def main():
         df = pd.DataFrame({"z": zm.loc[t], "ind": iv})
         gm = df.groupby("ind")["z"].transform("mean")
         ind_mom.loc[t] = (df["z"] - gm).values
-    res_im = evaluate(ind_mom.where(d.univ), d, fwd, "行业内动量")
+    res_im = evaluate(ind_mom.where(d.univ), d, fwd, "行业内动量", pit_selection=True)
     rows.append(dict(信号="行业内动量", IC=res_im["ic"]["mean"], IC_t=res_im["ic"]["tstat"],
                      净夏普=res_im["net_sharpe"], 换手=res_im["turnover"]))
     # 溢出信号剔自身公告月（仅未公告同行）
     sig_unann = sig.where(~own_ann)
-    res_u = evaluate(sig_unann, d, fwd, "溢出_仅未公告同行")
+    res_u = evaluate(sig_unann, d, fwd, "溢出_仅未公告同行", pit_selection=True)
     rows.append(dict(信号="溢出_仅未公告同行", IC=res_u["ic"]["mean"], IC_t=res_u["ic"]["tstat"],
                      净夏普=res_u["net_sharpe"], 换手=res_u["turnover"]))
     out = pd.DataFrame(rows)

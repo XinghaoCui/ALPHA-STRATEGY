@@ -127,7 +127,7 @@ def fundamental_chars_alpha3(d: FactorData) -> dict[str, pd.DataFrame]:
         # 9 项齐全才给总分（min_count=9）；任一分量输入缺失 → NaN，绝不以 0 分混入
         fa["f_score"] = f.sum(axis=1, min_count=9)
 
-    me = crsp_monthend_me()
+    me = crsp_monthend_me(decisions=d.rebal)
     m = merge_comp_crsp(fa, me, freq="a")
     del fa, me
     gc.collect()

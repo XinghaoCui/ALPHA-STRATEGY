@@ -278,7 +278,7 @@ def main():
     for vname, ws, color, lab in plot_cfg:
         s = series_store[(vname, "10bp默认", ws)].dropna()
         c = (1 + s).cumprod()
-        ax[1].plot(c.index, (c / c.cummax() - 1).values, label=lab, color=color, lw=1.0)
+        ax[1].plot(c.index, (c / c.cummax().clip(lower=1.0) - 1).values, label=lab, color=color, lw=1.0)
     ax[1].axvspan(pd.Timestamp("2008-09-01"), pd.Timestamp("2009-06-01"), color="grey", alpha=0.2)
     ax[1].legend(fontsize=9); ax[1].set_title("回撤（灰影=2009动量崩溃）")
     fig.tight_layout()

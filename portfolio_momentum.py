@@ -242,7 +242,7 @@ def main():
     ax[0].set_ylabel("净值（起始=1）")
     for k in VARIANTS:
         c = (1 + net[k].dropna()).cumprod()
-        dd = c / c.cummax() - 1
+        dd = c / c.cummax().clip(lower=1.0) - 1
         ax[1].plot(dd.index, dd.values, label=k, color=COLORS[k], lw=1.0)
     ax[1].axvspan(pd.Timestamp("2008-09-01"), pd.Timestamp("2009-06-01"),
                   color="grey", alpha=0.2)

@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "C:\Users\21696\AppData\Local\Temp\alphalab_run_20261126.py", line 181, in <module>
+    make_report.py
+        ^^^^^^^^^^
+  File "C:\Users\21696\AppData\Local\Temp\alphalab_run_20261126.py", line 55, in script
+    job('_'.join([Path(parts[0]).stem,*[p.strip('-') for p in parts[1:]]]), command=line)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\21696\AppData\Local\Temp\alphalab_run_20261126.py", line 42, in job
+    subprocess.run([sys.executable,'-B','-u',*command.split()], stdout=log,stderr=subprocess.STDOUT,check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\21696\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\21696\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', '-B', '-u', 'rerun_risk_hedge.py']' returned non-zero exit status 1.

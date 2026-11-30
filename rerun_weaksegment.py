@@ -41,6 +41,11 @@ def seg_sh(x, a, b):
     return sh(pd.Series(x).loc[a:b])
 
 
+def holding_window(s, start, end):
+    period = s.index.to_period("M") + 1
+    return s[(period >= pd.Period(start, "M")) & (period <= pd.Period(end, "M"))]
+
+
 def main():
     print("[1/3] 数据 + 信号 ...", flush=True)
     d = prepare(None, None, top_univ=3000)
@@ -113,29 +118,31 @@ def main():
     for nm, s in strat.items():
         row = dict(策略=nm, 全样本=sh(s))
         for lab, a, b in SEGS:
-            row[lab] = seg_sh(s, a, b)
+            row[lab] = sh(holding_window(s, a, b))
         rows.append(row)
     seg_tbl = pd.DataFrame(rows)
     seg_tbl.to_csv(R / "weaksegment_by_leg.csv", index=False)
     print(seg_tbl.round(3).to_string(index=False), flush=True)
     # 最差10月 + 腿贡献
+    mk = (1 + d.ff["mktrf"]).groupby(d.ff.index.to_period("M")).prod(min_count=1) - 1
+    mk = pd.Series(mk.reindex(idx.to_period("M") + 1).to_numpy(), index=idx)
     worst = flag.nsmallest(10)
     wrows = []
     for t, v in worst.items():
-        wrows.append(dict(月=str(t.date()), 旗舰=float(v), B2核心=float(coreB2_net.get(t, np.nan)),
+        wrows.append(dict(建仓日=str(t.date()), 持有月份=str(t.to_period("M") + 1), 旗舰=float(v), B2核心=float(coreB2_net.get(t, np.nan)),
                           小盘=float(gS_n.get(t, np.nan)), WQ40=float(gW_n.get(t, np.nan)),
-                          mktrf=float(d.ff["mktrf"].reindex([t]).iloc[0]) if t in d.ff.index else np.nan))
+                          mktrf=float(mk.loc[t])))
     pd.DataFrame(wrows).to_csv(R / "weaksegment_worst10.csv", index=False)
     print("\n旗舰最差10月+腿贡献：", flush=True)
     print(pd.DataFrame(wrows).round(4).to_string(index=False), flush=True)
     # 2009崩溃反弹期
-    reb = flag.loc["2009-01-01":"2010-12-31"]
-    print(f"\n2009-10反弹期：旗舰净夏普 {sh(reb):.3f} vs 方向A {sh(coreM_net.loc['2009-01-01':'2010-12-31']):.3f}", flush=True)
+    reb = holding_window(flag, "2009-01", "2010-12")
+    print(f"\n2009-10反弹期：旗舰净夏普 {sh(reb):.3f} vs 方向A {sh(holding_window(coreM_net, '2009-01', '2010-12')):.3f}", flush=True)
     # 旗舰 beta 分段（对 mktrf 回归）
-    mk = d.ff["mktrf"].reindex(idx)
+    # mk is aligned to the return earned after formation.
     betas = {}
     for lab, a, b in SEGS:
-        ss = flag.loc[a:b]; mm = mk.loc[a:b]
+        ss = holding_window(flag, a, b); mm = mk.reindex(ss.index)
         common = ss.dropna().index.intersection(mm.dropna().index)
         if len(common) > 12:
             X = np.column_stack([np.ones(len(common)), mm.loc[common].values])
@@ -193,7 +200,7 @@ def main():
         n = (g - 2 * C10 * t).reindex(idx)
         row = dict(变体=nm, 全样本=sh(n))
         for lab, a, b in SEGS:
-            row[lab] = seg_sh(n, a, b)
+            row[lab] = sh(holding_window(n, a, b))
         wrows.append(row)
     wq_seg = pd.DataFrame(wrows)
     wq_seg.to_csv(R / "wq40_slowrebal_subperiod.csv", index=False)

@@ -221,7 +221,7 @@ def main():
     for cname in ["动量", "动量+EP+CFO", "动量倾斜"]:
         s = series_store[(cname, "+目标波动+对冲")].dropna()
         c = (1 + s).cumprod()
-        ax[1].plot(c.index, (c / c.cummax() - 1).values,
+        ax[1].plot(c.index, (c / c.cummax().clip(lower=1.0) - 1).values,
                    label=cname, color=COLORS[cname], lw=1.0)
     ax[1].axvspan(pd.Timestamp("2008-09-01"), pd.Timestamp("2009-06-01"),
                   color="grey", alpha=0.2)

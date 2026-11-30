@@ -13,7 +13,7 @@
 
 口径（与月频可比）：
   * 每日 t 收盘用 ≤t 数据打分 → 持仓 t→t+1；gross[t+1]=mean(多腿ret[t+1])−mean(空腿ret[t+1])
-  * 十分位等权多空（top3000 当月掩码 ffill 到日；小盘带 band1000-3000 月频 ffill）
+  * 十分位等权多空（按交易日重排当期 top3000 与小盘带）
   * 单边换手 to_t = 0.5·(Σ|ΔwL|+Σ|ΔwS|)（统一口径 to=Σ|Δw|/2，双腿和；
     R2-D-1：旧 docstring 0.25 为笔误，代码一直是 0.5/腿；等权下与月频 name-based 口径数学等价）；首日0
   * net[t+1] = gross[t+1] − 2·c·to_t（c=10bp 默认；另报15bp）
@@ -24,7 +24,7 @@
   * 窗口：2011+（近15年）/2016+（近10年）/2022+/2023+（IPCA/AP-tree OOS对齐窗）
   * wq40d 符号学习：日频IC全历史计算，训练窗<2010均值定符号（事前规则，2试验），评估窗应用
 
-无前视清单：信号窗口止于t；universe/band 用≤t的最近月掩码；overlay shift(1)；
+无前视清单：信号窗口止于t；universe/band 用 t 日原始价格和滞后市值；overlay shift(1)；
 ret 含退市(tot_ret)；NaN信号剔除；成本用≤t的to_t作用于t+1。
 结果 -> results/daily_rebalance_*。用法：PYTHONIOENCODING=utf-8 py daily_rebalance.py
 """
@@ -209,8 +209,10 @@ def rev5d_signal(rv: np.ndarray) -> np.ndarray:
 
 def main():
     print("[1/5] 数据 + 日频掩码/带 ...", flush=True)
+    from overnight_smallcap_leg import decision_pools
     d = prepare(None, None, top_univ=3000)
-    active = d.close.columns[d.univ.any(axis=0).values]
+    dated_univ, dated_band = decision_pools(d, d.close.index)
+    active = dated_univ.columns
     d = FactorData(d.close[active], d.ret[active], d.mcap[active],
                    d.dollarvol[active], d.ff, d.rebal, d.univ[active])
     px = load_crsp(columns=["permno", "date", "adjopen", "adjhigh", "vol"], float32=True)
@@ -221,9 +223,7 @@ def main():
     op = op.reindex(index=d.close.index, columns=d.close.columns)
     ah = ah.reindex(index=d.close.index, columns=d.close.columns)
     vol = vol.reindex(index=d.close.index, columns=d.close.columns)
-    dmask = daily_mask(d.univ, d.close.index)
-    band_m = rank_band(d, d.rebal, 1000, 3000, top=3000)
-    bmask = daily_mask(band_m, d.close.index)
+    dmask, bmask = dated_univ, dated_band
     mk = d.ff["mktrf"].reindex(d.close.index) if "mktrf" in d.ff else None
     if mk is None:
         from factors import _monthly_factors
@@ -370,12 +370,10 @@ def main():
     apt10 = pd.read_csv(R / "aptree_series_20230101_s2016.csv", index_col=0, parse_dates=True)
     ipser = ip15[f"IPCA_K{k15}"].dropna()
     ipser10 = ip10[f"IPCA_K{k10}"].dropna()
-    # 审计 P1-B 修复：returns CSV 是【毛】收益；旧版把毛夏普误标"净夏普"。
-    # 净 = 毛 − 2·C10·换手（换手取 choice 表该 K 的实际平均月换手，与 choice 净口径一致）。
-    ch15 = pd.read_csv(R / "ipca_recent15y_choice_20220101.csv", index_col=0)
-    ch10 = pd.read_csv(R / "ipca_recent10y_choice_20230101.csv", index_col=0)
-    to15 = float(ch15.loc[f"IPCA_K{k15}", "换手"])
-    to10 = float(ch10.loc[f"IPCA_K{k10}", "换手"])
+    to15 = pd.read_csv(R / "ipca_recent15y_turnover_20220101.csv", index_col=0, parse_dates=True)[f"IPCA_K{k15}"].dropna()
+    to10 = pd.read_csv(R / "ipca_recent10y_turnover_20230101.csv", index_col=0, parse_dates=True)[f"IPCA_K{k10}"].dropna()
+    if not ipser.index.equals(to15.index) or not ipser10.index.equals(to10.index):
+        raise ValueError("IPCA turnover and return dates differ")
     ipser = ipser - 2 * C10 * to15
     ipser10 = ipser10 - 2 * C10 * to10
     aptser = apt["AP-tree_SDF"].dropna()

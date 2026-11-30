@@ -1,0 +1,7 @@
+Waiting for the current historical child
+Building holdings
+    [batch-3] 加载 6 个新日频列（adjopen/adjhigh/adjlow/vol/shrout/cfacshr）...
+    [A1] 年报覆盖：cogs 230808/239331，xsga 191273/239331，两者齐全 191269/239331（0.799）
+    [batch-4] 加载 5 个新日频列（adjopen/adjhigh/adjlow/vol/turnover）...
+Holdings cache ready C:\Users\21696\AppData\Local\Temp\alphalab_verified_books_1126_opt.pickle
+Historical supervisor resumed

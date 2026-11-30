@@ -32,7 +32,7 @@ import gc
 import numpy as np
 import pandas as pd
 
-from data_loader import load_comp, crsp_monthend_me, merge_comp_crsp
+from data_loader import add_avail, load_comp, crsp_monthend_me, merge_comp_crsp
 from characteristics import _to_rebal_frame
 from factors import FactorData
 
@@ -45,54 +45,40 @@ SUE_STD_WIN = 8                   # 过去 8 季 surprise 标准差（排除当�
 
 def build_sue_panel() -> pd.DataFrame:
     """逐 gvkey-季度 SUE + rdq 真 PIT avail。返回 [gvkey,datadate,avail,sue]。"""
-    fq = load_comp("q", columns=PEAD_COLS)
-    fq["gvkey"] = fq["gvkey"].astype(str)
-    fq = fq.sort_values(["gvkey", "datadate"]).reset_index(drop=True)
-    # R2-A4 修复：重述报告使同 (gvkey,fyearq,fqtr) 键重复（实测 526 键/595 多余行
-    # 0.06%），同比 merge 会笛卡尔积行爆炸且 surprise 配错版本。按键取最新 datadate
-    # 一行（PIT 安全：该行自带 rdq/avail）。fyearq/fqtr 缺失行不参与同比配对，保留不合并。
-    key_ok = fq["fyearq"].notna() & fq["fqtr"].notna()
-    fq = pd.concat([fq[key_ok].drop_duplicates(subset=["gvkey", "fyearq", "fqtr"],
-                                               keep="last"),
-                    fq[~key_ok]]).sort_values(["gvkey", "datadate"]).reset_index(drop=True)
-    # 同比配对：(gvkey,fyearq,fqtr) ← (gvkey,fyearq−1,fqtr) 的 ibq（正确处理缺季）
-    cur = fq[["gvkey", "datadate", "fyearq", "fqtr", "rdq", "ibq"]].copy()
-    lag = fq[["gvkey", "fyearq", "fqtr", "ibq"]].copy()
-    lag["fyearq"] = lag["fyearq"] + 1                 # 去年同季 → 今年键
-    lag = lag.rename(columns={"ibq": "ibq_yago"})
-    cur = cur.merge(lag, on=["gvkey", "fyearq", "fqtr"], how="left")
-    cur["surprise"] = cur["ibq"] - cur["ibq_yago"]
-    # 分母：过去 8 季 surprise 标准差（排除当季 → shift(1)），≥6 季
-    cur = cur.sort_values(["gvkey", "datadate"]).reset_index(drop=True)
-    cur["surp_lag"] = cur.groupby("gvkey")["surprise"].shift(1)
-    cur["surp_std"] = cur.groupby("gvkey")["surp_lag"].transform(
-        lambda x: x.rolling(SUE_STD_WIN, min_periods=SUE_MIN_HIST).std())
-    with np.errstate(divide="ignore", invalid="ignore"):
-        cur["sue"] = cur["surprise"] / cur["surp_std"].where(cur["surp_std"] > 0)
-    # 真 PIT avail：rdq 优先；空 rdq 保守回退 datadate+250日。
-    #  snapped 到公告月月末（to_period→to_timestamp，与 data_loader.add_avail 同 dtype 路径，
-    #  避 pandas3 merge_asof us/ns 冲突）；月末>=rdq → 对月末 as-of 严格 PIT 安全（rdq<=月末）。
-    rdq = pd.to_datetime(cur["rdq"], errors="coerce")
-    fallback = cur["datadate"] + pd.Timedelta(days=NULL_RDQ_FALLBACK_DAYS)
-    base = rdq.fillna(fallback)
-    # R2-A-P2-2 同口径：异常 rdq<datadate 不得使 avail 早于季末（与 add_avail 一致）。
-    base = base.where(base >= cur["datadate"], cur["datadate"])
-    cur["avail"] = (base.dt.to_period("M")
-                    .dt.to_timestamp(how="end").dt.normalize())
-    n_rdq = int(rdq.notna().sum())
-    print(f"    [SUE] {len(cur)} 季报告；rdq 非空 {n_rdq}（{n_rdq/len(cur):.3f}），"
-          f"其余回退 datadate+{NULL_RDQ_FALLBACK_DAYS}日；"
-          f"sue 非空 {int(cur['sue'].notna().sum())}", flush=True)
-    out = cur[["gvkey", "datadate", "avail", "sue"]].copy()
-    del fq, cur, lag
-    gc.collect()
-    return out
+    fq = add_avail(load_comp("q", columns=PEAD_COLS), "q").dropna(subset=["fyearq", "fqtr"])
+    events = fq.sort_values(["gvkey", "avail", "datadate"])
+    records = []
+    for gvkey, group in events.groupby("gvkey", sort=False):
+        earnings = {}
+        period_ends = {}
+        last_avail = None
+        for row in group.itertuples(index=False):
+            quarter = int(row.fyearq) * 4 + int(row.fqtr) - 1
+            earnings[quarter] = row.ibq
+            period_ends[quarter] = row.datadate
+            latest = max(earnings)
+            # A late filing can update a reference quarter, but must not replace
+            # the current signal with an older fiscal quarter.
+            surprise = earnings[latest] - earnings.get(latest - 4, np.nan)
+            history = [earnings.get(q, np.nan) - earnings.get(q - 4, np.nan)
+                       for q in range(latest - SUE_STD_WIN, latest)]
+            values = np.asarray(history, dtype=float)
+            values = values[np.isfinite(values)]
+            scale = values.std(ddof=1) if len(values) >= SUE_MIN_HIST else np.nan
+            signal = surprise / scale if scale > 0 else np.nan
+            record = (str(gvkey), period_ends[latest], row.avail, signal)
+            if last_avail == row.avail:
+                records[-1] = record
+            else:
+                records.append(record)
+            last_avail = row.avail
+    return pd.DataFrame(records, columns=["gvkey", "datadate", "avail", "sue"])
 
 
 def sue_chars(d: FactorData) -> dict[str, pd.DataFrame]:
     """SUE 月末 as-of（rdq 真 PIT）→ (rebal×permno)。"""
     panel = build_sue_panel()
-    me = crsp_monthend_me()
+    me = crsp_monthend_me(decisions=d.rebal)
     m = merge_comp_crsp(panel, me, freq="q")     # 用 panel 自带 avail=rdq；stale 365日
     del panel, me
     gc.collect()

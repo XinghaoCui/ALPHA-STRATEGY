@@ -28,8 +28,10 @@ SIGN_OVERRIDE = {"wq_alpha40": 1}
 def main():
     freq = sys.argv[1] if len(sys.argv) > 1 else "M"
     print(f"[1/2] 数据 + {freq} 频次刷新信号 ...", flush=True)
+    from overnight_smallcap_leg import decision_pools
     d = prepare(None, None, top_univ=3000)
-    act = d.close.columns[d.univ.any(axis=0).values]
+    dated_univ, dated_band = decision_pools(d, d.rebal.union(freq_dates(d.close.index, freq)))
+    act = dated_univ.columns
     d = FactorData(d.close[act], d.ret[act], d.mcap[act], d.dollarvol[act], d.ff, d.rebal, d.univ[act])
     px = load_crsp(columns=["permno", "date", "adjopen", "adjhigh", "adjlow"], float32=True)
     op = px.pivot(index="date", columns="permno", values="adjopen").sort_index().reindex(index=d.close.index, columns=d.close.columns)
@@ -42,7 +44,7 @@ def main():
     rebal = pd.DatetimeIndex([t for t in rebal if t in d.close.index])
     # 根因修复：bool univ 经 reindex(日频)引入 NaN→dtype 退化为 object，ffill/fillna 不恢复，
     # 致下游 qmj_safety 的 (u & isfinite) 成 object 数组、b[ok] IndexError。显式 astype(bool)。
-    univ_ff = d.univ.reindex(d.close.index).ffill().reindex(rebal).fillna(False).astype(bool)
+    univ_ff = dated_univ.loc[rebal]
     assert univ_ff.dtypes.eq(bool).all(), "univ_ff 必须全 bool（防 object 索引崩溃）"
     d_freq = FactorData(d.close, d.ret, d.mcap, d.dollarvol, d.ff, rebal, univ_ff)
     # 刷新特征（在 rebal 日子重算）
@@ -75,7 +77,7 @@ def main():
         cum = np.expm1(roll_sum[i])
         cum[roll_cnt[i] < 120] = np.nan
         on_mom.iloc[j] = np.where(univ_ff.iloc[j].values, cum, np.nan)
-    band = rank_band(d_freq, rebal, 1000, 3000, top=3000)
+    band = dated_band.loc[rebal]
     sigs["小盘隔夜反转"] = (-on_mom).where(band)
     del on, onv_d, log1p_on, roll_sum, roll_cnt; gc.collect()
 
@@ -83,7 +85,7 @@ def main():
     for fname, sig in sigs.items():
         def sig_at(t, i, _s=sig):
             return _s.loc[t].values if t in _s.index else None
-        net = leg_from_signal(d_freq, sig_at, rebal)
+        net = leg_from_signal(d_freq, sig_at, rebal, open_prices=op if fname == "小盘隔夜反转" else None)
         rows.append(dict(因子=fname, 频率=freq,
                          全样本=sh(net), 近年=sh(net.loc["2021-01-01":]),
                          弱段=sh(net.loc["2016-01-01":"2020-12-31"])))

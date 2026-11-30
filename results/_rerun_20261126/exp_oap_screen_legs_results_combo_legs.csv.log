@@ -1,0 +1,36 @@
+=== A. 独立验证：我们的腿 vs OAP 最相关因子 ===
+  core: DelBreadth=0.63; FirmAgeMom=0.63; Mom12mOffSeason=0.59
+  small: IdioVolAHT=0.51; NetEquityFinance=0.46; ShareIss1Y=0.46
+  wq40Q: Mom6mJunk=-0.32; STreversal=0.32; DelBreadth=-0.31
+  neissQ: RoE=0.78; FEPS=0.75; AnalystValue=0.73
+  ipca: VarCF=-0.60; IntanSP=0.58; LRreversal=0.58
+
+=== B. 新 alpha 候选（good+clear+近年夏普>0.3+与腿相关<0.5）共 45 ===
+                因子   年份                    经济类    发表t  夏普2000  夏普2010  夏普2021  与腿最大相关
+        SmileSlope 2011             optionrisk  8.168   1.866   1.732   2.115   0.234
+    EarningsStreak 2012        earnings growth  9.510   1.225   1.210   1.711   0.341
+      dCPVolSpread 2014       informed trading  6.770   1.373   1.131   1.072   0.205
+AnnouncementReturn 1996         earnings event  9.250   1.247   1.030   0.800   0.399
+       CPVolSpread 2009             optionrisk  4.200   0.893   0.906   0.929   0.157
+    RIO_Volatility 2005 short sale constraints  4.380   0.712   0.889   0.760   0.194
+             ChTax 2011                  other 11.260   0.713   0.809   1.240   0.382
+         IndRetBig 2007               lead lag 11.000   0.808   0.766   0.615   0.151
+            Mom12m 1993               momentum  3.740   0.281   0.759   1.217   0.484
+              REV6 1996      earnings forecast  4.070   0.608   0.749   1.154   0.473
+          RIO_Disp 2005 short sale constraints  2.470   0.446   0.662   0.180   0.127
+    NetDebtFinance 2006     external financing  6.910   1.058   0.638   1.258   0.331
+                GP 2013          profitability  2.490   0.538   0.625   0.812   0.428
+          ConvDebt 2016     external financing  4.500   0.585   0.619   0.465   0.450
+         DivSeason 2013       payout indicator 16.194   1.443   0.615   0.701   0.056
+             RDIPO 2006                    R&D  2.680   0.529   0.607   1.122   0.036
+          dVolCall 2014       informed trading  3.450   0.581   0.575   0.256   0.235
+               EBM 2007              valuation  3.000   0.296   0.529   0.988   0.308
+         PctTotAcc 2011               accruals  3.290   0.500   0.521   0.859   0.300
+               Tax 2004                  other  3.851   0.568   0.495   0.321   0.463
+            grcapx 2006      investment growth  5.050   0.441   0.480   0.832   0.227
+        EarnSupBig 2007               lead lag  8.910   0.297   0.475   0.868   0.177
+        CompEquIss 2006     external financing  4.390   0.380   0.474   0.004   0.355
+  CustomerMomentum 2008               lead lag  3.790   0.239   0.469   0.487   0.154
+              ChEQ 2010             investment  5.380   0.569   0.460   0.724   0.433
+
+已存 exp_oap_all.csv / exp_oap_candidates.csv

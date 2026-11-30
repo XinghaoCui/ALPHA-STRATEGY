@@ -1,0 +1,8 @@
+C:\Users\21696\Desktop\ALphalab Trading Strategy\rerun_riskparity_baseline.py:61: UserWarning: obj.round has no effect with datetime, timedelta, or period dtypes. Use obj.dt.round(...) instead.
+  print(stats.round(4).to_string(index=False))
+         策略        窗        开始月        结束月  月数    年化净     波动    净夏普     MDD     ES5  最长恢复月
+风险平价iv(新基线) 热身后共同评估窗 2015-01-30 2025-11-28 131 0.0508 0.0293 1.7071 -0.0406 -0.0143     17
+风险平价erc(备选) 热身后共同评估窗 2015-01-30 2025-11-28 131 0.0540 0.0328 1.6245 -0.0583 -0.0164     18
+ 原先验配权_统一账本 热身后共同评估窗 2015-01-30 2025-11-28 131 0.0659 0.0496 1.3160 -0.0808 -0.0240     25
+
+已存 riskparity_baseline_series.csv / riskparity_baseline_stats.csv

@@ -92,10 +92,11 @@ def main():
 
     print("[1/5] prepare + load adjusted open ...", flush=True)
     d = prepare(top_univ=args.univ)
-    op = load_crsp(columns=["permno", "date", "adjopen"], float32=True)
+    op = load_crsp(columns=["permno", "date", "adjopen", "prc"], float32=True)
     op = op[op["permno"].isin(d.close.columns)]
     open_ = op.pivot(index="date", columns="permno", values="adjopen").sort_index()
     open_ = open_.reindex(index=d.close.index, columns=d.close.columns)
+    raw_price = op.pivot(index="date", columns="permno", values="prc").abs().reindex(columns=d.close.columns)
     del op
 
     print("[2/5] monthly signals (reversal orientation) ...", flush=True)
@@ -114,7 +115,7 @@ def main():
     print("[3/5] weekly signals (literature 1-5d horizon) ...", flush=True)
     wk = pd.DatetimeIndex(pd.Series(d.close.index, index=d.close.index)
                           .groupby(d.close.index.to_period("W")).max().values)
-    univ_w = _univ_at(d.close, d.mcap, wk, args.univ)
+    univ_w = _univ_at(raw_price, d.mcap, wk, args.univ)
     dw = FactorData(d.close, d.ret, d.mcap, None, d.ff, wk, univ_w)
     raw_w, _, _, _ = _cum_on(d.close, open_, wk, univ_w, args.win)
     fac_w = {"f_on": -raw_w["ov"], "f_gapw": -raw_w["gapw"]}

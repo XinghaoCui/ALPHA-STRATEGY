@@ -1,0 +1,6 @@
+﻿PASS dated eligibility, terminal close, changing weights, cash and signed carry
+Actual dates: ['2023-12-29', '2024-01-31', '2024-02-29', '2024-03-28']
+Long: [61946, 81241, 89297, 77300, 91594, 15585] Short: [78077, 81282, 89406, 12781, 93304, 76504] CRSP rows: 3661
+Initial USD: 1000000.0 entry fees: 2000.0 terminal marked NAV: 956454.3406491692
+Three net monthly returns: [-0.012493636040109557, -0.03985601010747697, 0.008760275485925728] max dollar difference: 6.984919309616089e-10
+Changing-weight next-open stock book: monthly closing NAVs [np.float64(991344.3614250253), np.float64(978695.0432773802), np.float64(985325.0278061862)] max dollar difference: 2.3283064365386963e-10

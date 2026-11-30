@@ -97,6 +97,28 @@ def rank_band(d: FactorData, dates, lo: int, hi: int,
     return mask
 
 
+def decision_pools(d, dates, lo=1000, top=3000, min_price=5.0):
+    """Rank the full cross-section at each actual decision; slice columns afterwards."""
+    dates = pd.DatetimeIndex(dates).unique().sort_values()
+    raw = raw_price_panel(d)
+    universe = pd.DataFrame(False, index=dates, columns=d.close.columns)
+    band = universe.copy()
+    for t in dates:
+        cap = d.mcap.loc[t]
+        valid = raw.loc[t].abs().ge(min_price) & d.close.loc[t].notna() & cap.notna()
+        ranks = cap.where(valid).rank(ascending=False, method="first")
+        universe.loc[t] = ranks.le(top)
+        band.loc[t] = ranks.gt(lo) & ranks.le(top)
+    cols = universe.columns[universe.any(axis=0)]
+    return universe[cols], band[cols]
+
+
+def frozen_signal_at_decisions(signal, dates, eligible):
+    """Carry the last published signal row, including its NaNs, then apply today's eligibility."""
+    dates = pd.DatetimeIndex(dates)
+    return signal.reindex(dates, method="ffill").where(eligible.loc[dates, signal.columns])
+
+
 def open_forward(opv: np.ndarray, positions: list[int], hold: int) -> np.ndarray:
     """真实开盘执行前向收益：t 之后第一个交易日开盘建仓，持有 hold 个交易日后开盘平。
     positions=rebal 日在日频索引中的位置；建仓价 op[i+1] 在信号(≤i)之后→无前视。"""

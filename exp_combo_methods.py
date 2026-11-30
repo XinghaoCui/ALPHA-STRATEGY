@@ -43,14 +43,13 @@ from factor_eval import _leg_to
 from characteristics_alpha import _monthly_from_daily
 from characteristics_alpha3 import all_chars_alpha3, EXPECT_SIGN as ES3
 from characteristics_alpha4 import all_chars_alpha4
-from momentum_targetvol import build_ls, realized_vol
+from momentum_targetvol import realized_vol
 from portfolio_multifactor import zscore_frame, hedge_series
 from portfolio_multifactor_strategy import build_intra_mom
 from overnight_smallcap_leg import rank_band
 from sota_additions import iv3_weights
-from execution_capacity import ls_names2
-from rerun_fix2_shortside import buyhold_core_monthly
-from exp_factor_freq import leg_from_signal
+from fiveleg_variant_utils import decile_target as weighted_decile_target, daily_returns_from_targets
+from holdings_ledger import target_book, scaled_core, combined_net as apply_books
 from exp_weight_opt import boot_diff
 
 R = Path(__file__).resolve().parent / "results"
@@ -63,83 +62,214 @@ def sh(x):
     return float(x.mean() / x.std() * np.sqrt(12)) if len(x) > 2 and x.std() > 0 else float("nan")
 
 
-def build_legs():
-    """与 exp_weight_opt.main 完全同口径构造 5 腿月净收益（已审计无前视）。"""
+def _targets(d, signal, dates, weighting):
+    """Decision-date decile targets using only the lagged-cap universe."""
+    out = {}
+    for t in pd.DatetimeIndex(dates):
+        if t not in signal.index:
+            continue
+        target = weighted_decile_target(signal.loc[t], d.univ.loc[t], d.close.columns,
+                                         d.mcap.loc[t], weighting)
+        out[t] = target
+    return out
+
+
+def _target_sleeve(d, targets, dates, execution_prices, clock, cost=C10):
+    empty = pd.Series(dtype=float)
+    return target_book(d, lambda t, i: targets.get(t, empty), dates, cost,
+                       execution_prices=execution_prices, execution_clock=clock)
+
+
+def _natural_book_series(book, cost=C10):
+    """Calendar P&L known at each next decision close, including prior boundary carry."""
+    if not book:
+        return pd.DataFrame(columns=["net", "cost", "turnover"])
+    index = pd.DatetimeIndex(book)
+    weights = pd.DataFrame({"sleeve": 1.0}, index=index)
+    return apply_books({"sleeve": book}, weights, cost=cost, details=True)
+
+
+def _delayed_market(d, formations):
+    """Synthetic market return on the same next-close execution clock as close sleeves."""
+    daily = d.ff["mktrf"].reindex(d.close.index).fillna(0.0)
+    full, carry = {}, {}
+    days = d.close.index
+    for left, right in zip(formations[:-1], formations[1:]):
+        i0, i1 = days.get_loc(left), days.get_loc(right)
+        stop = min(i1 + 2, len(days))
+        path = daily.iloc[i0 + 2:stop]
+        full[left] = float((1.0 + path).prod() - 1.0)
+        through_close = daily.iloc[i0 + 2:i1 + 1]
+        base = float((1.0 + through_close).prod() - 1.0)
+        carry[left] = full[left] - base
+    return pd.Series(full), pd.Series(carry)
+
+
+def _normalise_variants(variants):
+    normalised = []
+    for key in variants:
+        if len(key) == 2:
+            weighting, small_lo = key
+            signal_cap = 0.60
+        elif len(key) == 3:
+            weighting, small_lo, signal_cap = key
+        else:
+            raise ValueError(f"Variant must be (weighting, small_lo[, signal_cap]): {key}")
+        if weighting not in ("equal", "cap"):
+            raise ValueError(f"Unknown weighting {weighting}")
+        if not 0 <= int(small_lo) < 3000:
+            raise ValueError(f"Invalid small-cap boundary {small_lo}")
+        normalised.append((tuple(key), weighting, int(small_lo), float(signal_cap)))
+    return normalised
+
+
+def build_leg_variants(variants, books=False):
+    """Build timing-safe five-leg variants in one data/feature pass.
+
+    Signals finalized with the formation day's complete close/high/volume trade
+    at the following close. The overnight small-cap sleeve retains its following
+    open execution. IPCA reuses only formation targets and rebuilds returns and
+    drift on the shared daily ledger.
+    """
+    requested = _normalise_variants(variants)
     d = prepare(None, None, top_univ=3000)
-    act = d.close.columns[d.univ.any(axis=0).values]
-    d = FactorData(d.close[act], d.ret[act], d.mcap[act], d.dollarvol[act], d.ff, d.rebal, d.univ[act])
+    active = d.close.columns[d.univ.any(axis=0).values]
+    d = FactorData(d.close[active], d.ret[active], d.mcap[active], d.dollarvol[active],
+                   d.ff, d.rebal, d.univ[active])
     args = SimpleNamespace(window=126, cap=1.5, target=0.12, beta_win=36)
     px = load_crsp(columns=["permno", "date", "adjopen"], float32=True)
     op = px.pivot(index="date", columns="permno", values="adjopen").sort_index()
-    del px; gc.collect()
+    del px
+    gc.collect()
     op = op.reindex(index=d.close.index, columns=d.close.columns)
-    fos = pd.read_csv(R / "flagship_opt_series_u3000.csv", index_col=0, parse_dates=True)
-    wm_iv = fos["wm_iv"]; del fos; gc.collect()
+
     zm = zscore_frame(raw_momentum(d), d.univ)
     zi = zscore_frame(build_intra_mom(d, op, d.close), d.univ)
     g3 = all_chars_alpha3(d)
     zh52 = zscore_frame(ES3["high52w"] * g3["high52w"].where(d.univ), d.univ)
     neiss = (ES3["net_equity_iss"] * g3["net_equity_iss"]).where(d.univ)
     cand_idio = (ES3["idio_vol"] * g3["idio_vol"]).where(d.univ)
-    del g3; gc.collect()
-    _, ls_m, _ = build_ls(d, zm); _, ls_i, _ = build_ls(d, zi); _, ls_h, _ = build_ls(d, zh52)
-    w3 = iv3_weights({"m": ls_m, "i": ls_i, "h": ls_h}, 36, 0.6)
-    compB2 = zm.mul(w3["m"], axis=0) + zi.fillna(0).mul(w3["i"], axis=0) + zh52.fillna(0).mul(w3["h"], axis=0)
+    del g3
+    gc.collect()
+
     with np.errstate(divide="ignore", invalid="ignore"):
-        on = op / d.close.shift(1) - 1.0
-    on_m = _monthly_from_daily(d, on); onv = on_m.values
+        overnight = op / d.close.shift(1) - 1.0
+    overnight_monthly = _monthly_from_daily(d, overnight)
+    values = overnight_monthly.values
     on_mom = pd.DataFrame(np.nan, index=d.rebal, columns=d.close.columns)
     for j in range(len(d.rebal)):
         if j < 13:
             continue
-        block = onv[j - 12:j]; cnt = (~np.isnan(block)).sum(0)
-        cum = np.nanprod(1.0 + block, axis=0) - 1.0; cum[cnt < 8] = np.nan
-        on_mom.iloc[j] = np.where(d.univ.iloc[j].values, cum, np.nan)
-    band = rank_band(d, d.rebal, 1000, 3000, top=3000)
-    sigS = (-on_mom).where(band)
-    g4 = all_chars_alpha4(d); w40 = g4["wq_alpha40"].where(d.univ)
-    # 新腿候选（夜任务1：近年强势/稳健因子并入主策略）——M 频，符号同生产先验
+        block = values[j - 12:j]
+        count = (~np.isnan(block)).sum(0)
+        cumulative = np.nanprod(1.0 + block, axis=0) - 1.0
+        cumulative[count < 8] = np.nan
+        on_mom.iloc[j] = np.where(d.univ.iloc[j].values, cumulative, np.nan)
+    del overnight, overnight_monthly, values
+
+    g4 = all_chars_alpha4(d)
+    w40 = g4["wq_alpha40"].where(d.univ)
     from characteristics_alpha4 import EXPECT_SIGN as ES4
-    cand_sig = {"pv_diverge": (ES4["pv_diverge"] * g4["pv_diverge"]).where(d.univ),
-                "quiet_mom": (ES4["quiet_mom"] * g4["quiet_mom"]).where(d.univ)}
-    del g4, on, on_m, onv; gc.collect()
-    bh_monthly, bh_to = buyhold_core_monthly(d, compB2)
-    mk, beta = hedge_series(bh_monthly, d, args.beta_win)
-    _, _, dailyB = ls_names2(d, compB2, with_daily=True)
-    sigma = realized_vol(dailyB, bh_monthly.index, args.window)
-    lev = (args.target / sigma).clip(upper=args.cap).where(sigma.notna(), 1.0)
-    coreM = (bh_monthly - beta * mk) * lev - 2 * C10 * bh_to.reindex(bh_monthly.index).fillna(0) * lev
+    candidate_signals = {
+        "pv_diverge": (ES4["pv_diverge"] * g4["pv_diverge"]).where(d.univ),
+        "quiet_mom": (ES4["quiet_mom"] * g4["quiet_mom"]).where(d.univ),
+        "idio_vol": cand_idio,
+    }
+    del g4
+    gc.collect()
+
     me = d.rebal
-    qr = me[me.month % 3 == 0]
-    sigS_ff = sigS.reindex(d.close.index).ffill()
-    w40_ff = w40.reindex(d.close.index).ffill()
-    neiss_ff = neiss.reindex(d.close.index).ffill()
-    smallM = leg_from_signal(d, lambda t, i: sigS_ff.loc[t].values if t in sigS_ff.index else None, me)
-    w40M = leg_from_signal(d, lambda t, i: w40_ff.loc[t].values if t in w40_ff.index else None, me)
-    w40Q = leg_from_signal(d, lambda t, i: w40_ff.loc[t].values if t in w40_ff.index else None, qr)
-    neissQ = leg_from_signal(d, lambda t, i: neiss_ff.loc[t].values if t in neiss_ff.index else None, qr)
-    r10 = pd.read_csv(R / "ipca_full_returns_20100101.csv", index_col=0, parse_dates=True)
-    ch10 = pd.read_csv(R / "ipca_full_choice_20100101.csv", index_col=0)
-    ipcaM = r10["OLS期望+IPCA协方差"] - 2 * C10 * float(ch10.loc["OLS期望+IPCA协方差", "换手"])
-    idx = coreM.dropna().index
+    quarterly = me[me.month % 3 == 0]
+    market_full, market_carry = _delayed_market(d, me)
 
-    def al_m(x):
-        return pd.Series(x).reindex(idx)
+    # The IPCA CSV end weights belong to the old same-close ledger and are
+    # intentionally ignored. Only formation targets survive into the new book.
+    positions = pd.read_csv(R / "ipca_full_ols_holdings_20100101.csv", parse_dates=["date"])
+    ipca_targets = {}
+    for t, group in positions.groupby("date"):
+        target = group.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+        ipca_targets[pd.Timestamp(t)] = target
+    ipca_dates = pd.DatetimeIndex(sorted(ipca_targets))
+    ipca_book = _target_sleeve(d, ipca_targets, ipca_dates, d.close, "next_close")
 
-    def al_q(x):
-        s = pd.Series(x)
-        return s.reindex(s.index.union(idx)).ffill().reindex(idx)
+    results = {}
+    by_weighting = {}
+    for weighting in sorted({item[1] for item in requested}):
+        # Signal-risk histories use the same within-decile stock weighting and
+        # the same deferred execution as the eventual composite core.
+        component_returns = {}
+        for name, signal in {"m": zm, "i": zi, "h": zh52}.items():
+            component_targets = _targets(d, signal, me, weighting)
+            component_book = _target_sleeve(d, component_targets, me, d.close, "next_close", cost=0.0)
+            component_returns[name] = _natural_book_series(component_book, cost=0.0)["net"]
 
-    legs = pd.DataFrame({"core": al_m(coreM), "small": al_m(smallM), "wq40Q": al_q(w40Q),
-                         "neissQ": al_q(neissQ), "ipca": al_m(ipcaM), "wq40M": al_m(w40M)})
-    # 新腿候选（M 频，已扣成本）
-    cand = pd.DataFrame({
-        "pv_diverge": al_m(leg_from_signal(d, lambda t, i: cand_sig["pv_diverge"].loc[t].values if t in cand_sig["pv_diverge"].index else None, me)),
-        "idio_vol": al_m(leg_from_signal(d, lambda t, i: cand_idio.loc[t].values if t in cand_idio.index else None, me)),
-        "quiet_mom": al_m(leg_from_signal(d, lambda t, i: cand_sig["quiet_mom"].loc[t].values if t in cand_sig["quiet_mom"].index else None, me)),
-    })
-    del d, op, compB2, bh_monthly, dailyB; gc.collect()
-    return legs, cand
+        wq_targets_m = _targets(d, w40, me, weighting)
+        wq_targets_q = {t: wq_targets_m[t] for t in quarterly if t in wq_targets_m}
+        neiss_targets_q = _targets(d, neiss, quarterly, weighting)
+        common_books = {
+            "wq40M": _target_sleeve(d, wq_targets_m, me, d.close, "next_close"),
+            "wq40Q": _target_sleeve(d, wq_targets_q, quarterly, d.close, "next_close"),
+            "neissQ": _target_sleeve(d, neiss_targets_q, quarterly, d.close, "next_close"),
+            "ipca": ipca_book,
+        }
+        candidate_books = {}
+        for name, signal in candidate_signals.items():
+            targets = _targets(d, signal, me, weighting)
+            candidate_books[name] = _target_sleeve(d, targets, me, d.close, "next_close")
+        by_weighting[weighting] = (pd.DataFrame(component_returns), common_books, candidate_books)
+
+    core_cache = {}
+    small_cache = {}
+    for original_key, weighting, small_lo, signal_cap in requested:
+        component_frame, common_books, candidate_books = by_weighting[weighting]
+        core_key = (weighting, signal_cap)
+        if core_key not in core_cache:
+            signal_weights = iv3_weights({name: component_frame[name] for name in ["m", "i", "h"]},
+                                         36, signal_cap).reindex(me)
+            composite = (zm.mul(signal_weights["m"], axis=0)
+                         + zi.fillna(0.0).mul(signal_weights["i"], axis=0)
+                         + zh52.fillna(0.0).mul(signal_weights["h"], axis=0))
+            core_targets = _targets(d, composite, me, weighting)
+            raw_core = _target_sleeve(d, core_targets, me, d.close, "next_close")
+            core_gross = _natural_book_series(raw_core, cost=0.0)["net"]
+            # ``core_gross`` is carry-aware natural-month P&L. After the first
+            # startup row it includes the prior target's boundary carry plus the
+            # current target's main segment, matching the complete next-month
+            # market series returned by the shared hedge helper.
+            _, beta = hedge_series(core_gross, d, args.beta_win)
+            daily_core = daily_returns_from_targets(core_targets, d.ret, me, execution_lag=1)
+            sigma = realized_vol(daily_core, core_gross.index, args.window)
+            leverage = (args.target / sigma).clip(upper=args.cap).where(sigma.notna(), 1.0)
+            core_cache[core_key] = scaled_core(raw_core, leverage, beta,
+                                               market_full.reindex(core_gross.index),
+                                               market_carry.reindex(core_gross.index))
+
+        small_key = (weighting, small_lo)
+        if small_key not in small_cache:
+            band = rank_band(d, me, small_lo, 3000, top=3000)
+            small_signal = (-on_mom).where(band)
+            small_targets = _targets(d, small_signal, me, weighting)
+            small_cache[small_key] = _target_sleeve(d, small_targets, me, op, "next_open")
+
+        holdings = dict(common_books)
+        holdings["core"] = core_cache[core_key]
+        holdings["small"] = small_cache[small_key]
+        holdings.update(candidate_books)
+        leg_names = ["core", "small", "wq40M", "wq40Q", "neissQ", "ipca"]
+        legs = pd.DataFrame({name: _natural_book_series(holdings[name])["net"] for name in leg_names})
+        cand = pd.DataFrame({name: _natural_book_series(holdings[name])["net"]
+                             for name in candidate_signals})
+        results[original_key] = (legs, cand, holdings) if books else (legs, cand)
+    return results
+
+
+def build_legs(books=False):
+    """Default equal-weight, ranks 1001--3000, 60% signal-cap five-leg build."""
+    return build_leg_variants([("equal", 1000)], books=books)[("equal", 1000)]
+
+
+def fixed_weights(index, weights):
+    return pd.DataFrame({key: float(value) for key, value in weights.items()}, index=index)
 
 
 def erc_weights(cov):
@@ -179,7 +309,10 @@ def rolling_alloc(legs, method, warmup=60, reest=6, vol_win=36, cov_win=60):
         if k < warmup:
             continue
         if cur is None or (k - warmup) % reest == 0:
-            hist = legs.iloc[:k]                      # 严格 <t（不含当月）
+            # Rows are calendar-realised sleeve P&L. Row k-1 is complete at the
+            # decision close for row k, including the previous sleeve's deferred
+            # boundary carry, so it is observable and belongs in the history.
+            hist = legs.iloc[:k]
             if method == "iv":
                 sd = hist.tail(vol_win).std()
                 inv = 1.0 / sd.replace(0.0, np.nan)
@@ -215,6 +348,8 @@ def make_xy(legs):
 def rolling_ml(legs, kind, warmup=60, reest=6):
     """扩展窗 ML 配比：训练目标月严格 ≤k-1（不含当月 legs[k]）；预测用 X.iloc[k-1]。"""
     X, Y = make_xy(legs)
+    lag = 1
+    Y = legs.shift(-lag)
     idx = legs.index
     W = pd.DataFrame(np.nan, index=idx, columns=legs.columns)
     model = None
@@ -222,11 +357,8 @@ def rolling_ml(legs, kind, warmup=60, reest=6):
         if k < warmup:
             continue
         if model is None or (k - warmup) % reest == 0:
-            # P0-2 完整修复（第二轮）：Y=legs.shift(-1) 使 Y[j]=legs[j+1]。旧 mask=Y.index<idx[k]
-            # 选中 j≤k-1，含 j=k-1 → Y[k-1]=legs[k]＝当月收益进训练标签＝同期前视（即使预测端
-            # 已用 X[k-1]，重估月仍用 legs[k] 当标签训练）。改 mask=Y.index<idx[k-1]：j≤k-2，
-            # 目标 Y[j]=legs[j+1]≤legs[k-1]，训练完全不含当月 legs[k]。
-            mask = Y.index < idx[k - 1]              # 目标月严格 ≤k-1 → 无同期前视
+            # Known outcomes end before the active opening session.
+            mask = Y.index <= idx[k - 2 * lag]
             Xtr = X.loc[mask].dropna()
             Ytr = Y.loc[Xtr.index].dropna()
             common = Xtr.index.intersection(Ytr.index)
@@ -238,10 +370,7 @@ def rolling_ml(legs, kind, warmup=60, reest=6):
                     model = DecisionTreeRegressor(max_depth=3, min_samples_leaf=12, random_state=3)
                 model.fit(Xtr.loc[common].values, Ytr.loc[common].values)
         if model is not None:
-            # P0-2 修复：预测特征改用 X.iloc[k-1]（严格 ≤k-1 月），与 iv/erc/mv 的 hist=legs.iloc[:k]
-            # 约定对齐。旧版 X.iloc[k] 的 rolling 特征含当月 legs[k]，而 W[k] 又乘回 legs[k]
-            # （apply_w）＝同期前视（权重依赖被加权的当月收益）。k>=warmup>=60 故 k-1 安全。
-            xk = X.iloc[k - 1].values
+            xk = X.iloc[k - lag].values
             if np.isfinite(xk).all():
                 pred = model.predict(xk.reshape(1, -1))[0]
                 pos = np.clip(pred, 0.0, None)
@@ -255,39 +384,39 @@ def apply_w(legs, W):
 
 def main():
     print("[1/4] 构造 5 腿（同 exp_weight_opt 口径）...", flush=True)
-    legs_all, cand = build_legs()
+    legs_all, cand, books = build_legs(books=True)
     legs_all.to_csv(R / "combo_legs.csv")
     # 分析期＝2010+（ipca 腿 2010 起才有数据；与已采纳基线评估窗 191 月一致，
     # 避免早期月 ipca 全 NaN 致 LedoitWolf 空样本崩溃）
     legs_all = legs_all.loc["2010-01-01":]
     cand = cand.loc["2010-01-01":]
-    legs = legs_all[LEGS]                          # 配比只用 5 腿；wq40M 仅供基线
+    legs = legs_all[LEGS].dropna()                          # 配比只用 5 腿；wq40M 仅供基线
     print(f"    腿月数 {len(legs)}，{legs.index.min().date()} → {legs.index.max().date()}", flush=True)
     # 已采纳新基线（旗舰 WQ40 为 M 月频，与 exp_weight_opt 完全一致）——含频率差，作总效应参照
-    base = 0.8 * (0.56 * legs["core"] + 0.24 * legs["small"] + 0.20 * legs_all["wq40M"]) + 0.2 * legs["ipca"]
+    prior = {"core": 0.448, "small": 0.192, "wq40M": 0.16, "ipca": 0.2}
+    base = apply_books(books, fixed_weights(legs.index, prior))
     # P1-2 修复：配比腿含 wq40Q/neissQ（Q频），已采纳基线用 wq40M（M频）→"OOS>基线"混入频率选择效应。
     # 增设【同腿等权基线】（与配比法用完全相同的 Q 腿），CI_vs同腿等权 隔离纯配比法效应（无频率混淆）；
     # CI_vs已采纳基线 保留作总效应（含频率差）参照。两者并报，结论以同腿对比为准。
-    base_sameleg = legs.mean(axis=1)
+    base_sameleg = apply_books(books, fixed_weights(legs.index, dict.fromkeys(LEGS, 1 / len(LEGS))))
 
     print("[2/4] in-sample 锚点 ...", flush=True)
     series = {}
-    series["equal"] = legs.mean(axis=1)
+    series["equal"] = apply_books(books, fixed_weights(legs.index, dict.fromkeys(LEGS, 1 / len(LEGS))))
     sd_full = legs.std()
     iv_full = (1.0 / sd_full) / (1.0 / sd_full).sum()
-    series["iv_full(IS锚点)"] = legs.mul(iv_full, axis=1).sum(axis=1)
+    series["iv_full(IS锚点)"] = apply_books(books, fixed_weights(legs.index, iv_full))
     grid = pd.read_csv(R / "exp_weight_grid.csv")
     b = grid.iloc[0]
-    series["grid(IS锚点)"] = (b["core"] * legs["core"] + b["small"] * legs["small"] + b["wq40Q"] * legs["wq40Q"]
-                              + b["neissQ"] * legs["neissQ"] + b["ipca"] * legs["ipca"])
+    series["grid(IS锚点)"] = apply_books(books, fixed_weights(legs.index, b[LEGS]))
 
     print("[3/4] 滚动 OOS 配比 ...", flush=True)
     oos = {}
-    oos["iv_roll"] = apply_w(legs, rolling_alloc(legs, "iv"))
-    oos["erc_roll"] = apply_w(legs, rolling_alloc(legs, "erc"))
-    oos["mv_roll"] = apply_w(legs, rolling_alloc(legs, "mv"))
-    oos["rf_roll"] = apply_w(legs, rolling_ml(legs, "rf"))
-    oos["tree_roll(AP代理)"] = apply_w(legs, rolling_ml(legs, "tree"))
+    oos["iv_roll"] = apply_books(books, rolling_alloc(legs, "iv"))
+    oos["erc_roll"] = apply_books(books, rolling_alloc(legs, "erc"))
+    oos["mv_roll"] = apply_books(books, rolling_alloc(legs, "mv"))
+    oos["rf_roll"] = apply_books(books, rolling_ml(legs, "rf"))
+    oos["tree_roll(AP代理)"] = apply_books(books, rolling_ml(legs, "tree"))
     series.update(oos)
 
     # 共同窗：所有 OOS 方法都有效的月份（公平对比）
@@ -321,7 +450,7 @@ def main():
     for c in LEGS:
         others = [x for x in LEGS if x != c]
         w = b[others] / b[others].sum()
-        s = legs[others].mul(w, axis=1).sum(axis=1)
+        s = apply_books(books, fixed_weights(legs.index, w))
         loo.append(dict(移除=c, 全样本=sh(s), Δvs含该腿=sh(s) - sh(gseries)))
     pd.DataFrame(loo).to_csv(R / "exp_combo_loo.csv", index=False)
     print(pd.DataFrame(loo).round(4).to_string(index=False), flush=True)
@@ -336,7 +465,10 @@ def main():
                              弱段=sh(cs.loc["2016-01-01":"2020-12-31"]),
                              与基线相关=float(cs.corr(base))))
         for w in [0.10, 0.20]:
-            s = (1 - w) * base + w * cs
+            alloc = {key: val * (1 - w) for key, val in prior.items()}
+            alloc[c] = w
+            idx = base.dropna().index.intersection(cs.dropna().index)
+            s = apply_books(books, fixed_weights(idx, alloc))
             lo, med, hi = boot_diff(s, base)
             add_rows.append(dict(新腿=f"{c}+{int(w*100)}%", 类型="组合", 全样本2010=sh(s),
                                  近年=sh(s.loc["2021-01-01":]), 弱段=sh(s.loc["2016-01-01":"2020-12-31"]),

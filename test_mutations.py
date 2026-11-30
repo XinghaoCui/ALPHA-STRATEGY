@@ -8,11 +8,14 @@ M4 _leg_to 退回名替换（漏退出/留仓稀释）→ 成本闸门 T6 必失
 M5 decile_weights 多空互换 → 独立 qcut 参照必失败（源码级）
 M6 run_daily_signal netH 漏对冲成本项 → T3c 探针必失败（源码级函数体突变）
 M7 oos_eval 弱识别守卫恒 False → IPCA 闸门 T4 必失败
-M8 drop_duplicates 禁用（重述不去重）→ R2 闸门 T4 必失败
+M8 按报告期而非可用日排列 SUE 事件 → 迟报扰动闸门必失败
 M9 daily_mask bfill（未来 universe 前视）→ T10 必失败（源码级）
 运行：PYTHONIOENCODING=utf-8 py test_mutations.py
 """
 from __future__ import annotations
+
+import inspect
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -25,6 +28,7 @@ import daily_rebalance as dr
 import ipca_kselect as ik
 import test_ipca_fixes as tif
 import characteristics_pead as cpead
+import test_model_audit_boundaries as boundaries
 import test_r2_regressions as trr
 from factors import FactorData
 
@@ -254,16 +258,25 @@ def m7_weak_id_always_false():
         tif.oos_eval = orig
 
 
-def m8_dedup_disabled():
-    orig = pd.DataFrame.drop_duplicates
-    pd.DataFrame.drop_duplicates = lambda self, *a, **k: self   # 禁用去重（A4 历史 bug）
-    try:
-        trr.test_sue_delegation_and_dedup()
-        raise SystemExit("FAIL: R2 闸门 T4 未捕获重述不去重突变体（空真）")
-    except AssertionError:
-        print("  M8 drop_duplicates 禁用突变体 → R2 闸门 T4 FAIL（捕获）✓", flush=True)
-    finally:
-        pd.DataFrame.drop_duplicates = orig
+def m8_sue_late_filing():
+    boundaries.test_late_sue_reference()
+    current = inspect.getsource(cpead.build_sue_panel)
+    order = 'fq.sort_values(["gvkey", "avail", "datadate"])'
+    if current.count(order) != 1:
+        raise AssertionError("M8 mutation site changed")
+    mutant = current.replace(order, 'fq.sort_values(["gvkey", "datadate", "avail"])')
+    namespace = {}
+    exec(mutant, vars(cpead), namespace)
+    with patch.object(boundaries, "build_sue_panel", namespace["build_sue_panel"]):
+        try:
+            boundaries.test_late_sue_reference()
+        except AssertionError as caught:
+            # Only a changed pre-disclosure SUE value counts as a successful kill.
+            if "sue" not in str(caught) or "values are different" not in str(caught):
+                raise
+            print("  M8 财季排序使迟报改写早期 SUE：已捕获", flush=True)
+            return
+    raise AssertionError("M8 survived the late-filing test")
 
 
 def m9_daily_mask_bfill():
@@ -302,6 +315,6 @@ if __name__ == "__main__":
     m5_decile_swap()
     m6_neth_missing_hedge()
     m7_weak_id_always_false()
-    m8_dedup_disabled()
+    m8_sue_late_filing()
     m9_daily_mask_bfill()
     print("全部 9 突变体被捕获 ✓（闸门非空真，源码级）", flush=True)

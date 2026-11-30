@@ -18,7 +18,7 @@ from factor_eval import _leg_to
 from characteristics_alpha import _monthly_from_daily
 from characteristics_alpha3 import all_chars_alpha3, EXPECT_SIGN as ES3
 from characteristics_alpha4 import all_chars_alpha4
-from overnight_smallcap_leg import rank_band
+from overnight_smallcap_leg import frozen_signal_at_decisions
 from exp_rebalance_freq import freq_dates, sh
 
 R = Path(__file__).resolve().parent / "results"
@@ -27,46 +27,20 @@ NQ = 10
 FORM, SKIP = 252, 21
 
 
-def leg_from_signal(d, sig_at, rebal):
-    """sig_at(t)→信号向量；持有期日等权→月折算净收益。"""
-    close = d.close; cols = close.columns.values
-    rl = [t for t in rebal if t in close.index]
-    rets, tos, dates = [], [], []
-    prevL = prevS = None
-    for k in range(len(rl) - 1):
-        t = rl[k]; i = close.index.get_loc(t)
-        sig = sig_at(t, i)
-        if sig is None:
-            prevL = prevS = None; continue
-        u = d.univ.loc[t].values if t in d.univ.index else np.ones(len(cols), bool)
-        idx = np.where(u & np.isfinite(sig))[0]
-        if len(idx) < NQ * 5:
-            prevL = prevS = None; continue
-        sv = pd.Series(sig[idx], index=idx)
-        q = pd.qcut(sv.rank(method="first"), NQ, labels=False).values
-        L = cols[idx[q == NQ - 1]]; S = cols[idx[q == 0]]
-        li = close.columns.get_indexer(L); si = close.columns.get_indexer(S)
-        nxt = rl[k + 1]; j = close.index.get_loc(nxt)
-        win = d.ret.values[i + 1:j + 1]
-        if len(win) == 0:
-            prevL = prevS = None; continue
-        with np.errstate(invalid="ignore"):
-            dl = np.nanmean(win[:, li], axis=1) - np.nanmean(win[:, si], axis=1)
-        mret = float(np.nanprod(1.0 + dl) - 1.0)
-        mh = max((nxt - t).days / 30.44, 0.1)   # P2-3：floor 0.25→0.1，周频真实≈0.23 不被截断
-        nl, ns = set(L), set(S)
-        to = (_leg_to(nl, prevL) + _leg_to(ns, prevS)) if prevL is not None else 0.0
-        rets.append((1.0 + mret) ** (1.0 / mh) - 1.0); tos.append(to / mh); dates.append(t)
-        prevL, prevS = nl, ns
-    g = pd.Series(rets, index=pd.DatetimeIndex(dates))
-    to = pd.Series(tos, index=pd.DatetimeIndex(dates))
-    return g - 2 * C10 * to
+from holdings_ledger import book_series, monthly_book
+
+
+def leg_from_signal(d, sig_at, rebal, open_prices=None):
+    book = monthly_book(d, sig_at, rebal, C10, open_prices)
+    return book_series(book, C10)["net"]
 
 
 def main():
     print("[1/2] 数据 + 信号 ...", flush=True)
+    from overnight_smallcap_leg import decision_pools
     d = prepare(None, None, top_univ=3000)
-    act = d.close.columns[d.univ.any(axis=0).values]
+    dated_univ, dated_band = decision_pools(d, d.rebal.union(freq_dates(d.close.index, "SM")).union(freq_dates(d.close.index, "W")))
+    act = dated_univ.columns
     d = FactorData(d.close[act], d.ret[act], d.mcap[act], d.dollarvol[act], d.ff, d.rebal, d.univ[act])
     px = load_crsp(columns=["permno", "date", "adjopen"], float32=True)
     op = px.pivot(index="date", columns="permno", values="adjopen").sort_index()
@@ -90,10 +64,8 @@ def main():
             continue
         block = onv[j - 12:j]; cnt = (~np.isnan(block)).sum(0)
         cum = np.nanprod(1.0 + block, axis=0) - 1.0; cum[cnt < 8] = np.nan
-        on_mom.iloc[j] = np.where(d.univ.iloc[j].values, cum, np.nan)
-    band = rank_band(d, d.rebal, 1000, 3000, top=3000)
-    sigS = (-on_mom).where(band)
-    sigS_ff = sigS.reindex(d.close.index).ffill()
+        on_mom.iloc[j] = cum
+    sigS_ff = frozen_signal_at_decisions(-on_mom, dated_band.index, dated_band)
     def sig_small(t, i):
         return sigS_ff.loc[t].values if t in sigS_ff.index else None
     # WQ40 / 净股权融资（月/季信号）
@@ -101,8 +73,8 @@ def main():
     g3 = all_chars_alpha3(d)
     neiss = (ES3["net_equity_iss"] * g3["net_equity_iss"]).where(d.univ)
     del g4, g3, on, on_m, onv; gc.collect()
-    w40_ff = w40.reindex(d.close.index).ffill()
-    neiss_ff = neiss.reindex(d.close.index).ffill()
+    w40_ff = w40.reindex(d.close.index, method="ffill")
+    neiss_ff = neiss.reindex(d.close.index, method="ffill")
     def sig_w40(t, i):
         return w40_ff.loc[t].values if t in w40_ff.index else None
     def sig_neiss(t, i):
@@ -118,10 +90,11 @@ def main():
         "WQ40": (sig_w40, [("M", me), ("Q", qr)]),
         "净股权融资": (sig_neiss, [("M", me), ("Q", qr)]),
     }
+    d.univ = dated_univ
     rows = []
     for fname, (sf, freqs) in factors.items():
         for flab, rebal in freqs:
-            net = leg_from_signal(d, sf, rebal)
+            net = leg_from_signal(d, sf, rebal, open_prices=op if fname == "小盘隔夜" else None)
             for win, a, b in [("全样本", "2000-01-01", "2025-12-31"), ("近年2021+", "2021-01-01", "2025-12-31"),
                               ("弱段2016-20", "2016-01-01", "2020-12-31")]:
                 rows.append(dict(因子=fname, 频率=flab, 窗=win, 净夏普=sh(net.loc[a:b])))

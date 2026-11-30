@@ -26,72 +26,27 @@ def sh(x):
     return float(x.mean() / x.std() * np.sqrt(12)) if len(x) > 2 and x.std() > 0 else float("nan")
 
 
-def freq_dates(index, freq):
-    if freq == "M":
-        s = index.to_series()
-        return pd.DatetimeIndex(s.groupby([s.index.year, s.index.month]).max().values)
-    if freq == "SM":  # 半月：月中(15附近首个交易日)+月末
-        s = index.to_series()
-        me = s.groupby([s.index.year, s.index.month]).max().values
-        mid = s[s.index.day >= 15].groupby([s[s.index.day >= 15].index.year, s[s.index.day >= 15].index.month]).min().values
-        return pd.DatetimeIndex(sorted(set(me) | set(mid)))
-    if freq == "W":
-        s = index.to_series()
-        return pd.DatetimeIndex(s.groupby([s.index.year, s.index.isocalendar().week]).max().values)
+from holdings_ledger import freq_dates, monthly_book, book_series
 
 
 def run_freq(d, rebal, label):
-    close = d.close; univ = d.univ
-    cv = close.values
-    rpos = {t: close.index.get_loc(t) for t in rebal if t in close.index}
-    rebal = pd.DatetimeIndex([t for t in rebal if t in close.index])
-    cols = close.columns.values
-    rets, tos, dates = [], [], []
-    prevL = prevS = None
-    rl = list(rebal)
-    for k in range(len(rl) - 1):
-        t = rl[k]; i = close.index.get_loc(t)
-        a, b = i - FORM, i - SKIP
-        if a < 0:
-            prevL = prevS = None; continue
+    def signal(t, i):
+        if i < FORM:
+            return None
         with np.errstate(invalid="ignore", divide="ignore"):
-            sig = cv[b] / cv[a] - 1.0
-        u = univ.loc[t].values if t in univ.index else np.ones(len(cols), bool)
-        mask = u & np.isfinite(sig)
-        idx = np.where(mask)[0]
-        if len(idx) < NQ * 5:
-            prevL = prevS = None; continue
-        sv = pd.Series(sig[idx], index=idx)
-        q = pd.qcut(sv.rank(method="first"), NQ, labels=False).values
-        L = cols[idx[q == NQ - 1]]; S = cols[idx[q == 0]]
-        li = close.columns.get_indexer(L); si = close.columns.get_indexer(S)
-        # 持有期日收益（日等权）
-        nxt = rl[k + 1]; j = close.index.get_loc(nxt)
-        win = d.ret.values[i + 1:j + 1]
-        if len(win) == 0:
-            prevL = prevS = None; continue
-        with np.errstate(invalid="ignore"):
-            dl = np.nanmean(win[:, li], axis=1) - np.nanmean(win[:, si], axis=1)
-        mret = float(np.nanprod(1.0 + dl) - 1.0)
-        # 年化到月（持有期可能≠1月）：按持有月数折算月收益用于夏普
-        months_held = max((nxt - t).days / 30.44, 0.1)   # P2-3：floor 0.25→0.1，周频真实≈0.23 不被截断
-        mret_monthly = (1.0 + mret) ** (1.0 / months_held) - 1.0
-        nl, ns = set(L), set(S)
-        to = (_leg_to(nl, prevL) + _leg_to(ns, prevS)) if prevL is not None else 0.0
-        to_monthly = to / months_held
-        rets.append(mret_monthly); tos.append(to_monthly); dates.append(t)
-        prevL, prevS = nl, ns
-    g = pd.Series(rets, index=pd.DatetimeIndex(dates))
-    to = pd.Series(tos, index=pd.DatetimeIndex(dates))
-    net = g - 2 * C10 * to
-    return g, net, to
+            return d.close.iloc[i - SKIP].values / d.close.iloc[i - FORM].values - 1
+    monthly = book_series(monthly_book(d, signal, rebal, C10), C10)
+    return monthly["gross"], monthly["net"], monthly["turnover"]
 
 
 def main():
     print("[1/2] 数据 ...", flush=True)
+    from overnight_smallcap_leg import decision_pools
     d = prepare(None, None, top_univ=3000)
-    act = d.close.columns[d.univ.any(axis=0).values]
+    dated_univ, dated_band = decision_pools(d, d.rebal.union(freq_dates(d.close.index, "SM")).union(freq_dates(d.close.index, "W")))
+    act = dated_univ.columns
     d = FactorData(d.close[act], d.ret[act], d.mcap[act], d.dollarvol[act], d.ff, d.rebal, d.univ[act])
+    d.univ = dated_univ
     rows = []
     for freq, lab in [("M", "月频"), ("SM", "半月频"), ("W", "周频")]:
         rebal = freq_dates(d.close.index, freq)

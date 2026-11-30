@@ -40,7 +40,7 @@ RESULTS = Path(__file__).resolve().parent / "results"
 def perf(x: pd.Series) -> dict:
     x = x.dropna()
     c = (1 + x).cumprod()
-    mdd = float((c / c.cummax() - 1).min())
+    mdd = float((c / c.cummax().clip(lower=1.0) - 1).min())
     ann = x.mean() * 12
     sharpe = ann / (x.std() * np.sqrt(12)) if x.std() else np.nan
     return dict(ann=ann, sharpe=sharpe, mdd=mdd,
@@ -99,7 +99,7 @@ def main():
     ax[0].set_yscale("log"); ax[0].legend(); ax[0].set_title("累计净值（log）")
     for k in ["LS_net", "LS_hedged_net"]:
         c = (1 + variants[k].dropna()).cumprod()
-        dd = c / c.cummax() - 1
+        dd = c / c.cummax().clip(lower=1.0) - 1
         ax[1].plot(dd.index, dd.values, label=ROW_ZH.get(k, k))
     ax[1].legend(); ax[1].set_title("回撤")
     fig.tight_layout(); fig.savefig(RESULTS / "longshort_hedge.png", dpi=110); plt.close(fig)

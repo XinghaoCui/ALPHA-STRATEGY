@@ -53,7 +53,7 @@ D_FLOOR = 0.0025          # 月度 idio 方差下限（≈5% idio 波动），�
 def perf(x: pd.Series) -> dict:
     x = x.dropna()
     c = (1 + x).cumprod()
-    mdd = float((c / c.cummax() - 1).min())
+    mdd = float((c / c.cummax().clip(lower=1.0) - 1).min())
     ann = x.mean() * 12
     sharpe = ann / (x.std() * np.sqrt(12)) if x.std() else np.nan
     return dict(ann=ann, sharpe=sharpe, mdd=mdd,
@@ -69,6 +69,17 @@ def tangency_ls(mu, B, covf, D):
     w = v - Dinv * (B @ (Minv @ (B.T @ v)))
     g = np.abs(w).sum()
     return w / g if g > 0 else w
+
+
+def period_ledger(target, returns, previous=None):
+    """Charge opening/rebalance orders versus drifted holdings. Missing held return settles flat."""
+    realised = pd.Series(np.nan_to_num(returns, nan=0.0), index=target.index)
+    gross = float(target @ realised)
+    if gross <= -1:
+        raise ValueError("Portfolio equity exhausted during holding period")
+    before = previous if previous is not None else pd.Series(dtype=float)
+    turnover = float(target.subtract(before, fill_value=0.0).abs().sum()) / 2
+    return gross, turnover, target * (1 + realised) / (1 + gross)
 
 
 def clean_D(D):
@@ -125,7 +136,7 @@ def main():
                                            impute_fund=True)
     z = standardize(complete, nm)
     split = pd.Timestamp(args.split)
-    train = z[z["t"] < split].reset_index(drop=True)
+    train = z[z["t"] < split].dropna(subset=["ret"]).reset_index(drop=True)
     test = z[z["t"] >= split].reset_index(drop=True)
     master = np.sort(z["permno"].unique())
     mpos = {p: i for i, p in enumerate(master)}
@@ -219,7 +230,7 @@ def main():
         p_t = g["permno"].to_numpy()
         it = np.array([mpos[p] for p in p_t])
         z_t = g[nm].to_numpy(float)
-        y_t = g["ret"].to_numpy(float)
+        y_t = g["ret"].fillna(0.0).to_numpy(float)
         beta_ipca = z_t @ Gamma
         mu = {"IPCA": beta_ipca @ lam, "OLS": z_t @ b_ols}
         covs = {"IPCA": (beta_ipca, cov_ipca, D_ipca[it]),
@@ -243,27 +254,19 @@ def main():
         series["市值权"].append(float(wv @ y_t))
         q = pd.qcut(pd.Series(mom_t).rank(method="first"), 10, labels=False)
         series["动量多空"].append(float(y_t[q == 9].mean() - y_t[q == 0].mean()))
+        wdict["动量多空"] = (np.where(q == 9, 1.0 / max((q == 9).sum(), 1), 0.0) - np.where(q == 0, 1.0 / max((q == 0).sum(), 1), 0.0), p_t)
         for key, wp in wdict.items():
             if wp is None:
                 continue
             w, pp = wp
             cur = pd.Series(w, index=pp)
-            prev = to_prev[key]
-            if prev is not None:
-                union = cur.index.union(prev.index)
-                a = cur.reindex(union).fillna(0)
-                b = prev.reindex(union).fillna(0)
-                turnover[key].append(float(np.abs(a - b).sum() / 2))
-            to_prev[key] = cur
+            _, traded, to_prev[key] = period_ledger(cur, y_t, to_prev[key])
+            turnover[key].append(traded)
     idx = pd.DatetimeIndex(used_dates)
     rets = pd.DataFrame({k: pd.Series(v, index=idx) for k, v in series.items()})
     stats = pd.DataFrame({k: perf(rets[k]) for k in rets}).T
     to_mean = {k: float(np.mean(v)) if v else np.nan for k, v in turnover.items()}
-    to_mean["动量多空"] = 0.588   # T0 十分位多空月换手（统一双腿口径 to=Σ|Δw|/2，R2-N8-B1：旧0.294为单腿语义；基线也计成本，公平对比）
-    net = rets.copy()
-    for k in rets:
-        c = to_mean.get(k, np.nan)
-        net[k] = rets[k] - 2 * COST * (c if np.isfinite(c) else 0.0)
+    net = rets - 2 * COST * pd.DataFrame(turnover, index=idx)
     netstats = pd.DataFrame({k: perf(net[k]) for k in net}).T
 
     print("\n===== OOS 组合对比（毛，top%d, split=%s）=====" % (args.univ, args.split))
@@ -284,7 +287,7 @@ def main():
     ax[0].set_yscale("log"); ax[0].legend(fontsize=8); ax[0].set_title("OOS 累计净值（毛，log）")
     for k in ["IPCA_mu+IPCA_cov", "OLS_mu+PCA_cov"]:
         c = (1 + rets[k]).cumprod()
-        ax[1].plot(c.index, (c / c.cummax() - 1).values, label=k)
+        ax[1].plot(c.index, (c / c.cummax().clip(lower=1.0) - 1).values, label=k)
     ax[1].legend(fontsize=8); ax[1].set_title("OOS 回撤")
     fig.tight_layout(); fig.savefig(RESULTS / f"ipca_portfolio_oos_{tag}.png", dpi=110); plt.close(fig)
 

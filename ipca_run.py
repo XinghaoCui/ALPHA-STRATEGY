@@ -39,7 +39,7 @@ OUT = Path(__file__).resolve().parent / "output" / "ipca"
 
 def fit_ipca(complete, names, n_factors, max_iter=100):
     """Standardize -> build (X, y, indices) -> ALS fit. Returns model + labels."""
-    z = standardize(complete, names)
+    z = standardize(complete, names).dropna(subset=["ret"]).reset_index(drop=True)
     permno_codes, _ = pd.factorize(z["permno"], sort=True)
     t_codes, t_uniq = pd.factorize(z["t"], sort=True)
     indices = np.column_stack([permno_codes, t_codes])

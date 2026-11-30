@@ -67,12 +67,8 @@ ALL_FUND_CHARS = FUND_CHARS + EXT_FUND_CHARS
 
 
 def _to_rebal_frame(piv: pd.DataFrame, d: FactorData) -> pd.DataFrame:
-    """(calendar-month-end x permno) -> (d.rebal x d.close.columns), align by period."""
-    piv = piv.copy()
-    piv.index = piv.index.to_period("M")
-    out = piv.reindex(d.rebal.to_period("M"))   # one row per rebal month
-    out.index = d.rebal
-    return out.reindex(columns=d.close.columns)
+    """Align exact trading timestamps from the decision-date as-of merge."""
+    return piv.reindex(index=d.rebal, columns=d.close.columns)
 
 
 def fundamental_chars(d: FactorData) -> dict[str, pd.DataFrame]:
@@ -82,7 +78,7 @@ def fundamental_chars(d: FactorData) -> dict[str, pd.DataFrame]:
     fa = fa.sort_values(["gvkey", "datadate"])
     fa["at_lag"] = fa.groupby("gvkey")["at"].shift(1)   # prior fiscal year assets
 
-    me = crsp_monthend_me()
+    me = crsp_monthend_me(decisions=d.rebal)
     m = merge_comp_crsp(fa, me, freq="a")               # one row per (permno, month-end)
 
     be = m["ceq"].fillna(m["seq"]) + m["txditc"].fillna(0) - m["pstk"].fillna(0)
@@ -134,7 +130,7 @@ def fundamental_chars_ext(d: FactorData) -> dict[str, pd.DataFrame]:
     fa["shares"] = fa["csho"] * fa["ajex"]          # 拆股调整后股本（百万股）
     fa["shares_lag"] = g["shares"].shift(1)
 
-    me = crsp_monthend_me()
+    me = crsp_monthend_me(decisions=d.rebal)
     m = merge_comp_crsp(fa, me, freq="a")           # 月末 as-of，stale 已置 NaN
 
     at = m["at"]
@@ -177,7 +173,7 @@ def build_panel(d: FactorData, fwd: pd.DataFrame, chars: dict[str, pd.DataFrame]
 
     Returns (panel, complete, names, coverage):
       panel    all universe stock-months (NaN where a char is missing)
-      complete rows usable by IPCA (no NaN in ret or any char) -> IPCA input
+      complete rows usable by IPCA (finite characteristics; outcome may be missing) -> IPCA input
       names    char column order
       coverage per-char non-NaN fraction within universe (before imputation)
 
@@ -207,7 +203,7 @@ def build_panel(d: FactorData, fwd: pd.DataFrame, chars: dict[str, pd.DataFrame]
         for nm in names:
             if nm in ALL_FUND_CHARS:
                 panel[nm] = panel[nm].fillna(panel.groupby("t")[nm].transform("median"))
-    complete = panel.dropna(subset=["ret"] + names).reset_index(drop=True)
+    complete = panel.dropna(subset=names).reset_index(drop=True)
     return panel, complete, names, coverage
 
 

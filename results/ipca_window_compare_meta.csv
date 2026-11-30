@@ -1,0 +1,13 @@
+,value
+common_start,2010-01-29 00:00:00
+common_end,2025-10-31 00:00:00
+common_months,190
+K_candidates,"2,4,6,8,10"
+execution,formation close -> next trading close
+terminal_filter,formation retained only when delayed return is fully realized
+selection,validation net Sharpe; realized_at <= decision; refit after K selection
+comparison_baseline,"fixed_nested (same selection rule, frozen after 2010)"
+published_fixed,historical published static target; descriptive only
+dynamic_reused,True
+bootstrap,"paired circular blocks, 12 months, 4000 draws"
+elapsed_seconds,91.50385332107544

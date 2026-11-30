@@ -125,7 +125,30 @@ def t5_cross_pipeline_integer_cols():
     print(f"T5 PASS 整数permno列收益非退化 + 跨流水线 corr={corr:.4f}")
 
 
+def test_order_cost_and_attribution_dates():
+    from exp_cost_turnover import select_economic
+    from exp_ff_exposure import regress
+    from exp_short_rebound import market_holding_return
+
+    raw = np.arange(10, dtype=float)
+    u = np.ones(10, dtype=bool)
+    mu = raw * 0.01
+    cheap = np.full(10, 0.0001)
+    dear = cheap.copy()
+    dear[-1] = 0.03
+    assert select_economic(raw, u, {8}, 1, mu, cheap, 1) == {9}
+    assert select_economic(raw, u, {8}, 1, mu, dear, 1) == {8}
+
+    dates = pd.date_range("2012-01-31", periods=61, freq="ME")
+    factor = pd.Series(np.random.default_rng(3).normal(0, 0.02, len(dates)), index=dates)
+    observed = pd.Series(2 * factor.iloc[1:].to_numpy(), dates[:-1])
+    assert np.isclose(regress("synthetic", observed, factor.to_frame("x"), ["x"])["beta_x"], 2)
+    mk = pd.Series([0.001, 0.05, 0.06], index=pd.to_datetime(["2024-05-31", "2024-06-03", "2024-06-28"]))
+    assert np.isclose(market_holding_return(mk, mk.index[0], mk.index[-1]), 1.05 * 1.06 - 1)
+
+
 if __name__ == "__main__":
+    test_order_cost_and_attribution_dates()
     t1_buffer0(); t2_count(); t3_turnover_monotone(); t4_no_lookahead()
     t5_cross_pipeline_integer_cols()
     m1_mutate_count(); m2_mutate_lookahead()

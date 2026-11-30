@@ -169,6 +169,8 @@ def m3_mutate_ml_same_month():
 
 
 if __name__ == "__main__":
+    from probe_freq_audit import test_monthly_path
+    test_monthly_path()
     t1_no_lookahead_iv()
     t2_erc_equal_rc()
     t3_no_lookahead_ml()

@@ -19,7 +19,7 @@ RF = 0.03   # 年化融资成本
 
 def perf(s):
     s = pd.Series(s).dropna()
-    curve = (1 + s).cumprod(); peak = curve.cummax()
+    curve = (1 + s).cumprod(); peak = curve.cummax().clip(lower=1.0)
     n = len(s)
     ann = float(curve.iloc[-1] ** (12 / n) - 1)
     vol = float(s.std() * np.sqrt(12))
@@ -32,11 +32,16 @@ def perf(s):
 
 
 def main():
-    s = pd.read_csv(R / "riskparity_baseline_series.csv", index_col=0, parse_dates=True)["风险平价iv"].dropna()
+    from exp_combo_methods import apply_books, build_legs, rolling_alloc
+    legs_all, _, books = build_legs(books=True)
+    names = ["core", "small", "wq40Q", "neissQ", "ipca"]
+    legs = legs_all.loc["2010":, names].dropna()
+    weights = rolling_alloc(legs, "iv").dropna()
+    s = apply_books(books, weights)
     rows = [dict(方案="无杠杆(基线)", 类型="—", **perf(s))]
     # 恒定杠杆（干净，无波动择时）：return=k*s-(k-1)*rf
     for k in [1.5, 2.0, 3.0, 4.0]:
-        lev = k * s - (k - 1) * (RF / 12)
+        lev = apply_books(books, k * weights) - (k - 1) * (RF / 12)
         row = dict(方案=f"恒定杠杆{k:.1f}x", 类型="恒定")
         row.update(perf(lev)); row["平均杠杆"] = k
         rows.append(row)
@@ -44,8 +49,9 @@ def main():
     vol_m = s.rolling(12, min_periods=6).std()
     for target in [0.06, 0.08, 0.10]:
         for cap in [2.0, 3.0]:
-            w = (target / (vol_m * np.sqrt(12))).clip(upper=cap).shift(1)
-            lev_ret = (s * w - (w - 1).clip(lower=0) * (RF / 12)).where(w.notna())
+            w = (target / (vol_m * np.sqrt(12))).clip(upper=cap).shift(2)
+            scaled = weights.mul(w, axis=0).dropna()
+            lev_ret = apply_books(books, scaled) - (w.reindex(scaled.index) - 1).clip(lower=0) * (RF / 12)
             row = dict(方案=f"target{int(target*100)}%帽{cap:.0f}", 类型="target-vol")
             row.update(perf(lev_ret)); row["平均杠杆"] = float(w.mean())
             rows.append(row)

@@ -64,7 +64,7 @@ def fundamental_chars_alpha(d: FactorData) -> dict[str, pd.DataFrame]:
     fa["debt"] = fa["dltt"].fillna(0.0) + fa["dlc"].fillna(0.0)
     fa["debt_lag"] = g["debt"].shift(1)
 
-    me = crsp_monthend_me()
+    me = crsp_monthend_me(decisions=d.rebal)
     m = merge_comp_crsp(fa, me, freq="a")
     at = m["at"]
     at_lag = m["at_lag"]
@@ -102,7 +102,8 @@ def _monthly_from_daily(d: FactorData, daily: pd.DataFrame) -> pd.DataFrame:
     for k in range(len(d.rebal)):
         a = rpos[k - 1] + 1 if k > 0 else 0
         b = rpos[k] + 1
-        out.iloc[k] = np.nanprod(1.0 + rv[a:b], axis=0) - 1.0
+        window = rv[a:b]
+        out.iloc[k] = np.where(np.isfinite(window).any(axis=0), np.nanprod(1.0 + window, axis=0) - 1.0, np.nan)
     return out
 
 

@@ -1,0 +1,188 @@
+from pathlib import Path
+import contextlib
+import gc
+import importlib
+import json
+import os
+import subprocess
+import sys
+import time
+import traceback
+
+root = Path.cwd()
+sys.path.insert(0, str(root))
+run = root / 'results' / '_rerun_20261126'
+run.mkdir(exist_ok=True)
+manifest = run / 'jobs.jsonl'
+
+def state(task, status, **details):
+    with manifest.open('a', encoding='utf-8') as stream:
+        stream.write(json.dumps(dict(task=task, status=status, time=time.time(), **details), ensure_ascii=False) + '\n')
+
+def completed():
+    latest = {}
+    if manifest.exists():
+        for line in manifest.read_text(encoding='utf-8').splitlines():
+            row = json.loads(line)
+            latest[row['task']] = row['status']
+    return {k for k,v in latest.items() if v=='ok'}
+
+def snapshot():
+    return {p.as_posix():p.stat().st_mtime_ns for d in ['results','output'] for p in Path(d).rglob('*')
+            if p.is_file() and run.name not in p.parts}
+
+def job(task, command=None, action=None):
+    if task in completed():
+        return
+    state(task, 'running')
+    before = snapshot()
+    try:
+        with (run/(task.replace('/','_').replace('\\\\','_')+'.log')).open('w', encoding='utf-8',errors='replace') as log:
+            if command:
+                subprocess.run([sys.executable,'-B','-u',*command.split()], stdout=log,stderr=subprocess.STDOUT,check=True)
+            else:
+                with contextlib.redirect_stdout(log),contextlib.redirect_stderr(log):
+                    action()
+    except BaseException:
+        state(task,'failed',error=traceback.format_exc())
+        raise
+    changed=snapshot()
+    state(task,'ok', outputs=[k for k,v in changed.items() if before.get(k)!=v])
+    gc.collect()
+
+def script(line):
+    parts=line.split()
+    job('_'.join([Path(parts[0]).stem,*[p.strip('-') for p in parts[1:]]]), command=line)
+
+def shared():
+    import exp_combo_methods as cm
+    from verify_carry_membership import reconcile
+    from functools import lru_cache
+    native=cm.build_legs
+    @lru_cache(maxsize=1)
+    def build():
+        return native(books=True)
+    def read_books(books=False):
+        all_books=build()
+        return all_books if books else all_books[:2]
+    cm.build_legs=read_books
+    group=['exp_weight_opt','exp_combo_methods','rerun_new_baseline','rerun_riskparity_baseline','exp_riskparity_validation','exp_grid_oos','exp_return_boost']
+    for name in group:
+        module=importlib.import_module(name)
+        job(name,action=module.main)
+    def check():
+        legs,_,books=build()
+        weights=cm.rolling_alloc(legs.loc['2010':,cm.LEGS].dropna(),'iv').dropna()
+        observed=cm.apply_books(books,weights,details=True)
+        err=reconcile(books,weights,observed=observed)
+        print(err.to_string())
+        published=__import__('pandas').read_csv('results/riskparity_baseline_series.csv',index_col=0,parse_dates=True)['风险平价iv'].dropna()
+        compared=observed['net'].dropna()
+        if not compared.index.equals(published.index):
+            raise ValueError('published IV window differs')
+        __import__('numpy').testing.assert_allclose(compared, published, atol=2e-11, rtol=1e-10)
+        err.to_csv(run/'carry_reconciliation.csv',header=['max_abs_error'])
+    job('carry_reconciliation',action=check)
+
+if len(sys.argv)>1 and sys.argv[1]=='shared':
+    script('ipca_run.py --univ 3000')
+    def publish_in_sample():
+        import shutil
+        for name in ('factor_stats.csv', 'factor_cumulative.png'):
+            shutil.copyfile(root / 'output' / 'ipca' / name, root / 'results' / ('ipca_' + name))
+    job('publish_ipca_in_sample', action=publish_in_sample)
+    shared()
+    sys.exit(0)
+
+for line in """exp_factor_freq.py
+exp_allfactor_freq_refresh.py M
+exp_allfactor_freq_refresh.py SM
+exp_allfactor_freq_refresh.py W
+merge_allfreq.py""".splitlines():
+    script(line)
+subprocess.run([sys.executable,'-B','-u',__file__,'shared'],check=True)
+for line in """verify_oap_direction.py
+exp_oap_screen.py --legs results/combo_legs.csv
+exp_ff_exposure.py
+exp_ff5_exposure.py
+make_morning_report.py
+factor_eval.py --univ 3000
+factor_fundamentals.py --univ 3000
+factor_fundamentals_ext.py --univ 3000
+ipca_portfolio.py --split 2010-01-01
+ipca_portfolio.py --split 2015-01-01
+ipca_kselect.py --univ 3000
+aptree.py --univ 3000 --split 2010-01-01
+aptree.py --univ 3000 --split 2015-01-01
+aptree.py --univ 3000 --start 2011-01-01 --split 2022-01-01
+aptree.py --univ 3000 --start 2016-01-01 --split 2023-01-01
+backtest_longshort.py --univ 3000
+backtest_behavioral.py --univ 3000
+momentum_targetvol.py --univ 3000
+portfolio_momentum.py --univ 3000
+portfolio_multifactor.py --univ 3000
+factor_alpha.py --univ 3000
+portfolio_gate4.py --univ 3000
+on_mom_verify.py --univ 3000
+verify_q_fields.py
+factor_alpha2.py --univ 3000
+overnight_smallcap_leg.py
+factor_alpha3.py --univ 3000
+portfolio_gate4_alpha3.py --univ 3000
+verify_alpha3_beta.py
+factor_alpha4.py --univ 3000
+portfolio_gate4_alpha4.py --univ 3000
+verify_alpha4_beta.py
+factor_gplearn.py --univ 3000
+slippage_sensitivity.py --univ 3000
+portfolio_multifactor_strategy.py --univ 3000
+factor_pead.py --univ 3000
+pead_smallcap_sleeve.py --univ 3000
+recent_window_reeval.py
+ipca_recent.py
+dsr_recent.py
+flagship_optimize.py --univ 3000
+flagship_revisit.py --univ 3000
+revisit_l3_check.py
+sota_additions.py --univ 3000
+sota_signals2.py --univ 3000
+sota_optimize2.py --univ 3000
+sota_b2_check.py
+daily_rebalance.py
+rerun_sota_costv2.py
+execution_capacity.py
+regime_analysis.py
+ipca_improve_experiments.py
+ipca_improve_reselect.py
+make_ipca_improve_report.py
+factor_ic_daily.py
+verify_ic_daily.py
+make_ic_daily_report.py
+backtest_momentum.py
+quiet_sensitivity.py
+rerun_experiments_v2.py
+rerun_fix2_shortside.py
+rerun_weaksegment.py
+rerun_shortside_precise.py
+phase6_table.py
+rerun_flagship_candidates.py
+rerun_ipca_leg.py
+rerun_ipca_validation.py
+rerun_ipca_krobust.py
+rerun_risk_hedge.py
+exp_earnings_day_mom.py
+exp_earnings_followup.py
+exp_industry_pead.py
+exp_short_rebound.py
+exp_cost_turnover.py
+exp_hetero_freq.py
+exp_rebalance_freq.py
+verify_rerun_consistency.py
+make_report.py
+make_dashboard.py
+make_pdf.py
+make_ppt.py
+make_morning_report.py
+make_stage_ppt.py""".splitlines():
+    script(line)
+state('PIPELINE','complete')

@@ -1,0 +1,82 @@
+[1/5] 准备数据 + 25 特征帧 + 完整案例采样 ...
+    [A1] 年报覆盖：cogs 230808/239331，xsga 191273/239331，两者齐全 191269/239331（0.799）
+    [batch-4] 加载 5 个新日频列（adjopen/adjhigh/adjlow/vol/turnover）...
+    299 月 × 150 股 = 44850 行 × 25 特征
+    特征：['op_lev', 'price_delay', 'salience', 'salience_orth', 'fip_id', 'pv_diverge', 'abnormal_to', 'to_split_rev', 'wq_alpha40', 'clv_mom', 'to_zscore', 'quiet_mom', 'intra_mom', 'ind_turn_shock', 'vclv', 'rank_div', 'jumpiness', 'mom', 'rev21', 'log_mcap', 'amihud21', 'high52w', 'low_vol20', 'cs_rank_mcap', 'ts_rank_close60']
+    折 train<2012-12-01 (143月) → OOS 2013-01-31..2017-12-31 (59月)
+    折 train<2017-12-01 (203月) → OOS 2018-01-31..2021-12-31 (47月)
+    折 train<2021-12-01 (251月) → OOS 2022-01-31..2025-12-31 (46月)
+[2/5] 3 折 purged walk-forward 进化（pop500×gen8×3, n_jobs=1）...
+    |   Population Average    |             Best Individual              |
+---- ------------------------- ------------------------------------------ ----------
+ Gen   Length          Fitness   Length          Fitness      OOB Fitness  Time Left
+   0     5.58        -0.019982        5        0.0153861              N/A     12.34s
+   1     3.53      -0.00732463        4        0.0199872              N/A     10.26s
+   2     2.75      -0.00624846        4        0.0235878              N/A      9.13s
+   3     2.84      -0.00313314        4        0.0235878              N/A      7.23s
+   4     3.89       0.00583573        4        0.0235878              N/A      5.36s
+   5     3.88       0.00696019        4        0.0235878              N/A      3.60s
+   6     4.09       0.00921453        4        0.0235878              N/A      1.72s
+   7     4.11       0.00870296        4        0.0235878              N/A      0.00s
+
+  [折1] train≤2012-12-31 → OOS 2013-01-01..2017-12-31；top5:
+    #1 sub(neg(low_vol20), rev21)                                   trainIC=+0.0440 OOS_IC=+0.0435 NW-t=+2.74 ★宽松筛
+    #2 sub(neg(low_vol20), rev21)                                   trainIC=+0.0440 OOS_IC=+0.0435 NW-t=+2.74 ★宽松筛
+    #3 sub(neg(low_vol20), rev21)                                   trainIC=+0.0440 OOS_IC=+0.0435 NW-t=+2.74 ★宽松筛
+    #4 sub(neg(low_vol20), rev21)                                   trainIC=+0.0440 OOS_IC=+0.0435 NW-t=+2.74 ★宽松筛
+    #5 sub(neg(low_vol20), rev21)                                   trainIC=+0.0440 OOS_IC=+0.0435 NW-t=+2.74 ★宽松筛
+    |   Population Average    |             Best Individual              |
+---- ------------------------- ------------------------------------------ ----------
+ Gen   Length          Fitness   Length          Fitness      OOB Fitness  Time Left
+   0     5.97       -0.0217381        3        0.0136356              N/A     18.08s
+   1     3.35      -0.00819991        7        0.0140914              N/A     14.37s
+   2     2.69      -0.00417113        7        0.0230517              N/A     13.07s
+   3     3.09       -0.0015607        7        0.0230517              N/A     10.40s
+   4     3.31       0.00154764        5        0.0298287              N/A      7.79s
+   5     3.65       0.00640742        5        0.0298287              N/A      5.17s
+   6     4.50        0.0138117        5        0.0298287              N/A      2.47s
+   7     4.83        0.0116072        5        0.0298287              N/A      0.00s
+
+  [折2] train≤2017-12-31 → OOS 2018-01-01..2021-12-31；top5:
+    #1 sub(sub(high52w, ts_rank_close60), low_vol20)                trainIC=+0.0438 OOS_IC=+0.0528 NW-t=+1.98 
+    #2 sub(sub(high52w, ts_rank_close60), low_vol20)                trainIC=+0.0438 OOS_IC=+0.0528 NW-t=+1.98 
+    #3 sub(sub(high52w, ts_rank_close60), low_vol20)                trainIC=+0.0438 OOS_IC=+0.0528 NW-t=+1.98 
+    #4 sub(sub(high52w, ts_rank_close60), low_vol20)                trainIC=+0.0438 OOS_IC=+0.0528 NW-t=+1.98 
+    #5 sub(sub(high52w, ts_rank_close60), low_vol20)                trainIC=+0.0438 OOS_IC=+0.0528 NW-t=+1.98 
+    |   Population Average    |             Best Individual              |
+---- ------------------------- ------------------------------------------ ----------
+ Gen   Length          Fitness   Length          Fitness      OOB Fitness  Time Left
+   0     6.05       -0.0206214        7         0.014516              N/A     22.46s
+   1     3.55      -0.00732937       10        0.0170422              N/A     16.98s
+   2     2.86      -0.00644348        3        0.0145153              N/A     15.25s
+   3     3.05      -0.00654349        3        0.0145153              N/A     12.76s
+   4     3.06      -0.00427689        3        0.0145153              N/A      9.49s
+   5     2.98      -0.00578834        3        0.0145153              N/A      6.45s
+   6     3.13      -0.00495535        3        0.0145153              N/A      3.17s
+   7     3.05      -0.00518892        3        0.0145153              N/A      0.00s
+
+  [折3] train≤2021-12-31 → OOS 2022-01-01..2025-12-31；top5:
+    #1 neg(abs(clv_mom))                                            trainIC=+0.0185 OOS_IC=-0.0117 NW-t=-0.98 
+    #2 neg(abs(clv_mom))                                            trainIC=+0.0185 OOS_IC=-0.0117 NW-t=-0.98 
+    #3 neg(abs(clv_mom))                                            trainIC=+0.0185 OOS_IC=-0.0117 NW-t=-0.98 
+    #4 neg(abs(clv_mom))                                            trainIC=+0.0185 OOS_IC=-0.0117 NW-t=-0.98 
+    #5 neg(sqrt(clv_mom))                                           trainIC=+0.0185 OOS_IC=-0.0117 NW-t=-0.98 
+
+[3/5] 总试验 N_trials=13500；最终关 |NW-t|≥max(3,√(2lnN))=4.36；DSR 使用各折同窗、定向净收益
+    宽松筛 survivor（|OOS NW-t|≥2 且同号）：5 个
+[4/5] survivor 重建全 chars → 同一 evaluate + 行业中性 + 严格关 + DSR ...
+    gp_e1: NW-t=+5.52 (关4.36) 行业中性=+7.36 Δ=-0.09 DSR=0.455 → 不过
+    gp_e2: NW-t=+5.52 (关4.36) 行业中性=+7.36 Δ=-0.09 DSR=0.455 → 不过
+    gp_e3: NW-t=+5.52 (关4.36) 行业中性=+7.36 Δ=-0.09 DSR=0.455 → 不过
+    gp_e4: NW-t=+5.52 (关4.36) 行业中性=+7.36 Δ=-0.09 DSR=0.455 → 不过
+    gp_e5: NW-t=+5.52 (关4.36) 行业中性=+7.36 Δ=-0.09 DSR=0.455 → 不过
+[5/5] 输出 + 诚实结论 ...
+
+===== gplearn 轻量试点诚实结论 =====
+  总试验 13500（计入多重检验）；√(2lnN) 关 = 4.36。
+  宽松筛 survivor 5 → 严格关 survivor 0。
+  【零 survivor】符合预期（GKX2020 OOS R² 天花板 ~0.2-0.4%；13500 试验后
+  √(2lnN)=4.36 + DSR 极难）。这是记录在案的诚实结果，非失败：ML 符号回归
+  在本数据/特征/预算下未挖出过严格四关的新独立 alpha。核心仍是方向A。
+
+已存到 C:\Users\21696\Desktop\ALphalab Trading Strategy\results: gplearn_pilot_trials.csv / gplearn_gate.csv / gplearn_selected.json / gplearn_pilot_meta.csv

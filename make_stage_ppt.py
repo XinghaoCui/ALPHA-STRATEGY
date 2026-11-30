@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 import numpy as np
 import pandas as pd
+from report_status import report_status
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -256,7 +257,7 @@ def chart_baseline():
     ax.bar(x - w/2, ov, w, label="旧旗舰 56/24/20", color=C_MUT)
     ax.bar(x + w/2, nv, w, label="新基线 +IPCA20%", color=C_BLUE)
     ax.set_xticks(x); ax.set_xticklabels(metrics, fontsize=9)
-    ax.axhline(0, color="#999", lw=0.6); ax.legend(fontsize=8.5); ax.set_title("旧旗舰 vs 新基线（2010+，191月）", fontsize=11)
+    ax.axhline(0, color="#999", lw=0.6); ax.legend(fontsize=8.5); ax.set_title("旧旗舰 vs 新基线（共同月份）", fontsize=11)
     for i, (a, b) in enumerate(zip(ov, nv)):
         ax.text(i - w/2, a + (0.3 if a >= 0 else -1.2), f"{a:.2f}", ha="center", fontsize=7.5)
         ax.text(i + w/2, b + (0.3 if b >= 0 else -1.2), f"{b:.2f}", ha="center", fontsize=7.5)
@@ -269,7 +270,7 @@ def chart_subperiod():
     colors = [C_GREEN if v > 0 else C_RED for v in d]
     bars = ax.bar(labels, d, color=colors)
     ax.axhline(0, color="#999", lw=0.6); ax.set_ylabel("Δ净夏普（组合−基线）", fontsize=9)
-    ax.set_title("IPCA 分散腿分子时段增量（全正）", fontsize=11)
+    ax.set_title("IPCA 分散腿分子时段增量", fontsize=11)
     for b, v in zip(bars, d):
         ax.text(b.get_x() + b.get_width()/2, v + 0.005, f"{v:+.3f}", ha="center", fontsize=8.5)
     fig.tight_layout(); fig.savefig(CH / "subperiod.png"); plt.close(fig)
@@ -285,7 +286,7 @@ def chart_freq():
             row = freq[(freq["因子"] == f) & (freq["频率"] == fr) & (freq["窗"] == "全样本")]
             if len(row):
                 mat[i, j] = row["净夏普"].iloc[0]
-    im = ax.imshow(mat, cmap="RdYlGn", aspect="auto", vmin=-0.3, vmax=1.3)
+    im = ax.imshow(mat, cmap="RdYlGn", aspect="auto")
     ax.set_xticks(range(len(frs))); ax.set_xticklabels(["月M", "半月SM", "周W", "季Q"], fontsize=9)
     ax.set_yticks(range(len(facs))); ax.set_yticklabels(facs, fontsize=9)
     for i in range(len(facs)):
@@ -307,7 +308,7 @@ def chart_grid():
     ax.set_xlabel("全样本净夏普", fontsize=9); ax.set_title("资本权重网格 Top5（core/small/wq40Q/neissQ/ipca）", fontsize=10)
     for b, v in zip(bars, vals[::-1]):
         ax.text(v + 0.01, b.get_y() + b.get_height()/2, f"{v:.3f}", va="center", fontsize=8.5)
-    ax.set_xlim(1.4, 1.78); fig.tight_layout(); fig.savefig(CH / "grid.png"); plt.close(fig)
+    fig.tight_layout(); fig.savefig(CH / "grid.png"); plt.close(fig)
 
 
 def chart_combo():
@@ -321,8 +322,7 @@ def chart_combo():
     y = np.arange(len(labels))
     colors = [C_GREEN if l > 0 else C_MUT for l in lo]
     ax.barh(y, delta, color=colors, alpha=0.85)
-    ax.errorbar(delta, y, xerr=[np.array(delta)-np.array(lo), np.array(hi)-np.array(delta)],
-                fmt="none", ecolor="#333", capsize=3, lw=1)
+    ax.hlines(y, lo, hi, color="#333", lw=1.5)
     ax.axvline(0, color=C_RED, ls="--", lw=1, label="Δ=0（无增量）")
     ax.set_yticks(y); ax.set_yticklabels(labels, fontsize=9); ax.invert_yaxis()
     ax.set_xlabel("Δ净夏普 vs 同腿等权（共同窗2015+）+ 95%CI", fontsize=9)
@@ -338,22 +338,15 @@ def chart_ranking():
     """策略排行榜：按净夏普排序，分窗口两面板（公平比较），标注IS/OOS。"""
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.4, 4.0), dpi=150)
     # 2010+ 全样本面板
-    full = [
-        ("逆波动 iv_full", 2.028, "IS"),
-        ("网格最优 45/15/15/10/15", 1.693, "IS"),
-        ("等权 equal", 1.692, "—"),
-        ("网格次优 45/15/15/0/25", 1.651, "IS"),
-        ("网格 45/15/25/0/15", 1.641, "IS"),
-        ("新基线 旗舰×0.8+IPCA×0.2", 1.553, "OOS"),
-        ("旧旗舰 56/24/20", 1.424, "—"),
-    ]
+    full = [(str(row["方法"]), float(row["全样本"]), "IS" if "IS" in row["方法"] else "—")
+            for _, row in combo.loc[combo["方法"].str.contains("IS|equal")].iterrows()]
     full = sorted(full, key=lambda x: x[1])
     names = [f[0] for f in full]; vals = [f[1] for f in full]; tags = [f[2] for f in full]
     cols = [C_BLUE if t == "OOS" else (C_AMBER if t == "IS" else C_MUT) for t in tags]
     a1.barh(names, vals, color=cols)
     for i, (v, t) in enumerate(zip(vals, tags)):
         a1.text(v + 0.01, i, f"{v:.3f}", va="center", fontsize=8.5)
-    a1.set_xlim(1.2, 2.2); a1.set_title("2010+ 全样本（191月）", fontsize=11)
+    a1.set_title("2010+ 全样本", fontsize=11)
     a1.tick_params(axis="y", labelsize=8.5); a1.set_xlabel("净夏普", fontsize=9)
     # 2015+ 滚动OOS面板（动态读 exp_combo_methods.csv；显著性按 CI同腿_lo>0，rf 完整修复后不显著）
     cb = pd.read_csv(R / "exp_combo_methods.csv")
@@ -371,7 +364,7 @@ def chart_ranking():
     a2.barh(n2, v2, color=c2)
     for i, v in enumerate(v2):
         a2.text(v + 0.01, i, f"{v:.3f}", va="center", fontsize=8.5)
-    a2.set_xlim(1.2, 2.2); a2.set_title("2015+ 滚动OOS（131月，权重只用≤t）", fontsize=11)
+    a2.set_title("2015+ 滚动OOS", fontsize=11)
     a2.tick_params(axis="y", labelsize=8.5); a2.set_xlabel("净夏普", fontsize=9)
     from matplotlib.patches import Patch
     fig.legend(handles=[Patch(color=C_AMBER, label="IS（含选择/前视，参照上限）"),
@@ -401,19 +394,19 @@ def chart_ff():
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(12.4, 4.0), dpi=150, sharey=True)
     a1.barh(y, sub["R2"] * 100, color=C_MUT)
     a1.set_yticks(y); a1.set_yticklabels(names, fontsize=9); a1.invert_yaxis()
-    a1.set_xlabel("R²（%）", fontsize=9); a1.set_xlim(0, 12)
-    a1.set_title("FF4 解释力 R²（越低＝越非风险溢价）", fontsize=11)
+    a1.set_xlabel("R²（%）", fontsize=9)
+    a1.set_title("FF4 解释力 R²", fontsize=11)
     for i, v in enumerate(sub["R2"] * 100):
         a1.text(v + 0.2, i, f"{v:.1f}", va="center", fontsize=8)
     tval = sub["alpha_t"].values
     a2.barh(y, tval, color=[C_GREEN if t > 2 else C_MUT for t in tval])
     a2.axvline(2, color=C_RED, ls="--", lw=1, label="t=2 显著线")
-    a2.set_xlabel("alpha t 值", fontsize=9); a2.set_xlim(0, 6.5)
-    a2.set_title("FF4 调整后 alpha 显著性（越高＝真alpha越强）", fontsize=11)
+    a2.set_xlabel("alpha t 值", fontsize=9)
+    a2.set_title("FF4 调整后 alpha 显著性", fontsize=11)
     for i, v in enumerate(tval):
         a2.text(v + 0.1, i, f"{v:.1f}", va="center", fontsize=8)
     a2.legend(fontsize=8, loc="lower right")
-    fig.suptitle("FF4 暴露：低 R² + 高 alpha t ＝ 真 alpha，非 FF 风险补偿", fontsize=13, y=1.0)
+    fig.suptitle("FF4 暴露：拟合优度与截距 t 统计量", fontsize=13, y=1.0)
     fig.tight_layout(); fig.savefig(CH / "ff.png", bbox_inches="tight"); plt.close(fig)
 
 
@@ -422,25 +415,26 @@ chart_ff()
 
 def chart_riskparity():
     """新基线（风险平价iv）vs 旧固定先验，同窗2015+OOS。"""
-    rp = pd.read_csv(R / "riskparity_baseline_stats.csv")
-    n = rp[(rp["策略"] == "风险平价iv(新基线)") & (rp["窗"] == "2015+OOS")].iloc[0]
-    o = rp[(rp["策略"] == "旧固定先验") & (rp["窗"] == "2015+OOS")].iloc[0]
+    n = rp_eval.loc[rp_eval["策略"].eq("风险平价iv(新基线)")].iloc[0]
+    o = rp_eval.loc[rp_eval["策略"].eq(prior_name)].iloc[0]
     metrics = ["净夏普", "年化净(%)", "波动(%)", "MDD(%)", "ES5(%)"]
     nv = [n["净夏普"], n["年化净"] * 100, n["波动"] * 100, n["MDD"] * 100, n["ES5"] * 100]
     ov = [o["净夏普"], o["年化净"] * 100, o["波动"] * 100, o["MDD"] * 100, o["ES5"] * 100]
     x = np.arange(len(metrics)); w = 0.38
     fig, ax = plt.subplots(figsize=(6.5, 3.4), dpi=150)
-    ax.bar(x - w / 2, ov, w, label="旧固定先验", color=C_MUT)
+    ax.bar(x - w / 2, ov, w, label=prior_name, color=C_MUT)
     ax.bar(x + w / 2, nv, w, label="新基线·风险平价", color=C_BLUE)
     ax.set_xticks(x); ax.set_xticklabels(metrics, fontsize=9)
     ax.axhline(0, color="#999", lw=0.6); ax.legend(fontsize=8.5)
-    ax.set_title("新基线 vs 旧固定先验（同窗 2015+ OOS，131月）", fontsize=11)
+    ax.set_title(f"风险平价与固定配权 · {risk_period}", fontsize=11)
     for i, (a, b) in enumerate(zip(ov, nv)):
         ax.text(i - w / 2, a + (0.2 if a >= 0 else -0.8), f"{a:.2f}", ha="center", fontsize=7.5)
         ax.text(i + w / 2, b + (0.2 if b >= 0 else -0.8), f"{b:.2f}", ha="center", fontsize=7.5)
     fig.tight_layout(); fig.savefig(CH / "riskparity.png"); plt.close(fig)
 
 
+from report_status import risk_window
+rp_eval, prior_name, risk_period = risk_window(R)
 chart_riskparity()
 
 
@@ -452,9 +446,10 @@ rect(s, 0.9, 1.42, 1.7, 0.06, GOLD)
 tb(s, 0.9, 1.62, 11.5, 1.0, "ALPHA STRATEGY", 46, WHITE, True)
 tb(s, 0.9, 2.72, 11.5, 0.6, "美股系统化量化策略 · 阶段性研究成果", 22, RGBColor(0xC9, 0xD4, 0xE3), True)
 # 封面大数字 KPI（业绩证据先行）
-cov_kpi = [("1.978", "新基线净夏普（风险平价）", "5腿滚动逆波动 · 2015+ OOS"),
-           ("−4.39%", "最大回撤（旧 −7.13%）", "波动近乎减半 4.82%→2.64%"),
-           ("11/11", "IPCA滚动60月窗增量全正", "独立样本方向一致＋参数稳健")]
+iv = rp_eval.loc[rp_eval["策略"].str.startswith("风险平价iv")].iloc[0]
+cov_kpi = [(f3(iv["净夏普"]), "逆波动组合净夏普", risk_period),
+           (pc(iv["MDD"]), "最大回撤", f"{int(iv['月数'])} 个月"),
+           (pc(iv["波动"]), "年化波动", "同窗口比较")]
 for i, (v, lab, sub) in enumerate(cov_kpi):
     x = 0.9 + i * 4.0
     tb(s, x, 4.05, 3.7, 0.85, v, 40, GOLD, True)
@@ -463,120 +458,33 @@ for i, (v, lab, sub) in enumerate(cov_kpi):
 rect(s, 0.9, 6.25, 11.53, 0.014, RGBColor(0x2A, 0x40, 0x60))
 tb(s, 0.9, 6.45, 11.5, 0.6, [
     ("数据", "CRSP 美股日频 2000–2025（2808万行）· top3000 · Compustat 基本面 · FF 因子"),
-    ("口径", "日频数据·月频调仓（慢基本面季频）· 净@单边10bp · 无前视（信号≤t）· 数字动态读 results/ CSV"),
+    ("口径", "日频数据·月频调仓（慢基本面季频）· 净@单边10bp · 按各输入表的形成与持有期定义· 数字动态读 results/ CSV"),
 ], 11.5, RGBColor(0xC9, 0xD4, 0xE3))
 
-# 02 业绩仪表盘（机构路演：证据先行）
-s = slide("02 · 业绩", "新基线：滚动逆波动风险平价（已采纳）", "5腿风险平价 · 2015+ OOS 131月 · 同窗对比旧固定先验 · 净@flat10bp")
-rp = pd.read_csv(R / "riskparity_baseline_stats.csv")
-n = rp[(rp["策略"] == "风险平价iv(新基线)") & (rp["窗"] == "2015+OOS")].iloc[0]
-o = rp[(rp["策略"] == "旧固定先验") & (rp["窗"] == "2015+OOS")].iloc[0]
-cards = [(f"{n['净夏普']:.3f}", "净夏普", f"旧固定先验 {o['净夏普']:.3f} → +{n['净夏普']-o['净夏普']:.3f}", NAVY),
-         (f"{n['MDD']*100:.1f}%", "最大回撤", f"旧 {o['MDD']*100:.1f}% → 改善 {(o['MDD']-n['MDD'])*100:.1f}pct", GREEN),
-         (f"{n['波动']*100:.2f}%", "年化波动", f"旧 {o['波动']*100:.2f}% → 降 {(o['波动']-n['波动'])*100:.2f}pct", NAVY),
-         (f"{n['ES5']*100:.1f}%", "ES5 尾部损失", f"旧 {o['ES5']*100:.1f}% → 改善 {(o['ES5']-n['ES5'])*100:.1f}pct", GREEN)]
-for i, (v, lab, sub, acc) in enumerate(cards):
-    kpi(s, 0.45 + i * 3.13, 1.5, 2.95, 1.75, v, lab, sub, acc)
-pic(s, CH / "riskparity.png", 0.4, 3.5, 6.5, 3.3)
-rect(s, 7.1, 3.5, 5.78, 3.3, LIGHT, LINE)
-tb(s, 7.28, 3.62, 5.5, 0.35, "解读", 13, NAVY, True)
-bullets(s, 7.28, 4.05, 5.5, 2.6, [
-    ("机制", "按波动倒数配权（w∝1/σ），不预测收益→抗估计误差；低波分散腿自动获高权重"),
-    ("权衡", "绝对收益 6.10%→5.32% 略降，波动近乎减半 4.82%→2.64%——风险调整后大幅更优"),
-    ("验证", "独立样本方向一致＋OOS CI排除0＋参数稳健（1.918–1.996）；与batch-6差异在用波动非收益预测"),
-], 11, 6)
+status = report_status(R, ["exp_combo_methods", "rerun_riskparity_baseline", "exp_ff_exposure", "exp_factor_freq", "merge_allfreq"],
+                       ["exp_combo_methods.csv", "riskparity_baseline_stats.csv", "exp_ff_exposure.csv", "exp_factor_freq.csv", "exp_allfreq_best.csv"])
+tb(s, 0.92, 7.00, 11.0, 0.30, status, 9, WHITE)
 
-# 03 研究概览
-s = slide("03 · 概览", "研究概览：一批高夏普策略与优化方法")
-bullets(s, 0.45, 1.35, 6.1, 5.4, [
-    ("核心 alpha", "动量（12-1）是唯一稳健选股 alpha；target-vol + 合成对冲治崩溃"),
-    ("高夏普优化", "滚动逆波动风险平价 1.978 / ERC 1.921（OOS显著）；随机森林修复后不显著"),
-    ("权重优化", "网格最优 core45/small15/WQ40Q15/neissQ10/IPCA15 = 1.693"),
-    ("频次优化", "慢基本面季频（WQ40 月0.29→季1.28）；价量月频稳健"),
-    ("分散腿", "隔夜反转小盘（corr≈0）+ IPCA 协方差（corr−0.22）"),
-], 12.5, 8)
-rect(s, 6.9, 1.35, 5.95, 5.4, LIGHT, LINE)
-tb(s, 7.1, 1.5, 5.6, 0.4, "表现亮点（净@flat10bp）", 14, NAVY, True)
-tb(s, 7.1, 2.05, 5.6, 3.0, [
-    ("1.978", "滚动逆波动 iv_roll（2015+ OOS，近年2.692/弱段1.463）"),
-    ("1.921", "ERC 风险平价 erc_roll（OOS，弱段1.510 最稳）"),
-    ("1.693", "网格最优配比（2010+ 全样本）"),
-    ("1.553", "新基线 旗舰×0.8+IPCA×0.2（已采纳，滚动11/11正）"),
-], 13, INK)
-tb(s, 7.1, 5.3, 5.6, 1.3, [
-    ("说明", "不同策略评估窗不同（2010+全样本 vs 2015+滚动OOS），排行榜分窗标注；IS/OOS 是口径标签非优劣否定"),
-], 11, MUT)
 
-# 04 策略排行榜
-s = slide("04 · 排行榜", "策略表现排行榜（按净夏普排序）", "净@flat10bp · 分窗口公平比较 · IS=含选择/前视参照上限，OOS=权重只用≤t可信")
-pic(s, CH / "ranking.png", 0.35, 1.35, 12.6, 4.0)
-data = [["策略", "窗", "全样本", "近年", "弱段", "口径"],
-        ["逆波动 iv_roll", "2015+", f"{crow('iv_roll')['全样本']:.3f}", f"{crow('iv_roll')['近年']:.3f}", f"{crow('iv_roll')['弱段']:.3f}", "OOS显著✓"],
-        ["ERC风险平价 erc_roll", "2015+", f"{crow('erc_roll')['全样本']:.3f}", f"{crow('erc_roll')['近年']:.3f}", f"{crow('erc_roll')['弱段']:.3f}", "OOS显著✓"],
-        ["随机森林 rf_roll", "2015+", f"{crow('rf_roll')['全样本']:.3f}", f"{crow('rf_roll')['近年']:.3f}", f"{crow('rf_roll')['弱段']:.3f}", "OOS不显著✗"],
-        ["网格最优 45/15/15/10/15", "2010+", "1.693", "1.871", "1.073", "IS网格"],
-        ["等权 equal", "2010+", "1.692", "1.898", "0.961", "简单参照"],
-        ["新基线 +IPCA20%", "2010+", "1.553", "—", "1.053", "固定先验OOS"]]
-table(s, data, 0.45, 5.45, 12.4, col_w=[3.2, 1, 1.2, 1.2, 1.2, 2], fs=9.5, row_h=0.26, highlight=[1, 2])
+def evidence_slide(label, title, frame, columns, chart=None, description="", limit=12):
+    selected = frame.loc[:, columns].head(limit)
+    page = slide(label, title, description)
+    values = [[("—" if pd.isna(v) else f"{v:.3f}") if isinstance(v, (float, np.floating)) else str(v)
+               for v in row] for row in selected.itertuples(index=False, name=None)]
+    x, width = (6.8, 6.0) if chart else (0.45, 12.4)
+    table(page, [columns, *values], x, 1.45, width, fs=9.5, row_h=0.34)
+    if chart:
+        pic(page, CH / chart, 0.4, 1.5, 6.2, 4.8)
+    tb(page, 0.45, 6.85, 12.2, 0.33, status, 9, MUT)
 
-# 05 头部策略
-s = slide("05 · 头部", "头部策略：滚动风险平价（OOS 冠军）", "逆波动/ERC 风险平价：不预测收益，按风险配权 → 高夏普且稳健")
-data = [["策略", "全样本", "近年", "弱段", "CI同腿(vs等权)", "判定"],
-        ["iv_roll 逆波动", f"{crow('iv_roll')['全样本']:.3f}", f"{crow('iv_roll')['近年']:.3f}", f"{crow('iv_roll')['弱段']:.3f}", cci('iv_roll'), "OOS显著"],
-        ["erc_roll ERC", f"{crow('erc_roll')['全样本']:.3f}", f"{crow('erc_roll')['近年']:.3f}", f"{crow('erc_roll')['弱段']:.3f}", cci('erc_roll'), "弱段最稳"],
-        ["rf_roll 随机森林", f"{crow('rf_roll')['全样本']:.3f}", f"{crow('rf_roll')['近年']:.3f}", f"{crow('rf_roll')['弱段']:.3f}", cci('rf_roll'), "不显著(剔除)"],
-        ["iv_full 逆波动", f"{crow('iv_full(IS锚点)')['全样本']:.3f}", f"{crow('iv_full(IS锚点)')['近年']:.3f}", f"{crow('iv_full(IS锚点)')['弱段']:.3f}", "IS含前视", "上限参照"]]
-table(s, data, 0.45, 1.4, 12.4, col_w=[2.6, 1.2, 1.2, 1.2, 2.6, 2], fs=10.5, row_h=0.46, highlight=[1, 2])
-bullets(s, 0.45, 3.7, 12.4, 3.0, [
-    ("为什么高夏普", "风险平价按波动倒数配权，低波腿（IPCA/小盘）获更高权重 → 组合波动降、夏普升；不靠预测收益（避开估计误差）"),
-    ("iv_roll 是 OOS 冠军", f"权重只用≤t数据滚动估，{crow('iv_roll')['全样本']:.3f} 是样本外成绩；近年{crow('iv_roll')['近年']:.3f}、弱段{crow('iv_roll')['弱段']:.3f} 都强，CI同腿排除0"),
-    ("iv_full 是上限", f"全样本逆波动含前视，是理论天花板参照；iv_roll {crow('iv_roll')['全样本']:.3f} 几乎追平且真实可交易——这是最有价值的发现"),
-    ("ERC 弱段最稳", f"等风险贡献（真风险平价）弱段{crow('erc_roll')['弱段']:.3f}，比逆波动更均衡；与逆波动互为稳健性印证"),
-    ("rf 剔除", "随机森林完整修复同期前视后不显著（CI同腿含0），从正线索剔除；原1.730「显著」是泄漏伪影"),
-], 11.5, 6)
 
-# 06 优化方法①频次
-s = slide("06 · 优化①", "高夏普优化方法①：频次匹配信号衰减", "18因子×月/半月/周刷新扫描（信号逐调仓日重算）+ 慢基本面季频")
-pic(s, CH / "freq.png", 0.4, 1.4, 6.6, 4.0)
-tb(s, 7.2, 1.5, 5.65, 5.0, [
-    ("慢基本面季频远优", "WQ40 月0.287→季1.284（4.5倍）；净股权融资 月0.783→季1.116"),
-    ("价量月频稳健", f"动量/小盘隔夜月频最优；{n_m_opt}/{n_fac}因子最优月频"),
-    ("提频成本杀", "WQ40 月0.307→周−0.326；小盘 月0.437→周−0.007（换手爆炸）"),
-    ("近年 regime", "动量周频近年0.604>月0.517，但全样本月最优→近年依赖，作条件候选"),
-    ("机制", "信号衰减慢→低频省换手匹配衰减；衰减快→高频捕捉；错配=纯付成本"),
-], 12, INK)
-
-# 07 优化方法②权重
-s = slide("07 · 优化②", "高夏普优化方法②：资本权重网格优化", "各腿最优频次 + 正确 ffill 对齐 → 网格搜资本权重")
-pic(s, CH / "grid.png", 0.4, 1.4, 6.5, 3.9)
-tb(s, 7.1, 1.5, 5.75, 2.6, [
-    ("最优", "core45/small15/WQ40Q15/neissQ10/IPCA15 = 1.693"),
-    ("增益来源", "WQ40季频 + 净股权融资季频 + IPCA分散 + 降核心增分散"),
-    ("次优更稳", "无neissQ/IPCA25 = 1.651，弱段1.186（>最优1.073）"),
-], 12, INK)
-rect(s, 7.1, 4.2, 5.75, 2.5, LIGHT, LINE)
-tb(s, 7.25, 4.3, 5.5, 0.4, "解读（口径透明）", 12.5, NAVY, True)
-tb(s, 7.25, 4.75, 5.5, 1.8, [
-    ("IS 网格", "全样本择优含选择偏差，1.693 是描述性上限"),
-    ("稳健性", "多个高夏普配比聚集（1.64–1.69）→增益非单点运气"),
-    ("落地路径", "滚动OOS + 多重检验校正后可采纳（下一步）"),
-], 11.5, INK)
-
-# 08 优化方法③滚动配比
-s = slide("08 · 优化③", "高夏普优化方法③：滚动配比法（OOS）", "权重只用≤t数据，每6月重估 → 样本外可信证据")
-pic(s, CH / "combo.png", 0.4, 1.4, 6.6, 4.0)
-data = [["方法", "全样本", "CI同腿lo", "CI同腿hi", "显著"],
-        ["iv_roll 逆波动", f"{crow('iv_roll')['全样本']:.3f}", f"{clo('iv_roll'):.3f}", f"{chi('iv_roll'):.3f}", "✓" if csig('iv_roll') else "✗"],
-        ["erc_roll ERC", f"{crow('erc_roll')['全样本']:.3f}", f"{clo('erc_roll'):.3f}", f"{chi('erc_roll'):.3f}", "✓" if csig('erc_roll') else "✗"],
-        ["rf_roll 随机森林", f"{crow('rf_roll')['全样本']:.3f}", f"{clo('rf_roll'):.3f}", f"{chi('rf_roll'):.3f}", "✓" if csig('rf_roll') else "✗"],
-        ["mv_roll 均值方差", f"{crow('mv_roll')['全样本']:.3f}", f"{clo('mv_roll'):.3f}", f"{chi('mv_roll'):.3f}", "✓" if csig('mv_roll') else "✗"],
-        ["tree_roll 回归树", f"{crow('tree_roll(AP代理)')['全样本']:.3f}", f"{clo('tree_roll(AP代理)'):.3f}", f"{chi('tree_roll(AP代理)'):.3f}", "✓" if csig('tree_roll(AP代理)') else "✗"]]
-table(s, data, 7.2, 1.5, 5.65, col_w=[2.6, 1.1, 1, 1, 0.8], fs=10, row_h=0.40, highlight=[1, 2])
-tb(s, 7.2, 4.2, 5.65, 2.5, [
-    ("结论", "风险平价类（逆波动/ERC）OOS 显著（CI同腿排除0）；随机森林完整修复后不显著、均值方差/回归树不显著"),
-    ("机制", "风险平价不预测收益→抗估计误差（DeMiguel 2009）；均值方差依赖μ估计→噪声放大"),
-    ("口径", "CI同腿=vs同腿等权（隔离Q/M频率混淆）；OOS窗2015+（131月）；与batch-6张力待独立样本对齐"),
-], 11.5, INK)
+evidence_slide("02 · 业绩", "风险平价与固定先验", rp_eval, ["策略", "月数", "净夏普", "年化净", "波动", "MDD", "ES5"], "riskparity.png")
+evidence_slide("03 · 概览", "组合与核心基线", nb, ["策略", "月数", "净夏普", "年化净", "波动", "MDD"], "baseline.png")
+evidence_slide("04 · 排行榜", "配权方法的共同窗口比较", combo.sort_values("共同窗", ascending=False), ["方法", "共同窗", "近年", "弱段"], "ranking.png")
+evidence_slide("05 · 滚动配置", "相同策略腿的配权增量", combo, ["方法", "共同窗", "CI同腿_lo", "CI同腿_hi"], "combo.png")
+evidence_slide("06 · 调仓频率", "各因子的持有频率", allbest, ["因子", "最优频次", "全样本", "近年"], "freq.png", limit=14)
+evidence_slide("07 · 静态配权", "全窗口网格选择结果", grid, ["core", "small", "wq40Q", "neissQ", "ipca", "全样本"], "grid.png", limit=5)
+evidence_slide("08 · 配权比较", "不同市场时段的净夏普", combo, ["方法", "全样本", "近年", "弱段", "月数"])
 
 # 09 配比详解①逆波动
 s = slide("09 · 配比详解①", "逆波动配比：怎么配 + 来源", "波动倒数加权——低波资产高权重，不预测收益（抗估计误差）")
@@ -586,20 +494,16 @@ pic(s, CH / "f_ivw.png", 0.6, 1.82, 6.7, 0.55)
 pic(s, CH / "f_wm.png", 0.6, 2.55, 6.7, 0.50)
 tb(s, 0.6, 3.2, 6.7, 0.6, "上：资本层（5腿按波动倒数配权）；下：信号层 A4（mom/intra 逆波动复合）", 9.5, MUT)
 bullets(s, 0.45, 4.1, 7.0, 2.7, [
-    ("实现", "σ̂=滚动36月std，shift(1)只用≤t；权重∝1/σ̂ 归一；帽0.6迭代截断归一；热身全NaN→等权先验"),
+    ("实现", "σ̂=滚动36月std，shift(1)只用≤t；权重∝1/σ̂ 归一；单腿帽0.6，可用资产不足时余额为现金；热身全NaN→等权先验"),
     ("来源", "逆波动是经典启发式配权（Chopra-Ziemba 1993 估计误差敏感性的稳健替代）；本项目 A4 信号层逆波动为唯一诚实动态增强（batch-6）"),
-    ("结果", "资本层 iv_roll OOS 1.978（CI[0.045,1.594]排除0）；iv_full IS 2.028 为上限参照"),
+    ("结果", f"逆波动同腿增量区间 {cci('iv_roll')}"),
 ], 11.5, 7)
 rect(s, 7.7, 1.35, 5.15, 5.45, LIGHT, LINE)
 tb(s, 7.85, 1.45, 4.9, 0.3, "核心代码（sota_additions.iv3_weights）", 10.5, BLUE, True)
 code(s, "sd = ls.rolling(36, min_periods=24)\n"
         "       .std().shift(1)   # 只用<=t\n"
-        "inv = 1.0 / sd\n"
-        "w = inv / inv.sum(axis=1) # 归一\n"
-        "for _ in range(3):        # 帽迭代\n"
-        "    w = w.clip(upper=0.6)\n"
-        "    w = w / w.sum(axis=1)\n"
-        "# 全NaN行 -> 等权 1/n 先验",
+        "w = capped_inverse_vol(sd, cap=0.6,\n"
+        "                       warmup_equal=True)",
      7.85, 1.85, 4.85, 2.6, fs=9.5)
 tb(s, 7.85, 4.6, 4.9, 2.1, [
     ("为什么有效", "不预测μ→避开均值估计误差（DeMiguel 2009：1/N 常胜复杂优化）；低波腿（IPCA/小盘）自动获高权重→组合波动降"),
@@ -615,8 +519,8 @@ pic(s, CH / "f_ercobj.png", 0.6, 2.55, 6.7, 0.50)
 tb(s, 0.6, 3.2, 6.7, 0.6, "上：风险贡献 RC_i=w_i(Σw)_i 全部相等；下：Spinu 对数障碍等价凸目标", 9.5, MUT)
 bullets(s, 0.45, 4.1, 7.0, 2.7, [
     ("实现", "Σ=Ledoit-Wolf 收缩协方差（滚动60月，抗噪）；L-BFGS-B 解对数障碍目标，梯度 Σw−1/(nw)；解归一化后 RC 相等"),
-    ("验证", "闸门 T2 检查 RC 相对极差<1e-3（实测1.86e-8）；样本<24 回退等权防空样本崩溃"),
-    ("结果", "erc_roll OOS 1.921（CI[0.082,1.373]排除0），弱段1.510 比逆波动更均衡"),
+    ("验证", "闸门 T2 检查 RC 相对极差<1e-3；样本<24 回退等权防空样本崩溃"),
+    ("结果", f"ERC 同腿增量区间 {cci('erc_roll')}"),
 ], 11.5, 7)
 rect(s, 7.7, 1.35, 5.15, 5.45, LIGHT, LINE)
 tb(s, 7.85, 1.45, 4.9, 0.3, "核心代码（exp_combo_methods.erc_weights）", 10.5, BLUE, True)
@@ -639,13 +543,13 @@ tb(s, 7.85, 4.7, 4.9, 2.0, [
 # 11 因子四来源
 s = slide("11 · 因子库", "因子四来源与解释（60+ 因子大筛）", "A 学术 / B 机构研报 / C 量化赛事 / D 自有构造 · 四关 + 衰减筛子")
 data = [["来源", "代表因子", "经济机制", "表现/用途"],
-        ["A 学术论文", "净股权融资/资产增长/F分数/特质波动/MAX", "融资/投资/质量/低波异象", "净股权融资近年1.41；低波族=BAB beta"],
+        ["A 学术论文", "净股权融资/资产增长/F分数/特质波动/MAX", "融资/投资/质量/低波异象", "净融资与波动暴露分别归因"],
         ["B 机构研报", "低波动(Robeco)/QMJ(AQR)/量价背离(国金)", "低波/质量/量价背离", "低波族冗余BAB；量价背离高换手"],
-        ["C 量化赛事", "WQ alpha#40/#12/#101(Kakushadze)", "量价公式化alpha", "WQ40季频1.28（符号学习+1）"],
+        ["C 量化赛事", "WQ alpha#40/#12/#101(Kakushadze)", "量价公式化alpha", "WQ40 信号方向按训练期估计"],
         ["D 自有构造", "安静动量/日内动量/行业换手冲击/CLV", "成分分解/条件化语法", "动量族精炼健康（核心增强）"]]
 table(s, data, 0.45, 1.4, 12.4, col_w=[1.6, 4, 3, 4], fs=10, row_h=0.62)
 tb(s, 0.45, 4.3, 12.4, 2.4, [
-    ("核心 alpha 仍是动量", "四来源大筛后，唯一稳健选股 alpha 是动量；其余多为 beta/风险溢价或成本杀"),
+    ("选股检验", "比较四类来源的成本后收益与共同风险暴露"),
     ("高夏普策略的因子基础", "动量核心 + 隔夜小盘 + WQ40季频 + 净股权融资季频 + IPCA协方差——多源分散"),
     ("协方差渠道教训", "组合增益须分解「信号选股」vs「协方差/beta」，别把风险暴露误当新 alpha（IPCA/低波族4次复现）"),
 ], 11.5, INK)
@@ -661,9 +565,7 @@ table(s, data, 0.45, 1.4, 12.4, col_w=[2, 5, 0.8, 3.5], fs=10.5, row_h=0.46)
 rect(s, 0.45, 3.5, 6.0, 3.4, LIGHT, LINE)
 tb(s, 0.6, 3.58, 5.7, 0.35, "崩溃管理（target-vol）", 13, NAVY, True)
 tb(s, 0.6, 3.98, 5.7, 1.5, [
-    ("机制", "崩溃前 σ̂ 31.7% vs 中位 16.2% → 自动去杠杆"),
-    ("效果", "未缩放净 0.534/MDD−74.3% → 净 0.779/MDD−39.3%"),
-    ("2009", "崩溃 −64.1%→−30.6%；最惨月 −30.5%→−11.6%"),
+    ("机制", "使用历史波动估计下一持有期仓位，并限制杠杆。"),
 ], 11, INK)
 pic(s, CH / "f_mom.png", 0.6, 5.55, 5.6, 0.40)
 pic(s, CH / "f_wm.png", 0.6, 6.05, 5.6, 0.40)
@@ -678,103 +580,15 @@ pic(s, CH / "f_core.png", 6.85, 5.57, 5.85, 0.34)
 pic(s, CH / "f_beta.png", 6.85, 5.96, 5.85, 0.36)
 tb(s, 6.85, 6.4, 5.85, 0.4, "对冲比率只用≤t（滚动36月shift1）；ret含退市；Compustat固定滞后PIT", 8.5, MUT)
 
-# 13 IPCA 分散腿
-s = slide("13 · 分散", "IPCA 协方差分散腿（已采纳）", "IPCA 价值在协方差/风险估计（total R²~20%），非预测收益（pred R² 负）")
-pic(s, CH / "subperiod.png", 0.4, 1.4, 6.5, 3.9)
-tb(s, 7.1, 1.5, 5.75, 2.6, [
-    ("关键洞察", "完整 IPCA 当 alpha 对 K 脆弱；OLS期望+IPCA协方差稳健最优"),
-    ("做法", "预期收益用简单 OLS，协方差用 IPCA——避开噪声 alpha，只用风险估计"),
-    ("效果", "20%稀释 Δ+0.175 CI[0.062,0.196]排除0；弱段0.874→1.053；负相关−0.22"),
-], 12, INK)
-data = [["窗", "月数", "基线", "组合", "Δ"],
-        ["2010-15", "72", "1.988", "2.010", "+0.022"],
-        ["2016-20弱段", "60", "0.874", "1.053", "+0.179"],
-        ["2021-25", "59", "1.343", "1.541", "+0.198"],
-        ["全2010+", "191", "1.424", "1.553", "+0.130"]]
-table(s, data, 7.1, 4.35, 5.75, col_w=[2, 1, 1.3, 1.3, 1.3], fs=10, row_h=0.36, highlight=[4])
-tb(s, 0.45, 5.6, 6.4, 1.2, [
-    ("验证", "滚动60月窗 11/11 正（均值+0.132）；2010+已OOS（训练pre-2010），20%固定先验"),
-    ("文献", "Kelly-Pruitt-Su 2019 IPCA；四格诊断实证协方差渠道"),
-], 11, INK)
-
-# 14 稳健性
-s = slide("14 · 稳健", "稳健性：子时段 + 逐一移除", "高夏普不是单点运气——多时段、多腿支撑")
-pic(s, CH / "subperiod.png", 0.4, 1.4, 6.0, 3.5)
-data = [["移除腿", "剩余全样本", "Δ边际"],
-        ["core 动量核心", "1.034", "−0.658"],
-        ["small 隔夜小盘", "1.579", "−0.113"],
-        ["neissQ 净股权融资", "1.593", "−0.100"],
-        ["ipca 协方差", "1.601", "−0.091"],
-        ["wq40Q 量价", "1.622", "−0.071"]]
-table(s, data, 6.7, 1.5, 6.15, col_w=[3, 2, 2], fs=10.5, row_h=0.42, highlight=[1])
-tb(s, 6.7, 4.0, 6.15, 2.8, [
-    ("核心主导", "动量核心边际最大（−0.658），是主引擎"),
-    ("分散腿均正", "小盘/净股权融资/IPCA/WQ40 边际都正（−0.07~−0.11）→多腿支撑非单点"),
-    ("子时段", "IPCA增量 2010-15/2016-20/2021-25 全正，弱段改善最多"),
-    ("滚动", "IPCA 滚动60月窗 11/11 正；风险平价近年/弱段都强"),
-], 11.5, INK)
-
-# 15 真alpha（FF暴露）
-s = slide("15 · 真alpha", "FF4 暴露：收益是真 alpha，非风险补偿", "因子毛LS ~ mktrf/smb/hml/umd 时序回归（月频，Newey-West(6)，statsmodels）")
-pic(s, CH / "ff.png", 0.35, 1.4, 7.0, 4.0)
-ffe = pd.read_csv(R / "exp_ff_exposure.csv").set_index("因子")
-frows = [["对象", "年化α", "α t", "R²", "市场β"],
-         ["新基线", f"{ffe.loc['新基线','年化alpha']*100:.1f}%", f"{ffe.loc['新基线','alpha_t']:.1f}", f"{ffe.loc['新基线','R2']*100:.1f}%", f"{ffe.loc['新基线','beta_mktrf']:.2f}"],
-         ["核心腿", f"{ffe.loc['腿_core','年化alpha']*100:.1f}%", f"{ffe.loc['腿_core','alpha_t']:.1f}", f"{ffe.loc['腿_core','R2']*100:.1f}%", f"{ffe.loc['腿_core','beta_mktrf']:.2f}"],
-         ["WQ40", f"{ffe.loc['wq_alpha40','年化alpha']*100:.1f}%", f"{ffe.loc['wq_alpha40','alpha_t']:.1f}", f"{ffe.loc['wq_alpha40','R2']*100:.1f}%", f"{ffe.loc['wq_alpha40','beta_mktrf']:.2f}"],
-         ["净股权融资", f"{ffe.loc['net_equity_iss','年化alpha']*100:.1f}%", f"{ffe.loc['net_equity_iss','alpha_t']:.1f}", f"{ffe.loc['net_equity_iss','R2']*100:.1f}%", f"{ffe.loc['net_equity_iss','beta_mktrf']:.2f}"],
-         ["量价背离", f"{ffe.loc['pv_diverge','年化alpha']*100:.1f}%", f"{ffe.loc['pv_diverge','alpha_t']:.1f}", f"{ffe.loc['pv_diverge','R2']*100:.1f}%", f"{ffe.loc['pv_diverge','beta_mktrf']:.2f}"],
-         ["IPCA腿", f"{ffe.loc['腿_ipca','年化alpha']*100:.1f}%", f"{ffe.loc['腿_ipca','alpha_t']:.1f}", f"{ffe.loc['腿_ipca','R2']*100:.1f}%", f"{ffe.loc['腿_ipca','beta_mktrf']:.2f}"]]
-table(s, frows, 7.6, 1.5, 5.28, col_w=[2, 1.2, 0.9, 1, 1], fs=10, row_h=0.40, highlight=[1, 2])
-tb(s, 7.6, 4.5, 5.28, 2.3, [
-    ("R² 极低", "FF4 几乎解释不了因子收益（核心0.4%/新基线3.3%）→非市场/规模/价值/动量风险溢价"),
-    ("alpha 显著", "核心 t=5.3、新基线 t=5.6、WQ40 t=4.8 → 真异常收益"),
-    ("市场近中性", "核心/新基线市场β≈0.03–0.05，多空剥离市场暴露"),
-    ("低波族", "原始LS负市场β（BAB做空市场本质）；加overlay后转正＝风险在overlay、alpha在选股"),
-], 10.5, INK)
-
-# 16 新腿检验
-s = slide("16 · 检验", "新腿并入检验（补充证据）", "近年强势因子 +10%/+20% 并入，配对区块自助 CI")
-data = [["新腿", "单独全样本", "单独近年", "单独弱段", "+10% CI", "+20% CI"],
-        ["pv_diverge 量价背离", "0.033", "0.851", "−0.448", "[−0.105,0.058]", "[−0.260,0.086]"],
-        ["idio_vol 特质波动", "0.307", "0.951", "−0.704", "[−0.344,−0.002]", "[−0.686,−0.126]"],
-        ["quiet_mom 安静动量", "0.585", "0.579", "0.622", "[−0.134,0.039]", "[−0.295,0.033]"]]
-table(s, data, 0.45, 1.4, 12.4, col_w=[3, 1.5, 1.5, 1.5, 2.5, 2.5], fs=10.5, row_h=0.5)
-tb(s, 0.45, 3.5, 12.4, 3.0, [
-    ("解读", "三新腿并入 CI 含0或负→当前不优先采纳；但 quiet_mom 三段全正（0.52/0.58/0.62）最稳健，可作核心精炼候选"),
-    ("近年强势因子", "net_equity_iss 近年1.41 / idio_vol 0.95 / pv_diverge 0.85——作条件候选，regime 依赖须全样本复核"),
-    ("教义", "独立≠可投；新腿须过同口径组合增量 CI；近年强≠全样本稳健"),
-], 12, INK)
-
-# 17 口径与保留
-s = slide("17 · 口径", "方法口径与诚实保留", "口径透明是公平比较的前提，不是否定策略")
-bullets(s, 0.45, 1.4, 12.4, 5.2, [
-    ("窗口差异", "2010+全样本（191月）vs 2015+滚动OOS（131月）——排行榜分窗标注，不混比"),
-    ("IS vs OOS", "iv_full/网格含选择/前视＝参照上限；iv_roll/erc_roll/新基线＝OOS可信。两者都列出，按表现排"),
-    ("多重检验", "网格试多组合择优，点估计向上偏；采纳前需 deflated Sharpe / 滚动OOS 校正"),
-    ("beta 残留", "旗舰非完全中性（早期beta0.75），含 residual beta 溢价，非纯 alpha"),
-    ("数据缺口", "精确NEF/RIVolSpread期权IV/IBES 需WRDS；IPCA/AP-tree论文复现需原文+作者代码（staged）"),
-    ("成本口径", "本汇报净@flat10bp；FIM@$1M另列（小盘24.9/wq40 35.1/核心19.1bp）；不同成本/池须敏感性"),
-], 12.5, 9)
-
-# 18 结论下一步
-s = slide("18 · 结论", "结论与下一步")
-rect(s, 0.45, 1.4, 6.0, 5.2, LIGHT, LINE)
-tb(s, 0.6, 1.5, 5.7, 0.4, "已确立的成果", 14, NAVY, True)
-bullets(s, 0.6, 2.0, 5.7, 4.4, [
-    ("高夏普策略群", "滚动逆波动1.978/ERC1.921（OOS显著）；网格最优1.693；RF修复后不显著"),
-    ("已采纳新基线", "旗舰×0.8+IPCA×0.2 = 1.553，滚动11/11正"),
-    ("优化方法", "频次匹配衰减 + 权重网格 + 滚动风险平价"),
-    ("核心 alpha", "动量选股 + target-vol/对冲治崩溃"),
-], 12, 8)
-rect(s, 6.7, 1.4, 6.15, 5.2, RGBColor(0xE8, 0xF0, 0xFE), LINE)
-tb(s, 6.85, 1.5, 5.85, 0.4, "下一步（最有区分力）", 14, BLUE, True)
-bullets(s, 6.85, 2.0, 5.85, 4.4, [
-    ("风险平价独立验证", "滚动OOS冠军1.978独立样本+与batch-6口径对齐→落地"),
-    ("网格最优OOS", "1.693滚动OOS+多重检验校正+FIM复核→采纳"),
-    ("WRDS补数据", "精确NEF/RIVolSpread期权IV/IBES解锁新幸存腿"),
-    ("论文复现", "IPCA/AP-tree原文+作者代码定位第一分歧（staged）"),
-], 12, 8)
+evidence_slide("13 · IPCA", "IPCA 协方差腿的分时段增量", sub, ["窗", "月数", "基线夏普", "组合夏普", "Δ"], "subperiod.png")
+loo = pd.read_csv(R / "exp_combo_loo.csv")
+evidence_slide("14 · 稳健性", "移除单腿后的组合表现", loo, ["移除", "全样本", "Δvs含该腿"])
+ff = pd.read_csv(R / "exp_ff_exposure.csv")
+evidence_slide("15 · FF4", "同持有期因子归因", ff, ["因子", "年化alpha", "alpha_t", "R2", "beta_mktrf"], "ff.png")
+evidence_slide("16 · 新腿", "新候选对组合的增量", addleg, ["新腿", "类型", "全样本2010", "弱段", "CI_lo", "CI_hi"])
+evidence_slide("17 · 滚动窗口", "IPCA 分散腿的滚动检验", roll, ["止", "基线", "组合", "Δ"])
+evidence_slide("18 · 研究结论", "共同窗口中的收益与不确定性", combo, ["方法", "共同窗", "CI同腿_lo", "CI同腿_hi", "月数"],
+               description="区间为相对同腿等权组合的配对估计；全样本择优结果单列。")
 
 # 19 参考文献
 s = slide("19 · 文献", "关键参考文献", "完整62条见 AGENT.md 参考文献节 / RESULTS.md · 方法/结论均可追溯")

@@ -3,11 +3,13 @@
 数据：DAta.updated/OpenAssetPricing（Chen-Welch 开源资产定价，212 因子 LS 月收益 1926–2025 + SignalDoc 元数据）。
 A. 独立验证：我们的组合腿（core/small/wq40Q/neissQ/ipca）vs OAP 因子相关——看是否重包装已知因子。
 B. 新 alpha 候选：按 复现质量good + OP可预测clear + 近年夏普正 + 与我们腿低相关 排序，挑未测过的。
-方向：OAP LS 收益按 Sign 定向（Sign·ret＝异象利润方向）。夏普=mean/std·√12。
+方向：沿用发布方 LS 组合方向。夏普=mean/std·√12。
 用法：py exp_oap_screen.py
 """
 from __future__ import annotations
+import argparse
 from pathlib import Path
+from exp_ff_exposure import realized_month
 import numpy as np
 import pandas as pd
 
@@ -22,17 +24,29 @@ def sharpe(x):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--legs", type=Path, help="Fresh formation-labelled combo_legs.csv from this run")
+    args = parser.parse_args()
     doc = pd.read_csv(OAP / "SignalDoc.csv")
     ret = pd.read_parquet(OAP / "PredictorLSretWide.parquet")
     ret["date"] = pd.to_datetime(ret["date"])
     ret = ret.set_index("date").sort_index()
-    legs = pd.read_csv(R / "combo_legs.csv", index_col=0, parse_dates=True)
+    if args.legs is None:
+        from exp_combo_methods import build_legs
+        legs, _ = build_legs()
+    else:
+        legs = pd.read_csv(args.legs, index_col=0, parse_dates=True)
+    legs = realized_month(legs)
+    ret.index = ret.index.to_period("M")
+    if not ret.index.is_unique:
+        raise ValueError("Duplicate OAP calendar months")
     legcols = ["core", "small", "wq40Q", "neissQ", "ipca"]
 
-    # 定向收益（Sign·ret）
-    sign = doc.set_index("Acronym")["Sign"]
-    acros = [c for c in ret.columns if c in sign.index]
-    oriented = ret[acros].mul(sign.reindex(acros), axis=1)
+    # PredictorLSretWide is the provider's return spread. Sign describes the raw signal.
+    # verify_oap_direction.py cross-checks Size (-1) and Mom12m (+1) against
+    # daily VW endpoint portfolios; a second sign multiplication reverses Size.
+    acros = [c for c in ret.columns if c in set(doc["Acronym"])]
+    oriented = ret[acros]
 
     # 各因子近期夏普 + 与我们腿的最大绝对相关
     common = oriented.index.intersection(legs.index)
@@ -46,8 +60,8 @@ def main():
             因子=a, 年份=meta.get("Year"), 期刊=meta.get("Journal"),
             复现质量=meta.get("Signal Rep Quality"), OP可预测=meta.get("Predictability in OP"),
             经济类=meta.get("Cat.Economic"), 发表t=meta.get("T-Stat"),
-            夏普2000=sharpe(s.loc["2000-01-01":]), 夏普2010=sharpe(s.loc["2010-01-01":]),
-            夏普2021=sharpe(s.loc["2021-01-01":]), 与腿最大相关=maxcorr))
+            夏普2000=sharpe(s.loc["2000-01":]), 夏普2010=sharpe(s.loc["2010-01":]),
+            夏普2021=sharpe(s.loc["2021-01":]), 与腿最大相关=maxcorr))
     tbl = pd.DataFrame(rows)
     tbl.to_csv(R / "exp_oap_all.csv", index=False)
 

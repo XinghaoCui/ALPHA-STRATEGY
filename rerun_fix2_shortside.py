@@ -37,32 +37,10 @@ def sharpe(x):
 
 def buyhold_core_monthly(d, sig):
     """月内买入持有 EW 核心毛收益（股数固定权重漂移）+ 名替换换手。选股同 ls_names2（≤t）。"""
-    rv = d.ret.values
-    rpos = [d.close.index.get_loc(t) for t in d.rebal]
-    cols = d.close.columns.values
-    vals, tos, dates = [], [], []
-    prevL = prevS = None
-    for k in range(len(d.rebal) - 1):
-        s = sig.iloc[k].values
-        mask_k = d.univ.iloc[k].values & np.isfinite(s)
-        idx = np.where(mask_k)[0]
-        if len(idx) < NQ * 5:
-            prevL = prevS = None
-            continue
-        sv = pd.Series(s[idx], index=idx)
-        q = pd.qcut(sv.rank(method="first"), NQ, labels=False).values
-        L = cols[idx[q == NQ - 1]]; S = cols[idx[q == 0]]
-        li = d.close.columns.get_indexer(L); si = d.close.columns.get_indexer(S)
-        a, b = rpos[k] + 1, rpos[k + 1] + 1
-        win = rv[a:b]
-        lh = np.nanprod(1.0 + win[:, li], axis=0) - 1.0   # 逐名月复合
-        sh = np.nanprod(1.0 + win[:, si], axis=0) - 1.0
-        vals.append(float(np.nanmean(lh) - np.nanmean(sh)))
-        nl, ns = set(L), set(S)
-        tos.append(_leg_to(nl, prevL) + _leg_to(ns, prevS) if prevL is not None else 0.0)
-        dates.append(d.rebal[k])
-        prevL, prevS = nl, ns
-    return pd.Series(vals, index=pd.DatetimeIndex(dates)), pd.Series(tos, index=pd.DatetimeIndex(dates))
+    from holdings_ledger import book_series, monthly_book
+    book = monthly_book(d, lambda t, i: sig.loc[t].values, d.rebal, C10)
+    ledger = book_series(book, C10)
+    return ledger["gross"], ledger["turnover"]
 
 
 def main():

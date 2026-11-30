@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 
+from ipca_full import load_net_leg
 from data_loader import load_crsp
 from factors import FactorData, prepare, raw_momentum
 from factor_eval import forward_returns, _leg_to
@@ -94,19 +95,16 @@ def main():
     base = 0.56 * cb + 0.24 * gS + 0.20 * gW
 
     print("[2/2] IPCA 多K 20%稀释稳健性 ...", flush=True)
-    r10 = pd.read_csv(R / "ipca_full_returns_20100101.csv", index_col=0, parse_dates=True)
-    ch10 = pd.read_csv(R / "ipca_full_choice_20100101.csv", index_col=0)
     rows = []
     for col in ["IPCA_K1", "IPCA_K4", "IPCA_K10", "OLS期望+IPCA协方差"]:
-        g = r10[col]
-        to = float(ch10.loc[col, "换手"]) if col in ch10.index else 0.15
-        ip = al(g - 2 * C10 * to)
-        s = 0.80 * base + 0.20 * ip
-        lo, med, hi = boot_diff(s, base)
+        ip = al(load_net_leg(R, "20100101", col, C10))
         common = base.dropna().index.intersection(ip.dropna().index)
+        ref, ip = base.loc[common], ip.loc[common]
+        s = 0.80 * ref + 0.20 * ip
+        lo, med, hi = boot_diff(s, ref)
         corr = float(base.loc[common].corr(ip.loc[common]))
         rows.append(dict(IPCA腿=col, 单独夏普=sh(ip), 与旗舰相关=corr, 稀释20夏普=sh(s),
-                         Δ=sh(s) - sh(base), CI_lo=lo, CI_hi=hi, 弱段=sh(s.loc["2016-01-01":"2020-12-31"])))
+                         样本月数=len(common), Δ=sh(s) - sh(ref), CI_lo=lo, CI_hi=hi, 弱段=sh(s.loc["2016-01-01":"2020-12-31"])))
     tbl = pd.DataFrame(rows)
     tbl.to_csv(R / "cand_ipca_krobust.csv", index=False)
     print(tbl.round(4).to_string(index=False), flush=True)

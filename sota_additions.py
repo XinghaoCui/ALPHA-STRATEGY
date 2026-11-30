@@ -51,6 +51,7 @@ from momentum_targetvol import build_ls, perf
 from portfolio_multifactor import zscore_frame
 from portfolio_multifactor_strategy import build_intra_mom, core_net
 from flagship_optimize import dyn_composite
+from capped_weights import capped_inverse_vol
 from labels_zh import zh
 
 RESULTS = Path(__file__).resolve().parent / "results"
@@ -78,23 +79,7 @@ def iv3_weights(ls_dict: dict[str, pd.Series], win: int, cap: float) -> pd.DataF
     热身期（全 NaN）→等权 1/3 先验。与 A4 两资产 ERC 同机制的三资产推广。"""
     ls = pd.DataFrame(ls_dict)
     sd = ls.rolling(win, min_periods=24).std().shift(1)
-    inv = 1.0 / sd
-    w = inv.div(inv.sum(axis=1), axis=0)
-    for _ in range(3):
-        over = w > cap
-        if not over.any().any():
-            break
-        w = w.clip(upper=cap)
-        w = w.div(w.sum(axis=1), axis=0)
-    # 热身/部分缺失（审计 P1-F 修复）：缺失腿权重=0，可得腿已归一（行和=1）；
-    # 仅全行 NaN（无任何信号 σ）才回退等权 1/3 先验。旧版逐单元格 fillna(1/3)
-    # 使部分缺失月行和=1.333/1.667，人为抬高缺失腿相对权重。
-    all_nan = w.isna().all(axis=1)
-    w = w.fillna(0.0)
-    s = w.sum(axis=1)
-    w = w.div(s.where(s > 0), axis=0)
-    w[all_nan] = 1.0 / len(ls_dict)
-    return w
+    return capped_inverse_vol(sd, cap, warmup_equal=True)
 
 
 def main():
@@ -292,7 +277,7 @@ def main():
             s = series_store[nm].dropna()
             c = (1 + s).cumprod()
             ax[0].plot(c.index, c.values, label=nm, color=color, lw=1.0)
-            ax[1].plot(c.index, (c / c.cummax() - 1).values, label=nm, color=color, lw=1.0)
+            ax[1].plot(c.index, (c / c.cummax().clip(lower=1.0) - 1).values, label=nm, color=color, lw=1.0)
     ax[0].set_yscale("log"); ax[0].legend(fontsize=8)
     ax[0].set_title("SOTA 并入候选 累计净值（@10bp，2010+ 同窗，log）")
     ax[1].legend(fontsize=8); ax[1].set_title("回撤对比")

@@ -18,13 +18,13 @@ def test_add_avail_rdq_pit():
                        "datadate": pd.to_datetime(["2010-03-31"] * 3),
                        "rdq": [pd.Timestamp("2010-05-10"), pd.Timestamp("2010-11-20"), pd.NaT]})
     a = add_avail(df, "q")
-    assert a["avail"].iloc[0] == pd.Timestamp("2010-05-31")
+    assert a["avail"].iloc[0] == pd.Timestamp("2010-05-11")
     # 慢公告（rdq−datadate=234日>120）：旧 +4mo 会在 2010-07-31 就用上 → 前视；
     # 修复后 avail=2010-11-30 >= rdq。
-    assert a["avail"].iloc[1] == pd.Timestamp("2010-11-30")
+    assert a["avail"].iloc[1] == pd.Timestamp("2010-11-21")
     assert a["avail"].iloc[1] >= df["rdq"].iloc[1]
     fb = (df["datadate"].iloc[2] + pd.Timedelta(days=250))
-    assert a["avail"].iloc[2] == fb.to_period("M").to_timestamp(how="end").normalize()
+    assert a["avail"].iloc[2] == fb + pd.Timedelta(days=1)
     try:
         add_avail(df.drop(columns=["rdq"]), "q")
         raise AssertionError("缺 rdq 必须显式报错")

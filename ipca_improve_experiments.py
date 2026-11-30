@@ -27,7 +27,7 @@ N_VARIANTS = 22
 def split_panel(panel: Panel, split: str, val_months=36):
     split_ts = pd.Timestamp(split)
     val_start = split_ts - pd.DateOffset(months=val_months)
-    train = panel.subset(panel.times < val_start)
+    train = panel.subset(panel.times < val_start).observed()
     val = panel.subset((panel.times >= val_start) & (panel.times < split_ts))
     test = panel.subset(panel.times >= split_ts)
     return train, val, test

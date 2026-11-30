@@ -38,7 +38,7 @@ def perf(s, to=None):
     vol = float(s.std() * np.sqrt(12))
     sh = ann / vol if vol > 0 else float("nan")
     curve = (1 + s).cumprod()
-    dd = curve / curve.cummax() - 1
+    dd = curve / curve.cummax().clip(lower=1.0) - 1
     mdd = float(dd.min())
     # 恢复期：最长未创新高月数
     under = (dd < -1e-9).astype(int)

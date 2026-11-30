@@ -31,124 +31,21 @@ C10 = 0.0010
 NQ = 10
 
 
-def leg_freq(d, sig_func, rebal, fwd_open=None):
-    """通用腿：sig_func(i,close,univ,t)→信号向量；持有期日等权→月折算净收益。"""
-    close = d.close; cv = close.values; cols = close.columns.values
-    rl = [t for t in rebal if t in close.index]
-    rets, tos, dates = [], [], []
-    prevL = prevS = None
-    for k in range(len(rl) - 1):
-        t = rl[k]; i = close.index.get_loc(t)
-        sig = sig_func(i, cv, d.univ, t)
-        if sig is None:
-            prevL = prevS = None; continue
-        u = d.univ.loc[t].values if t in d.univ.index else np.ones(len(cols), bool)
-        mask = u & np.isfinite(sig)
-        idx = np.where(mask)[0]
-        if len(idx) < NQ * 5:
-            prevL = prevS = None; continue
-        sv = pd.Series(sig[idx], index=idx)
-        q = pd.qcut(sv.rank(method="first"), NQ, labels=False).values
-        L = cols[idx[q == NQ - 1]]; S = cols[idx[q == 0]]
-        li = close.columns.get_indexer(L); si = close.columns.get_indexer(S)
-        nxt = rl[k + 1]; j = close.index.get_loc(nxt)
-        # 持有期收益一律按实际持有期日收益复利（任意频率正确；旧fwd分支用1月收益÷月数致季频低估，已修）
-        win = d.ret.values[i + 1:j + 1]
-        if len(win) == 0:
-            prevL = prevS = None; continue
-        with np.errstate(invalid="ignore"):
-            dl = np.nanmean(win[:, li], axis=1) - np.nanmean(win[:, si], axis=1)
-        mret = float(np.nanprod(1.0 + dl) - 1.0)
-        months_held = max((nxt - t).days / 30.44, 0.25)
-        mret_m = (1.0 + mret) ** (1.0 / months_held) - 1.0
-        nl, ns = set(L), set(S)
-        to = (_leg_to(nl, prevL) + _leg_to(ns, prevS)) if prevL is not None else 0.0
-        rets.append(mret_m); tos.append(to / months_held); dates.append(t)
-        prevL, prevS = nl, ns
-    g = pd.Series(rets, index=pd.DatetimeIndex(dates))
-    to = pd.Series(tos, index=pd.DatetimeIndex(dates))
-    return g - 2 * C10 * to
+from exp_factor_freq import leg_from_signal
 
 
-def to_monthly(net, rebal_me):
-    """频率净收益(月折算)对齐到月末日历（取每月最后值近似）。"""
-    s = net.copy()
-    s.index = pd.DatetimeIndex(s.index)
-    return s.groupby([s.index.year, s.index.month]).last().reindex(
-        pd.MultiIndex.from_arrays([rebal_me.year, rebal_me.month])).values
+def leg_freq(d, sig_func, rebal, open_prices=None):
+    def signal(t, i):
+        return sig_func(i, d.close.values, d.univ, t)
+    return leg_from_signal(d, signal, rebal, open_prices)
 
 
 def main():
-    print("[1/2] 数据 + 信号 ...", flush=True)
-    d = prepare(None, None, top_univ=3000)
-    act = d.close.columns[d.univ.any(axis=0).values]
-    d = FactorData(d.close[act], d.ret[act], d.mcap[act], d.dollarvol[act], d.ff, d.rebal, d.univ[act])
-    args = SimpleNamespace(window=126, cap=1.5, target=0.12, beta_win=36)
-    px = load_crsp(columns=["permno", "date", "adjopen"], float32=True)
-    op = px.pivot(index="date", columns="permno", values="adjopen").sort_index()
-    del px; gc.collect()
-    op = op.reindex(index=d.close.index, columns=d.close.columns)
-    fos = pd.read_csv(R / "flagship_opt_series_u3000.csv", index_col=0, parse_dates=True)
-    wm_iv = fos["wm_iv"]; del fos; gc.collect()
-    zm = zscore_frame(raw_momentum(d), d.univ)
-    zi = zscore_frame(build_intra_mom(d, op, d.close), d.univ)
-    g3 = all_chars_alpha3(d)
-    zh52 = zscore_frame(ES3["high52w"] * g3["high52w"].where(d.univ), d.univ)
-    del g3; gc.collect()
-    _, ls_m, _ = build_ls(d, zm); _, ls_i, _ = build_ls(d, zi); _, ls_h, _ = build_ls(d, zh52)
-    w3 = iv3_weights({"m": ls_m, "i": ls_i, "h": ls_h}, 36, 0.6)
-    compB2 = zm.mul(w3["m"], axis=0) + zi.fillna(0).mul(w3["i"], axis=0) + zh52.fillna(0).mul(w3["h"], axis=0)
-    # 小盘信号 + fwd_open
-    with np.errstate(divide="ignore", invalid="ignore"):
-        on = op / d.close.shift(1) - 1.0
-    on_m = _monthly_from_daily(d, on); onv = on_m.values
-    on_mom = pd.DataFrame(np.nan, index=d.rebal, columns=d.close.columns)
-    for j in range(len(d.rebal)):
-        if j < 13:
-            continue
-        block = onv[j - 12:j]; cnt = (~np.isnan(block)).sum(0)
-        cum = np.nanprod(1.0 + block, axis=0) - 1.0; cum[cnt < 8] = np.nan
-        on_mom.iloc[j] = np.where(d.univ.iloc[j].values, cum, np.nan)
-    band = rank_band(d, d.rebal, 1000, 3000, top=3000)
-    sigS = (-on_mom).where(band)
-    rpos = [d.close.index.get_loc(t) for t in d.rebal]; opv = op.values
-    fo_arr = np.full((len(d.rebal), opv.shape[1]), np.nan, dtype=np.float32)
-    for k in range(len(d.rebal) - 1):
-        a, b = rpos[k] + 1, rpos[k + 1] + 1
-        if b >= opv.shape[0]:
-            continue
-        with np.errstate(divide="ignore", invalid="ignore"):
-            fo_arr[k] = opv[b] / opv[a] - 1.0
-    fwd_open = pd.DataFrame(fo_arr, index=d.rebal, columns=d.close.columns)
-    g4 = all_chars_alpha4(d); w40 = g4["wq_alpha40"].where(d.univ)
-    fwd40 = forward_returns(d)
-    del g4, on, on_m, on_mom, onv, opv, fo_arr, ls_m, ls_i, ls_h; gc.collect()
-    # 核心月频（买入持有+对冲）
-    bh_monthly, bh_to = buyhold_core_monthly(d, compB2)
-    mk, beta = hedge_series(bh_monthly, d, args.beta_win)
-    _, _, dailyB = ls_names2(d, compB2, with_daily=True)
-    sigma = realized_vol(dailyB, bh_monthly.index, args.window)
-    lev = (args.target / sigma).clip(upper=args.cap).where(sigma.notna(), 1.0)
-    coreM = (bh_monthly - beta * mk) * lev - 2 * C10 * bh_to.reindex(bh_monthly.index).fillna(0) * lev
-    # 小盘月频/周频
-    me = d.rebal
-    wk = freq_dates(d.close.index, "W")
-    def sig_small(i, cv, univ, t):
-        return sigS.loc[t].values if t in sigS.index else None
-    # 小盘周频需周频信号——用月频信号在周频日取最近（信号月更，周频只调仓）
-    smallM = leg_freq(d, sig_small, me, fwd_open)
-    # WQ40 月频/季频
-    def sig_w40(i, cv, univ, t):
-        return w40.loc[t].values if t in w40.index else None
-    w40M = leg_freq(d, sig_w40, me, fwd40)
-    qrebal = me[me.month % 3 == 0]
-    w40Q = leg_freq(d, sig_w40, qrebal, fwd40)
-    idx = coreM.dropna().index
-    def al(x):
-        return pd.Series(x).reindex(idx)
-    cb = al(coreM); sM = al(smallM); wM = al(w40M); wQ = al(w40Q)
-    base = 0.56 * cb + 0.24 * sM + 0.20 * wM
-    wq_q = 0.56 * cb + 0.24 * sM + 0.20 * wQ
+    from exp_combo_methods import apply_books, build_legs, fixed_weights
+    legs, _, books = build_legs(books=True)
+    common = legs[["core", "small", "wq40M", "wq40Q"]].dropna().index
+    base = apply_books(books, fixed_weights(common, {"core": .56, "small": .24, "wq40M": .20}))
+    wq_q = apply_books(books, fixed_weights(common, {"core": .56, "small": .24, "wq40Q": .20}))
     rows = []
     for nm, s in [("全月频基线", base), ("WQ40季频", wq_q)]:
         for win, a, b in [("全样本", "2000-01-01", "2025-12-31"), ("近年2021+", "2021-01-01", "2025-12-31"),

@@ -38,11 +38,12 @@ plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
 from ipca import InstrumentedPCA
-from ipca_portfolio import (tangency_ls, clean_D, fm_ols_b, perf, CHARS, RESULTS)
+from ipca_portfolio import period_ledger, tangency_ls, clean_D, fm_ols_b, perf, CHARS, RESULTS
 from factors import prepare
-from factor_eval import forward_returns, COST
+from factor_eval import forward_returns_delayed, COST
 from characteristics import all_chars, build_panel, standardize
 from labels_zh import zh
+from walkforward_protocol import return_realization_dates
 
 
 def fit_ipca(train, nm, K, max_iter):
@@ -115,28 +116,31 @@ def oos_eval(zsub, months, Gamma, lam, covf, D_master, mpos, nm, model=None,
             print(f"    [警告] oos_eval {t.date()}: Z 含非有限值，跳过该月"
                   f"（面板应 complete-case，检查上游 build_panel）", flush=True)
             continue
+        if np.isfinite(y_t).sum() < 50:
+            # A target may still be formable near the data boundary, but its
+            # delayed next-close outcome is not yet fully observed and cannot
+            # enter validation or performance statistics.
+            continue
         used.append(t)
         beta = z_t @ Gamma
         mu = beta @ lam
         if not weak_id and float(np.sqrt(np.mean(mu ** 2))) > 0.5:
             weak_id = True
         w = tangency_ls(mu, beta, covf, D_master[it])
-        rets.append(float(w @ y_t))
-        conc.append((float(np.abs(w).max()), float(1 / np.sum(w ** 2))))
         cur = pd.Series(w, index=p_t)
-        if prev is not None:
-            union = cur.index.union(prev.index)
-            a = cur.reindex(union).fillna(0.0)
-            b = prev.reindex(union).fillna(0.0)
-            tos.append(float(np.abs(a - b).sum() / 2))
-        prev = cur
+        gross, traded, prev = period_ledger(cur, y_t, prev)
+        rets.append(gross)
+        tos.append(traded)
+        conc.append((float(np.abs(w).max()), float(1 / np.sum(w ** 2))))
         ZG = z_t @ Gamma
         ok = np.isfinite(y_t)
         # total R²（横截面拟合，实现 f）：f_oos 由同月 y_t 估 → 非预测。
         # R2-N6：NaN-y 置 0 进 Numer（ok 掩码只作用于 sse/sst），否则 Numer→f_oos→ypred
         # 全 NaN，ok 掩码也救不回 total R²。
         y0 = np.where(ok, y_t, 0.0)
-        Denom = Gamma.T @ (z_t.T @ z_t) @ Gamma
+        if not ok.any():
+            continue
+        Denom = ZG[ok].T @ ZG[ok]
         if not weak_id:
             try:
                 cond = float(np.linalg.cond(Denom))
@@ -164,7 +168,7 @@ def oos_eval(zsub, months, Gamma, lam, covf, D_master, mpos, nm, model=None,
             print(f"    [R²交叉校验 {t.date()}] total ŷ 与 lstsq 独立实现逐元素一致"
                   f"（长度={len(y_chk)}）✓", flush=True)
     r = pd.Series(rets, index=pd.DatetimeIndex(used), name="ret")
-    to_mean = float(np.mean(tos)) if tos else np.nan
+    to_mean = pd.Series(tos, index=r.index, name="turnover")
     r2_total = 1 - sse / sst if sst > 0 else np.nan
     r2_pred = (1 - sse_pred / sst if sst > 0 else np.nan) if not weak_id else np.nan
     cm = np.mean(conc, axis=0) if conc else (np.nan, np.nan)
@@ -182,9 +186,12 @@ def baselines_test(test, months_test, d, chars):
         g = test[test["t"] == t]
         if len(g) < 100:
             continue
-        used.append(t)
         p_t = g["permno"].to_numpy()
-        y_t = g["ret"].to_numpy(float)
+        y_raw = g["ret"].to_numpy(float)
+        if np.isfinite(y_raw).sum() < 50:
+            continue
+        used.append(t)
+        y_t = np.nan_to_num(y_raw, nan=0.0)
         mc = d.mcap.loc[t].reindex(p_t).to_numpy(float)
         mom_t = chars["mom"].loc[t].reindex(p_t).to_numpy(float)
         q = pd.qcut(pd.Series(mom_t).rank(method="first"), 10, labels=False).to_numpy()
@@ -199,25 +206,24 @@ def baselines_test(test, months_test, d, chars):
         series["动量多空"].append(float(wdict["动量多空"] @ y_t))
         for k in keys:
             cur = pd.Series(wdict[k], index=p_t)
-            if prev[k] is not None:
-                union = cur.index.union(prev[k].index)
-                a = cur.reindex(union).fillna(0.0)
-                b = prev[k].reindex(union).fillna(0.0)
-                tos[k].append(float(np.abs(a - b).sum() / 2))
-            prev[k] = cur
+            _, traded, prev[k] = period_ledger(cur, y_t, prev[k])
+            tos[k].append(traded)
     idx = pd.DatetimeIndex(used)
     rets = pd.DataFrame({k: pd.Series(v, index=idx) for k, v in series.items()})
-    to_mean = {k: float(np.mean(v)) if v else np.nan for k, v in tos.items()}
+    to_mean = {k: pd.Series(v, index=idx) for k, v in tos.items()}
     return rets, to_mean
 
 
 def run_split(z, nm, master, mpos, d, chars, split, args):
     split_ts = pd.Timestamp(split)
     val_start = split_ts - pd.DateOffset(months=args.val)
-    # R3 F-4 披露：train_fit 末月与 val 首月的前向收益有 1 月重叠（未 purge，1/36 轻微）；
-    # 严格 purged CV 应在 train/val 间留 1 月 embargo。负责人认可标注、不改切分以保可比性。
-    train_fit = z[z["t"] < val_start].reset_index(drop=True)
-    val = z[(z["t"] >= val_start) & (z["t"] < split_ts)].reset_index(drop=True)
+    realised = return_realization_dates(d.rebal, d.close.index, lag=1)
+    validation_decision = d.rebal[d.rebal >= val_start][0]
+    test_decision = d.rebal[d.rebal >= split_ts][0]
+    known_for_validation = z["t"].map(realised).le(validation_decision)
+    known_for_test = z["t"].map(realised).le(test_decision)
+    train_fit = z[(z["t"] < val_start) & known_for_validation].dropna(subset=["ret"]).reset_index(drop=True)
+    val = z[(z["t"] >= val_start) & (z["t"] < split_ts) & known_for_test].reset_index(drop=True)
     test = z[z["t"] >= split_ts].reset_index(drop=True)
     months_val = sorted(val["t"].unique())
     months_test = sorted(test["t"].unique())
@@ -227,7 +233,7 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
           f"==========", flush=True)
     b_ols = fm_ols_b(train_fit, nm)
 
-    grid, test_rets, models = [], {}, {}
+    grid, test_rets, test_tos, models = [], {}, {}, {}
     for K in range(1, args.kmax + 1):
         try:
             model, Gamma, lam, covf, Ds = fit_ipca(train_fit, nm, K, args.max_iter)
@@ -240,16 +246,16 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
                                                   crosscheck=(K == 1))
         tr, tto, tr2t, tr2p, tcm, tweak = oos_eval(test, months_test, Gamma, lam, covf,
                                                   D_master, mpos, nm)
-        vs, vns = perf(vr), perf(vr - 2 * COST * (vto if np.isfinite(vto) else 0))
-        ts, tns = perf(tr), perf(tr - 2 * COST * (tto if np.isfinite(tto) else 0))
+        vs, vns = perf(vr), perf(vr - 2 * COST * vto)
+        ts, tns = perf(tr), perf(tr - 2 * COST * tto)
         grid.append(dict(K=K, val_sharpe=vs["sharpe"], val_netsharpe=vns["sharpe"],
-                         val_total_r2=vr2t, val_pred_r2=vr2p, val_to=vto,
+                         val_total_r2=vr2t, val_pred_r2=vr2p, val_to=vto.mean(),
                          test_sharpe=ts["sharpe"], test_netsharpe=tns["sharpe"],
                          test_total_r2=tr2t, test_pred_r2=tr2p,
                          test_ann=ts["ann"], test_mdd=ts["mdd"],
-                         test_to=tto, test_maxw=tcm[0], test_effN=tcm[1],
+                         test_to=tto.mean(), test_maxw=tcm[0], test_effN=tcm[1],
                          val_weak_id=vweak, test_weak_id=tweak))
-        test_rets[K] = tr
+        test_rets[K], test_tos[K] = tr, tto
         models[K] = (Gamma, lam, covf, D_master)
         print(f"  K={K}: 验证夏普 {vs['sharpe']:.3f}/净 {vns['sharpe']:.3f} "
               f"totalR² {vr2t:.4f}/predR² {vr2p:.4f} | 测试夏普 {ts['sharpe']:.3f}/净 {tns['sharpe']:.3f} "
@@ -277,41 +283,39 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
     for K in sorted(set(k for k in [Kstar, Kstar_r2, 4] if k is not None)
                     & set(test_rets)):
         tr = test_rets[K]
-        to = float(gdf.loc[K, "test_to"])
+        to = test_tos[K]
         choice[f"IPCA_K{K}"] = (tr, to)
     # OLS 期望 + IPCA(K*) 协方差（无约束 μ 对照，检验秩限制）
     if Kstar in models:
         Gamma, lam, covf, D_master = models[Kstar]
         ols_rets, ols_tos, used = [], [], []
+        ledger_rows = []
         prev = None
         for t in months_test:
             g = test[test["t"] == t]
             if len(g) < 100:
                 continue
-            used.append(t)
             p_t = g["permno"].to_numpy()
             it = np.array([mpos[p] for p in p_t])
             z_t = g[nm].to_numpy(float)
             y_t = g["ret"].to_numpy(float)
+            if np.isfinite(y_t).sum() < 50:
+                continue
+            used.append(t)
             beta = z_t @ Gamma
             w = tangency_ls(z_t @ b_ols, beta, covf, D_master[it])
-            ols_rets.append(float(w @ y_t))
             cur = pd.Series(w, index=p_t)
-            if prev is not None:
-                union = cur.index.union(prev.index)
-                a = cur.reindex(union).fillna(0.0)
-                b = prev.reindex(union).fillna(0.0)
-                ols_tos.append(float(np.abs(a - b).sum() / 2))
-            prev = cur
-        choice["OLS期望+IPCA协方差"] = (pd.Series(ols_rets, index=pd.DatetimeIndex(used)),
-                                       float(np.mean(ols_tos)) if ols_tos else np.nan)
+            gross, traded, prev = period_ledger(cur, y_t, prev)
+            ols_rets.append(gross)
+            ols_tos.append(traded)
+        choice["OLS期望+IPCA协方差"] = (pd.Series(ols_rets, index=used), pd.Series(ols_tos, index=used))
     for k in base_rets:
         choice[k] = (base_rets[k], base_to[k])
 
     rows = []
     for name, (r, to) in choice.items():
-        s, ns = perf(r), perf(r - 2 * COST * (to if np.isfinite(to) else 0))
-        rows.append(dict(策略=name, 换手=to, **s,
+        s, ns = perf(r), perf(r - 2 * COST * to)
+        rows.append(dict(策略=name, 换手=to.mean(), **s,
                          **{f"净_{k}": v for k, v in ns.items()}))
     cdf = pd.DataFrame(rows).set_index("策略")
     print(f"\n===== 测试集诚实对比（切分 {split}，毛）=====", flush=True)
@@ -324,6 +328,7 @@ def run_split(z, nm, master, mpos, d, chars, split, args):
     gdf.to_csv(RESULTS / f"ipca_kselect_grid_{tag}.csv")
     cdf.to_csv(RESULTS / f"ipca_kselect_choice_{tag}.csv")
     ret_df = pd.DataFrame({name: r for name, (r, _) in choice.items()})
+    pd.DataFrame({name: to for name, (_, to) in choice.items()}).to_csv(RESULTS / f"ipca_kselect_turnover_{tag}.csv")
     ret_df.to_csv(RESULTS / f"ipca_kselect_returns_{tag}.csv")
     pd.Series({"Kstar_valsharpe": Kstar, "Kstar_valr2": Kstar_r2,
                "val_months": len(months_val), "test_months": len(months_test),
@@ -369,7 +374,7 @@ def main():
 
     print("[1/2] 准备 PIT 面板（一次性，供所有切分复用）...", flush=True)
     d = prepare(top_univ=args.univ)
-    fwd = forward_returns(d)
+    fwd = forward_returns_delayed(d)
     chars = all_chars(d)
     panel, complete, nm, cov = build_panel(d, fwd, {k: chars[k] for k in CHARS},
                                            impute_fund=True)

@@ -1,0 +1,43 @@
+[1/2] 数据 + M 频次刷新信号 ...
+    [batch-3] 加载 6 个新日频列（adjopen/adjhigh/adjlow/vol/shrout/cfacshr）...
+    [A1] 年报覆盖：cogs 230808/239331，xsga 191273/239331，两者齐全 191269/239331（0.799）
+    [batch-4] 加载 5 个新日频列（adjopen/adjhigh/adjlow/vol/turnover）...
+  raw_momentum M 完成
+  net_equity_iss M 完成
+  idio_vol M 完成
+  max_ret M 完成
+  low_vol M 完成
+  range_vol M 完成
+  high52w M 完成
+  realized_skew M 完成
+  amihud M 完成
+  f_score M 完成
+  asset_growth M 完成
+  wq_alpha12 M 完成
+  quiet_mom M 完成
+  intra_mom M 完成
+  pv_diverge M 完成
+  to_split_rev M 完成
+  wq_alpha40 M 完成
+  小盘隔夜反转 M 完成
+[2/2] M 刷新版净夏普：
+            因子 频率     全样本      近年      弱段
+  raw_momentum  M  0.3248  0.5361  0.1587
+net_equity_iss  M  0.8351  1.5693 -0.0481
+      idio_vol  M  0.5210  1.1845 -0.5260
+       max_ret  M  0.5376  0.7587 -0.4333
+       low_vol  M  0.3183  0.6211 -0.4797
+     range_vol  M  0.4846  1.0698 -0.4195
+       high52w  M  0.1713  0.8805 -0.3074
+ realized_skew  M -0.0153 -0.3736  0.2229
+        amihud  M -0.2492 -1.1396 -0.7947
+       f_score  M -0.0248  0.3878 -1.4173
+  asset_growth  M  0.2091  0.4045 -0.3860
+    wq_alpha12  M  0.3350  0.2751 -0.4107
+     quiet_mom  M  0.5026  0.6680  0.5684
+     intra_mom  M  0.5013  0.4236  0.3854
+    pv_diverge  M  0.3036  1.0714 -0.4803
+  to_split_rev  M  0.1714  0.0778 -0.3542
+    wq_alpha40  M  0.3066  0.6680 -0.1479
+        小盘隔夜反转  M  0.5336  0.5786 -0.1353
+已存 results/exp_allfreq_refresh_M.csv

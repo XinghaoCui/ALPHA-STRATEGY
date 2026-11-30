@@ -38,7 +38,7 @@ def grid_candidates():
     return np.array(cands)
 
 
-def rolling_grid(legs, cands, warmup=60, reest=6):
+def rolling_grid(legs, cands, warmup=60, reest=6, *, candidate_returns):
     """每 reest 月用 <t 数据在全网格择优（训练夏普最大），应用未来 reest 月。无前视。"""
     idx = legs.index
     W = pd.DataFrame(np.nan, index=idx, columns=legs.columns)
@@ -48,10 +48,12 @@ def rolling_grid(legs, cands, warmup=60, reest=6):
         if k < warmup:
             continue
         if cur is None or (k - warmup) % reest == 0:
-            hist = legs.iloc[:k]                      # 严格 <t
+            # Candidate paths use calendar-realised P&L, so row k-1 is fully
+            # observed at the row-k decision close.
+            hist = candidate_returns.iloc[:k]
             best_sh, best_w = -1e9, np.ones(len(LEGS)) / len(LEGS)
-            for w in cands:
-                s = (hist * w).sum(axis=1)
+            for j, w in enumerate(cands):
+                s = hist.iloc[:, j]
                 v = sh(s)
                 if np.isfinite(v) and v > best_sh:
                     best_sh, best_w = v, w
@@ -62,17 +64,18 @@ def rolling_grid(legs, cands, warmup=60, reest=6):
 
 
 def main():
-    legs_all = pd.read_csv(R / "combo_legs.csv", index_col=0, parse_dates=True)
-    legs = legs_all.loc["2010-01-01":][LEGS]
+    from exp_combo_methods import apply_books, build_legs, fixed_weights, rolling_alloc
+
+    legs_all, _, books = build_legs(books=True)
+    legs = legs_all.loc["2010-01-01":, LEGS].dropna()
     cands = grid_candidates()
-    print(f"网格候选 {len(cands)} 个；腿窗 {legs.index.min().date()}→{legs.index.max().date()} {len(legs)}月")
-
-    W, sel = rolling_grid(legs, cands)
-    grid_oos = (legs * W).sum(axis=1).where(W.notna().all(axis=1))
-    eq = legs.mean(axis=1)                            # 滚动等权（同腿）参照
-    # 对照：iv_roll/erc_roll（读已有 OOS）
-    cb = pd.read_csv(R / "exp_combo_methods.csv").set_index("方法")
-
+    paths = pd.concat([
+        apply_books(books, fixed_weights(legs.index, dict(zip(LEGS, w)))) for w in cands
+    ], axis=1).reindex(legs.index)
+    W, sel = rolling_grid(legs, cands, candidate_returns=paths)
+    grid_oos = apply_books(books, W.dropna())
+    eqw = fixed_weights(W.dropna().index, dict.fromkeys(LEGS, 1 / len(LEGS)))
+    eq = apply_books(books, eqw)
     common = grid_oos.dropna().index
     print(f"OOS 窗 {common.min().date()}→{common.max().date()} {len(common)}月")
     rows = []
@@ -82,20 +85,23 @@ def main():
         rows.append(dict(方法=nm, OOS窗夏普=sh(ss.loc[common]), 近年=sh(ss.loc["2021-01-01":]),
                          弱段=sh(ss.loc["2016-01-01":"2020-12-31"]),
                          CI同腿_lo=lo, CI同腿_hi=hi, 月数=int(ss.loc[common].dropna().shape[0])))
-    for nm in ["iv_roll", "erc_roll"]:
-        if nm in cb.index:
-            r = cb.loc[nm]
-            rows.append(dict(方法=nm, OOS窗夏普=r["全样本"], 近年=r["近年"], 弱段=r["弱段"],
-                             CI同腿_lo=r["CI同腿_lo"], CI同腿_hi=r["CI同腿_hi"], 月数=int(r["月数"])))
+    for method in ("iv", "erc"):
+        weights = rolling_alloc(legs, method).reindex(common).dropna()
+        strategy = apply_books(books, weights)
+        pair = pd.concat([strategy, eq], axis=1).dropna()
+        lo, _, hi = boot_diff(pair.iloc[:, 0], pair.iloc[:, 1])
+        rows.append(dict(方法=method + "_roll", OOS窗夏普=sh(pair.iloc[:, 0]),
+                         近年=sh(strategy.loc["2021-01-01":]), 弱段=sh(strategy.loc["2016":"2020"]),
+                         CI同腿_lo=lo, CI同腿_hi=hi, 月数=len(pair)))
     tbl = pd.DataFrame(rows)
     tbl.to_csv(R / "exp_grid_oos.csv", index=False)
     print(tbl.round(4).to_string(index=False))
     sel.to_csv(R / "exp_grid_oos_selection.csv", index=False)
     # IS vs OOS 对比（过拟合诊断）：IS 取全网格在【全样本】的最大夏普（与 exp_weight_opt 同口径）
-    is_best = max(sh((legs * w).sum(axis=1)) for w in cands)
+    is_best = float(paths.apply(sh).max())
     oos_v = sh(grid_oos.loc[common])
     print(f"\n网格 IS 全样本最优夏普 {is_best:.3f} vs 滚动OOS {oos_v:.3f}"
-          f"（落差 {is_best - oos_v:+.3f}＝选择偏差/过拟合）")
+          f"（落差 {is_best - oos_v:+.3f}，含选期和市场环境差异）")
     print(f"重估 {len(sel)} 次；选中权重分布见 exp_grid_oos_selection.csv")
     print("已存 results/exp_grid_oos.csv / exp_grid_oos_selection.csv")
 

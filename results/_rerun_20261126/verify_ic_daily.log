@@ -1,0 +1,14 @@
+=== A. fwd[t] == ret[t+1] ===
+  PASS: 178 个 cell fwd[t]==ret[t+1]；末日全 NaN
+=== B. daily_ic vs pandas .corr（mom, 抽 5 日）===
+  PASS: 5 日 Pearson/Spearman 与 pandas 完全一致 (<1e-9)
+=== C. mom 日频信号只用 ≤t（手算对照）===
+  PASS: mom[2016-05-26, permno=10001] = -0.279208 == close[t-21]/close[t-252]-1 = -0.279208
+=== D. 基本面 ffill 无前视（bm）===
+  PASS: 485 日 bm_d[t]==bm_m[最近月末≤t]，且月末≤t（无未来信息）
+=== E. 月频口径回归（引擎 IC 核心 vs 既有 evaluate）===
+  既有 evaluate 月频 mom RankIC = -0.0523 (ICIR=-0.464, n=11)
+  引擎 IC 核心（月频输入）mom RankIC = -0.0523 (ICIR=-0.464, n=11)
+  PASS: 引擎 IC 核心在月频输入下复现既有 evaluate（<1e-6）→ 核心正确
+
+全部 5 项校验 PASS。日频引擎无前视、IC 计算与既有口径一致。

@@ -151,7 +151,8 @@ def test_sue_delegation_and_dedup():
         panel = cpead.build_sue_panel()
     finally:
         cpead.load_comp = orig
-    assert len(panel) == 12, f"重述去重后应 12 行（无笛卡尔积爆炸），实得 {len(panel)}"
+    assert len(panel) == 13 and not panel.duplicated(["gvkey", "avail"]).any()
+    assert pd.Timestamp("2019-06-30") in set(panel["datadate"])
     later = pd.Timestamp(2019, 6, 30) + pd.offsets.MonthEnd(0) + pd.Timedelta(days=30)
     assert later in set(panel["datadate"]), "须保留最新 datadate 的重述行"
     print("  T4 SUE 委托统一 + 重述键去重（12行无爆炸/取最新datadate）：PASS", flush=True)

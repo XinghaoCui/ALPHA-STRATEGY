@@ -1,10 +1,12 @@
 # Local data — licensed CRSP / TAQ, never commit (also exceeds GitHub size limits)
 Data/
+DAta.updated/
 Data.zip
 TAQ Level1 Data/
 *.parquet
 *.zip
 *.xlsx
+*.pkl
 output/
 
 # Python

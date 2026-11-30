@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
+from shutil import copyfile
 
 import numpy as np
 import pandas as pd
@@ -49,6 +50,33 @@ def forward_returns(d) -> pd.DataFrame:
         cnt = (~np.isnan(win)).sum(0)
         fr[cnt == 0] = np.nan
         fwd.iloc[k] = fr
+    return fwd
+
+
+def forward_returns_delayed(d, execution_lag: int = 1) -> pd.DataFrame:
+    """Per-stock return after a close-finalized signal can actually execute.
+
+    With ``execution_lag=1`` a target formed at close ``t`` trades at the next
+    trading-day close. It first earns ``tot_ret`` on the following row and exits
+    at the close one session after the next formation. The final formation may
+    have no fully observed outcome and remains NaN. This label is intended for
+    model fitting and validation under the same execution clock as the ledger.
+    """
+    if execution_lag < 1:
+        raise ValueError("Delayed execution requires at least one trading session")
+    fwd = pd.DataFrame(np.nan, index=d.rebal, columns=d.ret.columns)
+    values = d.ret.values
+    locations = [d.ret.index.get_loc(t) for t in d.rebal]
+    for k in range(len(d.rebal) - 1):
+        start = locations[k] + execution_lag + 1
+        stop = locations[k + 1] + execution_lag + 1
+        if stop > len(values):
+            continue
+        window = values[start:stop]
+        result = np.nanprod(1.0 + window, axis=0) - 1.0
+        count = (~np.isnan(window)).sum(0)
+        result[count == 0] = np.nan
+        fwd.iloc[k] = result
     return fwd
 
 
@@ -97,7 +125,9 @@ def evaluate(sig, d, fwd, name, cost=COST, nq=NQ, ppy=12,
     dec_ew, dec_vw = [], []
     prev_long = None
     prev_short = None
-    for t in sig.index:
+    # The last rebalance has no subsequent holding interval in the dataset.
+    sample = sig.index.intersection(d.rebal[:-1]) if pit_selection else sig.index
+    for t in sample:
         s = sig.loc[t]
         f = fwd.loc[t]
         m = d.mcap.loc[t]
@@ -165,7 +195,7 @@ def evaluate(sig, d, fwd, name, cost=COST, nq=NQ, ppy=12,
 
 
 def _mdd(curve):
-    peak = curve.cummax()
+    peak = curve.cummax().clip(lower=1.0)
     return float((curve / peak - 1).min())
 
 
@@ -279,6 +309,7 @@ def main():
         _res = Path(__file__).resolve().parent / "results"
         _res.mkdir(parents=True, exist_ok=True)
         summary.to_csv(_res / "t0_factor_summary.csv")
+        copyfile(OUT / "factor_raw_momentum.png", _res / "t0_raw_momentum.png")
         print(f"    [T0] 已刷新 results/t0_factor_summary.csv（top3000，修复后口径）")
 
     print("\n===== 截面因子检验（成本后，月调仓，top1000 池）=====")

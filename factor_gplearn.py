@@ -267,7 +267,7 @@ def _oos_ic(prog, X, y, month_id, used_months):
 def _dsr(sr_obs, T, skew, kurt, n_trials, var_sr):
     """Bailey-López de Prado(2014) Deflated Sharpe Ratio。sr_obs=月频夏普(非年化)。
     var_sr=试验夏普方差代理（用各折 hall-of-fame OOS 月夏普方差，文档注明小样本代理）。"""
-    if n_trials < 2 or var_sr <= 0 or T < 3:
+    if n_trials < 2 or not np.isfinite(var_sr) or var_sr <= 0 or T < 3:
         return np.nan
     z1 = norm.ppf(1.0 - 1.0 / n_trials)
     z2 = norm.ppf(1.0 - 1.0 / (n_trials * np.e))
@@ -357,7 +357,8 @@ def main():
 
     print("[2/5] 3 折 purged walk-forward 进化（pop500×gen8×3, n_jobs=1）...", flush=True)
     counter = {"n": 0}
-    trial_rows, hof_oos_sharpes = [], []
+    trial_rows, finalist_returns = [], {}
+    zframes = {nm: zscore_frame(frames[nm], d.univ) for nm in FEATURE_NAMES}
     fold_survivors = []
     for fi, (tr, oo, te, os_, oe) in enumerate(fold_masks):
         # tr/oo 是逐月掩码（len=299）；X/y/month_id/E 是逐行（len=44850）→ 经 month_id 展开到行
@@ -410,10 +411,11 @@ def main():
             tr_ic = float(ic_tr.mean()) if len(ic_tr) else np.nan
             oo_ic = float(ic_oo.mean()) if len(ic_oo) else np.nan
             oo_nw = nw_t(ic_oo.values) if len(ic_oo) >= 8 else np.nan
-            # OOS 月夏普（供 DSR var_sr 代理）：用 OOS 定向多空近似 → 这里用 IC 序列夏普代理
-            oo_sh = float(ic_oo.mean() / ic_oo.std()) if len(ic_oo) > 2 and ic_oo.std() > 0 else np.nan
-            if np.isfinite(oo_sh):
-                hof_oos_sharpes.append(oo_sh)
+            # All five finalists use their training direction and the same holdout months.
+            direction = -1 if tr_ic < 0 else 1
+            score = rebuild_char(prog, zframes, d).reindex(used_months[oo])
+            ev = evaluate(direction * score, d, fwd, "gp_oos", pit_selection=True)
+            finalist_returns[(fi + 1, pi)] = ev["net_series"]
             sign_ok = np.isfinite(tr_ic) and np.isfinite(oo_ic) and (np.sign(tr_ic) == np.sign(oo_ic))
             screen = bool(sign_ok and np.isfinite(oo_nw) and abs(oo_nw) >= 2.0)
             trial_rows.append(dict(
@@ -425,17 +427,17 @@ def main():
             print(f"    #{rank+1} {str(prog)[:60]:60s} trainIC={tr_ic:+.4f} "
                   f"OOS_IC={oo_ic:+.4f} NW-t={oo_nw:+.2f} {'★宽松筛' if screen else ''}", flush=True)
             if screen:
-                fold_survivors.append((prog, float(np.sign(tr_ic)), fi + 1, str(prog)))
+                fold_survivors.append((prog, direction, fi + 1, str(prog), pi))
         del est, final_gen
         gc.collect()
 
     n_trials = counter["n"]
     hurdle = max(3.0, np.sqrt(2.0 * np.log(max(n_trials, 2))))
-    var_sr = float(np.var(hof_oos_sharpes)) if len(hof_oos_sharpes) >= 3 else np.nan
+    # Search wide: n_trials is used by the global IC hurdle; DSR is conditional on fold finalists.
     trials_df = pd.DataFrame(trial_rows)
     trials_df.to_csv(RESULTS / "gplearn_pilot_trials.csv", index=False, encoding="utf-8-sig")
     print(f"\n[3/5] 总试验 N_trials={n_trials}；最终关 |NW-t|≥max(3,√(2lnN))={hurdle:.2f}；"
-          f"DSR var_sr代理={var_sr}", flush=True)
+          f"DSR 使用各折同窗、定向净收益", flush=True)
     print(f"    宽松筛 survivor（|OOS NW-t|≥2 且同号）：{len(fold_survivors)} 个", flush=True)
 
     print("[4/5] survivor 重建全 chars → 同一 evaluate + 行业中性 + 严格关 + DSR ...", flush=True)
@@ -443,10 +445,7 @@ def main():
     mom_r = evaluate(mom_sig.where(d.univ), d, fwd, "mom")
     mom_net = mom_r["net_series"]
     gate_rows, selected, prog_store = [], {}, {}
-    zframes = None
-    if fold_survivors:
-        zframes = {nm: zscore_frame(frames[nm], d.univ) for nm in FEATURE_NAMES}
-    for k, (prog, sgn, fi, pstr) in enumerate(fold_survivors):
+    for k, (prog, sgn, fi, pstr, pi) in enumerate(fold_survivors):
         nm = f"gp_e{k+1}"
         sig = rebuild_char(prog, zframes, d)
         r = evaluate(sig, d, fwd, nm)
@@ -458,11 +457,15 @@ def main():
         ic_ind_nw = nw_t(rn["ic_series"].values)
         oriented_net = sgn * r["ls_series"] - (r["ls_series"] - r["net_series"])
         d4, sh_m, sh_c, n4 = simple_gate4(mom_net, oriented_net)
-        net = r["net_series"].dropna()
-        sr_m = float(net.mean() / net.std()) if net.std() > 0 else np.nan
-        dsr = _dsr(sr_m, len(net), float(net.skew()), float(net.kurtosis()), n_trials, var_sr)
+        peers = pd.concat({key[1]: value for key, value in finalist_returns.items()
+                           if key[0] == fi}, axis=1).dropna()
+        sharpes = (peers.mean() / peers.std().replace(0.0, np.nan)).dropna()
+        net = peers[pi]
+        var_sr = sharpes.var()
+        dsr = _dsr(sharpes.get(pi, np.nan), len(net), float(net.skew()),
+                   float(net.kurtosis() + 3), len(sharpes), var_sr)
         pass_strict = bool(ok1 and abs(ic_nw) >= hurdle and np.isfinite(d4) and d4 > 0
-                           and (not np.isfinite(dsr) or dsr >= 0.95))
+                           and np.isfinite(dsr) and dsr >= 0.95)
         gate_rows.append({
             "因子": nm, "来源": "ML gplearn", "表达式": pstr, "折": fi,
             "NW-t": round(ic_nw, 2), "子时段同号": f"{same}/{nseg}",
@@ -470,7 +473,7 @@ def main():
             f"多重检验关(|NW-t|≥{hurdle:.2f})": "过" if abs(ic_nw) >= hurdle else "不过",
             "行业中性NW-t": round(ic_ind_nw, 2), "定向净夏普": round(sh_c, 2),
             "Δ净夏普": round(d4, 2) if np.isfinite(d4) else np.nan,
-            "DSR": round(dsr, 3) if np.isfinite(dsr) else np.nan,
+            "DSR试验数(同折决赛)": len(sharpes), "DSR月份": len(net), "DSR": round(dsr, 3) if np.isfinite(dsr) else np.nan,
             "严格关": "过" if pass_strict else "不过", "候选": "★" if pass_strict else "",
         })
         print(f"    {nm}: NW-t={ic_nw:+.2f} (关{hurdle:.2f}) 行业中性={ic_ind_nw:+.2f} "
@@ -479,9 +482,13 @@ def main():
             selected[nm] = dict(name=nm, program=pstr, sign=int(sgn), fold=fi,
                                 NW_t=float(ic_nw), DSR=float(dsr) if np.isfinite(dsr) else None)
             prog_store[nm] = prog.program
-    gate_df = pd.DataFrame(gate_rows)
-    if len(gate_df):
-        gate_df.to_csv(RESULTS / "gplearn_gate.csv", index=False, encoding="utf-8-sig")
+    gate_columns = [
+        "因子", "来源", "表达式", "折", "NW-t", "子时段同号", "关1(|NW-t|≥3)",
+        f"多重检验关(|NW-t|≥{hurdle:.2f})", "行业中性NW-t", "定向净夏普", "Δ净夏普",
+        "DSR试验数(同折决赛)", "DSR月份", "DSR", "严格关", "候选",
+    ]
+    gate_df = pd.DataFrame(gate_rows, columns=gate_columns)
+    gate_df.to_csv(RESULTS / "gplearn_gate.csv", index=False, encoding="utf-8-sig")
 
     print("[5/5] 输出 + 诚实结论 ...", flush=True)
     (RESULTS / "gplearn_selected.json").write_text(
@@ -491,7 +498,7 @@ def main():
         joblib.dump(prog_store, RESULTS / "gplearn_programs.pkl")
     summary = dict(N_trials=n_trials, hurdle=round(hurdle, 3),
                    n_fold_survivors=len(fold_survivors), n_strict_survivors=len(selected),
-                   var_sr_proxy=var_sr)
+                   dsr_uses_fold_net_returns=1)
     pd.Series(summary, name="meta").to_csv(RESULTS / "gplearn_pilot_meta.csv")
     print("\n===== gplearn 轻量试点诚实结论 =====", flush=True)
     print(f"  总试验 {n_trials}（计入多重检验）；√(2lnN) 关 = {hurdle:.2f}。", flush=True)

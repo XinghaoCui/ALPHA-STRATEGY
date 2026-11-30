@@ -61,6 +61,7 @@ from momentum_targetvol import perf
 from overnight_smallcap_leg import rank_band
 from portfolio_multifactor_strategy import core_net
 from factors import _monthly_factors
+from capped_weights import capped_inverse_vol
 from labels_zh import zh
 
 RESULTS = Path(__file__).resolve().parent / "results"
@@ -88,16 +89,7 @@ def iv_weights(legs: pd.DataFrame, win: int, cap: float) -> pd.DataFrame:
     """多资产逆波动权重：w_i ∝ 1/σ_i（滚动 win 月，shift(1)），单腿帽 cap 后归一。
     早期 σ 缺失→该腿当月不参与（权重在可得腿间归一）；全部缺失→NaN（后续填先验）。"""
     sd = legs.rolling(win, min_periods=24).std().shift(1)
-    inv = 1.0 / sd
-    w = inv.div(inv.sum(axis=1), axis=0)
-    # 迭代帽+归一（两次足够收敛到近似；先验规则，非事后优化）
-    for _ in range(3):
-        over = w > cap
-        if not over.any().any():
-            break
-        w = w.clip(upper=cap)
-        w = w.div(w.sum(axis=1), axis=0)
-    return w
+    return capped_inverse_vol(sd, cap, warmup_equal=False)
 
 
 def main():
@@ -250,7 +242,8 @@ def main():
     w = iv_weights(leg_df, IV_WIN, IV_CAP)
     # 热身期（前36月）用固定先验：base 结构 A4核心0.7/小盘0.3，其余0
     prior = pd.Series(0.0, index=leg_df.columns)
-    prior["A4核心"], prior["小盘隔夜"] = 0.7, 0.3
+    prior["A4核心"] = min(0.7, IV_CAP)
+    prior["小盘隔夜"] = min(1.0 - prior["A4核心"], IV_CAP)
     w = w.fillna(0.0)
     warm = w.sum(axis=1) == 0
     w.loc[warm] = prior.values
@@ -330,7 +323,7 @@ def main():
         if nm in series_store:
             s = series_store[nm].dropna()
             c = (1 + s).cumprod()
-            ax[1].plot(c.index, (c / c.cummax() - 1).values, label=nm, color=color, lw=1.0)
+            ax[1].plot(c.index, (c / c.cummax().clip(lower=1.0) - 1).values, label=nm, color=color, lw=1.0)
     ax[1].legend(fontsize=8); ax[1].set_title("回撤对比")
     fig.tight_layout()
     fig.savefig(RESULTS / f"flagship_revisit_{tag}.png", dpi=110)

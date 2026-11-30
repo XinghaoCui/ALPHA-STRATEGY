@@ -8,6 +8,7 @@
 from __future__ import annotations
 from pathlib import Path
 import pandas as pd
+from report_status import report_status, risk_window
 
 R = Path(__file__).resolve().parent / "results"
 OUT = R / "晨间汇报_2026-11-24.md"
@@ -41,8 +42,8 @@ def md_table(df, cols=None, floatfmt="{:.3f}"):
 def main():
     L = []
     L.append("# ALPHA STRATEGY 夜间研究汇报（2026-11-24 晨）\n")
-    L.append("> 口径：CRSP 日频数据 · top3000 · 月频调仓为主 · flat10bp 单边成本 · 信号每个调仓日刷新（≤t 无前视）。")
-    L.append("> 基线＝已采纳新基线：旗舰×0.8 + OLS+IPCA协方差×0.2（2010+ 净夏普 1.553）。")
+    L.append("> 口径：CRSP 日频数据 · top3000 · 月频调仓为主 · flat10bp 单边成本 · 信号每个调仓日刷新。")
+    L.append(report_status(R, ["exp_combo_methods", "merge_allfreq"], ["exp_combo_methods.csv", "exp_allfreq_best.csv"]))
     L.append("> 所有数字动态读 results/ CSV；配对区块自助 CI（block=6mo, B=800）。\n")
 
     # 1. 全因子×频次
@@ -53,18 +54,22 @@ def main():
     merged = rd("exp_allfreq_refresh_merged.csv")
     if merged is not None:
         L.append(f"\n共 {merged['因子'].nunique()} 因子 × {merged['频率'].nunique()} 频次。"
-                 "规律见判断段（慢基本面季频优 / 价量月频稳健 / 提频近年 regime 依赖）。\n")
+                 "详见上表。\n")
 
     # 2. 多配比法
     L.append("## 2. 多种配比方法对比（夜任务3）\n")
+    if (R / "riskparity_baseline_stats.csv").is_file():
+        risk, _, period = risk_window(R)
+        L.append(period + "\n")
+        L.append(md_table(risk, ["策略", "窗", "月数", "净夏普", "年化净", "波动", "MDD", "ES5"]))
     L.append("**IS 锚点**（等权/全样本逆波动/网格最优）含前视或选择偏差，仅参照；"
-             "**滚动 OOS**（逆波动/ERC风险平价/均值方差/随机森林/回归树AP代理）权重只用 ≤t 数据，是可信证据。"
+             "**滚动 OOS**（逆波动/ERC风险平价/均值方差/随机森林/回归树AP代理）按历史窗口估计配权。"
              "共同窗＝所有 OOS 方法都有效的月份，公平对比。\n")
     combo = rd("exp_combo_methods.csv")
     if combo is not None and "CI同腿_lo" in combo.columns:
         L.append(md_table(combo, ["方法", "全样本", "近年", "弱段", "共同窗", "CI同腿_lo", "CI同腿_hi", "CI采纳_lo", "CI采纳_hi", "月数"]))
         L.append("\nCI同腿=vs同腿等权（隔离Q/M频率混淆，纯配比效应，采纳判据以此为准）；CI采纳=vs已采纳基线（含频率差总效应）。"
-                 "**随机森林完整修复同期前视后不显著（CI同腿含0），从正线索剔除**；逆波动/ERC 同腿CI排除0＝唯一稳健正线索。\n")
+                 "区间按当前输入表逐行解读。\n")
     else:
         L.append(md_table(combo, ["方法", "全样本", "近年", "弱段", "共同窗", "CI_lo", "CI_hi", "月数"]))
     L.append("\n判据：OOS 净夏普>基线 且 CI同腿排除 0 且 弱段不恶化 才可采纳；IS 锚点不参与采纳。\n")

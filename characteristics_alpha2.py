@@ -81,7 +81,7 @@ def quarterly_chars_alpha2(d: FactorData) -> dict[str, pd.DataFrame]:
         accr = (d_ca - d_cash) - (d_cl - d_std - d_tp) - fq["dpq"]
         fq["accr_bs_q"] = accr / atq_lag.where(atq_lag > 0)
 
-    me = crsp_monthend_me()
+    me = crsp_monthend_me(decisions=d.rebal)
     m = merge_comp_crsp(fq, me, freq="q")
     del fq, me
     out = {}
@@ -99,7 +99,7 @@ def annual_chars_alpha2(d: FactorData) -> dict[str, pd.DataFrame]:
     """
     fa = load_comp("a", columns=A_COLS2)
     fa["gvkey"] = fa["gvkey"].astype(str)
-    me = crsp_monthend_me()
+    me = crsp_monthend_me(decisions=d.rebal)
     m = merge_comp_crsp(fa, me, freq="a")
     del fa, me
     ps = m["pstkrv"].fillna(m["pstkl"]).fillna(m["pstk"]).fillna(0.0)

@@ -1,0 +1,22 @@
+[1/5] prepare + load adjusted open ...
+[2/5] monthly signals (reversal orientation) ...
+    market-wide mean by calendar gap (bp):
+                mean_overnight_bp  mean_intraday_bp
+long_gap(>=3d)              10.33            -10.61
+normal(1d)                   8.42              4.91
+[3/5] weekly signals (literature 1-5d horizon) ...
+[4/5] evaluate monthly + weekly ...
+
+===== Behavioral overnight-reversal factors (top3000, win21) =====
+          freq  months     IC   IC_t  IC_neu  LS_ann  LS_sharpe  net_ann  net_sharpe  turnover
+factor                                                                                        
+f_on         M     310  0.011  2.496   0.009   0.034      0.278   -0.005      -0.039     1.614
+f_gapw       M     310  0.010  2.290   0.009   0.028      0.223   -0.010      -0.079     1.605
+f_lg         M     310  0.006  1.329   0.005   0.014      0.115   -0.025      -0.206     1.636
+f_it         M     310  0.015  2.770   0.015   0.044      0.251    0.004       0.023     1.656
+f_oni        M     310 -0.007 -1.519  -0.007  -0.028     -0.198   -0.067      -0.468     1.606
+f_on_wk      W    1352  0.004  1.975   0.003   0.009      0.063   -0.064      -0.464     0.698
+f_gapw_wk    W    1352  0.002  1.007   0.002   0.003      0.023   -0.072      -0.508     0.721
+[5/5] plots + log ...
+
+saved to C:\Users\21696\Desktop\ALphalab Trading Strategy\results
