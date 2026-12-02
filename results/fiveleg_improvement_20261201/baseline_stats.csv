@@ -1,0 +1,17 @@
+metric,value,window,caliber
+n_months,131.0,realized 2015-02..2025-12,count
+port_cagr,0.05140799727449186,realized 2015-02..2025-12,纯多空P&L几何年化
+rf_cagr,0.020327318896289137,realized 2015-02..2025-12,rf几何年化
+cagr_diff,0.03108067837820272,realized 2015-02..2025-12,CAGR差
+geo_excess_cagr,0.030461478196843306,realized 2015-02..2025-12,相对现金几何年化
+arith_excess_annual,0.030521978551070146,realized 2015-02..2025-12,算术超额年化
+sharpe_rf_excess_STANDARD,0.9871360629250523,realized 2015-02..2025-12,"sqrt(12)*mean(e)/std(e,ddof=1)，实现月rf"
+sharpe_mean_std_DEPRECATED,1.6865889158155825,realized 2015-02..2025-12,旧口径，仅历史对照，禁止冒充标准夏普
+vol_annual,0.030049682439818575,realized 2015-02..2025-12,年化波动
+mdd,-0.03867413728429148,realized 2015-02..2025-12,含起始净值1
+cvar95,-0.014390546286371568,realized 2015-02..2025-12,历史5%尾部均值
+cvar99,-0.02125904542557085,realized 2015-02..2025-12,历史1%尾部均值
+worst_month,-0.0230311465139298,realized 2015-02..2025-12,最差月
+skew,-0.0702609906205527,realized 2015-02..2025-12,样本偏度(调整Fisher-Pearson)
+longest_recovery_months,16.0,realized 2015-02..2025-12,最长水下月数(含起始1)
+recovery_right_censored,0.0,realized 2015-02..2025-12,期末仍水下=1

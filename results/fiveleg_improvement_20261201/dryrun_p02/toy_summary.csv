@@ -1,0 +1,3 @@
+metric,value,caliber
+sharpe_pure_pnl_DIAGNOSTIC,1.9207961181520308,纯多空P&L，不减rf（诊断）
+sharpe_rf_excess_STANDARD,1.6453779359503924,P03资本化total_net−实现月rf（正式）

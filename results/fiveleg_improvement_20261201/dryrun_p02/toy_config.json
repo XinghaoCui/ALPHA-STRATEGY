@@ -1,0 +1,9 @@
+{
+  "version": "p02-ipca-reconnect-v1",
+  "mode": "dry-run-toy",
+  "commit": "756324697ee952147c528784730c44dd74be1318",
+  "created_utc": "2026-12-01T17:32:22.648671+00:00",
+  "semantics": "正式=P03资本化total_net−实现月rf；纯多空帧仅纯P&L诊断(不减rf)",
+  "note": "合成玩具，非生产数据；全量须审查通过后运行",
+  "k_selection_objective": "total_capital_rf_excess_sharpe_realized_month(P03)"
+}

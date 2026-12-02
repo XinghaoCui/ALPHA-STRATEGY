@@ -1,0 +1,8 @@
+{
+  "margin_long": 0.50,
+  "margin_short": 0.50,
+  "margin_futures": 0.10,
+  "short_margin_earns_rf": false,
+  "futures_margin_earns_rf": true,
+  "margin_violation_policy": "warn"
+}

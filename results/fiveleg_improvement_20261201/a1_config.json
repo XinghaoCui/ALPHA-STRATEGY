@@ -1,0 +1,153 @@
+{
+  "version": "a1-target-vol-v1",
+  "mode": "full",
+  "commit": "756324697ee952147c528784730c44dd74be1318",
+  "created_utc": "2026-12-01T15:18:16.905411+00:00",
+  "python": "3.14.4",
+  "pandas": "3.0.3",
+  "numpy": "2.4.6",
+  "semantics": "总资本净收益=缩放后纯多空P&L(绝对,含10bp费,杠杆变动订单收费)+现金rf+proceeds rf+保证金利息-融资(rf+利差)*B-借券-不可借-基差展期；rf入账一次(净基数E-N)；实现月rf匹配；标准夏普ddof=1",
+  "grid": {
+    "targets": [
+      0.05,
+      0.075,
+      0.1
+    ],
+    "caps": [
+      1.5,
+      2.0,
+      2.5
+    ],
+    "windows": [
+      60,
+      126,
+      252
+    ],
+    "reference": {
+      "target_vol": 0.075,
+      "cap": 2.0,
+      "window": 126
+    },
+    "variants": [
+      "ewma_hl63",
+      "max_short_long_60_252",
+      "stress_max",
+      "shrink_l0.5"
+    ],
+    "band_sensitivity": [
+      0.0,
+      0.1,
+      0.2
+    ],
+    "n_cells": 34,
+    "policy": "粗网格先行，有平台才细化（另预注册）"
+  },
+  "estimate_flags": {
+    "short_mix": "ESTIMATE-需逐股市值档实测空头名义占比",
+    "unborrowable_frac": "ESTIMATE-需借券数据实测",
+    "unborrowable_penalty_bp": "ESTIMATE-召回/强制回补成本假设",
+    "futures_basis_roll_bp": "ESTIMATE-需期货基差/展期实测",
+    "financing_spread_bp": "ESTIMATE-PB融资利差，需实测",
+    "margin_futures": "ESTIMATE-股指期货保证金率，需实测",
+    "short_margin_earns_rf": "ASSUMPTION-默认False保守，审查者裁决",
+    "notional_basis": "ASSUMPTION-期初名义，忽略月内漂移",
+    "daily_proxy_clock": "ASSUMPTION-small next_open 在 sigma 代理中按 next_close（≤1日错位）；代理仅用于波动估计",
+    "sigma_source": "无杠杆基准日频代理（k=1），杠杆不进入自身波动估计（无反馈）",
+    "min_obs": "60 日（生产 momentum_targetvol 约定）；窗>可用观测时用可用观测",
+    "warmup_leverage": "sigma NaN 期 k=1.0；组合自 2015-01 成立，前~3月 warmup",
+    "band_semantics": "相对缓冲 |desired-k_prev|<=band*k_prev；warmup 1.0 参与首月缓冲",
+    "stress_max_interpretation": "压力波动=历史最差窗波动（expanding max，PIT），与当前取大",
+    "shrink_interpretation": "向 expanding 长期均值收缩（lambda=0.5）",
+    "ewma_halflife": "63 日（选择/ASSUMPTION，变体面板）",
+    "margin_regime": "主口径 PB 15/15（p03_pb 锚点）；Reg T 50/50 仅可行性诊断（需裁决）",
+    "stress_2008": "OUT_OF_SAMPLE-books 自 2010、组合自 2015-01；2008 压力不可得，如实标注",
+    "leverage_floor": "无下限（允许 k<1 去杠杆）；帽仅上限",
+    "ls_scaling": "W'=k*W 过生产 combined_net（杠杆变动订单收10bp），非解析 k*ls_net"
+  },
+  "stress_windows": {
+    "2008-09_2009-06": {
+      "start": "2008-09",
+      "end": "2009-06",
+      "family": "pre_registered"
+    },
+    "2020-02_2020-06": {
+      "start": "2020-02",
+      "end": "2020-06",
+      "family": "pre_registered"
+    },
+    "2022-01_2022-12": {
+      "start": "2022-01",
+      "end": "2022-12",
+      "family": "pre_registered"
+    },
+    "2015-08_2016-02": {
+      "start": "2015-08",
+      "end": "2016-02",
+      "family": "supplementary"
+    },
+    "2018-10_2018-12": {
+      "start": "2018-10",
+      "end": "2018-12",
+      "family": "supplementary"
+    }
+  },
+  "pb_anchor": {
+    "sharpe_total": 1.3662483821428273,
+    "cagr_total": 0.06244440393676953,
+    "source": "p03_pb/p03_stats.csv (commit 7563246, 131月)"
+  },
+  "window": {
+    "start": "2015-02-01",
+    "end": "2025-12-31",
+    "n_months": 131
+  },
+  "legs": [
+    "core",
+    "small",
+    "wq40Q",
+    "neissQ",
+    "ipca"
+  ],
+  "alloc": "iv",
+  "capital_config": {
+    "margin_long": 0.15,
+    "margin_short": 0.15,
+    "margin_futures": 0.1,
+    "financing_spread_bp": 50.0,
+    "borrow_tiers_bp": {
+      "large": 50.0,
+      "mid": 150.0,
+      "small": 350.0
+    },
+    "short_mix": {
+      "large": 0.4,
+      "mid": 0.3,
+      "small": 0.3
+    },
+    "unborrowable_frac": 0.02,
+    "unborrowable_policy": "penalty",
+    "unborrowable_penalty_bp": 200.0,
+    "futures_basis_roll_bp": 20.0,
+    "proceeds_earns_rf": true,
+    "short_margin_earns_rf": true,
+    "futures_margin_earns_rf": true,
+    "margin_violation_policy": "raise",
+    "notional_basis": "start"
+  },
+  "proxy_check_INFORMATIONAL": {
+    "n_common": 131,
+    "corr": 0.9983156808885217,
+    "vol_ratio": 1.0074227402092903
+  },
+  "reproduction_vs_p03_pb": {
+    "sharpe_diff_vs_p03_pb": 0.0,
+    "cagr_diff_vs_p03_pb": 0.0
+  },
+  "reproduction_pass": true,
+  "ff_path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\ff_factors_daily.parquet",
+  "daily_panel": {
+    "start": "2015-01-20",
+    "n_permnos": 5857,
+    "source": "CRSP tot_ret + FF mktrf (index_future)"
+  }
+}

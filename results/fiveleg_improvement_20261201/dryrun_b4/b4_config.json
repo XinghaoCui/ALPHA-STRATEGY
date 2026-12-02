@@ -1,0 +1,159 @@
+{
+  "version": "b4-quality-core-v1",
+  "mode": "dry-run-toy",
+  "commit": "756324697ee952147c528784730c44dd74be1318",
+  "created_utc": "2026-12-01T17:32:26.283770+00:00",
+  "python": "3.14.4",
+  "pandas": "3.0.3",
+  "numpy": "2.4.6",
+  "semantics": "原始P&L行(core_*/fiveleg_iv_roll/freeze_base_W)=纯P&L诊断(不减rf,sharpe_pure_pnl_DIAGNOSTIC)；正式rf超额指标仅fiveleg_cap_regT/PB行(P03总资本total_net−实现月rf,各入账一次)；禁混名(AGENT.md统一口径/审计P1-1)",
+  "caliber_policy": {
+    "formal": "fiveleg_cap_regT / fiveleg_cap_PB（P03资本账本）",
+    "diagnostic": "core_full/core_mainwin/fiveleg_iv_roll/fiveleg_freeze_base_W（纯P&L，不减rf）"
+  },
+  "variants": {
+    "base": "生产composite十分位（对照）",
+    "short_filter": "(a)空头剔除高应计/低CFO，顺延补足名数",
+    "long_boost": "(b)多头剔除低CFO/低毛利，顺延补足名数",
+    "cfo_double_sort": "(c)动量扩展池内cfo_at分位重排（依赖式双重排序）",
+    "asymmetric": "(d)高质量+价格确认多头 vs 低质量+价格恶化空头"
+  },
+  "params": {
+    "theta": 0.3,
+    "pool_mult": 2,
+    "q_hi": 0.7,
+    "q_lo": 0.3,
+    "h52_long": 0.8,
+    "h52_short": 0.5,
+    "vol_target": 0.12,
+    "vol_cap": 1.5,
+    "vol_win_days": 126,
+    "beta_win": 36,
+    "iv_win": 36,
+    "signal_cap": 0.6,
+    "cost": 0.001,
+    "legs": [
+      "core",
+      "small",
+      "wq40Q",
+      "neissQ",
+      "ipca"
+    ],
+    "alloc": "iv",
+    "warmup": 60,
+    "reest": 6,
+    "vol_win": 36,
+    "leg_start": "2010-01-01"
+  },
+  "window": {
+    "caliber": "实现月(label+1)",
+    "start": "2015-02-01",
+    "end": "2025-12-31",
+    "expected_n": 131
+  },
+  "crash_windows_realized": {
+    "rebound_2009": [
+      "2009-03",
+      "2009-12"
+    ],
+    "rebound_2020": [
+      "2020-04",
+      "2020-12"
+    ]
+  },
+  "risk_band_informational": [
+    0.8,
+    1.25
+  ],
+  "NEEDS_ADJUDICATION": {
+    "filter_theta": "THETA=0.3：坏空头=q_accr>=0.70或q_cfo<=0.30；坏多头=q_cfo<=0.30或q_gp<=0.30（分位阈值需裁决，未扫参）",
+    "double_sort": "依赖式双重排序：动量扩展池 POOL_MULT=2×十分位名数内按 cfo_at 分位重排（名数不变）；独立 2×3 排序未实现（需裁决是否补）",
+    "double_sort_quality": "二维排序质量轴=cfo_at 单信号（按提示词命名）；Q 复合仅用于不对称",
+    "asymmetric_thresholds": "Q>=0.7/high52w>=0.8（多）；Q<=0.3/high52w<=0.5（空）；存活不足名数持有全部存活（名义$1，集中度上升）；零存活回退base端",
+    "missing_quality": "过滤(a/b)缺失=保留（防覆盖偏差）；二维排序缺失cfo排最后；不对称缺失=不满足掩码；Q要求三项齐全否则NaN",
+    "risk_control": "同一生产 target-vol(12%,cap1.5,126日)+rolling36β对冲+共享iv3信号权重；波动比信息带(0.8, 1.25)（超出标记不否决，风险可比性需裁决）",
+    "capital_configs": "p03 regT(warn)/PB(raise) 两配置沿用 p03_config_*.json；ESTIMATE 费率（借券/融资/基差/不可借）需实测",
+    "quality_RESTATED": "Compustat RESTATED 非严格 as-reported PIT（固定+6mo滞后缓解），与生产特征同源同风险；as-reported 升级前结论降级为待独立样本"
+  },
+  "quality_pit": "characteristics.fundamental_chars(_ext) → merge_comp_crsp 年报datadate+6mo avail<=t，stale>549日NaN；RESTATED标注",
+  "note": "合成玩具（8股），非生产数据；正式结果须全量模式经审查后运行",
+  "dry_checks": {
+    "hand_targets": {
+      "base": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "g": -0.5,
+          "h": -0.5
+        }
+      },
+      "short_filter": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "g": -0.5,
+          "e": -0.5
+        }
+      },
+      "long_boost": {
+        "long": {
+          "a": 0.5,
+          "c": 0.5
+        },
+        "short": {
+          "g": -0.5,
+          "h": -0.5
+        }
+      },
+      "cfo_double_sort": {
+        "long": {
+          "a": 0.5,
+          "c": 0.5
+        },
+        "short": {
+          "f": -0.5,
+          "h": -0.5
+        }
+      },
+      "asymmetric": {
+        "long": {
+          "a": 1.0
+        },
+        "short": {
+          "h": -0.5,
+          "f": -0.5
+        }
+      }
+    },
+    "hand_core_gross_t1": {
+      "base": 0.07,
+      "short_filter": 0.04,
+      "long_boost": 0.075,
+      "cfo_double_sort": 0.07,
+      "asymmetric": 0.075
+    },
+    "fiveleg_hand_net_t1": 0.0385,
+    "sigma_hand": 0.15941067939721718,
+    "scaled_core_hand": {
+      "gross": 0.0192,
+      "carry": 0.00024,
+      "start": {
+        "a": 0.6,
+        "b": -0.6,
+        "index_future": -0.48
+      }
+    },
+    "crash_2009": {
+      "worst_2009": -0.08,
+      "cvar95_2009": -0.08,
+      "n_2009": 5
+    },
+    "future_perturbation_past_invariant": true,
+    "asof_boundary_stale_pass": true,
+    "next_close_first_earn_t_plus_2": true
+  }
+}

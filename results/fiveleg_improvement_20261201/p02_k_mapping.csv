@@ -1,0 +1,4 @@
+item,value,objective,source
+published_K,9.0,val_net_sharpe_old_mean_std,C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_full_meta_20100101.csv
+new_fixed_K,6.0,total_capital_rf_excess_sharpe_realized_month(P03_PB),p02_kgrid.csv
+shrink_weight_e,0.5,fixed_prior_no_tuning,PRE_REGISTRATION P0-2

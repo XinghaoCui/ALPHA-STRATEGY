@@ -1,0 +1,74 @@
+{
+  "version": "p01-baseline-v1",
+  "mode": "full",
+  "commit": "756324697ee952147c528784730c44dd74be1318",
+  "created_utc": "2026-12-01T06:22:17.844899+00:00",
+  "python": "3.14.4",
+  "pandas": "3.0.3",
+  "numpy": "2.4.6",
+  "semantics": "纯多空P&L(自然月,形成月标签,含10bp费,carry归下月,未含现金rf) + 实现月rf超额(过渡口径)；总资本现金账本属P0-3",
+  "data": {
+    "ff": {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\ff_factors_daily.parquet",
+      "sha256_16": "88f99bb0be283670",
+      "n_rows": 6561,
+      "start": "1999-12-01",
+      "end": "2025-12-31"
+    },
+    "crsp": "data_loader.load_crsp（运行时加载，版本随仓库Data目录）",
+    "ipca_targets": "results/ipca_full_ols_holdings_20100101.csv(历史发布版K*=9)"
+  },
+  "params": {
+    "legs": [
+      "core",
+      "small",
+      "wq40Q",
+      "neissQ",
+      "ipca"
+    ],
+    "variant": [
+      "equal",
+      1000,
+      0.6
+    ],
+    "small_band": "1001-3000",
+    "alloc": "iv",
+    "warmup": 60,
+    "reest": 6,
+    "vol_win": 36,
+    "cost": 0.001,
+    "leg_start": "2010-01-01"
+  },
+  "window": {
+    "caliber": "实现月(label+1)",
+    "start": "2015-02-01",
+    "end": "2025-12-31",
+    "n_months": 131,
+    "formation_labels": "2015-01..2025-11"
+  },
+  "legs_shape": [
+    311,
+    6
+  ],
+  "legs_range": [
+    "2000-01-31",
+    "2025-11-28"
+  ],
+  "reproduction_vs_1130": {
+    "cagr_diff_vs_1130": 7.9972744918555e-06,
+    "sharpe_mean_std_diff_vs_1130": -0.0004110841844175983,
+    "mdd_diff_vs_1130": 2.5862715708521722e-05
+  },
+  "reproduction_pass": true,
+  "sharpe_label_month_REFERENCE": 1.0068538015399215,
+  "reconciliation_checks": {
+    "max_leg_recon_diff": 1.3877787807814457e-17,
+    "max_leg_book_series_bridge_diff": 2.2551405187698492e-17,
+    "max_combined_net_diff": 3.469446951953614e-18,
+    "max_combined_cost_diff": 6.071532165918825e-18,
+    "max_combined_turnover_diff": 2.9976021664879227e-15,
+    "max_naive_weighted_gap_INFORMATIONAL": 0.0009902562291259492,
+    "n_combined_months": 131,
+    "tolerance": 1e-10
+  }
+}

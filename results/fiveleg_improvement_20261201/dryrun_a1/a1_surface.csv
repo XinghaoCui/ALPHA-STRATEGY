@@ -1,0 +1,11 @@
+window,metric,target_vol,cap,value
+126,sharpe_total,0.075,2.5,3.5586302234078153
+126,sharpe_total,0.05,1.5,3.7208720189499127
+126,cagr_diff_total,0.075,2.5,0.18518948659487489
+126,cagr_diff_total,0.05,1.5,0.11268132680092702
+126,mdd_total,0.075,2.5,0.0
+126,mdd_total,0.05,1.5,0.0
+126,breakeven_spread_bp_arith,0.075,2.5,3184.8368867746267
+126,breakeven_spread_bp_arith,0.05,1.5,
+126,mean_leverage,0.075,2.5,2.4999999999999996
+126,mean_leverage,0.05,1.5,1.5

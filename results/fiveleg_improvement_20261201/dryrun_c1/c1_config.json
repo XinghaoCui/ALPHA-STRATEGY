@@ -1,0 +1,86 @@
+{
+  "version": "c1-capital-efficient-v1",
+  "mode": "dry",
+  "cost": 0.001,
+  "warmup": 60,
+  "reest": 6,
+  "vol_win": 36,
+  "leg_start": "2010-01-01",
+  "win": [
+    "2015-02-01",
+    "2025-12-31"
+  ],
+  "expected_n": 131,
+  "subsets": {
+    "base5": [
+      "core",
+      "small",
+      "wq40Q",
+      "neissQ",
+      "ipca"
+    ],
+    "no_small": [
+      "core",
+      "wq40Q",
+      "neissQ",
+      "ipca"
+    ],
+    "no_neiss": [
+      "core",
+      "small",
+      "wq40Q",
+      "ipca"
+    ],
+    "no_small_no_neiss": [
+      "core",
+      "wq40Q",
+      "ipca"
+    ],
+    "core_ipca": [
+      "core",
+      "ipca"
+    ]
+  },
+  "mix_modes": [
+    "uniform",
+    "measured"
+  ],
+  "cap_tags": [
+    "PB",
+    "regT"
+  ],
+  "borrow_grid": [
+    150.0,
+    350.0,
+    550.0
+  ],
+  "bootstrap": {
+    "reps": 2000,
+    "block": 12,
+    "seed": 20261202
+  },
+  "commit": "756324697ee952147c528784730c44dd74be1318",
+  "caliber_note": "纯P&L行=诊断(不减rf)；正式仅cap_PB/regT(total_net−实现月rf)",
+  "toy_hand_mix": {
+    "q33": 266.66666666666663,
+    "q66": 433.3333333333333,
+    "mix_small": 0.6666666666666666,
+    "mix_mid": 0.3333333333333333,
+    "mix_large": 0.0,
+    "S": 0.75
+  },
+  "toy_borrow_fee": {
+    "uniform": 0.0008085,
+    "measured": 0.001225
+  },
+  "toy_bootstrap": {
+    "n": 40,
+    "d_sharpe": 0.3762506785504296,
+    "d_sharpe_lo": 0.07337309821894428,
+    "d_sharpe_hi": 0.5739376010939755,
+    "d_cagr": 0.023496530972146767,
+    "d_cagr_lo": 0.011634290232566846,
+    "d_cagr_hi": 0.03515265614436895,
+    "sig_sharpe": true
+  }
+}

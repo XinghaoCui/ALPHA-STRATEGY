@@ -1,0 +1,235 @@
+{
+  "version": "rp2-max-screen-v1",
+  "mode": "dry-run-toy",
+  "commit": "756324697ee952147c528784730c44dd74be1318",
+  "created_utc": "2026-12-01T17:32:27.584670+00:00",
+  "python": "3.14.4",
+  "pandas": "3.0.3",
+  "numpy": "2.4.6",
+  "semantics": "原始P&L行(core_*/fiveleg_iv_roll/freeze_base_W)=纯P&L诊断(不减rf,sharpe_pure_pnl_DIAGNOSTIC)；正式rf超额指标仅fiveleg_cap_regT/PB行(P03总资本total_net−实现月rf,各入账一次)；禁混名(AGENT.md统一口径/审计P1-1)",
+  "caliber_policy": {
+    "formal": "fiveleg_cap_regT / fiveleg_cap_PB（P03资本账本）",
+    "diagnostic": "core_full/core_mainwin/fiveleg_iv_roll/fiveleg_freeze_base_W（纯P&L，不减rf）"
+  },
+  "variants": {
+    "base": "生产composite十分位（对照，无筛）",
+    "max_q70/80/90": "(a)空头剔除 q_MAX1>=阈值，剩余归一-$1",
+    "ivol_q70/80/90": "(b)空头剔除 q_IVOL>=阈值，剩余归一-$1",
+    "joint_q70/80/90": "(c)联合筛 OR：q_MAX>=q 或 q_IVOL>=q",
+    "max5_q80": "定义诊断：MAX=生产top5均值（MAX5），q>=0.80"
+  },
+  "params": {
+    "max_win": 21,
+    "max_min_obs": 15,
+    "thresholds": [
+      0.7,
+      0.8,
+      0.9
+    ],
+    "vol_target": 0.12,
+    "vol_cap": 1.5,
+    "vol_win_days": 126,
+    "beta_win": 36,
+    "iv_win": 36,
+    "signal_cap": 0.6,
+    "cost": 0.001,
+    "legs": [
+      "core",
+      "small",
+      "wq40Q",
+      "neissQ",
+      "ipca"
+    ],
+    "alloc": "iv",
+    "warmup": 60,
+    "reest": 6,
+    "vol_win": 36,
+    "leg_start": "2010-01-01"
+  },
+  "window": {
+    "caliber": "实现月(label+1)",
+    "start": "2015-02-01",
+    "end": "2025-12-31",
+    "expected_n": 131
+  },
+  "crash_windows_realized": {
+    "rebound_2009": [
+      "2009-03",
+      "2009-12"
+    ],
+    "rebound_2020": [
+      "2020-04",
+      "2020-12"
+    ]
+  },
+  "risk_band_informational": [
+    0.8,
+    1.25
+  ],
+  "NEEDS_ADJUDICATION": {
+    "max_definition": "主定义 MAX1=过去21日（含t）单最大日收益（任务规格）；生产 characteristics_alpha3.max_ret=21日 top5 均值（BCW 原文 MAX5）。两者不同：max5_q80 诊断变体直接复用生产帧。MAX 窗 21 日 / MAX1 vs MAX5 主定义需裁决",
+    "screen_thresholds": "q>=(0.7, 0.8, 0.9) 粗网格（预注册家族，未扫参）；joint=OR 规则同阈值（q_MAX>=q 或 q_IVOL>=q）；阈值与 AND/OR 规则需裁决",
+    "screen_mechanics": "剔除后剩余股等权重新归一 -$1（任务规格），不向次差端顺延补名（与 B4 short_filter 不同）→ 空头名数减少、集中度上升（n_short/有效名数逐月上报）；零存活回退 base 端",
+    "ivol_definition": "IVOL=生产 idio_vol（21日 FF3 残差 std，AHXZ 2006，min_obs=15）；非 252日/FF5 定义（需裁决是否补邻域）",
+    "percentile_universe": "分位=当月全 eligible universe 截面 rank(pct=True)（非空头十分位内部排名），与 B4 同约定",
+    "missing_signal": "缺失（NaN/不在universe）=保留（防覆盖偏差）；不插补",
+    "risk_control": "同一生产 target-vol(12%,cap1.5,126日)+rolling36β对冲+共享iv3信号权重；波动比信息带(0.8, 1.25)（超出标记不否决，风险可比性需裁决）",
+    "capital_configs": "p03 regT(warn)/PB(raise) 两配置沿用 p03_config_*.json；ESTIMATE 费率（借券/融资/基差/不可借）需实测",
+    "mechanism_overlap": "与现有低波/质量腿（B4）机制重叠度需查（trial_registry RP-2 备注）：MAX/IVOL 筛 vs 质量过滤相关性在全量后评估"
+  },
+  "signal_pit": "MAX1=rolling(21,min15).max() 止于形成日t（含t，仅≤t）；IVOL/MAX5=生产 characteristics_alpha3（21日窗止于t）；形成收盘信号→次一交易日收盘成交（next_close）",
+  "note": "合成玩具（8股），非生产数据；正式结果须全量模式经审查后运行",
+  "dry_checks": {
+    "hand_targets": {
+      "base": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "g": -0.5,
+          "h": -0.5
+        }
+      },
+      "max_q70": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "g": -1.0
+        }
+      },
+      "max_q80": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "g": -1.0
+        }
+      },
+      "max_q90": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "g": -1.0
+        }
+      },
+      "ivol_q70": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "h": -1.0
+        }
+      },
+      "ivol_q80": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "h": -1.0
+        }
+      },
+      "ivol_q90": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "g": -0.5,
+          "h": -0.5
+        }
+      },
+      "joint_q70": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "g": -0.5,
+          "h": -0.5
+        }
+      },
+      "joint_q80": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "g": -0.5,
+          "h": -0.5
+        }
+      },
+      "joint_q90": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "g": -1.0
+        }
+      },
+      "max5_q80": {
+        "long": {
+          "a": 0.5,
+          "b": 0.5
+        },
+        "short": {
+          "g": -1.0
+        }
+      }
+    },
+    "hand_fallback": {
+      "base": false,
+      "max_q70": false,
+      "max_q80": false,
+      "max_q90": false,
+      "ivol_q70": false,
+      "ivol_q80": false,
+      "ivol_q90": false,
+      "joint_q70": true,
+      "joint_q80": true,
+      "joint_q90": false,
+      "max5_q80": false
+    },
+    "hand_core_gross_t1": {
+      "base": 0.07,
+      "max_q70": 0.06,
+      "max_q80": 0.06,
+      "max_q90": 0.06,
+      "ivol_q70": 0.08,
+      "ivol_q80": 0.08,
+      "ivol_q90": 0.07,
+      "joint_q70": 0.07,
+      "joint_q80": 0.07,
+      "joint_q90": 0.06,
+      "max5_q80": 0.06
+    },
+    "fiveleg_hand_net_t1": 0.0385,
+    "sigma_hand": 0.15941067939721718,
+    "scaled_core_hand": {
+      "gross": 0.0192,
+      "carry": 0.00024,
+      "start": {
+        "a": 0.6,
+        "b": -0.6,
+        "index_future": -0.48
+      }
+    },
+    "crash_2009": {
+      "worst_2009": -0.08,
+      "cvar95_2009": -0.08,
+      "n_2009": 5
+    },
+    "max_signal_hand_spike": true,
+    "max_window_boundary_and_min_obs": true,
+    "future_perturbation_past_invariant": true,
+    "next_close_first_earn_t_plus_2": true
+  }
+}

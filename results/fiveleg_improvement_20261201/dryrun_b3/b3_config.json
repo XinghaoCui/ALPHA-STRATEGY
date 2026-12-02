@@ -1,0 +1,138 @@
+{
+  "version": "b3-crash-control-v1",
+  "mode": "dry-run-toy",
+  "commit": "756324697ee952147c528784730c44dd74be1318",
+  "created_utc": "2026-12-01T18:11:07.436214+00:00",
+  "python": "3.14.4",
+  "pandas": "3.0.3",
+  "numpy": "2.4.6",
+  "semantics": "原始P&L行(core_*/fiveleg_iv_roll/freeze_base_W)=纯P&L诊断(不减rf,sharpe_pure_pnl_DIAGNOSTIC)；正式rf超额指标仅fiveleg_cap_PB/regT行(P03总资本total_net−实现月rf,各入账一次)；禁混名/禁纯P&L机械减rf冒充资本化(AGENT.md统一口径/审计P1-1)",
+  "caliber_policy": {
+    "formal": "fiveleg_cap_PB（主）/ fiveleg_cap_regT（对照）（P03资本账本）",
+    "diagnostic": "core_full/core_mainwin/fiveleg_iv_roll/fiveleg_freeze_base_W（纯P&L，不减rf）"
+  },
+  "variants": {
+    "base": "生产core（target-vol+β对冲，无崩溃控制）对照",
+    "vol_whole": "(a)波动缩放：高市场vol63→whole-core杠杆叠加降暴露（对称）",
+    "trend_short": "(b)趋势缩放：急跌(trend21<0)+高vol→连续降空腿（重建+β自适应）",
+    "crowd_short": "(c)空腿拥挤：输家高short_beta+vol骤升→连续降空腿",
+    "combo": "(a+b)叠加：trend_short重建core之上再叠vol_whole整体缩放"
+  },
+  "params": {
+    "sens": 0.5,
+    "shrink": 0.5,
+    "scale_lo": 0.5,
+    "scale_hi": 1.5,
+    "vol_ref": 0.16,
+    "trend_ref": 0.1,
+    "beta_ref": 1.0,
+    "spike_ref": 1.0,
+    "sig_vol_short": 21,
+    "sig_vol_long": 63,
+    "sig_trend": 21,
+    "sig_beta_win": 63,
+    "sig_beta_min": 40,
+    "sig_breadth_win": 21,
+    "compute_breadth": true,
+    "vol_target": 0.12,
+    "vol_cap": 1.5,
+    "vol_win_days": 126,
+    "beta_win": 36,
+    "iv_win": 36,
+    "signal_cap": 0.6,
+    "cost": 0.001,
+    "legs": [
+      "core",
+      "small",
+      "wq40Q",
+      "neissQ",
+      "ipca"
+    ],
+    "alloc": "iv",
+    "warmup": 60,
+    "reest": 6,
+    "vol_win": 36,
+    "leg_start": "2010-01-01"
+  },
+  "window": {
+    "caliber": "实现月(label+1)",
+    "start": "2015-02-01",
+    "end": "2025-12-31",
+    "expected_n": 131
+  },
+  "crash_windows_realized": {
+    "rebound_2009": [
+      "2009-03",
+      "2009-12"
+    ],
+    "rebound_2020": [
+      "2020-04",
+      "2020-12"
+    ]
+  },
+  "risk_band_informational": [
+    0.8,
+    1.25
+  ],
+  "target_vol_distinction": "B3叠加层用市场状态mktrf(领先)；生产target-vol用core自身已实现波动(滞后)。两者相乘非替换；whole-core保持美元/β中性，short-leg重建后同一target-vol/β对冲(β自适应净多=升对冲)",
+  "NEEDS_ADJUDICATION": {
+    "scale_function": "s=clip(1+SHRINK·((1−SENS·dev)−1), LO, HI)；SENS=0.5, SHRINK=0.5（有效0.25），界[0.5,1.5]；向固定先验1收缩，不二元清仓（空腿最低0.5×）。函数形式/敏感度需裁决，未扫参",
+    "fixed_priors": "VOL_REF=0.16, TREND_REF=0.1, BETA_REF=1.0, SPIKE_REF=1.0（固定先验中性水平，非 expanding 自适应）；需裁决",
+    "dev_forms": "vol_whole dev=vol63/VOL_REF−1（对称，可加杠杆）；trend_short dev=max(0,−trend21/TREND_REF)·(vol63/VOL_REF)（单边降空腿）；crowd_short dev=max(0,short_beta/BETA_REF−1)+max(0,vol_spike−SPIKE_REF)（单边）；组合形式需裁决",
+    "signal_windows": "vol21/63日, trend21日, short_beta63日(min40), breadth21日；需裁决",
+    "short_beta_proxy": "空腿β=当月生产空腿名等权日收益对mktrf滚动β（过去window，≤t）；「输家高β」以此度量；逐股β加权/条件β为更细替代（未实现，需裁决）",
+    "breadth_optional": "COMPUTE_BREADTH=True：横截面宽度=universe过去21日累计>0占比（信息项，不驱动变体）；平均相关性为更重替代（未实现，需裁决）",
+    "mechanism": "whole-core=lev_targetvol·s_vol（target-vol之上叠加，保持美元/β中性）；short-leg=空腿目标×s_short后重建+同一target-vol/β对冲（β自适应净多=升对冲）；combo=两者叠加。与现有target-vol区别：市场状态领先 vs core自身波动滞后",
+    "risk_control": "同一生产target-vol(12%,cap1.5,126日)+rolling36β对冲+共享iv3信号权重；波动比信息带(0.8, 1.25)（超出标记不否决，风险可比性需裁决）",
+    "capital_configs": "PB主(p03_config_pb.json,15/15,raise)/regT对照(50/50,warn)；ESTIMATE费率（借券/融资/基差/不可借）需实测；warn缺口收完整rf+spread",
+    "crash_windows": "反弹窗实现月2009-03..12/2020-04..12；CVaR99在10月窗尾部仅~1月（统计噪声大，报n）；core 2009窗覆盖取决于CRSP起点（不覆盖→NaN标注）"
+  },
+  "note": "合成玩具（8股+126日mktrf），非生产数据；正式结果须全量模式经审查后运行",
+  "dry_checks": {
+    "hand_scales": {
+      "0.0": 1.0,
+      "1.0": 0.75,
+      "2.0": 0.5,
+      "4.0": 0.5,
+      "-1.0": 1.25,
+      "-2.0": 1.5,
+      "-4.0": 1.5
+    },
+    "hand_deviations_t2": {
+      "vol": 1.0,
+      "trend": 2.0,
+      "crowd": 1.5
+    },
+    "market_vol21": 0.48744230427815766,
+    "market_vol63": 0.30632051525243315,
+    "market_trend21": 0.02076745353736076,
+    "short_beta_t3": -2.9999999999999996,
+    "whole_overlay_hand": {
+      "gross": 0.014400000000000001,
+      "carry": 0.0001799999999999999,
+      "start": {
+        "a": 0.44999999999999996,
+        "b": -0.44999999999999996,
+        "index_future": -0.36
+      }
+    },
+    "core_gross_hand": {
+      "base_t1": 0.07,
+      "base_t2": -0.055,
+      "short06_t1": 0.054,
+      "short06_t2": -0.035
+    },
+    "fiveleg_hand_net_t1": 0.0385,
+    "crash_2009": {
+      "worst_2009": -0.08,
+      "cvar95_2009": -0.08,
+      "cvar99_2009": -0.08,
+      "n_2009": 5
+    },
+    "future_perturbation_past_invariant": true,
+    "whole_overlay_equals_scaled_core_lev_times_s": true,
+    "short_scale_s1_identity": true,
+    "next_close_first_earn_t_plus_2": true,
+    "capitalization_not_mechanical_rf_subtraction": true
+  }
+}

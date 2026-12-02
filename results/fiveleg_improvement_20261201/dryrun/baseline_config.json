@@ -1,0 +1,26 @@
+{
+  "version": "p01-baseline-v1",
+  "mode": "dry-run-toy",
+  "commit": "756324697ee952147c528784730c44dd74be1318",
+  "created_utc": "2026-12-01T06:13:12.944010+00:00",
+  "semantics": "纯多空P&L+rf超额(过渡口径)；总资本现金账本属P0-3",
+  "params": {
+    "legs": [
+      "A",
+      "B"
+    ],
+    "cost": 0.001,
+    "weights": "fixed 0.5/0.5"
+  },
+  "note": "合成玩具账本，非生产数据；正式基准须全量模式经审查后运行",
+  "reconciliation_checks": {
+    "max_leg_recon_diff": 0.0,
+    "max_leg_book_series_bridge_diff": 1.734723475976807e-18,
+    "max_combined_net_diff": 0.0,
+    "max_combined_cost_diff": 0.0,
+    "max_combined_turnover_diff": 0.0,
+    "max_naive_weighted_gap_INFORMATIONAL": 3.255259289399598e-06,
+    "n_combined_months": 3,
+    "tolerance": 1e-10
+  }
+}

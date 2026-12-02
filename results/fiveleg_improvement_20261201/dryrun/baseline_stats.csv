@@ -1,0 +1,17 @@
+metric,value,window,caliber
+n_months,3.0,toy-3mo,count
+port_cagr,0.07838199907891519,toy-3mo,纯多空P&L几何年化
+rf_cagr,0.05716780595508819,toy-3mo,rf几何年化
+cagr_diff,0.021214193123826997,toy-3mo,CAGR差
+geo_excess_cagr,0.020067006396076392,toy-3mo,相对现金几何年化
+arith_excess_annual,0.020077288174320806,toy-3mo,算术超额年化
+sharpe_rf_excess_STANDARD,0.8792950280308508,toy-3mo,"sqrt(12)*mean(e)/std(e,ddof=1)，实现月rf"
+sharpe_mean_std_DEPRECATED,4.115272574198205,toy-3mo,旧口径，仅历史对照，禁止冒充标准夏普
+vol_annual,0.018422075495741874,toy-3mo,年化波动
+mdd,0.0,toy-3mo,含起始净值1
+cvar95,0.0014604743083003952,toy-3mo,历史5%尾部均值
+cvar99,0.0014604743083003952,toy-3mo,历史1%尾部均值
+worst_month,0.0014604743083003952,toy-3mo,最差月
+skew,0.6814293338483783,toy-3mo,样本偏度(调整Fisher-Pearson)
+longest_recovery_months,0.0,toy-3mo,最长水下月数(含起始1)
+recovery_right_censored,0.0,toy-3mo,期末仍水下=1

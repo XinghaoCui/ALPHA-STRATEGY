@@ -1,0 +1,82 @@
+{
+  "version": "p04-attribution-v1",
+  "mode": "dry-run-toy",
+  "commit": "756324697ee952147c528784730c44dd74be1318",
+  "created_utc": "2026-12-01T17:32:25.077502+00:00",
+  "python": "3.14.4",
+  "pandas": "3.0.3",
+  "numpy": "2.4.6",
+  "semantics": "正式绩效=P03资本账本total_net(纯多空P&L+现金rf+proceeds+保证金利息−融资−借券−基差,各入账一次)−实现月rf；LOO/add-one/风格回归y均资本化；freeze释放现金经P03计息。逐股贡献=end_value-target(纯P&L分解,信息项对账)；禁止纯多空P&L直接减rf(AGENT.md)",
+  "params": {
+    "legs": [
+      "core",
+      "small",
+      "wq40Q",
+      "neissQ",
+      "ipca"
+    ],
+    "cost": 0.001,
+    "alloc": "iv",
+    "warmup": 60,
+    "reest": 6,
+    "vol_win": 36,
+    "leg_start": "2010-01-01",
+    "worst_n": 5,
+    "corr_flag": 0.7,
+    "nw_lag": 6
+  },
+  "window": {
+    "caliber": "实现月(label+1)",
+    "start": "2015-02-01",
+    "end": "2025-12-31",
+    "expected_n": 131
+  },
+  "loo_weight_assumption_NEEDS_ADJUDICATION": {
+    "renorm": "其余腿归一到和1，保持总敞口=1，隔离构成/分散效应（主口径默认）",
+    "freeze": "其余腿原iv值不变,被剔腿=0,总敞口<1;释放现金经P03赚rf(P1-1修复),隔离纯边际+去杠杆",
+    "add_one": "含腿按原iv相对比例归一(单腿→1)；canonical LEGS顺序,顺序依赖",
+    "default_primary": "renorm"
+  },
+  "style_factors": {
+    "ff4": "Data/ff_factors_daily.parquet mktrf/smb/hml/umd 月复利(实现月)",
+    "lowvol": "characteristics_alpha3.low_vol(252日std),信号=-low_vol,做多低波",
+    "mom": "factors.raw_momentum(12-1),做多赢家;与umd共线(条件数提示)",
+    "qual": "characteristics_alpha3.qmj_safety(AQR低beta+低杠杆),做多高安全",
+    "liq": "characteristics_alpha3.amihud(21日|ret|/dollarvol),做多非流动",
+    "construction": "top3000等权十分位多空,target_book next_close,cost=0(纯因子基准)",
+    "regression": "组合实现月超额~FF4+4特征因子,OLS含截距alpha,R²,OLS/Newey-West(lag6)t"
+  },
+  "note": "合成玩具账本，非生产数据；正式归因须全量模式经审查后运行",
+  "toy_legs": [
+    "A",
+    "B"
+  ],
+  "dry_checks": {
+    "loo_hand_t1": {
+      "full": 0.019,
+      "dropB_renorm": 0.029,
+      "dropB_freeze": 0.0145,
+      "dropA_renorm": 0.009,
+      "dropA_freeze": 0.0045
+    },
+    "long_short_hand_t1": {
+      "A_long": 0.02,
+      "A_short": 0.01,
+      "B_long": 0.01,
+      "PORT_long": 0.015,
+      "PORT_short": 0.005,
+      "PORT_total": 0.02
+    },
+    "capital_total_net_hand_t1": 0.019644583333333333,
+    "capital_vs_mechanical_rf_diff_t1": 0.0006445833333333303,
+    "style_beta_recovery": {
+      "mktrf": 1.4999999999999996,
+      "smb": -0.7999999999999997,
+      "alpha": 0.005000000000000006,
+      "r2": 1.0
+    },
+    "ls_identity_max_resid": 0.0,
+    "corr_AB": 0.8598101865040455,
+    "future_perturbation_past_invariant": true
+  }
+}
