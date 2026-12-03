@@ -1,0 +1,60 @@
+{
+  "version": "i-h10-v1",
+  "windows": [
+    20,
+    60
+  ],
+  "lambdas": [
+    0.5,
+    1.0
+  ],
+  "costs_bp": [
+    10.0,
+    20.0,
+    30.0
+  ],
+  "direction": "low turnover high score",
+  "turnover_definition": "stored CRSP turnover = vol/(kappa*shrout*1000); use stored field (kappa varies for 2000-2003 NASDAQ)",
+  "window_note": "20d cumulative primary; 60d cumulative and 20d valid-day mean are sensitivities; sum/mean ranks can differ under missing days",
+  "min_count": {
+    "20d": 15,
+    "60d": 40
+  },
+  "zero_turnover_policy": "zero-volume days set missing; not valid low turnover",
+  "n_zero_turnover_days": 712367,
+  "residual_controls": "logME, log1p(Amihud21), total-vol21; industry x size-tercile groups; 1/99 winsorize; min_obs=15; rank/condition guards",
+  "cfo_missing_policy": "CFO required; missing turnover gets CFO-only (no turnover tilt)",
+  "coverage": {
+    "to20": 0.9799150623000941,
+    "to60": 0.9722224228153025,
+    "to20_mean": 0.9799150623000941,
+    "to20_resid": 0.7919132576134061,
+    "cfo_to20": 0.6901438172447214,
+    "to20_random": 0.9799150623000941
+  },
+  "execution": "next-close exact continuous ledger",
+  "cost_bp": 10.0,
+  "benchmark": "same-cost next-close CRSP market-cap replica; FF market reported separately",
+  "bootstrap": {
+    "reps": 2000,
+    "block": 12,
+    "seed": 20261202,
+    "window": "2015-02..2025-12",
+    "sharpe": "excess returns",
+    "cagr": "total returns"
+  },
+  "capacity_proxy": "target-weight change / 21d ADV at explicit capital K; not actual drifted orders or certified capacity",
+  "capital_grid": [
+    1000000.0,
+    10000000.0,
+    100000000.0
+  ],
+  "n_trials": 36,
+  "code_sha256": "44d4f95a6dfa9fcbc3b8129e1c7a409d14c27e920630cc82c776ff6b881bf7ab",
+  "caveats": [
+    "broad CRSP market proxy not S&P500",
+    "capacity proxy not real capacity",
+    "2015-2025 development history",
+    "RESTATED CFO composite"
+  ]
+}

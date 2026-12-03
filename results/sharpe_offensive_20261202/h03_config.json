@@ -1,0 +1,177 @@
+{
+  "version": "f-h03-v1",
+  "lam": 0.5,
+  "gamma_lo": 0.5,
+  "gamma_hi": 1.0,
+  "short_window": 12,
+  "min_obs": 12,
+  "cost": 0.001,
+  "small_borrow_annual_ESTIMATE": 0.0277972904456559,
+  "borrow_assumption": "FROZEN FULL-WINDOW C1 SCENARIO, NOT PIT; 1.0 short notional × annual/12",
+  "split_identity_maxdiff": 1.2351231148954867e-15,
+  "common_window": [
+    "2010-01-29 00:00:00",
+    "2025-11-28 00:00:00",
+    191
+  ],
+  "capital_configs": {
+    "regT": {
+      "margin_long": 0.5,
+      "margin_short": 0.5,
+      "margin_futures": 0.1,
+      "financing_spread_bp": 50.0,
+      "borrow_tiers_bp": {
+        "large": 50.0,
+        "mid": 150.0,
+        "small": 350.0
+      },
+      "short_mix": {
+        "large": 0.4,
+        "mid": 0.3,
+        "small": 0.3
+      },
+      "unborrowable_frac": 0.02,
+      "unborrowable_policy": "penalty",
+      "unborrowable_penalty_bp": 200.0,
+      "futures_basis_roll_bp": 20.0,
+      "proceeds_earns_rf": true,
+      "short_margin_earns_rf": false,
+      "futures_margin_earns_rf": true,
+      "margin_violation_policy": "warn",
+      "notional_basis": "start"
+    },
+    "PB": {
+      "margin_long": 0.15,
+      "margin_short": 0.15,
+      "margin_futures": 0.1,
+      "financing_spread_bp": 50.0,
+      "borrow_tiers_bp": {
+        "large": 50.0,
+        "mid": 150.0,
+        "small": 350.0
+      },
+      "short_mix": {
+        "large": 0.4,
+        "mid": 0.3,
+        "small": 0.3
+      },
+      "unborrowable_frac": 0.02,
+      "unborrowable_policy": "penalty",
+      "unborrowable_penalty_bp": 200.0,
+      "futures_basis_roll_bp": 20.0,
+      "proceeds_earns_rf": true,
+      "short_margin_earns_rf": true,
+      "futures_margin_earns_rf": true,
+      "margin_violation_policy": "raise",
+      "notional_basis": "start"
+    }
+  },
+  "reconciliation": {
+    "base_regT_uniform": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "base_PB_uniform": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "base_regT_measured": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "base_PB_measured": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "fixed05_regT_uniform": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "fixed05_PB_uniform": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "fixed05_regT_measured": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "fixed05_PB_measured": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "dynamic_regT_uniform": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "dynamic_PB_uniform": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "dynamic_regT_measured": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "dynamic_PB_measured": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    }
+  },
+  "input_hashes": {
+    "c1_leg_borrow": "25f366c5d2e63a8d9bfd158016b2e365878da7ad24535cb691da660035d4e4d2",
+    "code": "a93764d444b22dfc368d1dac1c3521b556366f2d245a7c435085b9a1b83d9230"
+  },
+  "caveats": [
+    "pure P&L diagnostic not net alpha",
+    "borrow rate ESTIMATE",
+    "short compression creates long bias; beta not separately hedged",
+    "2015-2025 development history"
+  ]
+}

@@ -1,0 +1,12 @@
+trial_id,family,hypothesis,mechanism,channel,baseline,status,decision,next_action
+X0-1,正确性地基,指增统一next-close执行时钟,消除不可成交收益/旧仓carry遗漏,execution,指增lag0基线,预注册,阻断优化,修共享长仓账本+玩具反例+独立审查+重跑基线
+F-H03,五腿,small保留长侧连续压缩贵空侧,借券成本+多空结构+分散,cost+structure,五腿PB1.303实测mix,已跑全量,固定缩空候选但CI含0/最新段反号,"base实测PB1.303/fixed05=1.428(+0.124)/dynamic=1.367(+0.064);fixed05 CAGR6.19%/MDD−2.98%优于base6.04%/−3.74%但β−0.006→+0.062;dynamic CAGR5.99%/MDD−3.98%更差;CI fixed[−0.181,0.459]/dynamic[−0.144,0.333]均含0;2021-25 fixed−0.058/dynamic−0.183;静态优于动态"
+F-H01,五腿,core盈利残差倾斜κ0.20,盈利质量对动量的增量信息,alpha,五腿PB1.366,预注册,待代码审查,残差化+随机残差对照+冻结W/重估W
+F-H02,五腿,严格WF置信风险预算,协方差/风险预算+规则选择防过拟合,risk,五腿PB1.366,预注册,待代码审查,腿收益权重回放+四规则年度冻结
+I-H2,指增,CFO锚定去冗余,强CFO不被弱/冗余因子稀释,alpha,指增next-close新基线,预注册,待X0,单CFO/5因子/残差/收缩协方差
+I-H4,指增,凹形tilt+主动集中度上限,饱和映射+alpha广度+风险约束,alpha+risk,指增next-close新基线,预注册,待X0,线性/tanh/死区+同TE同换手对照
+I-H5,指增,严格行业中性投影,分离选股与行业押注,risk+attribution,指增next-close新基线,预注册,待X0,QP行业主动和为0+非负全投资+残差校验
+X1,跨策略,共享执行/资本/风险层,统一成交成本资本账本+IPCA风险约束,infrastructure,两线基线,预注册,待X0,指增接入共享层+五腿P03/C1思想迁移
+I-H10,指增,基础换手率水平(Σ成交量/流通股数),低换手持有需求/低投机注意力,alpha+capacity,指增next-close新基线,已跑全量,独立换手无alpha;CFO+25%换手显著候选,"to20λ1.0夏普0.776/基准0.780/主动IR−0.44;残差版−0.166;CFO+0.25换手λ1.0夏普0.853(+0.073)/IR+0.44/CAGR+1.09pp/Δ夏普CI[0.008,0.134]/早晚全正/成本稳健;36试验多重检验未校正"
+F-H08,五腿,CFO+低换手LS腿替换neissQ,盈利质量+低投机分散替代负边际腿,alpha+分散,五腿PB1.303实测mix,预注册,待代码审查,top3000 CFO+0.25换手组内z/十分位LS/next-close/季度主月频敏感性/替换neissQ/P03实测mix/CI子期安慰剂
+F-H10,五腿,WQ40来源忠实度对照(波动乘子×相关类型×PIT复权),调研转写偏差归因+价量微观结构,alpha+正确性,五腿PB1.366248 uniform,预注册,待实现与审查,"原式=-rank(stddev(high,10))*corr(high,volume,10);生产删乘子且改秩相关;偏差源自factor_candidates_batch4.html:78转写;2x2设计V0_prod/V2_mult_rank/V4_data_ctrl/V3_pearson/V1_faithful+V5乘子置换安慰剂;PIT复权pit_high=high*cfacpr_i/cfacpr_t与pit_vol=vol*cfacshr_t/cfacshr_i(实测adjhigh=high/cfacpr);V0与生产wq40Q book逐季末target恒等闸门1e-12;季频next-close十分位LS$1/side/top3000/10bp;一对一替换wq40Q其余四腿不变;rolling iv(60/6/36)+P03 uniform/measured x PB/regT;主指标PB uniform夏普;配对12月块bootstrap>=2000+早晚/逐年/滚动36月;6信号x2mix x2margin=24组合试验+6standalone+no_wq40参照,BH-FDR;CI含0或子期反号只记候选;跑完把来源忠实度闸门教训写入AGENT.md"

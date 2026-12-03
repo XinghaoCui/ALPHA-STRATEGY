@@ -1,0 +1,535 @@
+{
+  "version": "f-h10-v1",
+  "trial_id": "F-H10",
+  "seed": 20261203,
+  "original_formula": "(-1*rank(stddev(high,10)))*correlation(high,volume,10)",
+  "production_formula": "-ts_corr(cs_rank(raw_high),cs_rank(raw_vol),10,min_obs=8)",
+  "deviation_origin": "results/factor_candidates_batch4.html:78 transcription",
+  "window": 10,
+  "min_obs": 8,
+  "std_ddof": 1,
+  "pit": {
+    "high": "high_t*cfacpr_i/cfacpr_t",
+    "vol": "vol_t*cfacshr_t/cfacshr_i",
+    "identity_checked": "adjhigh=high/cfacpr, max|ratio*cfacpr-1|=2.22e-16",
+    "panel_dtype": "float32 (production parity); window arithmetic float64"
+  },
+  "variants": [
+    "V0_prod",
+    "V1_faithful",
+    "V2_mult_rank",
+    "V3_pearson",
+    "V4_data_ctrl",
+    "V5_placebo"
+  ],
+  "port_variants": [
+    "base",
+    "V1_faithful",
+    "V2_mult_rank",
+    "V3_pearson",
+    "V4_data_ctrl",
+    "V5_placebo",
+    "no_wq40"
+  ],
+  "rebalance": "quarterly (3/6/9/12), next_close, $1/side equal-weight decile LS",
+  "universe": "top3000 production",
+  "cost": 0.001,
+  "v0_book_identity_maxdiff": 0.0,
+  "v0_standalone_sharpe_maxdiff": 0.0,
+  "dollar_neutral_synthetic_only": "assert_dollar_neutral 仅用于价格完整合成场景",
+  "book_construction": {
+    "V0_prod": {
+      "n_checked": 103,
+      "max_target_diff": 0.0,
+      "max_unexplained_deviation": 5.134781488891349e-16,
+      "n_zeroed_untradable": 284,
+      "min_long_side": 0.9853479853479854,
+      "min_short_side": 0.9723320158102762
+    },
+    "V1_faithful": {
+      "n_checked": 103,
+      "max_target_diff": 0.0,
+      "max_unexplained_deviation": 4.440892098500626e-16,
+      "n_zeroed_untradable": 157,
+      "min_long_side": 0.9852941176470589,
+      "min_short_side": 0.9724137931034482
+    },
+    "V2_mult_rank": {
+      "n_checked": 103,
+      "max_target_diff": 0.0,
+      "max_unexplained_deviation": 4.991666802123262e-16,
+      "n_zeroed_untradable": 116,
+      "min_long_side": 0.9854545454545457,
+      "min_short_side": 0.9841897233201577
+    },
+    "V3_pearson": {
+      "n_checked": 103,
+      "max_target_diff": 0.0,
+      "max_unexplained_deviation": 4.579669976578771e-16,
+      "n_zeroed_untradable": 314,
+      "min_long_side": 0.9841897233201577,
+      "min_short_side": 0.9551724137931035
+    },
+    "V4_data_ctrl": {
+      "n_checked": 103,
+      "max_target_diff": 0.0,
+      "max_unexplained_deviation": 5.134781488891349e-16,
+      "n_zeroed_untradable": 276,
+      "min_long_side": 0.9856630824372759,
+      "min_short_side": 0.9723320158102762
+    },
+    "V5_placebo": {
+      "n_checked": 103,
+      "max_target_diff": 0.0,
+      "max_unexplained_deviation": 4.440892098500626e-16,
+      "n_zeroed_untradable": 288,
+      "min_long_side": 0.9816176470588236,
+      "min_short_side": 0.9743589743589745
+    }
+  },
+  "baseline_reproduction": {
+    "sharpe": 1.3662483821428273,
+    "n_months": 131
+  },
+  "common_window": [
+    "2010-01-29 00:00:00",
+    "2025-11-28 00:00:00",
+    191
+  ],
+  "signal_diag": {
+    "V0_prod": {
+      "n_finite": 891964,
+      "n_universe_obs": 905047,
+      "coverage": 0.9855443971418059
+    },
+    "V1_faithful": {
+      "n_finite": 892257,
+      "n_universe_obs": 905047,
+      "coverage": 0.9858681372348619
+    },
+    "V2_mult_rank": {
+      "n_finite": 891964,
+      "n_universe_obs": 905047,
+      "coverage": 0.9855443971418059
+    },
+    "V3_pearson": {
+      "n_finite": 892257,
+      "n_universe_obs": 905047,
+      "coverage": 0.9858681372348619
+    },
+    "V4_data_ctrl": {
+      "n_finite": 891963,
+      "n_universe_obs": 905047,
+      "coverage": 0.9855432922268126
+    },
+    "V5_placebo": {
+      "n_finite": 892257,
+      "n_universe_obs": 905047,
+      "coverage": 0.9858681372348619
+    },
+    "windows": 312,
+    "split_cfacpr_stockwindows": 1751,
+    "split_cfacshr_stockwindows": 1620,
+    "universe_stockwindows": 905047,
+    "multiplier_mean": {
+      "V1_faithful": 0.5972586386313729,
+      "V2_mult_rank": 0.5972291901271766,
+      "V5_placebo": 0.5002100759745849
+    },
+    "split_cfacpr_frac": 0.0019347061533820896,
+    "split_cfacshr_frac": 0.0017899622892512766
+  },
+  "capital_configs": {
+    "regT": {
+      "margin_long": 0.5,
+      "margin_short": 0.5,
+      "margin_futures": 0.1,
+      "financing_spread_bp": 50.0,
+      "borrow_tiers_bp": {
+        "large": 50.0,
+        "mid": 150.0,
+        "small": 350.0
+      },
+      "short_mix": {
+        "large": 0.4,
+        "mid": 0.3,
+        "small": 0.3
+      },
+      "unborrowable_frac": 0.02,
+      "unborrowable_policy": "penalty",
+      "unborrowable_penalty_bp": 200.0,
+      "futures_basis_roll_bp": 20.0,
+      "proceeds_earns_rf": true,
+      "short_margin_earns_rf": false,
+      "futures_margin_earns_rf": true,
+      "margin_violation_policy": "warn",
+      "notional_basis": "start"
+    },
+    "PB": {
+      "margin_long": 0.15,
+      "margin_short": 0.15,
+      "margin_futures": 0.1,
+      "financing_spread_bp": 50.0,
+      "borrow_tiers_bp": {
+        "large": 50.0,
+        "mid": 150.0,
+        "small": 350.0
+      },
+      "short_mix": {
+        "large": 0.4,
+        "mid": 0.3,
+        "small": 0.3
+      },
+      "unborrowable_frac": 0.02,
+      "unborrowable_policy": "penalty",
+      "unborrowable_penalty_bp": 200.0,
+      "futures_basis_roll_bp": 20.0,
+      "proceeds_earns_rf": true,
+      "short_margin_earns_rf": true,
+      "futures_margin_earns_rf": true,
+      "margin_violation_policy": "raise",
+      "notional_basis": "start"
+    }
+  },
+  "reconciliation": {
+    "base_uniform_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "base_uniform_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "base_measured_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "base_measured_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "no_wq40_uniform_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "no_wq40_uniform_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "no_wq40_measured_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "no_wq40_measured_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V1_faithful_uniform_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V1_faithful_uniform_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V1_faithful_measured_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V1_faithful_measured_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V2_mult_rank_uniform_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V2_mult_rank_uniform_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V2_mult_rank_measured_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V2_mult_rank_measured_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V3_pearson_uniform_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V3_pearson_uniform_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V3_pearson_measured_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V3_pearson_measured_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V4_data_ctrl_uniform_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V4_data_ctrl_uniform_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V4_data_ctrl_measured_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V4_data_ctrl_measured_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V5_placebo_uniform_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V5_placebo_uniform_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V5_placebo_measured_regT": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "V5_placebo_measured_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 131,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "standalone_V0_prod_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 0.0,
+      "n_months": 309,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "standalone_V1_faithful_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 309,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "standalone_V2_mult_rank_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 309,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "standalone_V3_pearson_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 309,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "standalone_V4_data_ctrl_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 309,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "standalone_V5_placebo_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 309,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "standalone_prod_wq40Q_PB": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 0.0,
+      "n_months": 309,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    }
+  },
+  "input_manifest": {
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\crsp_clean_daily.parquet": "1b2441f20aee3e56ae9df6eb3170361964bfc7d8eaebda38d7b546ae58d7f7b9",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\ff_factors_daily.parquet": "88f99bb0be283670e584445d715485ff9a9006132b0b90e9c9ac5da60b7024a7",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\Compustat\\clean\\comp_funda.parquet": "62001667f636f72c49cb801aa2104b18d2998fe0dcd5cce53f84a6abc3645789",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\Compustat\\clean\\comp_fundq.parquet": "57a2333491456f9e33907f66164ad6be30fb872599612faf7e2083c20438217e",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\Compustat\\link.parquet": "34e2a45797a092b510516e10fc955763738d1a9491ff4a9ee68fbbcc78880d76",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\Compustat\\raw\\comp_company.parquet": "a5cb46f340fab2c7a3280ac4806390f563dc9646d2e73a136a8c4a04cb4a1783",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\Compustat\\raw\\crsp_secinfo.parquet": "cb1d432e7fcb92161a969bc548f17a75c35a1726e421c2ae5b0752e1556b19b4",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_full_ols_holdings_20100101.csv": "57b8507ae8e36621766aa8ae3a03da1a82e625ec8d391a175dc551b0a6a125d2",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p03_config_pb.json": "09675ed42909d9b23cc1a2eeb8ab1fa354c8b38ad72677bc68c54e8ef003859a",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p03_config_regt.json": "13b63d770e17c2169251bd9e9e43a670d6f8b95c0f7b7cab08e3c86a1b001cc1",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p01_baseline.py": "7d86eb9679a3ead2f95efd099df2192dded09a7152fcd65c21779fcedbaa13f9",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p03_capital_ledger.py": "c98865df04bf43ebb3c832d8811aa236c674f34d4224c929be4a016369df8adb",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p04_attribution.py": "b955f4f145b5336e07e05937d0afff2e9037e60b88e5d4be10806b1cfb21bae5",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\b4_quality_core.py": "6e2adb93875fcc8bc2bfb018cc2751911a2919c1125e0507fe3b39a3e955c9e7",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\c1_capital_efficient.py": "f35d204a27c96468b336fd2c9e871b8356e08cf61f1ed04fe3e8a29926eeabb6",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\sharpe_offensive_20261202\\PRE_REGISTRATION.md": "28979abdaff7f9a7e8e917c1f1c05a31ff53ddb9ff4a88f4bc69a95626fcd54b",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\alpha_ops.py": "6389befc7a7f406570b1d25827ba8c5f120fc7d51f8613c0c9c1a381f8030779",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\data_loader.py": "cf3ebf8aefb0fdebc61328a1e8668a67823ccb14f83bf992e1295c542a7d715b",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\factors.py": "6e6ba396d16fb8e18f00707c802d32403934faf05ae989b244650f5821590519",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\factor_eval.py": "ecccae0e14ed72bef828a3c5ebb6252a06d1b503999f32397f32fdc9fb36a50f",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\characteristics.py": "a30adee5fc9c12dea04aba725371184b8c56980a9d397795ef9655a50f231527",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\characteristics_alpha.py": "a8fbff4006284c03b8c14bebe648253359a4f691bfec0e3f19f547462afe2c69",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\characteristics_alpha2.py": "f72180e682b6dd7bd34de816b5c768a958e6bca02e182d5696b36546a3e53bd4",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\characteristics_alpha3.py": "82116c49df1a41e7dd91bbbb4a3f0265cd8eee2ca891d473e67280c9a88f53f1",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\characteristics_alpha4.py": "8f4699067d521d32bae9349c720827c203fe6dda595426144ae873778a78b20f",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\factor_fundamentals.py": "016f3adf75c58e9d8b9ad1876706a9a0025aced98b7c7aefeaa3dae4a0ff0d9e",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\factor_fundamentals_ext.py": "16643663682c9f2251da168bcecd0e84a098631580d72356b9cb821343b92a54",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\portfolio_multifactor.py": "2c6bdd3bd44b883a992f18b2f3a2e3642ffd88a19cb92a62c235fbfe9b5aa698",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\portfolio_multifactor_strategy.py": "19d0c3680712293b021f70cfd54fbffb1aefd798c89bf237d9be4bcecc8d23be",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\sota_additions.py": "9942d38a4f7107aacfa6399d6d31affb574dc16f63c467afc75aceb6ed755915",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\fiveleg_variant_utils.py": "222d3acee410a276ad2d0a519cd3a24d33b9a8d4c276987a04cb842ec5f290a1",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\momentum_targetvol.py": "f5a1cec9d7ea3fc0d7fbd699936efbb707d2310be6cace496a955a3bf389ca33",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\overnight_smallcap_leg.py": "b9ae82e5d6878cfdb8e5127572a1d2a74b790aafc4475616d66e4626c84deed4",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\exp_weight_opt.py": "58599092072fe2fe9909d3eb28453b4e830577fd54fa954494502debf2522fd4",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\exp_rebalance_freq.py": "a8fa2219d9d8ac1ada65ac146c80f4218f157a21b10287e4f204f0addabe1c30",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\flagship_optimize.py": "d26538634655347572dff718773062c0c30ee78dfe7b9f1324fad8efed270290",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\capped_weights.py": "55a89cdf9beb821eb72fecc3bfd0b901c5d899092262130f7f2516a829f6192e",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\holdings_ledger.py": "b0dd74ab21537a656d0942adbe115b92a2a881664c9ea52910fbec792359b7f1",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\exp_combo_methods.py": "575926918662a0d2c20ef36ff3fb678eef3f4381970eddd199f4e1a8fcbe504e",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\labels_zh.py": "16cf7eeb19740b745e5bce17c6864cda9ebb31e5d0fff23f46dbd95e7ab3d732"
+  },
+  "code_sha256": "0203656851d21ea84ce70c3c5df26dcf8945ce62f601890bcb53f06b542bed1e",
+  "software": {
+    "python": "3.14.4",
+    "pandas": "3.0.3",
+    "numpy": "2.4.6",
+    "statsmodels": "0.15.0",
+    "scipy": "1.17.1",
+    "pyarrow": "26.0.0"
+  },
+  "caveats": [
+    "2015-2025 development history / pseudo-OOS",
+    "borrow/financing/basis ESTIMATE",
+    "raw-high variants contaminated by within-window splits (see diag)",
+    "cfacpr float32 rounding ~6e-8 relative; PIT ratio error ~1e-7",
+    "stddev ddof=1 and percentile rank convention fixed, not re-tested",
+    "6 signals x 2 mix x 2 margin = 24 portfolio trials; BH-FDR required"
+  ]
+}
