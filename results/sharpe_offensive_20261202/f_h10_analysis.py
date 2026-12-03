@@ -84,7 +84,9 @@ def block_bootstrap(v_ex, b_ex, v_net, b_net, nboot=NBOOT, block=BLOCK, seed=SEE
         return float(np.nanpercentile(x, 2.5)), float(np.nanpercentile(x, 97.5))
     def pval(x):
         x = x[np.isfinite(x)]
-        return float(2.0 * min((x <= 0).mean(), (x >= 0).mean()))
+        if len(x) == 0:
+            return np.nan
+        return float(min(1.0, 2.0 * min((x <= 0).mean(), (x >= 0).mean())))
     lo_s, hi_s = ci(ds); lo_c, hi_c = ci(dc)
     return {"d_sharpe": sharpe(v_ex) - sharpe(b_ex), "sharpe_ci_lo": lo_s, "sharpe_ci_hi": hi_s,
             "sharpe_p_boot": pval(ds), "sharpe_boot_sd": float(np.nanstd(ds, ddof=1)),
@@ -111,19 +113,22 @@ def bh_fdr(pvals: list) -> list:
 def subperiod_stats(v_ex, b_ex, v_net, b_net, months: pd.DatetimeIndex) -> dict:
     n = len(months)
     half = n // 2
+    # Half-open intervals keep the odd middle observation in the late sample
+    # without allowing it to appear in both early and late diagnostics.
     seg = {"early": (0, half), "late": (half, n)}
     per = months.to_period("M")
     for y in sorted(set(per.year)):
-        seg[f"y{y}"] = tuple(np.where(per.year == y)[0][[0, -1]])
+        loc = np.where(per.year == y)[0]
+        seg[f"y{y}"] = (int(loc[0]), int(loc[-1]) + 1)
     out = {}
     for nm, (a, b) in seg.items():
-        sl = slice(int(a), int(b) + 1)
-        if b - a + 1 < 6:
+        sl = slice(int(a), int(b))
+        if b - a < 6:
             out[f"{nm}_d_sharpe"] = np.nan
             continue
         out[f"{nm}_d_sharpe"] = sharpe(v_ex[sl]) - sharpe(b_ex[sl])
         out[f"{nm}_d_cagr"] = cagr(v_net[sl]) - cagr(b_net[sl])
-        out[f"{nm}_n"] = int(b - a + 1)
+        out[f"{nm}_n"] = int(b - a)
     early = out.get("early_d_sharpe", np.nan)
     late = out.get("late_d_sharpe", np.nan)
     out["early_late_same_sign"] = bool(np.isfinite(early) and np.isfinite(late)
@@ -147,6 +152,16 @@ def rolling_sign(v_ex, b_ex, win=36) -> dict:
     return {"roll36_n": int(len(d)), "roll36_pos": int((d > 0).sum()),
             "roll36_neg": int((d < 0).sum()),
             "roll36_all_same_sign": bool(len(d) and ((d > 0).all() or (d < 0).all()))}
+
+
+def adoption_mask(inference: pd.DataFrame) -> pd.Series:
+    """Strict adoption gate; a statistically clear deterioration is never adoptable."""
+    return (inference["d_sharpe"].gt(0)
+            & inference["ci_excludes_zero"]
+            & inference["early_d_sharpe"].gt(0)
+            & inference["late_d_sharpe"].gt(0)
+            & inference["sig_bh_0.05"]
+            & inference["variant"].ne("V5_placebo"))
 
 
 def market_monthly() -> pd.Series:
@@ -241,8 +256,7 @@ def run(outdir: Path) -> int:
     inf = pd.DataFrame(rows)
     inf["p_bh"] = bh_fdr(inf["sharpe_p_boot"].tolist())
     inf["sig_bh_0.05"] = inf["p_bh"] < 0.05
-    inf["adoptable"] = (inf["ci_excludes_zero"] & inf["early_late_same_sign"]
-                        & inf["sig_bh_0.05"] & (inf["variant"] != "V5_placebo"))
+    inf["adoptable"] = adoption_mask(inf)
     inf.to_csv(outdir / "h10_inference.csv", index=False)
 
     # --- 其余口径：点估（无月度序列，不做 CI；按纪律不得据此采纳）---

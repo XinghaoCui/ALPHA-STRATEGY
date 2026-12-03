@@ -48,6 +48,7 @@ from portfolio_multifactor import zscore_frame, hedge_series
 from portfolio_multifactor_strategy import build_intra_mom
 from overnight_smallcap_leg import rank_band
 from sota_additions import iv3_weights
+from capped_weights import capped_inverse_vol
 from fiveleg_variant_utils import decile_target as weighted_decile_target, daily_returns_from_targets
 from holdings_ledger import target_book, scaled_core, combined_net as apply_books
 from exp_weight_opt import boot_diff
@@ -111,19 +112,76 @@ def _normalise_variants(variants):
         if len(key) == 2:
             weighting, small_lo = key
             signal_cap = 0.60
+            signal_window = 36
+            signal_method = "iv"
         elif len(key) == 3:
             weighting, small_lo, signal_cap = key
+            signal_window = 36
+            signal_method = "iv"
+        elif len(key) == 4:
+            weighting, small_lo, signal_cap, signal_window = key
+            signal_method = "iv"
+        elif len(key) == 5:
+            weighting, small_lo, signal_cap, signal_window, signal_method = key
         else:
-            raise ValueError(f"Variant must be (weighting, small_lo[, signal_cap]): {key}")
+            raise ValueError(
+                "Variant must be (weighting, small_lo[, signal_cap[, "
+                f"signal_window[, signal_method]]]): {key}"
+            )
         if weighting not in ("equal", "cap"):
             raise ValueError(f"Unknown weighting {weighting}")
         if not 0 <= int(small_lo) < 3000:
             raise ValueError(f"Invalid small-cap boundary {small_lo}")
-        normalised.append((tuple(key), weighting, int(small_lo), float(signal_cap)))
+        if signal_method not in ("iv", "ewma", "equal"):
+            raise ValueError(f"Unknown signal weighting method {signal_method}")
+        if int(signal_window) <= 0:
+            raise ValueError(f"Invalid signal window {signal_window}")
+        if not 1.0 / 3.0 <= float(signal_cap) <= 1.0:
+            raise ValueError(f"Invalid three-signal cap {signal_cap}")
+        normalised.append((tuple(key), weighting, int(small_lo), float(signal_cap),
+                           int(signal_window), str(signal_method)))
     return normalised
 
 
-def build_leg_variants(variants, books=False):
+def _core_signal_weights(component_frame, index, window=36, cap=0.60, method="iv"):
+    """Past-only weights for the three signals inside the core momentum sleeve.
+
+    The production path is exactly ``iv/window=36/cap=.60`` and deliberately
+    delegates to :func:`sota_additions.iv3_weights`.  Other settings are research
+    variants.  Short rolling windows require their full window before leaving the
+    equal-weight warm-up; longer windows keep the production 24-month minimum.
+    """
+    cols = ["m", "i", "h"]
+    ls = pd.DataFrame(component_frame)[cols].sort_index()
+    if method == "equal":
+        weights = pd.DataFrame(1.0 / len(cols), index=ls.index, columns=cols)
+    elif method == "iv" and window == 36:
+        weights = iv3_weights({name: ls[name] for name in cols}, window, cap)
+    else:
+        if method == "iv":
+            min_periods = min(24, int(window))
+            sigma = ls.rolling(int(window), min_periods=min_periods).std().shift(1)
+        elif method == "ewma":
+            sigma = ls.ewm(halflife=float(window), min_periods=24,
+                           adjust=False).std().shift(1)
+        else:
+            raise ValueError(f"Unknown signal weighting method {method}")
+        weights = capped_inverse_vol(sigma, cap, warmup_equal=True)
+    weights = weights.reindex(index)
+    finite = weights.dropna(how="all")
+    if not finite.empty:
+        row_sum = finite.sum(axis=1)
+        if (finite < -1e-12).any().any() or (finite > cap + 1e-12).any().any():
+            raise RuntimeError("core signal weights violate nonnegative/cap bounds")
+        # Preserve capped_inverse_vol's established semantics: if only one or
+        # two signal volatilities are estimable, the cap can leave part of the
+        # signal budget unallocated.  With all three active the row sums to one.
+        if (row_sum <= 0).any() or (row_sum > 1.0 + 1e-10).any():
+            raise RuntimeError("core signal weights have an invalid allocated sum")
+    return weights
+
+
+def build_leg_variants(variants, books=False, diagnostics=False):
     """Build timing-safe five-leg variants in one data/feature pass.
 
     Signals finalized with the formation day's complete close/high/volume trade
@@ -219,13 +277,16 @@ def build_leg_variants(variants, books=False):
         by_weighting[weighting] = (pd.DataFrame(component_returns), common_books, candidate_books)
 
     core_cache = {}
+    core_weight_cache = {}
     small_cache = {}
-    for original_key, weighting, small_lo, signal_cap in requested:
+    for (original_key, weighting, small_lo, signal_cap,
+         signal_window, signal_method) in requested:
         component_frame, common_books, candidate_books = by_weighting[weighting]
-        core_key = (weighting, signal_cap)
+        core_key = (weighting, signal_cap, signal_window, signal_method)
         if core_key not in core_cache:
-            signal_weights = iv3_weights({name: component_frame[name] for name in ["m", "i", "h"]},
-                                         36, signal_cap).reindex(me)
+            signal_weights = _core_signal_weights(
+                component_frame, me, signal_window, signal_cap, signal_method)
+            core_weight_cache[core_key] = signal_weights.copy()
             composite = (zm.mul(signal_weights["m"], axis=0)
                          + zi.fillna(0.0).mul(signal_weights["i"], axis=0)
                          + zh52.fillna(0.0).mul(signal_weights["h"], axis=0))
@@ -259,7 +320,12 @@ def build_leg_variants(variants, books=False):
         legs = pd.DataFrame({name: _natural_book_series(holdings[name])["net"] for name in leg_names})
         cand = pd.DataFrame({name: _natural_book_series(holdings[name])["net"]
                              for name in candidate_signals})
-        results[original_key] = (legs, cand, holdings) if books else (legs, cand)
+        payload = (legs, cand, holdings) if books else (legs, cand)
+        if diagnostics:
+            payload = (*payload, {
+                "core_signal_weights": core_weight_cache[core_key].copy(),
+            })
+        results[original_key] = payload
     return results
 
 

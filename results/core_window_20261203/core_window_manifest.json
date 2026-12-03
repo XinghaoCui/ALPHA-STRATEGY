@@ -1,0 +1,213 @@
+{
+  "version": "core-window-v1",
+  "git_commit": "8647a97a46925b740e290e3d0bfb4b80a7be8fe7",
+  "formal_window": [
+    "2015-02-01",
+    "2025-12-31",
+    131
+  ],
+  "baseline_expected": 1.3662483821428273,
+  "baseline_observed": 1.3662483821428273,
+  "variants": {
+    "iv36_prod": [
+      "equal",
+      1000,
+      0.6,
+      36,
+      "iv"
+    ],
+    "iv24": [
+      "equal",
+      1000,
+      0.6,
+      24,
+      "iv"
+    ],
+    "iv12": [
+      "equal",
+      1000,
+      0.6,
+      12,
+      "iv"
+    ],
+    "iv18": [
+      "equal",
+      1000,
+      0.6,
+      18,
+      "iv"
+    ],
+    "iv48": [
+      "equal",
+      1000,
+      0.6,
+      48,
+      "iv"
+    ],
+    "iv60": [
+      "equal",
+      1000,
+      0.6,
+      60,
+      "iv"
+    ],
+    "equal_1_3": [
+      "equal",
+      1000,
+      0.6,
+      36,
+      "equal"
+    ],
+    "ewma_hl12": [
+      "equal",
+      1000,
+      0.6,
+      12,
+      "ewma"
+    ],
+    "ewma_hl24": [
+      "equal",
+      1000,
+      0.6,
+      24,
+      "ewma"
+    ],
+    "iv36_cap50": [
+      "equal",
+      1000,
+      0.5,
+      36,
+      "iv"
+    ],
+    "iv36_cap70": [
+      "equal",
+      1000,
+      0.7,
+      36,
+      "iv"
+    ]
+  },
+  "outer_modes": [
+    "adaptive_outer",
+    "frozen_iv36_outer"
+  ],
+  "bootstrap": {
+    "n": 2000,
+    "block": 12,
+    "seed": 20261203
+  },
+  "inputs": [
+    {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\exp_combo_methods.py",
+      "exists": true,
+      "size": 27613,
+      "mtime_ns": 1796303243429397300,
+      "sha256": "0c738df2e7929a6d707b85407b6df048ed35872ded76230ce72c8bdbdf1edca8"
+    },
+    {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\holdings_ledger.py",
+      "exists": true,
+      "size": 11651,
+      "mtime_ns": 1796039543937296800,
+      "sha256": "b0dd74ab21537a656d0942adbe115b92a2a881664c9ea52910fbec792359b7f1"
+    },
+    {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p01_baseline.py",
+      "exists": true,
+      "size": 30613,
+      "mtime_ns": 1796105520546211300,
+      "sha256": "7d86eb9679a3ead2f95efd099df2192dded09a7152fcd65c21779fcedbaa13f9"
+    },
+    {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p03_capital_ledger.py",
+      "exists": true,
+      "size": 34787,
+      "mtime_ns": 1796145251049256300,
+      "sha256": "c98865df04bf43ebb3c832d8811aa236c674f34d4224c929be4a016369df8adb"
+    },
+    {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p03_config_pb.json",
+      "exists": true,
+      "size": 181,
+      "mtime_ns": 1796132801843850000,
+      "sha256": "09675ed42909d9b23cc1a2eeb8ab1fa354c8b38ad72677bc68c54e8ef003859a"
+    },
+    {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p04_attribution.py",
+      "exists": true,
+      "size": 56966,
+      "mtime_ns": 1796145583385936900,
+      "sha256": "b955f4f145b5336e07e05937d0afff2e9037e60b88e5d4be10806b1cfb21bae5"
+    },
+    {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_full_ols_holdings_20100101.csv",
+      "exists": true,
+      "size": 32106843,
+      "mtime_ns": 1796041063203150500,
+      "sha256": "57b8507ae8e36621766aa8ae3a03da1a82e625ec8d391a175dc551b0a6a125d2"
+    },
+    {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\ff_factors_daily.parquet",
+      "exists": true,
+      "size": 120632,
+      "mtime_ns": 1792755777009761200,
+      "sha256": "88f99bb0be283670e584445d715485ff9a9006132b0b90e9c9ac5da60b7024a7"
+    },
+    {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p03_pb\\p03_ledger_monthly.csv",
+      "exists": true,
+      "size": 67258,
+      "mtime_ns": 1796133181528374700,
+      "sha256": "b3c0b705f5a0c8a912616baf6775147246d5cfb48a2ed09e9c2aa9df11da17fd"
+    }
+  ],
+  "outputs": {
+    "core_window_summary.csv": {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\core_window_20261203\\core_window_summary.csv",
+      "exists": true,
+      "size": 9220,
+      "mtime_ns": 1796305271208288200,
+      "sha256": "e20178ec035f8984b3f2103e1063f541df1a9e43db8fc8010e9baa03f6ea0d7f"
+    },
+    "core_window_monthly.csv": {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\core_window_20261203\\core_window_monthly.csv",
+      "exists": true,
+      "size": 1552181,
+      "mtime_ns": 1796305271264625100,
+      "sha256": "0db9d8e3a41efb5c07a3c8fe22e53cd3076d35017fe4a6ebb16c42b14941249b"
+    },
+    "core_window_outer_weights.csv": {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\core_window_20261203\\core_window_outer_weights.csv",
+      "exists": true,
+      "size": 442542,
+      "mtime_ns": 1796305271279317300,
+      "sha256": "7eabe9d3259db6269934d569208df2e1ffb85a64f9feca2cb12312c4f0ac040c"
+    },
+    "core_window_signal_weights.csv": {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\core_window_20261203\\core_window_signal_weights.csv",
+      "exists": true,
+      "size": 260659,
+      "mtime_ns": 1796305271293521200,
+      "sha256": "faad7ad867e9f9ff67e53357c0a74ddb97e6a51a8cf6e06fe7dfc1ffc8e03b72"
+    },
+    "core_window_inference.csv": {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\core_window_20261203\\core_window_inference.csv",
+      "exists": true,
+      "size": 5956,
+      "mtime_ns": 1796305271294521900,
+      "sha256": "115033b0f5f24809091aa4c49f311c47b1953c420959cf0d3c67c505a2402614"
+    },
+    "core_window_report.md": {
+      "path": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\core_window_20261203\\core_window_report.md",
+      "exists": true,
+      "size": 2234,
+      "mtime_ns": 1796305271300822000,
+      "sha256": "67807ef637870ce02b117619aa2e7481ee7dfa60afc5cbf4cf2dc36f324f08fc"
+    }
+  },
+  "caveats": [
+    "2015-2025 is repeatedly observed development history, not untouched OOS",
+    "IPCA provenance includes RESTATED rather than strict as-reported fundamentals",
+    "borrow and financing inputs remain research assumptions"
+  ]
+}

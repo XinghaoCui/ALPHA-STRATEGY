@@ -97,6 +97,10 @@ class TestBootstrap(unittest.TestCase):
         self.assertGreaterEqual(r["sharpe_p_boot"], 0.0)
         self.assertLessEqual(r["sharpe_p_boot"], 1.0)
 
+    def test_identical_series_has_unit_p_value(self):
+        r = a.block_bootstrap(self.b_ex, self.b_ex, self.b_net, self.b_net, nboot=200)
+        self.assertEqual(r["sharpe_p_boot"], 1.0)
+
 
 class TestBH(unittest.TestCase):
     def test_matches_statsmodels(self):
@@ -154,6 +158,13 @@ class TestSubperiod(unittest.TestCase):
         self.assertEqual(out["n_years"], 11)
         self.assertEqual(out["n_years_positive"] + out["n_years_negative"], 11)
 
+    def test_early_late_samples_do_not_overlap(self):
+        out = a.subperiod_stats(self.b_ex + 0.003, self.b_ex,
+                                self.b_net + 0.003, self.b_net, self.months)
+        self.assertEqual(out["early_n"], 65)
+        self.assertEqual(out["late_n"], 66)
+        self.assertEqual(out["early_n"] + out["late_n"], len(self.months))
+
     def test_rolling_all_positive(self):
         v = self.b_ex + 0.005
         out = a.rolling_sign(v, self.b_ex, win=36)
@@ -182,6 +193,29 @@ class TestWindow(unittest.TestCase):
         df = pd.DataFrame({"realized_month": idx, "excess": [0.01, 0.02, 0.0]})
         with self.assertRaises(ValueError):
             a.window(df)
+
+
+class TestAdoptionGate(unittest.TestCase):
+    def test_significantly_worse_variant_is_not_adoptable(self):
+        frame = pd.DataFrame([{
+            "variant": "worse", "d_sharpe": -0.25, "ci_excludes_zero": True,
+            "early_d_sharpe": -0.2, "late_d_sharpe": -0.3, "sig_bh_0.05": True,
+        }])
+        self.assertFalse(bool(a.adoption_mask(frame).iloc[0]))
+
+    def test_positive_non_placebo_can_pass(self):
+        frame = pd.DataFrame([{
+            "variant": "better", "d_sharpe": 0.25, "ci_excludes_zero": True,
+            "early_d_sharpe": 0.2, "late_d_sharpe": 0.3, "sig_bh_0.05": True,
+        }])
+        self.assertTrue(bool(a.adoption_mask(frame).iloc[0]))
+
+    def test_opposite_subperiod_direction_cannot_pass(self):
+        frame = pd.DataFrame([{
+            "variant": "unstable", "d_sharpe": 0.25, "ci_excludes_zero": True,
+            "early_d_sharpe": -0.1, "late_d_sharpe": 0.4, "sig_bh_0.05": True,
+        }])
+        self.assertFalse(bool(a.adoption_mask(frame).iloc[0]))
 
 
 if __name__ == "__main__":
