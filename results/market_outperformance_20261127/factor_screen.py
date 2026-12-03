@@ -2,9 +2,8 @@
 """因子大筛：把所有值得跑的因子作为指数增强信号系统筛一遍（长仓免借券 tilt）。
 
 每个因子按生产 EXPECT_SIGN 定向 → 行业×市值组内 z → w=b*(1+λclip(z)) 全投资非负 →
-快速月调仓账本（gross=Σw·fwd 精确；换手用目标-目标近似，顶候选再用精确账本复核）。
-按夏普差/主动IR排名。一次建面板、释放日频内存、筛选向量化。
-多重比较：全部试验登记 trial_registry，按家族报告（提示词要求）。
+完整连续持仓 next-close 精确账本（含旧仓carry/漂移换手/成本）。按夏普差/主动IR排名。
+所有试验登记 trial_registry，按家族报告；快速近似不得进入正式选择链。
 用法：py -3.14 -B results/market_outperformance_20261127/factor_screen.py
 """
 from __future__ import annotations
@@ -19,12 +18,11 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 from factors import prepare, raw_momentum
-from factor_eval import forward_returns
 from characteristics import fundamental_chars, fundamental_chars_ext
 from characteristics_alpha3 import all_chars_alpha3, EXPECT_SIGN as ES3
 from characteristics_alpha4 import all_chars_alpha4, EXPECT_SIGN as ES4
 from factor_fundamentals_ext import load_industry_map, industry_neutralize
-from benchmark import ff_monthly, cagr, sharpe_excess, mdd, COST, WIN_A, WIN_B
+from benchmark import ff_monthly, cagr, sharpe_excess, mdd, long_only_ledger, COST, WIN_A, WIN_B
 from index_enhance import within_group_z, tilt_weights
 
 FUND_SIGN = {"bm": 1, "gp": 1, "ag": -1, "accr": -1, "lev": -1,
@@ -33,19 +31,11 @@ FUND_SIGN = {"bm": 1, "gp": 1, "ag": -1, "accr": -1, "lev": -1,
 LAM = 0.5
 
 
-def fast_net(w, fwd, cost=COST):
-    """快速月调仓净收益（gross=Σw·fwd精确；换手目标-目标近似）。返回形成月标签net。"""
-    gross = (w * fwd.reindex(w.index)).sum(axis=1)
-    to = w.diff().abs().sum(axis=1)
-    to.iloc[0] = w.iloc[0].abs().sum()
-    return gross - cost * to
-
-
 def main(lam=LAM, suffix=""):
     print(f"[1/4] 建面板 + 全部因子信号（重活）... λ={lam}", flush=True)
     d = prepare(None, None, top_univ=100000, min_price=5.0)
     rebal = d.rebal
-    fwd = forward_returns(d)
+    ret = d.ret
     ind = load_industry_map(d.close.columns, rebal)
     mc = d.mcap.loc[rebal].where(d.univ)
     b = mc.div(mc.sum(axis=1), axis=0)
@@ -81,20 +71,26 @@ def main(lam=LAM, suffix=""):
 
     mkt, rf = ff_monthly()
     print("[2/4] 逐因子 tilt + 快速账本 ...", flush=True)
+    def to_real(s):
+        out = s.copy()
+        out.index = out.index.to_period("M") + 1
+        out.index = out.index.to_timestamp(how="end")
+        return out
+
+    base_real = to_real(long_only_ledger(b, ret, rebal, COST, execution_lag=1)["net"])
     rows = []
     monthly_store = {}
     for i, (nm, (sig, fam)) in enumerate(signals.items()):
         z = within_group_z(sig, ind, mc, univ)
         w = tilt_weights(b, z, lam)
-        net = fast_net(w, fwd, COST)
-        net_real = net.copy(); net_real.index = net_real.index.to_period("M") + 1
-        net_real.index = net_real.index.to_timestamp(how="end")
+        book = long_only_ledger(w, ret, rebal, COST, execution_lag=1)
+        net_real = to_real(book["net"])
         monthly_store[nm] = net_real
-        ww = pd.concat([net_real.rename("s"), mkt, rf], axis=1).loc[WIN_A:WIN_B].dropna(subset=["mkt", "rf", "s"])
+        ww = pd.concat([net_real.rename("s"), mkt, rf, base_real.rename("b")], axis=1).loc[WIN_A:WIN_B].dropna(subset=["mkt", "rf", "s", "b"])
         if len(ww) < 60:
             continue
         s = ww["s"]
-        active = s - ww["mkt"]
+        active = s - ww["b"]
         rows.append(dict(因子=nm, 家族=fam, 月数=len(s), CAGR=cagr(s),
                          CAGR差vs市场=cagr(s) - cagr(ww["mkt"]),
                          超额夏普=sharpe_excess(s, ww["rf"]),
@@ -107,11 +103,11 @@ def main(lam=LAM, suffix=""):
     stats = pd.DataFrame(rows).sort_values("夏普差vs市场", ascending=False)
     stats.to_csv(HERE / f"factor_screen_stats{suffix}.csv", index=False)
     pd.DataFrame(monthly_store).to_csv(HERE / f"factor_screen_monthly{suffix}.csv")
-    print(f"\n[3/4] === 因子大筛排名（按夏普差vs市场，λ{lam}，131月）===", flush=True)
+    print(f"\n[3/4] === 因子大筛排名（精确next-close账本，按夏普差vs市场，λ{lam}，131月）===", flush=True)
     print(stats.round(4).to_string(index=False), flush=True)
     print(f"\n[4/4] 共 {len(stats)} 因子；正夏普差 {int((stats['夏普差vs市场']>0).sum())} 个；"
           f"正CAGR差 {int((stats['CAGR差vs市场']>0).sum())} 个", flush=True)
-    print("已存 factor_screen_stats/monthly.csv（换手近似，顶候选需精确账本复核）", flush=True)
+    print("已存 factor_screen_stats/monthly.csv（精确连续持仓账本，主动IR相对可交易复制）", flush=True)
 
 
 if __name__ == "__main__":

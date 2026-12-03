@@ -1363,7 +1363,7 @@ sanity mom IC +0.0292 逐位对齐。结果 `results/alpha2_*`/`q_field_semantic
 
 **整晚后续（负责人「把所有值得跑的因子都跑一遍/放宽闸门/拓宽来源/IPCA+AP-tree重新纳入/准确率第一」）**：
 - **49因子大筛**（factor_screen.py，alpha3 15+alpha4 16+基本面15+动量2，生产EXPECT_SIGN定向→行业×市值组内z→长仓tilt）：14正夏普差/7正CAGR差。**盈利族主导**（rd_at IR0.726榜首/cfo_at/pm/roa/gp）；wq_alpha101/40先验失效（−1.9/−1.5pp诚实记录）；低波族夏普差正但CAGR差负+β<1＝BAB风险溢价非选股。
-- **跨期稳健性**（factor_crossperiod.py）：**6因子跨期一致正＝盈利/质量族**（cfo_at/pm/roa/gp/accr/intra_mom）。**rd_at榜首但regime依赖（早段≈0）→剔除**；低波/动量早段正近年负→不稳健。**真正稳健alpha＝盈利质量族，非近期最强rd_at**。
+- **跨期稳健性**（factor_crossperiod.py）：**跨期TOP6＝盈利/质量族**（cfo_at/pm/roa/gp/accr/intra_mom），用于factor_exact_top.py的TOP6复合。**rd_at榜首但regime依赖（早段≈0）→未进入该跨期TOP6**；低波/动量早段正近年负→不稳健。**注意：后续profit_composite.py的最终6因子以rd_at替换intra_mom作为近年增强，两套清单不得混用**。
 - **精确复核+复合**（factor_exact_top.py）：单cfo_atλ1.0全样本+0.60pp/夏普+0.042最强；TOP6复合+0.47pp（弱因子稀释强因子）。
 - **⚠️→✅隔日成交（审查P1修复）**：原ledger_lag漏成交日旧仓损益→lag1假跑输（bug伪影）。修连续持仓账本＋G7/G8回归闸门PASS后重跑：**次日成交+1.00pp略好于当日+0.92pp→候选对成交时点稳健，错误结论撤回**。turn-of-month真实但连续持仓旧仓捕获无净拖累。
 - **外部审查（大盘超额研究_代码与回测审查报告_2026-11-27.md）全部属实已修**：①P1隔日账本bug（已修+闸门）；②A+D17.56%可复算但资金/借券未验证（条件性）；③P1六因子超额CI开发[−0.14,+2.24]/全[−0.15,+1.16]均跨零+选择偏差未校正→"稳定跑赢"超出证据，temper为"方向一致点估正区间跨零证据有限"；④P2 IPCA覆盖层用毛收益→净收益修正+1.49→+1.12/+1.26→+0.85；⑤P2 β分母ddof不一致→统一ddof0市场对自身β=1.0；⑥P2换手全期均值→实现月窗口内均值。

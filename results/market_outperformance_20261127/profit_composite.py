@@ -16,7 +16,6 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 from factors import prepare
-from factor_eval import forward_returns
 from characteristics import fundamental_chars, fundamental_chars_ext
 from factor_fundamentals_ext import load_industry_map
 from benchmark import long_only_ledger, ff_monthly, cagr, sharpe_excess, mdd, COST, WIN_A, WIN_B

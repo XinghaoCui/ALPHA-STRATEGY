@@ -21,7 +21,6 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 from factors import prepare, raw_momentum
-from factor_eval import forward_returns
 from characteristics import fundamental_chars
 from characteristics_alpha3 import all_chars_alpha3, EXPECT_SIGN as ES3
 from factor_fundamentals_ext import load_industry_map, industry_neutralize
@@ -56,7 +55,6 @@ def tilt_weights(b, score, lam):
 def main():
     print("[1/5] 面板 + 行业 + 三信号 ...", flush=True)
     d = prepare(None, None, top_univ=100000, min_price=5.0)
-    fwd = forward_returns(d)
     ind = load_industry_map(d.close.columns, d.rebal)
     mc = d.mcap.where(d.univ)
     b = mc.div(mc.sum(axis=1), axis=0).loc[d.rebal]
@@ -107,20 +105,35 @@ def main():
     print(stats.round(4).to_string(index=False), flush=True)
     pd.DataFrame({nm: v[0] for nm, v in res.items()}).to_csv(HERE / "index_enhance_monthly.csv")
 
-    print("[4/5] 主动收益归因（三票等权，主窗）...", flush=True)
+    print("[4/5] 主动收益精确归因（三票等权，主窗）...", flush=True)
     w = tilt_weights(b, composite, 0.5)
-    a = (w - b).loc[d.rebal]
-    # 增配端/低配端贡献：a>0 与 a<0 各自 Σ a·fwd
-    fwd_al = fwd.reindex(a.index)
-    pos = (a.clip(lower=0) * fwd_al).sum(axis=1)
-    neg = (a.clip(upper=0) * fwd_al).sum(axis=1)
-    attr = pd.DataFrame({"增配端": pos, "低配端": neg, "主动合计": pos + neg})
+    bench_book, bench_det = long_only_ledger(b, d.ret, d.rebal, COST, execution_lag=1,
+                                             return_details=True)
+    book, det = long_only_ledger(w, d.ret, d.rebal, COST, execution_lag=1,
+                                 return_details=True)
+    bench_det = bench_det.set_index(["date", "permno"])
+    det = det.set_index(["date", "permno"])
+    idx = det.index.union(bench_det.index)
+    dd = det.reindex(idx, fill_value=0.0)
+    bd = bench_det.reindex(idx, fill_value=0.0)
+    active = pd.DataFrame({"旧仓carry": dd["old_carry"] - bd["old_carry"],
+                           "新仓持仓": dd["new_holding"] - bd["new_holding"],
+                           "成本": dd["cost"] - bd["cost"]})
+    active["主动合计"] = active.sum(axis=1)
+    monthly = active.groupby(level="date").sum().reindex(book.index, fill_value=0.0)
+    recon = float((monthly["主动合计"] - (book["net"] - bench_book["net"])).abs().max())
+    if recon >= 1e-10:
+        raise RuntimeError(f"指增归因与精确主动净收益不符 max diff={recon}")
+    attr = monthly.copy()
+    attr["正贡献股"] = attr["主动合计"].clip(lower=0)
+    attr["负贡献股"] = attr["主动合计"].clip(upper=0)
     attr.index = attr.index.to_period("M") + 1
     attr.index = attr.index.to_timestamp(how="end")
     attr = attr.loc[WIN_A:WIN_B]
-    print(f"    增配端年化={attr['增配端'].mean()*12:+.4f} 低配端年化={attr['低配端'].mean()*12:+.4f} 主动合计={attr['主动合计'].mean()*12:+.4f}", flush=True)
+    print(f"    正贡献股年化={attr['正贡献股'].mean()*12:+.4f} 负贡献股年化={attr['负贡献股'].mean()*12:+.4f} "
+          f"主动合计={attr['主动合计'].mean()*12:+.4f} 对账maxdiff={recon:.2e}", flush=True)
     attr.to_csv(HERE / "index_enhance_attribution.csv")
-    print("[5/5] 已存 index_enhance_stats/monthly/attribution.csv", flush=True)
+    print("[5/5] 已存 index_enhance_stats/monthly/attribution.csv（逐股归因硬对账PASS）", flush=True)
 
 
 if __name__ == "__main__":

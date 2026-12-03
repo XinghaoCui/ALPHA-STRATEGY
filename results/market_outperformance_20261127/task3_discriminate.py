@@ -17,7 +17,6 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 from factors import prepare
-from factor_eval import forward_returns
 from characteristics import fundamental_chars, fundamental_chars_ext
 from factor_fundamentals_ext import load_industry_map
 from benchmark import ff_monthly, cagr, sharpe_excess, COST, WIN_A, WIN_B
@@ -56,7 +55,6 @@ def main():
     ind = load_industry_map(d.close.columns, rebal)
     mc = d.mcap.loc[rebal].where(univ)
     b = mc.div(mc.sum(axis=1), axis=0)
-    fwd = forward_returns(d)
     fund = fundamental_chars(d); fext = fundamental_chars_ext(d)
     gp = fund["gp"].where(univ); accr = -fund["accr"].where(univ)
     cfo = fext["cfo_at"].where(univ); pm = fext["pm"].where(univ); roa = fext["roa"].where(univ); rd = fext["rd_at"].where(univ)

@@ -16,7 +16,6 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 from factors import prepare, raw_momentum
-from factor_eval import forward_returns
 from characteristics import fundamental_chars, fundamental_chars_ext
 from characteristics_alpha3 import all_chars_alpha3, EXPECT_SIGN as ES3
 from characteristics_alpha4 import all_chars_alpha4, EXPECT_SIGN as ES4
@@ -37,7 +36,6 @@ def select_top(n=8):
 def build_signals():
     d = prepare(None, None, top_univ=100000, min_price=5.0)
     rebal = d.rebal
-    fwd = forward_returns(d)
     ind = load_industry_map(d.close.columns, rebal)
     mc = d.mcap.loc[rebal].where(d.univ)
     b = mc.div(mc.sum(axis=1), axis=0)
@@ -67,13 +65,13 @@ def build_signals():
     del mom; gc.collect()
     ret = d.ret
     del d; gc.collect()
-    return sig, b, ind, mc, univ, fwd, rebal, ret
+    return sig, b, ind, mc, univ, rebal, ret
 
 
 def main():
     top = select_top(8)
     print(f"[1/3] 跨期稳健顶因子: {top}", flush=True)
-    sig, b, ind, mc, univ, fwd, rebal, ret = build_signals()
+    sig, b, ind, mc, univ, rebal, ret = build_signals()
     mkt, rf = ff_monthly()
 
     def metrics(net, to):

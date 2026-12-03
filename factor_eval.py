@@ -53,6 +53,46 @@ def forward_returns(d) -> pd.DataFrame:
     return fwd
 
 
+def forward_returns_next_close(d, execution_lag: int = 1,
+                               missing_policy: str = "nan") -> pd.DataFrame:
+    """Monthly holding-window return for a close-finalized target.
+
+    A target formed at close ``t`` executes at close ``t + execution_lag`` and
+    first earns the next session's return. It is held through the next formation
+    month-end. With ``execution_lag=1`` the window is ``t+2 .. next_month_end``;
+    the next execution day's old-inventory carry belongs to the following month.
+    ``missing_policy='nan'`` leaves all-NaN windows missing; ``'bridge'`` maps
+    them to zero cash-bridge returns; ``'raise'`` rejects them.
+    """
+    if int(execution_lag) != execution_lag or execution_lag < 0:
+        raise ValueError("execution_lag must be a non-negative integer")
+    if missing_policy not in ("nan", "bridge", "raise"):
+        raise ValueError("missing_policy must be 'nan', 'bridge' or 'raise'")
+    execution_lag = int(execution_lag)
+    fwd = pd.DataFrame(np.nan, index=d.rebal, columns=d.ret.columns)
+    values = d.ret.values
+    locations = [d.ret.index.get_loc(t) for t in d.rebal]
+    for k in range(len(d.rebal) - 1):
+        start = locations[k] + execution_lag + 1
+        stop = locations[k + 1] + 1
+        if stop > len(values):
+            continue
+        if start >= stop:
+            raise ValueError(f"insufficient next-close holding window at {d.rebal[k]}")
+        window = values[start:stop]
+        result = np.nanprod(1.0 + window, axis=0) - 1.0
+        count = (~np.isnan(window)).sum(0)
+        missing = count == 0
+        if missing_policy == "raise" and missing.any():
+            raise ValueError(f"all-NaN next-close label window at {d.rebal[k]}")
+        if missing_policy == "bridge":
+            result[missing] = 0.0
+        else:
+            result[missing] = np.nan
+        fwd.iloc[k] = result
+    return fwd
+
+
 def forward_returns_delayed(d, execution_lag: int = 1) -> pd.DataFrame:
     """Per-stock return after a close-finalized signal can actually execute.
 

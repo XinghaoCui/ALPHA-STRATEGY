@@ -100,10 +100,10 @@ def ls_spread(signal, target, small, ind, nq=10):
 def run(panel):
     print("    [C] 划分大/小公司 ...", flush=True)
     big, small = industry_big_small(panel)
-    mret = panel.fwd   # 形成月 t → t+1 收益
+    mret = panel.fwd   # next-close 新仓持有窗：t+2 → 下月末（全NaN按bridge）
     ind = panel.ind
     print("    [C] 行业大/小公司月收益 ...", flush=True)
-    big_ret = ind_ew_ret(mret, big, ind)       # 大公司行业月收益（t→t+1）
+    big_ret = ind_ew_ret(mret, big, ind)       # 大公司行业月收益（next-close持有窗）
     small_ret = ind_ew_ret(mret, small, ind)
     all_ret = ind_ew_ret(mret, panel.univ & ind.notna(), ind)   # 全行业（普通行业动量对照）
 

@@ -14,10 +14,12 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 from benchmark import ff_monthly, cagr, sharpe_excess, COST, WIN_A, WIN_B
+from factor_eval import forward_returns
 from research_panel import build
 from index_enhance import within_group_z, tilt_weights
 from path_b import within_ind_z
 from next_day import ledger_lag
+from types import SimpleNamespace
 
 
 def buyhold_drift(b, fwd):
@@ -37,7 +39,8 @@ def run(panel):
     rebal = panel.rebal; univ = panel.univ; ind = panel.ind
     mc = panel.mcap.loc[rebal].where(univ)
     b = mc.div(mc.sum(axis=1), axis=0)
-    fwd = panel.fwd
+    # 买入持有不调仓：必须用连续 t→下月末标签（lag0），不能用next-close新仓窗。
+    fwd_cont = forward_returns(SimpleNamespace(rebal=rebal, ret=panel.ret))
     mkt, rf = ff_monthly()
 
     def to_real(s):
@@ -45,7 +48,7 @@ def run(panel):
         out.index = out.index.to_timestamp(how="end"); return out
 
     # ① 买入持有漂移基准
-    bh = to_real(buyhold_drift(b, fwd))
+    bh = to_real(buyhold_drift(b, fwd_cont))
     w = pd.concat([bh.rename("bh"), mkt], axis=1).loc[WIN_A:WIN_B].dropna()
     print("=== ① 买入持有漂移基准 vs FF市场（主窗）===", flush=True)
     print(f"漂移基准CAGR={cagr(w['bh'])*100:.2f}% 市场={cagr(w['mkt'])*100:.2f}% 差={(cagr(w['bh'])-cagr(w['mkt']))*100:+.2f}pp 相关={w['bh'].corr(w['mkt']):.5f}", flush=True)
@@ -60,19 +63,20 @@ def run(panel):
     w_cand = tilt_weights(b, comp, 1.0)
     rows = []
     # 买入持有主动组合：初始tilt后漂移、零换手、无执行拖累（tilt随时间衰减）
-    bh_active = to_real(buyhold_drift(w_cand, fwd))
+    bh_active = to_real(buyhold_drift(w_cand, fwd_cont))
     sw = pd.concat([bh_active.rename("s"), mkt, rf], axis=1).loc[WIN_A:WIN_B].dropna(subset=["mkt", "rf", "s"])
     rows.append(dict(策略="买入持有主动(零换手)", CAGR=cagr(sw["s"]), CAGR差vs市场=cagr(sw["s"]) - cagr(sw["mkt"]),
                      超额夏普=sharpe_excess(sw["s"], sw["rf"]), 月均换手=0.0))
-    # 对照：月调lag0（有执行拖累假设）
-    book = ledger_lag(w_cand, panel.ret, rebal, COST, 0)
-    net = to_real(book["net"])
-    sw = pd.concat([net.rename("s"), mkt, rf], axis=1).loc[WIN_A:WIN_B].dropna(subset=["mkt", "rf", "s"])
-    rows.append(dict(策略="月调lag0(当日收盘)", CAGR=cagr(sw["s"]), CAGR差vs市场=cagr(sw["s"]) - cagr(sw["mkt"]),
-                     超额夏普=sharpe_excess(sw["s"], sw["rf"]), 月均换手=float(book["turnover"].mean())))
+    # 对照：月调lag0（显式历史诊断）与lag1（正式next-close）
+    for lag, label in [(0, "月调lag0(当日收盘,诊断)"), (1, "月调lag1(次日收盘,正式)")]:
+        book = ledger_lag(w_cand, panel.ret, rebal, COST, lag)
+        net = to_real(book["net"])
+        sw = pd.concat([net.rename("s"), mkt, rf], axis=1).loc[WIN_A:WIN_B].dropna(subset=["mkt", "rf", "s"])
+        rows.append(dict(策略=label, CAGR=cagr(sw["s"]), CAGR差vs市场=cagr(sw["s"]) - cagr(sw["mkt"]),
+                         超额夏普=sharpe_excess(sw["s"], sw["rf"]), 月均换手=float(book["turnover"].mean())))
     stats = pd.DataFrame(rows)
     stats.to_csv(HERE / "drift_check_stats.csv", index=False)
-    print("\n=== ② 买入持有主动(零换手,无执行拖累) vs 月调lag0 ===", flush=True)
+    print("\n=== ② 买入持有主动(零换手) vs 月调lag0诊断/lag1正式 ===", flush=True)
     print(stats.round(4).to_string(index=False), flush=True)
     print("已存 drift_check_stats.csv", flush=True)
 

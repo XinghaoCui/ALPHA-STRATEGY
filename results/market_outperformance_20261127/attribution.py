@@ -18,13 +18,11 @@ ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(HERE))
 from factors import prepare
-from factor_eval import forward_returns
 from characteristics import fundamental_chars, fundamental_chars_ext
 from factor_fundamentals_ext import load_industry_map
-from benchmark import ff_monthly, cagr, sharpe_excess, COST, WIN_A, WIN_B
+from benchmark import ff_monthly, cagr, sharpe_excess, long_only_ledger, COST, WIN_A, WIN_B
 from index_enhance import within_group_z, tilt_weights
 from path_b import within_ind_z
-from next_day import ledger_lag
 
 
 def main():
@@ -34,7 +32,6 @@ def main():
     ind = load_industry_map(d.close.columns, rebal)
     mc = d.mcap.loc[rebal].where(univ)
     b = mc.div(mc.sum(axis=1), axis=0)
-    fwd = forward_returns(d)
     fund = fundamental_chars(d); fext = fundamental_chars_ext(d)
     gp = fund["gp"].where(univ)
     cfo = fext["cfo_at"].where(univ); accr = fext["accr_bs"].where(univ); iss = fext["issuance"].where(univ)
@@ -73,55 +70,63 @@ def main():
     print(ind_dev.round(5).to_string(index=False), flush=True)
     ind_dev.to_csv(HERE / "attribution_industry_dev.csv", index=False)
 
-    print("[3/4] 逐月归因（多侧/空侧/行业配置/选股/成本）...", flush=True)
-    bench_net = to_real(ledger_lag(b, ret, rebal, COST, lag=1)["net"])
+    print("[3/4] 逐月精确归因（旧仓carry/新仓/成本，硬对账主动净收益）...", flush=True)
+    bench_book, bench_det = long_only_ledger(b, ret, rebal, COST, execution_lag=1,
+                                             return_details=True)
+    bench_net = to_real(bench_book["net"])
+    bench_det = bench_det.set_index(["date", "permno"])
     attr_rows = []; top_stocks = {}
     for nm, w in ports.items():
         if nm == "复制b":
             continue
-        a = (w - b).loc[rebal]   # 主动权重（形成月）
-        f = fwd.reindex(a.index)
-        contrib = a * f   # 逐股逐月贡献
-        long_side = contrib.clip(lower=0).sum(axis=1)   # 超配好公司
-        short_side = contrib.clip(upper=0).sum(axis=1)  # 低配弱公司
-        # 行业配置 vs 行业内选股分解
-        alloc_contrib = pd.Series(0.0, index=a.index)
-        sel_contrib = pd.Series(0.0, index=a.index)
-        for t in a.index:
-            gt = ind.loc[t]; at = a.loc[t]; ft = f.loc[t]; bt = b.loc[t]
-            for g in gt.dropna().unique():
-                mem = gt.index[gt == g]
-                am = at.reindex(mem); bm = bt.reindex(mem); fm = ft.reindex(mem)
-                ind_active = am.sum(); b_ind = bm.sum()
-                if b_ind > 0:
-                    a_alloc = ind_active * bm / b_ind   # 行业配置部分
-                    a_sel = am - a_alloc                # 行业内选股部分
-                    alloc_contrib.loc[t] += float((a_alloc * fm).sum())
-                    sel_contrib.loc[t] += float((a_sel * fm).sum())
-        book = ledger_lag(w, ret, rebal, COST, lag=1)
+        book, det = long_only_ledger(w, ret, rebal, COST, execution_lag=1,
+                                     return_details=True)
         net = to_real(book["net"])
         active_net = net - bench_net.reindex(net.index)
-        # 成本拖累（组合成本 - 基准成本）
-        cost_drag = to_real(book["turnover"]) * 2 * COST   # 近似
-        # top10股（累计贡献）
-        cum = contrib.sum(axis=0).sort_values(ascending=False)
+        det = det.set_index(["date", "permno"])
+        idx = det.index.union(bench_det.index)
+        dd = det.reindex(idx, fill_value=0.0)
+        bd = bench_det.reindex(idx, fill_value=0.0)
+        active = pd.DataFrame({"old_carry": dd["old_carry"] - bd["old_carry"],
+                               "new_holding": dd["new_holding"] - bd["new_holding"],
+                               "cost": dd["cost"] - bd["cost"]})
+        active["total"] = active.sum(axis=1)
+        monthly = active.groupby(level="date").sum().reindex(book.index, fill_value=0.0)
+        recon = float((monthly["total"] - (book["net"] - bench_book["net"])).abs().max())
+        if recon >= 1e-10:
+            raise RuntimeError(f"{nm} 归因与精确主动净收益不符 max diff={recon}")
+        long_side = to_real(monthly["total"].clip(lower=0))
+        short_side = to_real(monthly["total"].clip(upper=0))
+        old = to_real(monthly["old_carry"])
+        new = to_real(monthly["new_holding"])
+        cost = to_real(monthly["cost"])
+        pivot = active["total"].unstack("permno").fillna(0.0)
+        pivot_real = pivot.copy()
+        pivot_real.index = pivot_real.index.to_period("M") + 1
+        pivot_real.index = pivot_real.index.to_timestamp(how="end")
+        pivot_real = pivot_real.loc[WIN_A:WIN_B]
+        cum = pivot_real.sum(axis=0).sort_values(ascending=False)
         top10 = cum.head(10)
-        total_gross = float(contrib.sum().sum())
+        total_gross = float(pivot_real.sum().sum())
         top10_sum = float(top10.sum())
         top_stocks[nm] = top10
         w_win = pd.concat([net.rename("s"), mkt, rf, bench_net.rename("bn")], axis=1).loc[WIN_A:WIN_B].dropna(subset=["mkt", "rf", "s"])
         attr_rows.append(dict(组合=nm, 开发CAGR差vs市场=cagr(w_win["s"]) - cagr(w_win["mkt"]),
-                              多侧年化=float(long_side.mean() * 12), 空侧年化=float(short_side.mean() * 12),
-                              行业配置年化=float(alloc_contrib.mean() * 12), 行业内选股年化=float(sel_contrib.mean() * 12),
-                              成本拖累年化=float(cost_drag.mean() * 12),
+                              旧仓carry年化=float(old.mean() * 12),
+                              新仓持仓年化=float(new.mean() * 12),
+                              正贡献股年化=float(long_side.mean() * 12),
+                              负贡献股年化=float(short_side.mean() * 12),
+                              成本拖累年化=float(cost.mean() * 12),
+                              主动净收益年化=float(active_net.mean() * 12),
+                              归因对账maxdiff=recon,
                               top10股贡献占比=top10_sum / total_gross if total_gross != 0 else np.nan,
-                              剔top10后gross年化=(total_gross - top10_sum) / len(a.index) * 12))
+                              剔top10后gross年化=(total_gross - top10_sum) / len(pivot_real) * 12))
     attr = pd.DataFrame(attr_rows)
     attr.to_csv(HERE / "attribution_decomp.csv", index=False)
     print(attr.round(4).to_string(index=False), flush=True)
     pd.DataFrame(top_stocks).to_csv(HERE / "attribution_top10.csv")
     print("[4/4] top10贡献股见 attribution_top10.csv", flush=True)
-    print("已存 attribution_industry_dev/decomp/top10.csv", flush=True)
+    print("已存 attribution_industry_dev/decomp/top10.csv（逐股归因硬对账PASS）", flush=True)
 
 
 if __name__ == "__main__":
