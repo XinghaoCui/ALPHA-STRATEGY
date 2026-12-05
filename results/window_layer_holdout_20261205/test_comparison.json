@@ -1,0 +1,19 @@
+{
+  "bootstrap": {
+    "block": 12,
+    "n": 4000,
+    "seed": 20261206
+  },
+  "challenger": "inner12_outer36_reest12",
+  "challenger_cvar_not_worse": false,
+  "challenger_mdd_not_worse": false,
+  "delta_sharpe_challenger_minus_incumbent": -0.014441437978257587,
+  "delta_sharpe_ci95_high": 0.010717864001911694,
+  "delta_sharpe_ci95_low": -0.06674389227396157,
+  "historical_supports_replacement": false,
+  "incumbent": "inner36_outer36_reest6",
+  "remote_commit": "1d98268352d47a3312d2332f8a345778ba96eecb",
+  "remote_ref": "origin/main",
+  "selection_commit": "1d98268352d47a3312d2332f8a345778ba96eecb",
+  "selection_id": "e0158072b295cc6a83f9a0cab8e3f485df3c8d2db046b49ba12bfeb5860f6709"
+}
