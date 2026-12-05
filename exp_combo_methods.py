@@ -278,6 +278,8 @@ def build_leg_variants(variants, books=False, diagnostics=False):
 
     core_cache = {}
     core_weight_cache = {}
+    core_audit_cache = {}
+    diagnostic_payloads = []
     small_cache = {}
     for (original_key, weighting, small_lo, signal_cap,
          signal_window, signal_method) in requested:
@@ -297,13 +299,32 @@ def build_leg_variants(variants, books=False, diagnostics=False):
             # startup row it includes the prior target's boundary carry plus the
             # current target's main segment, matching the complete next-month
             # market series returned by the shared hedge helper.
-            _, beta = hedge_series(core_gross, d, args.beta_win)
+            beta_market, beta = hedge_series(core_gross, d, args.beta_win)
             daily_core = daily_returns_from_targets(core_targets, d.ret, me, execution_lag=1)
             sigma = realized_vol(daily_core, core_gross.index, args.window)
             leverage = (args.target / sigma).clip(upper=args.cap).where(sigma.notna(), 1.0)
-            core_cache[core_key] = scaled_core(raw_core, leverage, beta,
-                                               market_full.reindex(core_gross.index),
-                                               market_carry.reindex(core_gross.index))
+            aligned_market_full = market_full.reindex(core_gross.index)
+            aligned_market_carry = market_carry.reindex(core_gross.index)
+            core_cache[core_key] = scaled_core(
+                raw_core, leverage, beta, aligned_market_full, aligned_market_carry
+            )
+            if diagnostics:
+                # Keep the complete inner-core construction chain available to
+                # the saved-output audit.  These objects are cached by core_key,
+                # so variants that share a core do not duplicate the large book
+                # or target dictionaries in memory.
+                core_audit_cache[core_key] = {
+                    "core_raw_book": raw_core,
+                    "core_targets": core_targets,
+                    "core_raw_gross": core_gross,
+                    "core_daily_returns": daily_core,
+                    "core_sigma": sigma,
+                    "core_leverage": leverage,
+                    "core_beta_market": beta_market,
+                    "core_beta": beta,
+                    "core_market_full": aligned_market_full,
+                    "core_market_carry": aligned_market_carry,
+                }
 
         small_key = (weighting, small_lo)
         if small_key not in small_cache:
@@ -322,10 +343,49 @@ def build_leg_variants(variants, books=False, diagnostics=False):
                              for name in candidate_signals})
         payload = (legs, cand, holdings) if books else (legs, cand)
         if diagnostics:
-            payload = (*payload, {
+            diagnostic = {
                 "core_signal_weights": core_weight_cache[core_key].copy(),
-            })
+                # Raw, pre-combination component returns are exposed only for
+                # downstream audit. Returning them does not alter targets,
+                # holdings, or any production P&L path.
+                "core_component_returns": component_frame.copy(),
+                **core_audit_cache[core_key],
+            }
+            diagnostic_payloads.append(diagnostic)
+            payload = (*payload, diagnostic)
         results[original_key] = payload
+
+    if diagnostics:
+        # The following inputs are common to every inner-window variant.  Each
+        # diagnostics dictionary receives references to the same objects rather
+        # than four physical copies.  The stock-return panel is restricted to
+        # names that appear in at least one *pre-execution* candidate Core target.
+        # This deliberately includes names whose next-close execution price is
+        # unavailable: target_book zeros those names for the tradable raw book,
+        # while daily_returns_from_targets uses the original target for the
+        # target-vol proxy.  Preserve the source float32 returns (including NaNs)
+        # so an independent audit can replay both paths exactly.
+        targeted = set()
+        for artifact in core_audit_cache.values():
+            for target in artifact["core_targets"].values():
+                targeted.update(pd.Index(target.index).tolist())
+        audit_columns = d.ret.columns[d.ret.columns.isin(targeted)]
+        next_close = d.close.shift(-1).reindex(index=me, columns=d.close.columns)
+        shared_audit = {
+            "core_signal_scores": {"m": zm, "i": zi, "h": zh52},
+            "core_eligible": d.univ.reindex(
+                index=me, columns=d.close.columns
+            ).fillna(False).astype(bool),
+            "core_column_order": pd.Index(d.close.columns, copy=True),
+            "core_next_close_valid": (
+                next_close.notna() & np.isfinite(next_close) & next_close.gt(0.0)
+            ),
+            "core_stock_daily_returns": d.ret.loc[:, audit_columns].copy(),
+            "core_trading_calendar": pd.DatetimeIndex(d.ret.index, copy=True),
+            "core_market_daily": d.ff["mktrf"].reindex(d.close.index).fillna(0.0).copy(),
+        }
+        for diagnostic in diagnostic_payloads:
+            diagnostic.update(shared_audit)
     return results
 
 
