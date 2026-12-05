@@ -1,0 +1,118 @@
+{
+  "code_hashes": {
+    "protocol_sha256": "810895e25b960c6a204156740b077d9755deca60328c9182ee27268ee3c880e7",
+    "script_sha256": "67d8ec16563e290e9b487e001e53ecf2f4dcddab41eeabd0a4449a3285fba0c9",
+    "tests_sha256": "3bc64f585da4701a5c8b1ce6568c023808090a4c3db79f5bbdba89be1441cace"
+  },
+  "decision": {
+    "bootstrap": {
+      "block": 12,
+      "n": 4000,
+      "seed": 20261205
+    },
+    "incumbent": "inner36_outer36_reest6",
+    "one_se_set": [
+      "inner12_outer36_reest12",
+      "inner36_outer36_reest12",
+      "inner12_outer18_reest12",
+      "inner24_outer36_reest12",
+      "inner36_outer18_reest12",
+      "inner24_outer18_reest12",
+      "inner18_outer18_reest12",
+      "inner12_outer12_reest6",
+      "inner36_outer12_reest6",
+      "inner24_outer12_reest6",
+      "inner18_outer12_reest6"
+    ],
+    "raw_winner": "inner12_outer36_reest12",
+    "robust_reason": "closest_to_incumbent_within_one_se_set",
+    "robust_selected": "inner36_outer36_reest12"
+  },
+  "grid": {
+    "inner": [
+      36,
+      24,
+      18,
+      12
+    ],
+    "n_paths": 48,
+    "outer": [
+      36,
+      24,
+      18,
+      12
+    ],
+    "reest": [
+      3,
+      6,
+      12
+    ]
+  },
+  "incumbent_training_metrics": {
+    "ann_excess_mean": 0.022424444510377,
+    "ann_vol_excess": 0.025508079326296,
+    "cagr_minus_rf_cagr": 0.022522668892027,
+    "cvar95_total_monthly": -0.012481396229737,
+    "end_month": "2020-12",
+    "in_one_se": false,
+    "inner_window": 36,
+    "max_drawdown": -0.033563948190176,
+    "n_months": 71,
+    "outer_window": 36,
+    "reest": 6,
+    "rf_cagr": 0.009594553764718,
+    "se_winner_minus_candidate": 0.048700341993268,
+    "sharpe_rf": 0.879111446358866,
+    "spec_id": "inner36_outer36_reest6",
+    "start_month": "2015-02",
+    "total_cagr": 0.032117222656745,
+    "train_rank": 18,
+    "winner_minus_candidate_sharpe": 0.065439802193515
+  },
+  "metric": "annualized_rf_excess_sharpe_total_net_cost_after_pb",
+  "parent_hashes": {
+    "parent_audit_sha256": "24b9f8d3b5af1671ef0c84a3ff4c5c91040dd2d40bf2f154eb8800125824b58e",
+    "parent_manifest_sha256": "00e024f7f0a60b0ad7e758da07795831f121041ab0ef6b715f12b5bd99d7dd27",
+    "parent_monthly_sha256": "9a926060580d0a65a9e45a932e49e3c75df1e90d71e68c644a094c227a8d87e0"
+  },
+  "selection_id": "e0158072b295cc6a83f9a0cab8e3f485df3c8d2db046b49ba12bfeb5860f6709",
+  "split": {
+    "embargo": [
+      "2021-01"
+    ],
+    "test": [
+      "2021-02",
+      "2025-12",
+      59
+    ],
+    "train": [
+      "2015-02",
+      "2020-12",
+      71
+    ]
+  },
+  "test_access_policy": "raw_winner_and_incumbent_only",
+  "training_scores_sha256": "642ac4973c7a1be740edf68acce500620a5415744c6d2360f93d77eb0b524e3a",
+  "version": "window-layer-holdout-v1",
+  "winner_training_metrics": {
+    "ann_excess_mean": 0.023302522106926,
+    "ann_vol_excess": 0.024670468799485,
+    "cagr_minus_rf_cagr": 0.023449195285096,
+    "cvar95_total_monthly": -0.011865738841515,
+    "end_month": "2020-12",
+    "in_one_se": true,
+    "inner_window": 12,
+    "max_drawdown": -0.033310871081706,
+    "n_months": 71,
+    "outer_window": 36,
+    "reest": 12,
+    "rf_cagr": 0.009594553764718,
+    "se_winner_minus_candidate": 0.0,
+    "sharpe_rf": 0.944551248552381,
+    "spec_id": "inner12_outer36_reest12",
+    "start_month": "2015-02",
+    "total_cagr": 0.033043749049813,
+    "train_rank": 1,
+    "winner_minus_candidate_sharpe": 0.0
+  }
+}
