@@ -1,0 +1,16 @@
+phase,status,authoritative_evidence
+1,历史数据审计,phase1/latest_data_inventory.csv
+2,L18面板；L36认证0/36,phase2/data_version_manifest.json
+2.5,Gate D FAIL；研究条件放行,phase2_5_missing_data/final_return_eligibility_20261204/
+3,已完成冻结A/B × K5/K6估计,phase3_replication_20261204/reproducibility_manifest.json
+4.1,已完成IID联合推断,phase4_1_kps_20261208/reproducibility_manifest.json
+4.2,已完成循环区块联合推断,phase4_2_block_20261208/reproducibility_manifest.json
+5,正式r02；早期目录保留历史,phase5_missing_data_20261208_r02/reproducibility_manifest.json
+6,组合证据检查及本地恢复,phase6_1_local_evidence_recovery_20261208/run_001/
+6.2,执行路径和持仓重放,results/portfolio_ipca_alpha/phase6_2_replay_20261208/run_002/
+7.1,自然月设计及评估规格,results/portfolio_ipca_alpha/phase7_1_specification_20261208/run_002/
+7.2,正式run_003，K5 NM_B HAC4,results/portfolio_alpha_phase7_2_20261208/run_003/
+7.3,正式run_002；完整持仓留出阻断,results/portfolio_alpha_phase7_3_20261208/run_002/
+7.4,正式6000次存档,phase7_4_to_7_6_20261208/run_001/phase7_4/
+7.5,已完成直接贡献及重新配资对照,phase7_4_to_7_6_20261208/run_001/phase7_5/
+7.6,已完成子期滚动及部分持仓删除,phase7_4_to_7_6_20261208/run_001/phase7_6/

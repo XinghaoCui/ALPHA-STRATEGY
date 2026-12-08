@@ -1,0 +1,10 @@
+series,rf_convention,source,months,duplicate_months,missing,first,last,units
+PB,already net excess,C:\Users\Han\Projects\ALPHA-APTREE\results\fiveleg_improvement_20261201\p03_pb\p03_ledger_monthly.csv,131,0,0,2015-02,2025-12,decimal
+Reg T,already net excess,C:\Users\Han\Projects\ALPHA-APTREE\results\fiveleg_improvement_20261201\p03_regt\p03_ledger_monthly.csv,131,0,0,2015-02,2025-12,decimal
+MKT-RF,frozen factor,C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_01_04\run_001\ff6_monthly.csv,131,0,0,2015-02,2025-12,decimal
+SMB,frozen factor,C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_01_04\run_001\ff6_monthly.csv,131,0,0,2015-02,2025-12,decimal
+HML,frozen factor,C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_01_04\run_001\ff6_monthly.csv,131,0,0,2015-02,2025-12,decimal
+RMW,frozen factor,C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_01_04\run_001\ff6_monthly.csv,131,0,0,2015-02,2025-12,decimal
+CMA,frozen factor,C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_01_04\run_001\ff6_monthly.csv,131,0,0,2015-02,2025-12,decimal
+MOM,frozen factor,C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_01_04\run_001\ff6_monthly.csv,131,0,0,2015-02,2025-12,decimal
+AP_MVE,frozen factor,C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_04_10_l10\run_002\FROZEN_AP_TEST_SERIES.csv,131,0,0,2015-02,2025-12,decimal

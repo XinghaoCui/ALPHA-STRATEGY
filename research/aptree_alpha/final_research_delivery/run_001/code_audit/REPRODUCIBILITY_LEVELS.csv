@@ -1,0 +1,6 @@
+级别,输入起点,执行状态,验收结果,最大误差或限制,证据
+1,冻结 131 月 PB Reg T AP10_B FF6 及归因账,已实际执行,通过,统计容差 1e-12 且对历史完整抽样表容差 1e-11,level1.log 和 clean_delivery.log
+2,冻结测试分片和模型,已实际执行,通过,20 列因子及 SDF 最大绝对差 0 且 SHA-256 相同,level2.log 和 clean_delivery.log
+3,授权 v10 清洗 CRSP Compustat 及冻结退市事件,已实际执行,通过,节点立方体最大误差 3.1918912e-16；路径相同；权重最大误差 3.1114e-14；20 列输出完全一致,level3.log 和 cube_comparison.log 及 level3_inference.log
+3 的上游范围,WRDS 历史原始下载与初始披露快照,端到端起点之前,依赖授权与历史版本,本次指定合法清洗数据起点；原始下载及逐腿信号全量回放未复跑,DATA_ACCESS_REQUIREMENTS.md
+

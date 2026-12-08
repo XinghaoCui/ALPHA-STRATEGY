@@ -1,0 +1,6 @@
+id,status,issue,files_or_phase,impact,requires_reestimate,recommended_fix
+D-01,FAIL_HISTORICAL,Confirmed PERMNO 90507 delayed delisting crosses the legacy holding window,Phase 2.5 Panel A history,One confirmed material label attribution plus other uncertified paths,If legacy labels change,Complete same-version event certification and approve a prospective rule before any re-fit
+D-02,WARNING,118 historical manifest references are unresolved ambiguous or mismatched,04_result_source_crosswalk.csv,Incomplete historical cold-start provenance,Unknown,Recover recorded versions or resolve relocated paths with hash evidence
+D-03,WARNING,RESTATED accounting and historical adjustment and link vintage,Phase 1–2.5,As-reported PIT remains uncertified,If defining a new PIT sample,Use validated historical vintages and preserve independent specifications
+D-04,BLOCKED,Complete fifth-leg or all-holdings exclusion lacks adequate cross-sectional coverage,Phase 7.3–7.6,Independent comparator unavailable,Requires separate future design,Obtain an identified independent evaluation universe under a new approved protocol
+D-05,WARNING,Hard-coded historical output paths and absolute dependencies,Phase 3–7.6,Native entry points write into legacy research trees,No for existing results,Use verified isolated output adapter with explicit approval to execute formal models

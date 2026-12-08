@@ -1,0 +1,7 @@
+[dry] 合成玩具资本账本：3形成月，手算分项，不加载 CRSP
+[dry] 逐月分项 vs 手算 (12项×3月)  PASS
+[dry] 总净值分项和恒等式 max resid = 0.00e+00 (< 1e-10)  PASS
+[dry] 现金=权益-占用保证金 max resid = 0.00e+00  PASS
+[dry] dollar-neutral 净rf基数=E-N=1 (rf入账一次)  PASS
+[out] research\aptree_alpha\final_research_delivery\run_001\reproducibility\ledger_synthetic
+[dry] ALL PASS

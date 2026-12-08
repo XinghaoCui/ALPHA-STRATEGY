@@ -1,0 +1,18 @@
+条目,理论来源,路径,函数,行,证据
+LME BEME OP Investment AC,论文表 A.I 与项目终版,"research/aptree_alpha/canonical_panel_cache.py",annual_characteristics / assemble,17 / 36,UNIT U02 与独立 L10 面板验证
+r12_2 ST_Rev LT_Rev,论文表 A.I 与 v10,"research/aptree_alpha/canonical_panel_cache.py",assemble,36,UNIT U02 与重建面板
+IdioVol Lturnover,论文表 A.I 与 v10,"research/aptree_alpha/canonical_market_cache.py",aggregate_month,15,LEVEL 3 与历史面板逐列验证
+资格和有效链接,v10 与本项目,"research/aptree_alpha/canonical_panel_cache.py",assemble,36,形成晚于报表可用时剔除测试
+退市复利,v10 退市收益,"research/aptree_alpha/daily_production_pilot.py",holding_returns,29,UNIT U01
+路径数与条件中位数,论文第 IV 节与项目语义,"research/aptree_alpha/canonical_nodes_fast.py",score,20,UNIT U04/U10
+B 与 C 条件收款,项目协议第 8 节,"research/aptree_alpha/daily_production_pilot.py",node_values,61,UNIT U03
+RF 与深度,项目协议第 8 节及冻结清单,"research/aptree_alpha/canonical_benchmark.py",score_test,63,UNIT U05 与 131 月重建
+训练矩及岭均值,L1 剪枝与项目网格,"research/aptree_alpha/pilot.py",moments,34,UNIT U06
+稀疏剪枝与 KKT,论文第 III 节及项目冻结,"research/aptree_alpha/canonical_production_fit.py",fit_kkt / compiled_prune,17 / 40,UNIT U06
+双层剪枝,项目协议第 9 节,"research/aptree_alpha/canonical_hierarchy.py",estimate_hierarchy,24,UNIT U07 与训练重放
+SDF 与 MVE,项目协议第 10 节,"research/aptree_alpha/canonical_hierarchy.py",score,62,UNIT U05
+OLS HAC,Newey-West 1987 与冻结协议,"research/aptree_alpha/baseline.py",regression,44,独立 Statsmodels 及三明治矩阵
+配对区块与学生化,Künsch 1989 与冻结协议,"research/aptree_alpha/phase_ii_inference/stage2_alpha_stability/run_001/stage2.py",draw_stats / bootstrap_stage,124 / 171,UNIT U08/U09 与六组逐行重放
+滚动与 FWL,项目冻结协议,"research/aptree_alpha/phase_ii_inference/stage2_alpha_stability/run_001/stage2.py",rolling_stage,241,144 窗口与两组年度求和
+资本收益余额,冻结 P03 配置,"results/fiveleg_improvement_20261201/p03_capital_ledger.py",ledger_month / build_ledger,164 / 318,双资本逐月复算
+

@@ -1,0 +1,12 @@
+特征,冻结公式与字段,时间和缺失口径,依据类型,正式模块
+LME,形成收盘 mktcap（千美元）,正值才纳入池；对数不改变中位排序,论文特征；本项目保留未取对数的排序等价量,canonical_panel_cache.py
+BEME,BE / 同报告历年十二月 ME；BE 使用 SEQ 或 CEQ+preferred 或 AT−LT 再加 TXDITC 减 preferred,preferred 顺序 PSTKRV/PSTKL/PSTK；缺少优先股或递延税填零；非正 BE/ME 缺失,论文特征；项目账面值层级与有效日期,canonical_panel_cache.py
+r12_2,∏(1+r)−1；t−12 到 t−2 共 11 月,需 t−13 有效非零绝对收价及全 11 月合格历史,论文窗口；项目严格缺失规则,canonical_panel_cache.py
+ST_Rev,t−1 日总收益的月复利,形成月且有完整有效数据；追溯退市附着月不用作信号,论文特征；项目日转月门槛,canonical_market_cache.py
+LT_Rev,∏(1+r)−1；t−60 至 t−13 共 48 月,缺失任一月份则缺失,论文窗口；项目严格缺失规则,canonical_panel_cache.py
+IdioVol,含截距日度 FF3 残差的样本标准差,形成月至少 15 日且秩 4；排除终止附着日；ddof=1,论文残差概念；窗口与阈值为项目设定,canonical_market_cache.py
+Lturnover,Σ(turnover_d·shrout_d·1000)/(1000·shrout_end),形成月日股量完整；月末流通股数需为正,论文量比概念；v10 校正,canonical_panel_cache.py
+OP,(REVT−COGS−XINT−XSGA)/BE,年度信息事件满六个月且报告日期可得；分子缺项则缺失,论文特征；XINT 映射与项目年报可用性,canonical_panel_cache.py
+Investment,AT_current/AT_prior−1,两期相邻年报；上期 AT>0,论文特征；项目财务有效日期,canonical_panel_cache.py
+AC,Δ(WC/(CSHO·AJEX))/(BE_current/(CSHO_current·AJEX_current)),WC=ACT−CHE−LCT−DLC−TXP；两期股数和本期 BE 正值,论文特征；项目字段及有效日期,canonical_panel_cache.py
+

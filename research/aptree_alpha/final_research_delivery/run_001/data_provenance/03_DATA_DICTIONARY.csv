@@ -1,0 +1,35 @@
+数据层,字段,类型与单位,主键或时间,处理约定
+CRSP,permno,整数证券永久编号,"permno,date",证券跨期连接；不同于公司 PERMCO 与可复用 ticker
+CRSP,date,时间戳,交易日,用于确定实现月与 formation_date
+CRSP,ret,日收益小数,交易日,清洗日收益
+CRSP,delret,退市收益小数,清洗附着日,由原事件表进行终止证据匹配
+CRSP,delret_imputed,布尔,清洗附着日,规则补值标记
+CRSP,tot_ret,日总收益小数,交易日,含退市合成；持有收益连乘
+CRSP,prc,美元,交易日,动量锚点使用绝对价格
+CRSP,mktcap,千美元,形成日,形成权重与 LME；与财务比率前转百万美元
+CRSP,shrout,千股,交易日,换手股量反推与月末分母
+CRSP,turnover,日比率,交易日,结合 shrout 反推 v10 校正股量
+证券状态,permno/secinfostartdt/secinfoenddt,整数及日期,有效区间,形成收盘只允许唯一有效证券身份
+证券状态,securitytype/securitysubtype/usincflg/primaryexch/tradingstatusflg,字符串,形成收盘,EQTY COM Y N/A/Q A
+Compustat,gvkey,字符串带前导零,gvkey/datadate,财务公司码；不转整数
+Compustat,datadate/pdate/fdate,日期,财务年份,形成时点至少滞后 6 月并检查可得日期
+Compustat,at/lt/seq/ceq/txditc/pstk/pstkl/pstkrv,百万美元,报表期,构建账面权益及资产增长
+Compustat,revt/cogs/xint/xsga,百万美元,报表期,计算 OP 分子
+Compustat,act/che/lct/dlc/txp,百万美元,报表期,运营营运资本
+Compustat,csho/ajex,百万股及无量纲,报表期,股数按拆股份额调整
+链接,gvkey/permno/linkdt/linkenddt,字符串整数与日期,有效区间,形成仅唯一 permno 链接
+面板,formation_date/holding,日期与年月,形成日期与收益实现月,形成早于持有
+面板,holding_return,小数总收益,permno/holding,完整持有交易日或可信窗口内终止
+节点,excluded_weight,小数比率,路径/实现月,对应缺失收益成员的形成权重
+节点,AP10_B/AP40_B,小数因子收益,realized_month,冻结深度调整后的节点超额收益线性组合
+节点,SDF_AP10_B,无量纲,realized_month,风险定价贴现因子
+FF6,MKT-RF/SMB/HML/RMW/CMA/MOM,小数,realized_month,官方原始百分数除以 100
+RF,RF,月收益小数,realized_month,官方 FF5 的 RF 留作来源与对照
+RF,rf,月收益小数,realized_month,P03 或 AP 节点依据各自的冻结日表按月复利
+P03,total_net,小数,realized_month/资本口径,起始资本净收益
+P03,excess_total,小数,realized_month/资本口径,total_net−ledger_rf
+P03,nav_total,归一化数值,realized_month/资本口径,(1+total_net) 的累计连乘
+归因,trade_net_before_shared_costs,组合月初资本份额,realized_month/leg,毛损益含旧仓持有损益再扣直接费用
+归因,unallocated_capital_net,组合月初资本份额,realized_month/资本口径,非基差展期账户净额
+归因,direct_parent/shared_parent,整数订单数,realized_month/clock,非零单一来源与共享父订单数量
+

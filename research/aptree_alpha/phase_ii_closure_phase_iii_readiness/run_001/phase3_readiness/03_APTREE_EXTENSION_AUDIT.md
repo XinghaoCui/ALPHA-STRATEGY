@@ -1,0 +1,17 @@
+# Canonical L10 AP10_B extension audit
+
+**BLOCKED BY AP-TREE EXTENSION METHOD for prospective empirical analysis.** The mathematical scoring rule is documented and reusable. The historical run lacks a certified prospective data and release contract. No scoring or retraining was executed here.
+
+The verified freeze is `42d175e7dc770757a8b438bfe18b740fe5bb4612e0fc75352a110e9bbab44107`. Its AP10_B object contains 10 ordered paths, 10 weights, 10 training means and frozen diagnostics (ridge 0.003, shift 0.25, penalty 0.005418913350105906). These hyperparameters describe training history. Prospective scoring reads weights and means directly. An ordered path fixes characteristics and branch sides. The historical `pilot.membership` recomputes the median within each eligible parent at each formation, excludes missing split values, and sends ties left. Reuse those fixed split rules on the new formation cross-section. The manifest does not supply stationary numeric cutoffs.
+
+For each realized month the historical score uses the previous natural month's last trading close and the frozen point-in-time eligibility/characteristic arithmetic. AP10_B actually uses LME, r12_2, ST_Rev, LT_Rev and Lturnover, including the root. Retain the registered Canonical L10 preparation and preserve the independently frozen path order. Node B normalizes the known realized returns by observed formation weight, subtracts the historical source's daily-compounded monthly RF and applies `2^(−depth/2)`. The factor is `Xω` and the SDF is `1 − (X−μ_train)ω`. The pretest screens (minimum 20 names and 2% maximum unresolved formation weight) are diagnostic once paths are frozen. Undefined nodes block the factor, and an otherwise finite breach does not trigger node substitution.
+
+## Conditions to certify extension
+
+- The historical entry points `canonical_panel_cache.assemble(test=True)` and `canonical_benchmark.score_test()` are locked to 2015–2025. The scorer writes fixed historical filenames. Pin a forward-only, appendable entry point that writes a separate namespace and proves historical parity to the already frozen factor series.
+- Define the authorized future source vintages, availability timestamps, delivery lag, calendar, effective-date and terminal return feeds, treatment of restated annual fundamentals, identifiers, and release/revision timestamps. Validate coverage of the historical lookbacks at the first prospective formation. The historical benchmark's v10 source fingerprint alone does not establish a future vintage contract.
+- Freeze a complete-month close and adjudication rule for delayed security histories, delayed delisting evidence, hard missing/undefined AP, and later vendor corrections. The existing historical rule rejects undefined factor values but gives no operational timeline for what may still be pending, what vintage is signed, or how to preserve a previously signed output.
+- Pin the dependency closure and immutable provenance of newly generated features, RF, selected-node diagnostics and AP/SDF results. The seven listed freeze-code hashes matched. Several imported helpers live outside that manifest's seven-code list and need separate prospective evidence.
+- Have an independent reviewer certify parity, chronological isolation from P03 outcomes, and hash-verified close handling before month one. No economic redefinition or reselection is needed to design the adapter.
+
+[Source hashes and scorer paths](../reports/05_SOURCE_HASH_MANIFEST.csv)

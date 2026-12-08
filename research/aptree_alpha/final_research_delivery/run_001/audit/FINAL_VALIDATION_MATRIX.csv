@@ -1,0 +1,8 @@
+闸门,范围,状态,证据
+1,冻结数据、摘要、RF 及自然实现月,PASS,FINAL_INPUT_AUDIT.csv 与 FINAL_SOURCE_HASHES.csv
+2,Canonical L10 剪枝、冻结时点、重建,PASS,code_audit/REPRODUCIBILITY_LEVELS.csv
+3,正式双资本 OLS/HAC,PASS,results/FINAL_FORMAL_ALPHA.csv 与 HAC_COVARIANCE.csv
+4,六组 MBB、144 滚动、双资本暴露及年度,PASS,results 中独立复算表
+5,模拟五腿经济归因,PARTIAL PASS,FINAL_SLEEVE_ATTRIBUTION.csv 与 FINAL_RECONCILIATION.csv
+6,复现代码、清洁运行及外部授权输入,PASS WITH DISCLOSED LIMITATIONS,reproducibility 与 code_audit/CLEAN_RUN_LOG.md
+

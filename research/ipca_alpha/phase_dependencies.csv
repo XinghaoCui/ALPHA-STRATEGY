@@ -1,0 +1,11 @@
+stage,reads_frozen,outputs,verification
+2.5,phase2 L18 and targeted raw supplements,M0-M5 and Panel A B,manifest and panel labels
+3,panel A B same-window RF,observed Gamma F and W_alpha,historical source signatures
+4.1,phase3 moments and unrestricted fit,IID null draws,formal summary and source signatures
+4.2,phase3 moments and 4.1 handoff,circular null draws,formal summary and source signatures
+5,phase3 plus 4.1 4.2 and robustness panels,missingness estimates and joint inference,phase5 r02 manifest
+7.2,Panel A plus latest CRSP RF P03 and phase6.2/7.1,natural month labels factors and HAC,independent SVD QR and Bartlett
+7.3,7.2 and replayed held keys,capital bridge strict path and pilot,full HAC covariance and accounting
+7.4,7.2 and 7.3 frozen evaluation and pilot,6000 two-stage draws,counts intervals and hashes
+7.5,P03 P02 replay and 7.4 L12 factors,leg attribution,monthly and 2000 synchronized add-up
+7.6,7.2/7.3/7.5 and held security exposures,subperiod rolling and partial removal,headline crosswalk and historical blocked full holdout

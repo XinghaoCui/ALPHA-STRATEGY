@@ -1,0 +1,5 @@
+# Historical attribution decision
+
+**PARTIAL PASS.** A direct, modeled trading contribution is identified for every frozen sleeve-month. The reconstructed portfolio identity closes for both capital specifications. Multi-sleeve order charges, interest and shared risk-capital costs cannot be uniquely assigned from the historical records. Capital and trading NAV accounting retains those amounts explicitly. The sleeve P&L rankings describe economic trading contributions in the model and do not identify sleeve alphas.
+
+The exact evidence required to close the gap is origin-linked broker execution and commissions, account-level and sleeve-level capital or collateral evidence, and signed costs and accruals at the relevant timestamp. Where the account is inherently shared, retain pooled items explicitly. Actual modeled sources and identifiers are frozen. [Detailed evidence and reconciliation](../stage1_attribution/00_ATTRIBUTION_EXECUTIVE_REPORT.md) · [Limitations](../stage1_attribution/09_ATTRIBUTION_LIMITATIONS.md)
