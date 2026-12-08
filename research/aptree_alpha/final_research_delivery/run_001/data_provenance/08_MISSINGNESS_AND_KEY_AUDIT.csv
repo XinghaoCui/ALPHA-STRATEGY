@@ -1,0 +1,77 @@
+﻿路径,行数,主键,重复键数,缺失键数,证据,缺失单元格
+E:\Alpha lab data\Data\Data\CRSP\crsp_clean_daily.parquet,73848765.0,permno/date,0,0,历史 V2 全量键审计；终版复算覆盖所需输入,
+E:\Alpha lab data\Data\Data\CRSP\ff_factors_daily.parquet,17115.0,,无匹配历史审计,无匹配历史审计,历史 V2 全量键审计；终版复算覆盖所需输入,
+E:\Alpha lab data\Data\Data\Compustat\clean\comp_funda.parquet,464878.0,gvkey/datadate,0,0,历史 V2 全量键审计；终版复算覆盖所需输入,
+E:\Alpha lab data\Data\Data\Compustat\link.parquet,60987.0,gvkey/permno/linkdt/linkenddt,0,0,历史 V2 全量键审计；终版复算覆盖所需输入,
+E:\Alpha lab data\Data\Data\Compustat\raw\crsp_secinfo.parquet,190193.0,permno/secinfostartdt/secinfoenddt,0,0,历史 V2 全量键审计；终版复算覆盖所需输入,
+E:\Alpha lab data\Data\Data\Compustat\clean\comp_fundq.parquet,1655260.0,gvkey/datadate,0,0,历史 V2 全量键审计；终版复算覆盖所需输入,
+E:\Alpha lab data\Data\Data\_legacy\CRSP\ff_factors_daily.parquet,6561.0,,无匹配历史审计,无匹配历史审计,历史 V2 全量键审计；终版复算覆盖所需输入,
+C:\Users\Han\Projects\ALPHA-APTREE\cache\aptree_alpha\phase_04_07\run_001\crsp_daily_raw\_delist.parquet,29418.0,permno/delistingdt,,,历史 V2 全量键审计；终版复算覆盖所需输入,
+E:\Alpha lab data\Data\Data\CRSP_Daily_Manual_v10.pdf,,,,,历史 V2 全量键审计；终版复算覆盖所需输入,
+E:\Alpha lab data\Data\Data\CRSP_Daily_Manual.tex,,,,,历史 V2 全量键审计；终版复算覆盖所需输入,
+C:\Users\Han\Projects\ALPHA-APTREE\results\fiveleg_improvement_20261201\p03_pb\p03_ledger_monthly.csv,131.0,realized_month,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-APTREE\results\fiveleg_improvement_20261201\p03_pb\p03_config.json,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\fiveleg_improvement_20261201\p03_pb\p03_ledger_monthly.csv,131.0,realized_month,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\fiveleg_improvement_20261201\p03_pb\p03_config.json,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\results\fiveleg_improvement_20261201\p03_regt\p03_ledger_monthly.csv,131.0,realized_month,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-APTREE\results\fiveleg_improvement_20261201\p03_regt\p03_config.json,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\fiveleg_improvement_20261201\p03_regt\p03_ledger_monthly.csv,131.0,realized_month,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\fiveleg_improvement_20261201\p03_regt\p03_config.json,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\04_executed_positions.parquet,581738.0,leg|book_formation_date|execution_date|permno,0.0,,历史五腿归因确权及终版源文件哈希校验,13894.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\05_daily_portfolio_ledger.parquet,27455.0,book_formation_date|value_date|leg|component,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\combined_session_orders.parquet,420614.0,formation_date|execution_date|clock|security_id,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\executed_leg_opening_capital_weights.parquet,602460.0,formation_date|leg|clock|security_id,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\marked_positions_component_books.parquet,12721168.0,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\daily_trading_nav_bridge.parquet,2746.0,value_date,0.0,,历史五腿归因确权及终版源文件哈希校验,2746.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\replayed_capital_weights.csv,131.0,formation_date,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\core_scaling_and_hedge.csv,299.0,formation_date,0.0,,历史五腿归因确权及终版源文件哈希校验,36.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\daily_capture_monthly_gross_validation.csv,655.0,formation_date|leg,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\monthly_replayed_capital.csv,131.0,formation_date,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\mapping_coverage.csv,1310.0,formation_date|leg|side,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\06_monthly_reconciliation.csv,7074.0,formation_date|source|metric|affected_leg,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-APTREE\results\ipca_full_ols_holdings_20100101.csv,504429.0,date|permno,0.0,,历史五腿归因确权及终版源文件哈希校验,2570.0
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\ipca_full_ols_holdings_20100101.csv,504429.0,date|permno,0.0,,历史五腿归因确权及终版源文件哈希校验,2570.0
+C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_04_06b\run_001\DATA_SOURCE_MANIFEST_V2.json,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\results\fiveleg_improvement_20261201\reconciliation.csv,1492.0,level|leg|date,0.0,,历史五腿归因确权及终版源文件哈希校验,13035.0
+C:\Users\Han\Projects\ALPHA-APTREE\exp_combo_methods.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\exp_combo_methods.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\holdings_ledger.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\holdings_ledger.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\cost_model.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\cost_model.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\overnight_smallcap_leg.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\overnight_smallcap_leg.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\results\fiveleg_improvement_20261201\p03_capital_ledger.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\fiveleg_improvement_20261201\p03_capital_ledger.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\results\fiveleg_improvement_20261201\p01_baseline.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\fiveleg_improvement_20261201\p01_baseline.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\portfolio_ipca_alpha\phase6_2_replay\derive.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\portfolio_ipca_alpha\phase6_2_replay\session_orders.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\portfolio_ipca_alpha\phase6_2_replay\trading_bridge.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\portfolio_ipca_alpha\phase6_2_replay\replay.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\reproducibility_manifest.json,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\replay_input.json,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\09_mapping_coverage_report.md,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-STRATEGY\results\portfolio_ipca_alpha\phase6_2_replay_20261208\run_002\PHASE6_2_FINAL_REPORT.md,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_04_10_l10\run_002\BENCHMARK_FREEZE_MANIFEST.json,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_04_10_l10\run_002\FROZEN_AP_TEST_SERIES.csv,131.0,realized_month,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_01_04\run_001\ff6_monthly.csv,131.0,realized_month,0.0,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_04_10_l10\run_002\FORMAL_ALPHA.csv,120.0,,,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_04_10_l10\run_002\FORMAL_BETAS.csv,480.0,,,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_04_10_l10\run_002\CANONICAL_L10_METHOD.md,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_04_10_l10\run_002\HELD_OUT_SCORING_MANIFEST.json,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_04_10_l10\run_002\CROSS_SECTION_MANIFEST.json,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\results\aptree_alpha_20261204\phase_01_04\run_001\official_ff6_provenance.json,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\canonical_features.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\canonical_market_cache.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\canonical_panel_cache.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\canonical_nodes_fast.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\canonical_hierarchy.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\canonical_production_fit.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\canonical_benchmark.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\pilot.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\daily_production_pilot.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\canonical_real_validation.py,,,,,历史五腿归因确权及终版源文件哈希校验,
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\phase_ii_inference\stage2_alpha_stability\run_001\01_bootstrap\BOOTSTRAP_ALPHA_DISTRIBUTIONS.csv,12000.0,,,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\phase_ii_inference\stage2_alpha_stability\run_001\02_rolling_alpha\ROLLING_60M_ALPHA.csv,144.0,,,,历史五腿归因确权及终版源文件哈希校验,0.0
+C:\Users\Han\Projects\ALPHA-APTREE\research\aptree_alpha\phase_ii_inference\stage2_alpha_stability\run_001\reports\PHASE_REPORT.md,,,,,历史五腿归因确权及终版源文件哈希校验,

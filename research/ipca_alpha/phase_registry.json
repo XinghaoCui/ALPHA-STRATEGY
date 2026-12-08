@@ -1,0 +1,77 @@
+[
+  {
+    "phase": "1",
+    "status": "历史数据审计",
+    "authoritative_evidence": "phase1/latest_data_inventory.csv"
+  },
+  {
+    "phase": "2",
+    "status": "L18面板；L36认证0/36",
+    "authoritative_evidence": "phase2/data_version_manifest.json"
+  },
+  {
+    "phase": "2.5",
+    "status": "Gate D FAIL；研究条件放行",
+    "authoritative_evidence": "phase2_5_missing_data/final_return_eligibility_20261204/"
+  },
+  {
+    "phase": "3",
+    "status": "已完成冻结A/B × K5/K6估计",
+    "authoritative_evidence": "phase3_replication_20261204/reproducibility_manifest.json"
+  },
+  {
+    "phase": "4.1",
+    "status": "已完成IID联合推断",
+    "authoritative_evidence": "phase4_1_kps_20261208/reproducibility_manifest.json"
+  },
+  {
+    "phase": "4.2",
+    "status": "已完成循环区块联合推断",
+    "authoritative_evidence": "phase4_2_block_20261208/reproducibility_manifest.json"
+  },
+  {
+    "phase": "5",
+    "status": "正式r02；早期目录保留历史",
+    "authoritative_evidence": "phase5_missing_data_20261208_r02/reproducibility_manifest.json"
+  },
+  {
+    "phase": "6",
+    "status": "组合证据检查及本地恢复",
+    "authoritative_evidence": "phase6_1_local_evidence_recovery_20261208/run_001/"
+  },
+  {
+    "phase": "6.2",
+    "status": "执行路径和持仓重放",
+    "authoritative_evidence": "results/portfolio_ipca_alpha/phase6_2_replay_20261208/run_002/"
+  },
+  {
+    "phase": "7.1",
+    "status": "自然月设计及评估规格",
+    "authoritative_evidence": "results/portfolio_ipca_alpha/phase7_1_specification_20261208/run_002/"
+  },
+  {
+    "phase": "7.2",
+    "status": "正式run_003，K5 NM_B HAC4",
+    "authoritative_evidence": "results/portfolio_alpha_phase7_2_20261208/run_003/"
+  },
+  {
+    "phase": "7.3",
+    "status": "正式run_002；完整持仓留出阻断",
+    "authoritative_evidence": "results/portfolio_alpha_phase7_3_20261208/run_002/"
+  },
+  {
+    "phase": "7.4",
+    "status": "正式6000次存档",
+    "authoritative_evidence": "phase7_4_to_7_6_20261208/run_001/phase7_4/"
+  },
+  {
+    "phase": "7.5",
+    "status": "已完成直接贡献及重新配资对照",
+    "authoritative_evidence": "phase7_4_to_7_6_20261208/run_001/phase7_5/"
+  },
+  {
+    "phase": "7.6",
+    "status": "已完成子期滚动及部分持仓删除",
+    "authoritative_evidence": "phase7_4_to_7_6_20261208/run_001/phase7_6/"
+  }
+]

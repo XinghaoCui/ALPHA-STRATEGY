@@ -1,0 +1,12 @@
+﻿测试编号,目标模块,相关代码路径,测试输入,理论预期,实际结果,数值容差,状态,失败原因,是否影响最终Alpha,是否已修复
+U01,daily_production_pilot.py,daily_production_pilot.py,两日正常复利与单日终止,复合且退市仅计一次,符合解析值或独立参考,1e-12,PASS,,是,不适用
+U02,canonical_features.py,canonical_features.py,十特征的合成量价/财务夹具,原校验通过,符合解析值或独立参考,1e-12,PASS,,是,不适用
+U03,daily_production_pilot.py,daily_production_pilot.py,100 与 300 市值，后者收益缺失,缺失权重 0.75，B 0.1，C(-30%) -0.2,符合解析值或独立参考,1e-12,PASS,,是,不适用
+U04,pilot.py,pilot.py,重复特征、中位数并列与 NaN,左子树保留两个并列值,符合解析值或独立参考,1e-12,PASS,,是,不适用
+U05,canonical_hierarchy.py,canonical_hierarchy.py,2 个节点，含一次 RF 调整及深度缩放,按冻结权重计算因子，中心化构造 SDF,符合解析值或独立参考,1e-12,PASS,,是,不适用
+U06,canonical_production_fit.py,canonical_production_fit.py,90×14 合成数据,生产优化器对照坐标下降，KKT < 1e-10,符合解析值或独立参考,权重 1e-8,PASS,,是,不适用
+U07,canonical_hierarchy.py,canonical_hierarchy.py,两合成子空间；错位负对照,覆盖筛选、全局拼接、SDF、KKT 通过,符合解析值或独立参考,1e-12,PASS,,是,不适用
+U08,stage2.py,stage2.py,合成相关因子和非循环区块,OLS/HAC 与空假设重心使用独立 Statsmodels 核查,符合解析值或独立参考,1e-12,PASS,,是,不适用
+U09,baseline.py,baseline.py,131 月、6/12/18 月等概率区块,同种子可重放且无越界,符合解析值或独立参考,1e-12,PASS,,是,不适用
+U10,daily_production_pilot.py,daily_production_pilot.py,三特征至四阶条件路径,"1,507 路径含根节点",符合解析值或独立参考,1e-12,PASS,,是,不适用
+U11,资本账本,results/fiveleg_improvement_20261201/p03_capital_ledger.py,3 合成形成月手算 36 个分项,手算一致、余额恒等、RF 一次,全部通过且两项余额误差 0,1e-10,PASS,,是,不适用

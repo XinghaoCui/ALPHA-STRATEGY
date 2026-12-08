@@ -1,0 +1,10 @@
+﻿测试编号,目标模块,相关代码路径,测试输入,理论预期,实际结果,数值容差,状态,失败原因,是否影响最终Alpha,是否已修复
+N01,stage2.py,stage2.py,重复或丢失月份,拒绝,ValueError,精确,PASS,,是,不适用
+N02,stage2.py,stage2.py,重复或丢失月份,拒绝,ValueError,精确,PASS,,是,不适用
+N03,baseline.py,baseline.py,两列完全相同的设计矩阵,拒绝秩亏设计,ValueError,精确,PASS,,是,不适用
+N04,rebuild.py,rebuild.py,内容变动或错误摘要,拒绝 SHA-256 漂移,ValueError,精确,PASS,,是,不适用
+N05,canonical_hierarchy.py,canonical_hierarchy.py,候选矩阵维度不一致,拒绝,ValueError,精确,PASS,,是,不适用
+N06,canonical_hierarchy.py,canonical_hierarchy.py,冻结节点长度与测试矩阵不一致,拒绝,ValueError,精确,PASS,,是,不适用
+N07,baseline.py,baseline.py,区块长度超出样本,拒绝,ValueError,精确,PASS,,是,不适用
+N08,正则优化器低层调用,research/aptree_alpha/canonical_production_fit.py,直接对 fit_kkt 注入负单位矩阵,拒绝非正定协方差,返回零权重和零 KKT,精确,FAIL,低层函数信任生产路径提供的样本协方差加正岭；正式调用没有此输入,否,否
+N09,PowerShell 清洁运行目录,reproducibility/REPRODUCE_ALL.ps1,重用已存在的复现目录,运行前拒绝,按预期拒绝且保留证据,精确,PASS,,是,不适用

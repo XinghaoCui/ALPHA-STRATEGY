@@ -1,0 +1,7 @@
+# Phase III readiness
+
+**BLOCKED BY AP-TREE EXTENSION METHOD.** The economic scoring rule is specified. The original entry points, source vintage, close policy and historical output paths are tied to the retrospective run. A reviewed, separately versioned forward score-only path is required. Strategy and ledger readiness is also conditional on the verified executable snapshot and forward IPCA target stream, and on operational sign-off for costs, capital accruals and how Reg T is captured.
+
+**NO VERIFIED POST-2025 P03 TRADING DATA FOUND.** The bounded checks covered known P03 research folders and ledger copies in both projects, the audited simulation bridge and the verified derivative ledger. Actual brokerage transactions, capital accounts and statements were not found in that scope. Frozen monthly coverage ends in December 2025. Modeled executions and funded opening positions end on December 1, 2025. Marks and daily trading P&L extend to December 31, 2025. The daily capital NAV field is unavailable. This is an inventory conclusion and does not establish absence outside the reviewed projects.
+
+The forward ledger specification, official factor-vintage policy and preregistration are drafts. Approval of the four freezes determines the first eligible full natural month. There is no automatic Phase III start. [Availability inventory](01_POST2025_DATA_INVENTORY.csv) · [Strategy chronology](02_P03_FREEZE_CHRONOLOGY.md) · [AP extension](03_APTREE_EXTENSION_AUDIT.md) · [Preregistration](06_PHASE3_PREREGISTRATION_DRAFT.md)

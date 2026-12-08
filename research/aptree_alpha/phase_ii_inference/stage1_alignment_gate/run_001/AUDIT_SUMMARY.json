@@ -1,0 +1,42 @@
+{
+  "gate": "PARTIAL PASS",
+  "reproduced": {
+    "alpha_monthly": 0.0029130870419981116,
+    "alpha_annual": 0.03495704450397734,
+    "nw_se_monthly": 0.0006011427262211138,
+    "nw_se_annual": 0.007213712714653365,
+    "t": 4.845915811558224,
+    "p_one_sided_positive": 6.301447719025333e-07,
+    "p_two_sided": 1.2602895438050666e-06,
+    "ci95_annual_low": 0.02081842738843808,
+    "ci95_annual_high": 0.0490956616195166,
+    "r_squared": 0.4273829530657962
+  },
+  "leg_bridge": {
+    "primary_leg_replay_error": 3.0531133177191805e-16,
+    "weight_error": 9.992007221626409e-16,
+    "naive_gap_max": 0.0009902562291259145,
+    "naive_gap_count": 131,
+    "core_leverage_min": 0.2202890676655712,
+    "core_leverage_max": 1.2074807565152397,
+    "ipca_alt_difference": 0.0270575936471708,
+    "endpoint_reasons": {
+      "NO_AUTHORIZED_SESSION_TIMING_FOR_PB_CAPITAL_ACCRUAL": 130,
+      "NO_FROZEN_FACTOR": 1
+    },
+    "certified": 0,
+    "monthly_trade_replay_max": 1.0061396160665481e-16,
+    "pb_external_net_error": 1.0061396160665481e-16,
+    "pb_combined_trade_error": 6.369687763352339e-19,
+    "pb_recombined_total_error": 2.3592239273284576e-16,
+    "pb_recombined_excess_error": 2.0648630374986432e-16,
+    "pb_nav_error": 1.0880185641326534e-14,
+    "regt_combined_trade_error": 6.369687763352339e-19,
+    "regt_recombined_total_error": 2.0990154059319366e-16,
+    "regt_recombined_excess_error": 3.0639553394440355e-16,
+    "regt_nav_error": 5.551115123125783e-15,
+    "ipca_alt_common_months": 130
+  },
+  "python": "C:\\Users\\Han\\Projects\\ALPHA-STRATEGY\\.venv_ipca\\Scripts\\python.exe",
+  "only_regression": "PB AP10_B M3 HAC4 exact reproduction"
+}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="240" viewBox="0 0 980 240" role="img" aria-label="正式计算依赖图">
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0L8 3L0 6Z" fill="#587a8c"/></marker></defs>
+<rect width="980" height="240" fill="#f7fafc"/>
+<g font-family="Microsoft YaHei,sans-serif" fill="#17354a"><text x="24" y="34" font-size="21" font-weight="bold">正式计算依赖图</text>
+<g fill="#e1eef4" stroke="#7d9dad"><rect x="24" y="60" width="158" height="48" rx="7"/><rect x="220" y="60" width="162" height="48" rx="7"/><rect x="425" y="60" width="168" height="48" rx="7"/><rect x="637" y="60" width="144" height="48" rx="7"/><rect x="425" y="143" width="168" height="46" rx="7"/><rect x="637" y="143" width="144" height="46" rx="7"/><rect x="826" y="104" width="128" height="54" rx="7"/></g>
+<g font-size="15" text-anchor="middle"><text x="103" y="89">v10 清洗行情与财务</text><text x="301" y="89">L10 形成与持有</text><text x="509" y="89">节点与训练剪枝</text><text x="709" y="89">冻结 AP10_B</text><text x="509" y="171">P03 冻结持仓与账本</text><text x="709" y="171">FF6 与净超额</text><text x="890" y="135">Alpha 与统计复算</text></g></g>
+<g stroke="#587a8c" stroke-width="2" fill="none" marker-end="url(#a)"><path d="M184 84H217"/><path d="M385 84H421"/><path d="M595 84H634"/><path d="M595 165H634"/><path d="M783 84L823 120"/><path d="M783 165L823 145"/></g></svg>
+

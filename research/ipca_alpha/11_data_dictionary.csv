@@ -1,0 +1,31 @@
+variable,source_table,raw_field,formula,unit,timing,lag,missing_rule,transform,used_in
+constant,constructed,,1,unitless,formation,0,fixed,none,L18
+size,CRSP clean,mvel1,log(mvel1),log USD million,formation,lagged market cap,positive only and no median,winsor 1/99 then population z,L18
+mom,CRSP clean,adjclose,close[t-21]/close[t-252]-1,decimal,formation,252 and 21 sessions,no median,winsor 1/99 then population z,L18
+rev,CRSP clean,adjclose,close[t]/close[t-21]-1,decimal,formation,21 sessions,no median,winsor 1/99 then population z,L18
+bm,Compustat and CRSP,ceq seq txditc pstk ME,(coalesce(ceq|seq)+zero(txditc)-zero(pstk))/ME for positive BE and ME,ratio,formation,6 months,monthly median; M1 identity repair,winsor 1/99 then population z,L18
+gp,Compustat annual,sale cogs at,(sale-cogs)/at,ratio,formation,6 months,monthly median,winsor 1/99 then population z,L18
+ag,Compustat annual,at,at/at_lag-1,ratio,formation,6 months plus fiscal lag,monthly median,winsor 1/99 then population z,L18
+accr,Compustat annual,ni oancf at,(ni-oancf)/at,ratio,formation,6 months,monthly median,winsor 1/99 then population z,L18
+lev,Compustat annual,lt at,lt/at,ratio,formation,6 months,monthly median,winsor 1/99 then population z,L18
+ep,Compustat and CRSP,ib ME,ib/ME,ratio,formation,6 months,monthly median,winsor 1/99 then population z,L18
+roe,Compustat annual,ib ceq,ib/ceq_lag,ratio,formation,6 months plus fiscal lag,monthly median,winsor 1/99 then population z,L18
+roa,Compustat annual,ib at,ib/at_lag,ratio,formation,6 months plus fiscal lag,monthly median,winsor 1/99 then population z,L18
+cfo_at,Compustat annual,oancf at,oancf/at,ratio,formation,6 months,monthly median,winsor 1/99 then population z,L18
+ato,Compustat annual,sale at,sale/at,ratio,formation,6 months,monthly median,winsor 1/99 then population z,L18
+pm,Compustat annual,ib sale,ib/sale,ratio,formation,6 months,monthly median,winsor 1/99 then population z,L18
+capx_at,Compustat annual,capx at,capx/at,ratio,formation,6 months,monthly median,winsor 1/99 then population z,L18
+issuance,Compustat annual,csho ajex,(csho*ajex)/(csho_lag*ajex_lag)-1,ratio,formation,6 months plus fiscal lag,monthly median,winsor 1/99 then population z,L18
+accr_bs,Compustat annual,act che lct dlc txp dp at,((delta act-delta che)-(delta lct-delta dlc-delta txp)-dp)/at_lag,ratio,formation,6 months plus fiscal lag,monthly median; M4 removes,winsor 1/99 then population z,L18
+rd_at,Compustat annual,xrd at,zero(xrd)/at,ratio,formation,6 months,legacy zero fill for xrd; M5 sensitivity,winsor 1/99 then population z,L18
+formation_date,CRSP calendar,date,month-end session,date,formation,0,required,none,A/B
+execution_date,CRSP calendar,date,next trading session,date,execution,1 session,required,none,A/B
+realization_date,CRSP calendar,date,next formation plus one session,date,exit,1 session,required,none,A/B
+permno,CRSP,PERMNO,stock identity,id,as of date,0,required,none,A/B
+gvkey,Compustat and link,GVKEY,valid linked company,id,formation,valid interval,unresolved flagged,none,Phase 2.5
+raw_stock_return,CRSP clean,tot_ret,product(1+tot_ret)-1,decimal,execution-exclusive exit-inclusive,forward,no imputation,compound,A/B
+matched_rf_return,Fama French,rf,product(1+rf)-1,decimal,same stock window,forward,assert coverage,compound,A/B
+excess_return,A/B,raw_stock_return matched_rf_return,raw_stock_return-matched_rf_return,decimal,execution window,forward,missing if not certified,none,Phase 3–5
+natural_excess,Phase 7.2 label audit,tot_ret rf,natural month total return minus natural month RF,decimal,realization month,prior month end,missing for unverified paths,compound then subtract,Phase 7
+excess_total,P03 PB,total_net rf,total_net-rf,decimal,natural month,0,common sample only,none,NM_B
+trading_pnl_ratio,P03 execution ledger,stock_pnl hedge_pnl transaction_cost,(stock plus hedge less order costs)/opening capital when inputs in USD,decimal,natural month,0,accounting check,none,TRADING_C

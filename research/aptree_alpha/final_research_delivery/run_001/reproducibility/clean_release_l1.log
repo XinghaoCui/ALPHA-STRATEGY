@@ -1,0 +1,6 @@
+开始独立复现，级别 1
+通过冻结输入、完整回归、6 组自助法、144 个滚动窗口、因子暴露、年度归因及双资本账本复算
+PASS: L10 formulas, windows, missing observations and reporting cutoff synthetic checks
+PASS: compiled pruning matches audited coordinate descent
+PASS: hierarchy, inclusive pre-test coverage screen, path pooling, KKT, SDF and calendar guard
+复现通过。

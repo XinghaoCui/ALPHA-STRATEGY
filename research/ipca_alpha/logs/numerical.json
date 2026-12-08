@@ -1,0 +1,562 @@
+[
+  {
+    "status": "PASS",
+    "check": "frozen model parameters",
+    "detail": ""
+  },
+  {
+    "status": "PASS",
+    "check": "A and B sizes and distinct keys",
+    "detail": ""
+  },
+  {
+    "status": "PASS",
+    "check": "identical A and B instruments",
+    "detail": ""
+  },
+  {
+    "status": "PASS",
+    "check": "training window and stock-month count",
+    "detail": ""
+  },
+  {
+    "status": "PASS",
+    "check": "evaluation months and previous formation",
+    "detail": ""
+  },
+  {
+    "status": "PASS",
+    "check": "P03 net capital less RF once",
+    "detail": "max absolute difference 1.01e-16, tolerance 1e-12"
+  },
+  {
+    "status": "PASS",
+    "check": "P03 independent historical monthly ledger gaps",
+    "detail": "max absolute difference 5.62e-16, tolerance 1e-12"
+  },
+  {
+    "status": "PASS",
+    "check": "daily RF compound",
+    "detail": "max absolute difference 9.89e-17, tolerance 1e-12"
+  },
+  {
+    "status": "PASS",
+    "check": "P03 B minus C capital bridge",
+    "detail": "max absolute difference 5.3e-16, tolerance 1e-12"
+  },
+  {
+    "status": "PASS",
+    "check": "C stocks and hedge less order costs",
+    "detail": "max absolute difference 2.01e-16, tolerance 1e-12"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 Gamma and F dimensions",
+    "detail": ""
+  },
+  {
+    "status": "PASS",
+    "check": "K5 Gamma orthogonality",
+    "detail": "max absolute difference 7.59e-16, tolerance 1e-12"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 realized factors from stock-level SVD least squares",
+    "detail": "max absolute difference 5.24e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC4 estimate",
+    "detail": "max absolute difference 3.89e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC4 se",
+    "detail": "max absolute difference 1.8e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC4 t",
+    "detail": "max absolute difference 3.69e-14, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC4 p",
+    "detail": "max absolute difference 1.62e-15, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC4 ci_low",
+    "detail": "max absolute difference 5.27e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC4 ci_high",
+    "detail": "max absolute difference 4.02e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC4 r2",
+    "detail": "max absolute difference 1.11e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC4 annualized alpha",
+    "detail": "max absolute difference 3.47e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC6 estimate",
+    "detail": "max absolute difference 3.89e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC6 se",
+    "detail": "max absolute difference 1.8e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC6 t",
+    "detail": "max absolute difference 3.64e-14, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC6 p",
+    "detail": "max absolute difference 1.65e-15, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC6 ci_low",
+    "detail": "max absolute difference 5.27e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC6 ci_high",
+    "detail": "max absolute difference 4.16e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC6 r2",
+    "detail": "max absolute difference 1.11e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC6 annualized alpha",
+    "detail": "max absolute difference 3.47e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC12 estimate",
+    "detail": "max absolute difference 3.89e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC12 se",
+    "detail": "max absolute difference 1.67e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC12 t",
+    "detail": "max absolute difference 3.51e-14, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC12 p",
+    "detail": "max absolute difference 2e-15, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC12 ci_low",
+    "detail": "max absolute difference 6.11e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC12 ci_high",
+    "detail": "max absolute difference 4.44e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC12 r2",
+    "detail": "max absolute difference 1.11e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 HAC12 annualized alpha",
+    "detail": "max absolute difference 3.47e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 Gamma and F dimensions",
+    "detail": ""
+  },
+  {
+    "status": "PASS",
+    "check": "K6 Gamma orthogonality",
+    "detail": "max absolute difference 1.22e-15, tolerance 1e-12"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 realized factors from stock-level SVD least squares",
+    "detail": "max absolute difference 5.78e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC4 estimate",
+    "detail": "max absolute difference 3.47e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC4 se",
+    "detail": "max absolute difference 9.71e-17, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC4 t",
+    "detail": "max absolute difference 4.31e-14, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC4 p",
+    "detail": "max absolute difference 3e-15, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC4 ci_low",
+    "detail": "max absolute difference 4.16e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC4 ci_high",
+    "detail": "max absolute difference 5.55e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC4 r2",
+    "detail": "max absolute difference 1.11e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC4 annualized alpha",
+    "detail": "max absolute difference 3.54e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC6 estimate",
+    "detail": "max absolute difference 3.47e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC6 se",
+    "detail": "max absolute difference 8.33e-17, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC6 t",
+    "detail": "max absolute difference 4.31e-14, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC6 p",
+    "detail": "max absolute difference 2.66e-15, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC6 ci_low",
+    "detail": "max absolute difference 4.44e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC6 ci_high",
+    "detail": "max absolute difference 3.33e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC6 r2",
+    "detail": "max absolute difference 1.11e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC6 annualized alpha",
+    "detail": "max absolute difference 3.54e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC12 estimate",
+    "detail": "max absolute difference 3.47e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC12 se",
+    "detail": "max absolute difference 8.33e-17, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC12 t",
+    "detail": "max absolute difference 4.22e-14, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC12 p",
+    "detail": "max absolute difference 2e-15, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC12 ci_low",
+    "detail": "max absolute difference 4.72e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC12 ci_high",
+    "detail": "max absolute difference 2.36e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC12 r2",
+    "detail": "max absolute difference 1.11e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 HAC12 annualized alpha",
+    "detail": "max absolute difference 3.54e-16, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L6 Bootstrap population",
+    "detail": ""
+  },
+  {
+    "status": "PASS",
+    "check": "L6 centered_two_sided count and corrected p",
+    "detail": "max absolute difference 9.37e-17, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L6 studentized_two_sided count and corrected p",
+    "detail": "max absolute difference 6.85e-17, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L6 percentile interval exists",
+    "detail": "percentile,basic,bootstrap_t"
+  },
+  {
+    "status": "PASS",
+    "check": "L6 percentile interval",
+    "detail": "max absolute difference 0, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L6 basic interval exists",
+    "detail": "percentile,basic,bootstrap_t"
+  },
+  {
+    "status": "PASS",
+    "check": "L6 basic interval",
+    "detail": "max absolute difference 5.2e-18, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L6 bootstrap_t interval exists",
+    "detail": "percentile,basic,bootstrap_t"
+  },
+  {
+    "status": "PASS",
+    "check": "L6 bootstrap_t interval",
+    "detail": "max absolute difference 7.37e-18, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L12 Bootstrap population",
+    "detail": ""
+  },
+  {
+    "status": "PASS",
+    "check": "L12 centered_two_sided count and corrected p",
+    "detail": "max absolute difference 6.25e-17, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L12 studentized_two_sided count and corrected p",
+    "detail": "max absolute difference 3.73e-17, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L12 percentile interval exists",
+    "detail": "percentile,basic,bootstrap_t"
+  },
+  {
+    "status": "PASS",
+    "check": "L12 percentile interval",
+    "detail": "max absolute difference 0, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L12 basic interval exists",
+    "detail": "percentile,basic,bootstrap_t"
+  },
+  {
+    "status": "PASS",
+    "check": "L12 basic interval",
+    "detail": "max absolute difference 5.2e-18, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L12 bootstrap_t interval exists",
+    "detail": "percentile,basic,bootstrap_t"
+  },
+  {
+    "status": "PASS",
+    "check": "L12 bootstrap_t interval",
+    "detail": "max absolute difference 7.59e-18, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L24 Bootstrap population",
+    "detail": ""
+  },
+  {
+    "status": "PASS",
+    "check": "L24 centered_two_sided count and corrected p",
+    "detail": "max absolute difference 3.12e-17, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L24 studentized_two_sided count and corrected p",
+    "detail": "max absolute difference 6.25e-17, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L24 percentile interval exists",
+    "detail": "percentile,basic,bootstrap_t"
+  },
+  {
+    "status": "PASS",
+    "check": "L24 percentile interval",
+    "detail": "max absolute difference 0, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L24 basic interval exists",
+    "detail": "percentile,basic,bootstrap_t"
+  },
+  {
+    "status": "PASS",
+    "check": "L24 basic interval",
+    "detail": "max absolute difference 5.2e-18, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "L24 bootstrap_t interval exists",
+    "detail": "percentile,basic,bootstrap_t"
+  },
+  {
+    "status": "PASS",
+    "check": "L24 bootstrap_t interval",
+    "detail": "max absolute difference 8.46e-18, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "five legs plus Shared monthly",
+    "detail": "max absolute difference 5.64e-16, tolerance 1e-12"
+  },
+  {
+    "status": "PASS",
+    "check": "L12 leg alpha sum each draw",
+    "detail": "max absolute difference 9.41e-17, tolerance 1e-12"
+  },
+  {
+    "status": "PASS",
+    "check": "five leg OLS intercepts add to portfolio alpha",
+    "detail": "max absolute difference 1.39e-17, tolerance 1e-12"
+  },
+  {
+    "status": "PASS",
+    "check": "IPCA leg percentile interval",
+    "detail": "max absolute difference 0, tolerance 1e-10"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 bp",
+    "detail": "max absolute difference 0.00456, tolerance 0.005"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 annual percent",
+    "detail": "max absolute difference 0.000253, tolerance 0.0005"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 p",
+    "detail": "max absolute difference 4.55e-09, tolerance 5e-09"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 t",
+    "detail": "max absolute difference 5.83e-05, tolerance 0.0005"
+  },
+  {
+    "status": "PASS",
+    "check": "K5 R2",
+    "detail": "max absolute difference 0.000469, tolerance 0.0005"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 bp",
+    "detail": "max absolute difference 0.00361, tolerance 0.005"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 annual percent",
+    "detail": "max absolute difference 0.000167, tolerance 0.0005"
+  },
+  {
+    "status": "PASS",
+    "check": "K6 p",
+    "detail": "max absolute difference 3.96e-10, tolerance 5e-09"
+  },
+  {
+    "status": "PASS",
+    "check": "strict path bp",
+    "detail": "max absolute difference 0.00319, tolerance 0.005"
+  },
+  {
+    "status": "PASS",
+    "check": "strict path p",
+    "detail": "max absolute difference 3.44e-10, tolerance 5e-09"
+  },
+  {
+    "status": "PASS",
+    "check": "IPCA contribution bp",
+    "detail": "max absolute difference 0.00372, tolerance 0.005"
+  },
+  {
+    "status": "PASS",
+    "check": "paired difference bp",
+    "detail": "max absolute difference 0.00264, tolerance 0.005"
+  },
+  {
+    "status": "PASS",
+    "check": "paired p",
+    "detail": "max absolute difference 1.8e-06, tolerance 5e-06"
+  },
+  {
+    "status": "PASS",
+    "check": "three subperiod bp",
+    "detail": "max absolute difference 0.0033, tolerance 0.005"
+  },
+  {
+    "status": "PASS",
+    "check": "partial deletion bp",
+    "detail": "max absolute difference 0.00453, tolerance 0.005"
+  },
+  {
+    "status": "PASS",
+    "check": "L12 three positive interval lower bounds",
+    "detail": ""
+  },
+  {
+    "status": "WARNING",
+    "check": "Historical Gate D and full holdings exclusion",
+    "detail": "Historical Gate D FAIL remains; full holdings exclusion blocked"
+  }
+]

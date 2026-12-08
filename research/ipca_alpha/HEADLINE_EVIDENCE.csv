@@ -1,0 +1,11 @@
+claim,phase,path_from_results,selector,columns
+K5 and K6 main alpha and HAC,7.2,portfolio_alpha_phase7_2_20261208/run_003/portfolio_alpha_B.csv,term=alpha and lag=4,estimate annualized_alpha t p r2 n start end
+training,7.2,portfolio_alpha_phase7_2_20261208/run_003/ipca_model_specification.json,root,training_from training_through training_months training_stock_months
+full trading paths,7.3,portfolio_alpha_phase7_3_20261208/run_002/phase73_sample_eligibility_sensitivity.csv,K=5 and term=alpha and lag=4,estimate p
+L12 p,7.4,independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_4/bootstrap_pvalues.csv,L=12 and two_sided,exceed_count corrected_p
+L12 interval,7.4,independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_4/bootstrap_confidence_intervals.csv,L=12,annualized_lo annualized_hi
+IPCA leg,7.5,independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_5/leg_alpha_attribution.csv,component=ipca and lag=4,alpha_bp
+IPCA contribution interval,7.5,independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_5/leg_bootstrap_inference.csv,component=ipca,percentile_lo percentile_hi
+Five minus reallocated four,7.5,independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_5/paired_alpha_difference.csv,lag=4,alpha_bp p
+Subperiods,7.6,independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_6/subperiod_alpha.csv,lag=4 and P1-P3,alpha_bp
+Partial holdings deletion,7.6,independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_6/partial_holdout_sensitivity.csv,lag=4 and target in 0.05 0.10 0.20,alpha_bp
