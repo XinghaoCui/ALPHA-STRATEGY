@@ -1,0 +1,15 @@
+input,months,duplicates,missing,from_month,to_month,units,max_excess_identity_error,max_archived_excess_error,max_official_vs_ledger_rf_difference,metric,frozen,reproduced,abs_difference
+AP10_B,131,0.0,0.0,2015-02,2025-12,decimal,,,,,,,
+FF6 and official RF,131,0.0,0.0,2015-02,2025-12,decimal,,,,,,,
+pb,131,0.0,0.0,2015-02,2025-12,decimal already net excess,1.0061396160665481e-16,0.0,0.0010101341821787003,,,,
+regt,131,0.0,0.0,2015-02,2025-12,decimal already net excess,1.0061396160665481e-16,0.0,0.0010101341821787003,,,,
+PB/AP10_B/M3 HAC4 reproduction,131,,,,,,,,,alpha_monthly,0.0029130870419981,0.0029130870419981116,1.1709383462843448e-17
+PB/AP10_B/M3 HAC4 reproduction,131,,,,,,,,,alpha_annual,0.0349570445039773,0.03495704450397734,4.163336342344337e-17
+PB/AP10_B/M3 HAC4 reproduction,131,,,,,,,,,nw_se_monthly,0.0006011427262211,0.0006011427262211138,1.3769367590565906e-17
+PB/AP10_B/M3 HAC4 reproduction,131,,,,,,,,,nw_se_annual,0.0072137127146533,0.007213712714653365,6.505213034913027e-17
+PB/AP10_B/M3 HAC4 reproduction,131,,,,,,,,,t,4.845915811558228,4.845915811558224,4.440892098500626e-15
+PB/AP10_B/M3 HAC4 reproduction,131,,,,,,,,,p_one_sided_positive,6.301447719025192e-07,6.301447719025333e-07,1.4081922748102743e-20
+PB/AP10_B/M3 HAC4 reproduction,131,,,,,,,,,p_two_sided,1.2602895438050384e-06,1.2602895438050666e-06,2.8163845496205486e-20
+PB/AP10_B/M3 HAC4 reproduction,131,,,,,,,,,ci95_annual_low,0.0208184273884381,0.02081842738843808,2.0816681711721685e-17
+PB/AP10_B/M3 HAC4 reproduction,131,,,,,,,,,ci95_annual_high,0.0490956616195166,0.0490956616195166,0.0
+PB/AP10_B/M3 HAC4 reproduction,131,,,,,,,,,r_squared,0.4273829530657964,0.4273829530657962,1.6653345369377348e-16

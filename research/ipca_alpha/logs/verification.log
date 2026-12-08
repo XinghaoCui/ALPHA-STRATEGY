@@ -1,0 +1,116 @@
+PASS frozen input and output existence 2686 files
+PASS frozen input and output SHA256 2686 hashes
+PASS source snapshots 94 copies
+PASS source syntax 94
+PASS frozen model parameters 
+PASS A and B sizes and distinct keys 
+PASS identical A and B instruments 
+PASS training window and stock-month count 
+PASS evaluation months and previous formation 
+PASS P03 net capital less RF once max absolute difference 1.01e-16, tolerance 1e-12
+PASS P03 independent historical monthly ledger gaps max absolute difference 5.62e-16, tolerance 1e-12
+PASS daily RF compound max absolute difference 9.89e-17, tolerance 1e-12
+PASS P03 B minus C capital bridge max absolute difference 5.3e-16, tolerance 1e-12
+PASS C stocks and hedge less order costs max absolute difference 2.01e-16, tolerance 1e-12
+PASS K5 Gamma and F dimensions 
+PASS K5 Gamma orthogonality max absolute difference 7.59e-16, tolerance 1e-12
+PASS K5 realized factors from stock-level SVD least squares max absolute difference 5.24e-16, tolerance 1e-10
+PASS K5 HAC4 estimate max absolute difference 3.89e-16, tolerance 1e-10
+PASS K5 HAC4 se max absolute difference 1.8e-16, tolerance 1e-10
+PASS K5 HAC4 t max absolute difference 3.69e-14, tolerance 1e-10
+PASS K5 HAC4 p max absolute difference 1.62e-15, tolerance 1e-10
+PASS K5 HAC4 ci_low max absolute difference 5.27e-16, tolerance 1e-10
+PASS K5 HAC4 ci_high max absolute difference 4.02e-16, tolerance 1e-10
+PASS K5 HAC4 r2 max absolute difference 1.11e-16, tolerance 1e-10
+PASS K5 HAC4 annualized alpha max absolute difference 3.47e-16, tolerance 1e-10
+PASS K5 HAC6 estimate max absolute difference 3.89e-16, tolerance 1e-10
+PASS K5 HAC6 se max absolute difference 1.8e-16, tolerance 1e-10
+PASS K5 HAC6 t max absolute difference 3.64e-14, tolerance 1e-10
+PASS K5 HAC6 p max absolute difference 1.65e-15, tolerance 1e-10
+PASS K5 HAC6 ci_low max absolute difference 5.27e-16, tolerance 1e-10
+PASS K5 HAC6 ci_high max absolute difference 4.16e-16, tolerance 1e-10
+PASS K5 HAC6 r2 max absolute difference 1.11e-16, tolerance 1e-10
+PASS K5 HAC6 annualized alpha max absolute difference 3.47e-16, tolerance 1e-10
+PASS K5 HAC12 estimate max absolute difference 3.89e-16, tolerance 1e-10
+PASS K5 HAC12 se max absolute difference 1.67e-16, tolerance 1e-10
+PASS K5 HAC12 t max absolute difference 3.51e-14, tolerance 1e-10
+PASS K5 HAC12 p max absolute difference 2e-15, tolerance 1e-10
+PASS K5 HAC12 ci_low max absolute difference 6.11e-16, tolerance 1e-10
+PASS K5 HAC12 ci_high max absolute difference 4.44e-16, tolerance 1e-10
+PASS K5 HAC12 r2 max absolute difference 1.11e-16, tolerance 1e-10
+PASS K5 HAC12 annualized alpha max absolute difference 3.47e-16, tolerance 1e-10
+PASS K6 Gamma and F dimensions 
+PASS K6 Gamma orthogonality max absolute difference 1.22e-15, tolerance 1e-12
+PASS K6 realized factors from stock-level SVD least squares max absolute difference 5.78e-16, tolerance 1e-10
+PASS K6 HAC4 estimate max absolute difference 3.47e-16, tolerance 1e-10
+PASS K6 HAC4 se max absolute difference 9.71e-17, tolerance 1e-10
+PASS K6 HAC4 t max absolute difference 4.31e-14, tolerance 1e-10
+PASS K6 HAC4 p max absolute difference 3e-15, tolerance 1e-10
+PASS K6 HAC4 ci_low max absolute difference 4.16e-16, tolerance 1e-10
+PASS K6 HAC4 ci_high max absolute difference 5.55e-16, tolerance 1e-10
+PASS K6 HAC4 r2 max absolute difference 1.11e-16, tolerance 1e-10
+PASS K6 HAC4 annualized alpha max absolute difference 3.54e-16, tolerance 1e-10
+PASS K6 HAC6 estimate max absolute difference 3.47e-16, tolerance 1e-10
+PASS K6 HAC6 se max absolute difference 8.33e-17, tolerance 1e-10
+PASS K6 HAC6 t max absolute difference 4.31e-14, tolerance 1e-10
+PASS K6 HAC6 p max absolute difference 2.66e-15, tolerance 1e-10
+PASS K6 HAC6 ci_low max absolute difference 4.44e-16, tolerance 1e-10
+PASS K6 HAC6 ci_high max absolute difference 3.33e-16, tolerance 1e-10
+PASS K6 HAC6 r2 max absolute difference 1.11e-16, tolerance 1e-10
+PASS K6 HAC6 annualized alpha max absolute difference 3.54e-16, tolerance 1e-10
+PASS K6 HAC12 estimate max absolute difference 3.47e-16, tolerance 1e-10
+PASS K6 HAC12 se max absolute difference 8.33e-17, tolerance 1e-10
+PASS K6 HAC12 t max absolute difference 4.22e-14, tolerance 1e-10
+PASS K6 HAC12 p max absolute difference 2e-15, tolerance 1e-10
+PASS K6 HAC12 ci_low max absolute difference 4.72e-16, tolerance 1e-10
+PASS K6 HAC12 ci_high max absolute difference 2.36e-16, tolerance 1e-10
+PASS K6 HAC12 r2 max absolute difference 1.11e-16, tolerance 1e-10
+PASS K6 HAC12 annualized alpha max absolute difference 3.54e-16, tolerance 1e-10
+PASS L6 Bootstrap population 
+PASS L6 centered_two_sided count and corrected p max absolute difference 9.37e-17, tolerance 1e-10
+PASS L6 studentized_two_sided count and corrected p max absolute difference 6.85e-17, tolerance 1e-10
+PASS L6 percentile interval exists percentile,basic,bootstrap_t
+PASS L6 percentile interval max absolute difference 0, tolerance 1e-10
+PASS L6 basic interval exists percentile,basic,bootstrap_t
+PASS L6 basic interval max absolute difference 5.2e-18, tolerance 1e-10
+PASS L6 bootstrap_t interval exists percentile,basic,bootstrap_t
+PASS L6 bootstrap_t interval max absolute difference 7.37e-18, tolerance 1e-10
+PASS L12 Bootstrap population 
+PASS L12 centered_two_sided count and corrected p max absolute difference 6.25e-17, tolerance 1e-10
+PASS L12 studentized_two_sided count and corrected p max absolute difference 3.73e-17, tolerance 1e-10
+PASS L12 percentile interval exists percentile,basic,bootstrap_t
+PASS L12 percentile interval max absolute difference 0, tolerance 1e-10
+PASS L12 basic interval exists percentile,basic,bootstrap_t
+PASS L12 basic interval max absolute difference 5.2e-18, tolerance 1e-10
+PASS L12 bootstrap_t interval exists percentile,basic,bootstrap_t
+PASS L12 bootstrap_t interval max absolute difference 7.59e-18, tolerance 1e-10
+PASS L24 Bootstrap population 
+PASS L24 centered_two_sided count and corrected p max absolute difference 3.12e-17, tolerance 1e-10
+PASS L24 studentized_two_sided count and corrected p max absolute difference 6.25e-17, tolerance 1e-10
+PASS L24 percentile interval exists percentile,basic,bootstrap_t
+PASS L24 percentile interval max absolute difference 0, tolerance 1e-10
+PASS L24 basic interval exists percentile,basic,bootstrap_t
+PASS L24 basic interval max absolute difference 5.2e-18, tolerance 1e-10
+PASS L24 bootstrap_t interval exists percentile,basic,bootstrap_t
+PASS L24 bootstrap_t interval max absolute difference 8.46e-18, tolerance 1e-10
+PASS five legs plus Shared monthly max absolute difference 5.64e-16, tolerance 1e-12
+PASS L12 leg alpha sum each draw max absolute difference 9.41e-17, tolerance 1e-12
+PASS five leg OLS intercepts add to portfolio alpha max absolute difference 1.39e-17, tolerance 1e-12
+PASS IPCA leg percentile interval max absolute difference 0, tolerance 1e-10
+PASS K5 bp max absolute difference 0.00456, tolerance 0.005
+PASS K5 annual percent max absolute difference 0.000253, tolerance 0.0005
+PASS K5 p max absolute difference 4.55e-09, tolerance 5e-09
+PASS K5 t max absolute difference 5.83e-05, tolerance 0.0005
+PASS K5 R2 max absolute difference 0.000469, tolerance 0.0005
+PASS K6 bp max absolute difference 0.00361, tolerance 0.005
+PASS K6 annual percent max absolute difference 0.000167, tolerance 0.0005
+PASS K6 p max absolute difference 3.96e-10, tolerance 5e-09
+PASS strict path bp max absolute difference 0.00319, tolerance 0.005
+PASS strict path p max absolute difference 3.44e-10, tolerance 5e-09
+PASS IPCA contribution bp max absolute difference 0.00372, tolerance 0.005
+PASS paired difference bp max absolute difference 0.00264, tolerance 0.005
+PASS paired p max absolute difference 1.8e-06, tolerance 5e-06
+PASS three subperiod bp max absolute difference 0.0033, tolerance 0.005
+PASS partial deletion bp max absolute difference 0.00453, tolerance 0.005
+PASS L12 three positive interval lower bounds 
+WARNING Historical Gate D and full holdings exclusion Historical Gate D FAIL remains; full holdings exclusion blocked

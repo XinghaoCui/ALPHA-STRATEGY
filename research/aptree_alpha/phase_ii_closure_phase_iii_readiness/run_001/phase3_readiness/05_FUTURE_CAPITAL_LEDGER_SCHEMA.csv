@@ -1,0 +1,36 @@
+grain,field,unit,required,validation
+monthly_close,capital_spec,id,yes,PB or Reg T with separately identified actual account/ledger
+monthly_close,account_id,id,yes,account ownership scoped and immutable
+monthly_close,realized_month,YYYY-MM,yes,unique by spec and account; complete US natural month
+monthly_close,beginning_nav,USD,yes,reconcile prior signed ending NAV and flow cut
+monthly_close,ending_nav,USD,yes,independent NAV from positions cash and liabilities
+monthly_close,external_flows,USD,yes,reference timestamped flow events; never treat as trading P&L
+monthly_close,cash_open_close,USD,yes,reconcile unrestricted and segregated cash
+monthly_close,long_market_value_open_close,USD,yes,signed source positions and close marks
+monthly_close,short_market_value_open_close,USD,yes,retain short magnitude and explicit sign convention
+monthly_close,futures_market_value_and_notional,USD,yes,separate mark/exposure/variation margin
+monthly_close,futures_margin_open_close,USD,yes,validate collateral and avoid duplicate variation margin
+monthly_close,short_collateral_and_proceeds,USD,yes,track restriction and interest
+monthly_close,opening_and_ending_debt,USD,yes,reconcile debt cash and margin movement
+monthly_close,stock_and_dividend_pnl,USD,yes,reconcile identifiers and corporate actions
+monthly_close,futures_and_basis_roll_pnl,USD,yes,reconcile contracts and roll/hedge fills; separate basis cost
+monthly_close,trading_costs,USD,yes,join commissions and execution charges once per external fill
+monthly_close,cash_and_margin_interest,USD,yes,split cash proceeds and short/futures margin
+monthly_close,financing_and_margin_interest,USD,yes,identify liabilities and settle day count and timestamps
+monthly_close,borrow_and_unborrowable_costs,USD,yes,evidence loan rates/recalls; model proxies carry separate ledger status
+monthly_close,total_net_return,decimal,yes,derive from signed NAV and preregistered external-flow treatment
+monthly_close,rf,decimal,yes,frozen source/vintage and daily-compounding lineage
+monthly_close,excess_total,decimal,yes,total_net_return minus RF exactly once
+daily_snapshot,business_date_and_asof_utc,date + timestamp,yes,calendar and timezone retained
+daily_snapshot,position_qty_price_fx_and_cash,shares/contracts USD,yes,validate unique account instrument and valuation timestamp
+order,parent_order_id,id,yes,join orders to fills and strategy-version hash
+order,child_order_id_and_origin_sleeve,id,yes,join pre-net child to parent; one or several signed origins
+order,formation_execution_and_benchmark_times,timestamp,yes,require clock and effective timestamps
+order,target_qty_and_signed_notional,shares/contracts USD,yes,prior position plus desired change; preserve cancels/rejects
+fill,broker_fill_id_and_parent_id,id,yes,unique immutable external identifier and matched parent
+fill,execution_timestamp_qty_price_fx,timestamp shares/contracts USD,yes,validate clock and execution provenance
+cost,ledger_event_id_type_effective_time,id enum timestamp,yes,unique immutable join to broker document or identifiable modeled entry
+cost,quantity_notional_rate_and_amount,USD rate,yes,recompute with frozen day count and source document
+manifest,manifest_and_prior_hash,sha256,yes,append-only signed chain with schema and all file fingerprints
+manifest,source_vintage_timestamp_and_versions,ids + timestamps,yes,include strategy benchmark accounting calendar and RF hashes
+manifest,operator_reviewer_close_utc_and_status,ids + timestamp,yes,include exception report and evidence of immutability

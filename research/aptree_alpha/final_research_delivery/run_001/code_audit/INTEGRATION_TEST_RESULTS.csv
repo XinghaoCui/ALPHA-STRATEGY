@@ -1,0 +1,8 @@
+测试编号,目标模块,相关代码路径,测试输入,理论预期,实际结果,数值容差,状态,失败原因,是否影响最终Alpha,是否已修复
+I01,冻结输入 / 日历,code/reproduce.py,PB Reg T AP10_B FF6 与官方 French zip,131 唯一连续月份及有限小数,两资本和全部因子对齐且官方 FF6 逐月一致,1e-12,PASS,,是,不适用
+I02,冻结 AP-tree 评分,code/rebuild.py,131 既有测试分片及冻结模型,AP10_B/AP40_B 和其他冻结列复现,10 组因子及 SDF 最大差 0,5e-12,PASS,,是,不适用
+I03,统计计算,code/reproduce.py,冻结 PB Reg T 和重新评分的 AP10_B 及 FF6,正式推断及完整 HAC 一致,两口径项目与 Statsmodels 及独立三明治矩阵通过,1e-12,PASS,,是,不适用
+I04,成本和资本,code/reproduce.py,日损益及 655 腿月 418093 父订单账,成本与双资本净值逐月闭合,两套 131 月总收益净超额与 NAV 通过,1e-12,PASS,,是,不适用
+I05,中文报告,code/figures.py / code/print_paper.py,独立复算表及 Markdown,七图成功并保持标签单位和核心统计,中文 PDF 7 页及全部七图人工核对,显示精度,PASS,,否,不适用
+
+I06,行情至 AP 树及统计,code/rebuild.py / code/reproduce.py,原指定授权 v10 清洗数据及退市事件,360 预检和 131 留出；冻结路径相同；重建因子与正式统计匹配,全量重建成功且评分 CSV 摘要完全相同,节点收益 5e-12；参数 5e-10；评分 5e-12,PASS,,是,不适用

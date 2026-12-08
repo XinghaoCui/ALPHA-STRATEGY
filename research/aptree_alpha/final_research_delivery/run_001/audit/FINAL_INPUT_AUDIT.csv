@@ -1,0 +1,10 @@
+﻿序列,路径,RF口径,最大恒等式误差,月份数,重复,缺失,开始,结束,单位
+PB,results/fiveleg_improvement_20261201/p03_pb/p03_ledger_monthly.csv,账本已扣除,1.0191500421363742e-16,131,0,0,2015-02,2025-12,小数
+Reg T,results/fiveleg_improvement_20261201/p03_regt/p03_ledger_monthly.csv,账本已扣除,1.0234868508263162e-16,131,0,0,2015-02,2025-12,小数
+MKT-RF,results/aptree_alpha_20261204/phase_01_04/run_001/ff6_monthly.csv,官方因子原定义,,131,0,0,2015-02,2025-12,小数
+SMB,results/aptree_alpha_20261204/phase_01_04/run_001/ff6_monthly.csv,官方因子原定义,,131,0,0,2015-02,2025-12,小数
+HML,results/aptree_alpha_20261204/phase_01_04/run_001/ff6_monthly.csv,官方因子原定义,,131,0,0,2015-02,2025-12,小数
+RMW,results/aptree_alpha_20261204/phase_01_04/run_001/ff6_monthly.csv,官方因子原定义,,131,0,0,2015-02,2025-12,小数
+CMA,results/aptree_alpha_20261204/phase_01_04/run_001/ff6_monthly.csv,官方因子原定义,,131,0,0,2015-02,2025-12,小数
+MOM,results/aptree_alpha_20261204/phase_01_04/run_001/ff6_monthly.csv,官方因子原定义,,131,0,0,2015-02,2025-12,小数
+AP10_B,results/aptree_alpha_20261204/phase_04_10_l10/run_002/FROZEN_AP_TEST_SERIES.csv,节点超额收益,,131,0,0,2015-02,2025-12,小数

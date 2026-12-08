@@ -1,0 +1,13 @@
+{
+  "json_errors": [],
+  "asset_count": 2673,
+  "sources": 73,
+  "evidence_rows": 14933,
+  "statuses": {
+    "verified": 14815,
+    "hash_mismatch": 3,
+    "unverified": 87,
+    "ambiguous": 28
+  },
+  "syntax_errors": []
+}

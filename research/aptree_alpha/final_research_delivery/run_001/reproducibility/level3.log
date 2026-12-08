@@ -1,0 +1,337 @@
+1979 54608 1.6162048999976832 543019008
+1980 55322 1.5145925000033458 788279296
+1981 59340 1.570075399999041 962428928
+1982 60892 1.4791393999985303 1056927744
+1983 63604 1.5728104000008898 1168490496
+1984 69642 1.5768879999959609 1302052864
+1985 69325 1.7109057999987272 1426014208
+1986 71053 1.9194484999970882 1565921280
+1987 75305 1.8826506999976118 1635545088
+1988 74759 1.9874173999996856 1685233664
+1989 71635 1.904094299999997 1717321728
+1990 70034 1.6706565999993472 1733181440
+1991 68841 1.7795404999997118 1735589888
+1992 70471 1.9553794999956153 1761918976
+1993 73627 1.9424603000006755 1786261504
+1994 79943 1.9049178000059328 1786261504
+1995 82098 2.0671854999964125 1825533952
+1996 86943 2.3118883999995887 1910431744
+1997 89905 2.23951610000222 1960816640
+1998 87878 2.294497399998363 1991356416
+1999 82109 2.210683400000562 2016526336
+2000 79375 2.1530085999984294 2029948928
+2001 72133 1.7515574999997625 2029948928
+2002 65406 1.4633102000007057 2029948928
+2003 60467 1.387606100004632 2029948928
+2004 58466 1.3384194000027492 2029948928
+2005 57803 1.2322434000016074 2029948928
+2006 56877 1.3507609000007506 2029948928
+2007 56022 1.2547999999951571 2029948928
+2008 54069 1.3048448000045028 2029948928
+2009 50423 1.175572899999679 2029948928
+2010 48424 1.11578699999518 2029948928
+2011 46558 1.14667890000419 2029948928
+2012 44944 1.1021633999989717 2029948928
+2013 43917 1.0718441999997594 2029948928
+2014 44913 1.0988011000008555 2029948928
+2015 45426 1.1646048999973573 2029948928
+2016 44182 1.0743690999952378 2029948928
+2017 43356 1.0503669000027003 2029948928
+2018 43332 1.1296234000037657 2029948928
+2019 43331 1.0600215999947977 2029948928
+2020 43493 1.092103599999973 2029948928
+2021 49312 1.1400499000010313 2029948928
+2022 53076 1.3236660999973537 2029948928
+2023 50191 1.2479506000017864 2029948928
+2024 47217 1.1255378999994718 2029948928
+2025 44841 1.2081728000048315 2029948928
+1985 panel coverage 12
+1986 panel coverage 24
+1987 panel coverage 36
+1988 panel coverage 48
+1989 panel coverage 60
+1990 panel coverage 72
+1991 panel coverage 84
+1992 panel coverage 96
+1993 panel coverage 108
+1994 panel coverage 120
+1995 panel coverage 132
+1996 panel coverage 144
+1997 panel coverage 156
+1998 panel coverage 168
+1999 panel coverage 180
+2000 panel coverage 192
+2001 panel coverage 204
+2002 panel coverage 216
+2003 panel coverage 228
+2004 panel coverage 240
+2005 panel coverage 252
+2006 panel coverage 264
+2007 panel coverage 276
+2008 panel coverage 288
+2009 panel coverage 300
+2010 panel coverage 312
+2011 panel coverage 324
+2012 panel coverage 336
+2013 panel coverage 348
+2014 panel coverage 360
+{"seconds": 236.09611500000028, "available": 8561356800, "peak": 596242432, "shards": 360}
+1985-06 10.00043580000056
+1985-12 13.951220599999942
+1986-06 17.907423999997263
+1986-12 21.778888699998788
+1987-06 25.720171299995854
+1987-12 29.889810599997872
+1988-06 33.85511089999636
+1988-12 37.90130289999797
+1989-06 41.9581263
+1989-12 45.96509340000193
+1990-06 49.90781089999655
+1990-12 53.76849349999975
+1991-06 57.62941039999714
+1991-12 61.38766459999897
+1992-06 65.36490269999922
+1992-12 69.34162420000212
+1993-06 73.4078806999969
+1993-12 77.62140769999678
+1994-06 81.78978690000076
+1994-12 86.29287759999715
+1995-06 90.90136350000103
+1995-12 95.72386820000247
+1996-06 100.27886320000107
+1996-12 104.54654350000055
+1997-06 109.22342760000174
+1997-12 114.15695479999704
+1998-06 119.25949740000215
+1998-12 124.24856790000194
+1999-06 129.21468789999926
+1999-12 133.7692986999973
+2000-06 137.92839809999714
+2000-12 142.25506859999587
+2001-06 146.65559599999688
+2001-12 150.83274209999945
+2002-06 154.96855230000074
+2002-12 158.7704939999967
+2003-06 162.78015400000004
+2003-12 166.52561279999645
+2004-06 170.15762019999966
+2004-12 173.7435536999983
+2005-06 177.3739973999982
+2005-12 181.13054269999702
+2006-06 184.826785199999
+2006-12 188.57502170000225
+2007-06 192.15867589999834
+2007-12 195.36832329999743
+2008-06 198.86744090000138
+2008-12 202.34266879999632
+2009-06 205.655468500001
+2009-12 208.98951849999867
+2010-06 212.10179020000214
+2010-12 215.21508979999635
+2011-06 218.49930779999704
+2011-12 221.65291419999994
+2012-06 224.73277470000176
+2012-12 227.78177599999617
+2013-06 230.82370269999956
+2013-12 233.78023389999726
+2014-06 236.86861050000152
+2014-12 239.90737760000047
+B XS 1 screening and pruning
+B XS 2 screening and pruning
+B XS 3 screening and pruning
+B XS 4 screening and pruning
+B XS 5 screening and pruning
+B XS 6 screening and pruning
+B XS 7 screening and pruning
+B XS 8 screening and pruning
+B XS 9 screening and pruning
+B XS 10 screening and pruning
+B XS 11 screening and pruning
+B XS 12 screening and pruning
+B XS 13 screening and pruning
+B XS 14 screening and pruning
+B XS 15 screening and pruning
+B XS 16 screening and pruning
+B XS 17 screening and pruning
+B XS 18 screening and pruning
+B XS 19 screening and pruning
+B XS 20 screening and pruning
+B XS 21 screening and pruning
+B XS 22 screening and pruning
+B XS 23 screening and pruning
+B XS 24 screening and pruning
+B XS 25 screening and pruning
+B XS 26 screening and pruning
+B XS 27 screening and pruning
+B XS 28 screening and pruning
+B XS 29 screening and pruning
+B XS 30 screening and pruning
+B XS 31 screening and pruning
+B XS 32 screening and pruning
+B XS 33 screening and pruning
+B XS 34 screening and pruning
+B XS 35 screening and pruning
+B XS 36 screening and pruning
+COMPLETE B
+C_minus30 XS 1 screening and pruning
+C_minus30 XS 2 screening and pruning
+C_minus30 XS 3 screening and pruning
+C_minus30 XS 4 screening and pruning
+C_minus30 XS 5 screening and pruning
+C_minus30 XS 6 screening and pruning
+C_minus30 XS 7 screening and pruning
+C_minus30 XS 8 screening and pruning
+C_minus30 XS 9 screening and pruning
+C_minus30 XS 10 screening and pruning
+C_minus30 XS 11 screening and pruning
+C_minus30 XS 12 screening and pruning
+C_minus30 XS 13 screening and pruning
+C_minus30 XS 14 screening and pruning
+C_minus30 XS 15 screening and pruning
+C_minus30 XS 16 screening and pruning
+C_minus30 XS 17 screening and pruning
+C_minus30 XS 18 screening and pruning
+C_minus30 XS 19 screening and pruning
+C_minus30 XS 20 screening and pruning
+C_minus30 XS 21 screening and pruning
+C_minus30 XS 22 screening and pruning
+C_minus30 XS 23 screening and pruning
+C_minus30 XS 24 screening and pruning
+C_minus30 XS 25 screening and pruning
+C_minus30 XS 26 screening and pruning
+C_minus30 XS 27 screening and pruning
+C_minus30 XS 28 screening and pruning
+C_minus30 XS 29 screening and pruning
+C_minus30 XS 30 screening and pruning
+C_minus30 XS 31 screening and pruning
+C_minus30 XS 32 screening and pruning
+C_minus30 XS 33 screening and pruning
+C_minus30 XS 34 screening and pruning
+C_minus30 XS 35 screening and pruning
+C_minus30 XS 36 screening and pruning
+COMPLETE C_minus30
+C_minus100 XS 1 screening and pruning
+C_minus100 XS 2 screening and pruning
+C_minus100 XS 3 screening and pruning
+C_minus100 XS 4 screening and pruning
+C_minus100 XS 5 screening and pruning
+C_minus100 XS 6 screening and pruning
+C_minus100 XS 7 screening and pruning
+C_minus100 XS 8 screening and pruning
+C_minus100 XS 9 screening and pruning
+C_minus100 XS 10 screening and pruning
+C_minus100 XS 11 screening and pruning
+C_minus100 XS 12 screening and pruning
+C_minus100 XS 13 screening and pruning
+C_minus100 XS 14 screening and pruning
+C_minus100 XS 15 screening and pruning
+C_minus100 XS 16 screening and pruning
+C_minus100 XS 17 screening and pruning
+C_minus100 XS 18 screening and pruning
+C_minus100 XS 19 screening and pruning
+C_minus100 XS 20 screening and pruning
+C_minus100 XS 21 screening and pruning
+C_minus100 XS 22 screening and pruning
+C_minus100 XS 23 screening and pruning
+C_minus100 XS 24 screening and pruning
+C_minus100 XS 25 screening and pruning
+C_minus100 XS 26 screening and pruning
+C_minus100 XS 27 screening and pruning
+C_minus100 XS 28 screening and pruning
+C_minus100 XS 29 screening and pruning
+C_minus100 XS 30 screening and pruning
+C_minus100 XS 31 screening and pruning
+C_minus100 XS 32 screening and pruning
+C_minus100 XS 33 screening and pruning
+C_minus100 XS 34 screening and pruning
+C_minus100 XS 35 screening and pruning
+C_minus100 XS 36 screening and pruning
+COMPLETE C_minus100
+C_zero XS 1 screening and pruning
+C_zero XS 2 screening and pruning
+C_zero XS 3 screening and pruning
+C_zero XS 4 screening and pruning
+C_zero XS 5 screening and pruning
+C_zero XS 6 screening and pruning
+C_zero XS 7 screening and pruning
+C_zero XS 8 screening and pruning
+C_zero XS 9 screening and pruning
+C_zero XS 10 screening and pruning
+C_zero XS 11 screening and pruning
+C_zero XS 12 screening and pruning
+C_zero XS 13 screening and pruning
+C_zero XS 14 screening and pruning
+C_zero XS 15 screening and pruning
+C_zero XS 16 screening and pruning
+C_zero XS 17 screening and pruning
+C_zero XS 18 screening and pruning
+C_zero XS 19 screening and pruning
+C_zero XS 20 screening and pruning
+C_zero XS 21 screening and pruning
+C_zero XS 22 screening and pruning
+C_zero XS 23 screening and pruning
+C_zero XS 24 screening and pruning
+C_zero XS 25 screening and pruning
+C_zero XS 26 screening and pruning
+C_zero XS 27 screening and pruning
+C_zero XS 28 screening and pruning
+C_zero XS 29 screening and pruning
+C_zero XS 30 screening and pruning
+C_zero XS 31 screening and pruning
+C_zero XS 32 screening and pruning
+C_zero XS 33 screening and pruning
+C_zero XS 34 screening and pruning
+C_zero XS 35 screening and pruning
+C_zero XS 36 screening and pruning
+COMPLETE C_zero
+C_plus100 XS 1 screening and pruning
+C_plus100 XS 2 screening and pruning
+C_plus100 XS 3 screening and pruning
+C_plus100 XS 4 screening and pruning
+C_plus100 XS 5 screening and pruning
+C_plus100 XS 6 screening and pruning
+C_plus100 XS 7 screening and pruning
+C_plus100 XS 8 screening and pruning
+C_plus100 XS 9 screening and pruning
+C_plus100 XS 10 screening and pruning
+C_plus100 XS 11 screening and pruning
+C_plus100 XS 12 screening and pruning
+C_plus100 XS 13 screening and pruning
+C_plus100 XS 14 screening and pruning
+C_plus100 XS 15 screening and pruning
+C_plus100 XS 16 screening and pruning
+C_plus100 XS 17 screening and pruning
+C_plus100 XS 18 screening and pruning
+C_plus100 XS 19 screening and pruning
+C_plus100 XS 20 screening and pruning
+C_plus100 XS 21 screening and pruning
+C_plus100 XS 22 screening and pruning
+C_plus100 XS 23 screening and pruning
+C_plus100 XS 24 screening and pruning
+C_plus100 XS 25 screening and pruning
+C_plus100 XS 26 screening and pruning
+C_plus100 XS 27 screening and pruning
+C_plus100 XS 28 screening and pruning
+C_plus100 XS 29 screening and pruning
+C_plus100 XS 30 screening and pruning
+C_plus100 XS 31 screening and pruning
+C_plus100 XS 32 screening and pruning
+C_plus100 XS 33 screening and pruning
+C_plus100 XS 34 screening and pruning
+C_plus100 XS 35 screening and pruning
+C_plus100 XS 36 screening and pruning
+COMPLETE C_plus100
+L3 训练与剪枝参数一致。
+2015 panel coverage 11
+2016 panel coverage 23
+2017 panel coverage 35
+2018 panel coverage 47
+2019 panel coverage 59
+2020 panel coverage 71
+2021 panel coverage 83
+2022 panel coverage 95
+2023 panel coverage 107
+2024 panel coverage 119
+2025 panel coverage 131
+{"seconds": 47.47513839999738, "available": 7017877504, "peak": 528072704, "shards": 131}
+L3 复算 131 月全部 10 项冻结因子及 SDF，最大绝对差 0。
