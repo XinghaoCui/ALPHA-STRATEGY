@@ -1,0 +1,25 @@
+group,test_id,status,actual
+UNIT,identification_preserves_predictions,PASS,assertions passed
+UNIT,moment_vs_stock_least_squares,PASS,assertions passed
+UNIT,HAC_crosscheck,PASS,assertions passed
+UNIT,formal_block_clock,PASS,assertions passed
+UNIT,L18-bm,PASS,assertions passed
+UNIT,L18-gp,PASS,assertions passed
+UNIT,L18-ag,PASS,assertions passed
+UNIT,L18-accr,PASS,assertions passed
+UNIT,L18-lev,PASS,assertions passed
+UNIT,L18-ep,PASS,assertions passed
+UNIT,L18-roe,PASS,assertions passed
+UNIT,L18-roa,PASS,assertions passed
+UNIT,L18-cfo_at,PASS,assertions passed
+UNIT,L18-ato,PASS,assertions passed
+UNIT,L18-pm,PASS,assertions passed
+UNIT,L18-capx_at,PASS,assertions passed
+UNIT,L18-issuance,PASS,assertions passed
+UNIT,L18-accr_bs,PASS,assertions passed
+UNIT,L18-rd_at,PASS,assertions passed
+UNIT,L18_accounting_fixture,PASS,assertions passed
+UNIT,L18-size,PASS,assertions passed
+UNIT,L18-mom,PASS,assertions passed
+UNIT,L18-rev,PASS,assertions passed
+UNIT,RF_compound_and_once,PASS,assertions passed

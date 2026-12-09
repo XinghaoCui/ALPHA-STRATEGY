@@ -1,0 +1,8 @@
+id,failed_stage,observed,recovery,remaining_impact
+F01,package index,pip version resolution failed,offline locked wheel install,none in local Windows
+F02,bulk natural labels,DuckDB allocation failure,25 independent yearly batches,none on validated natural labels
+F03,frozen PB schema,new zero-column absent,confirm zero and compare every historical numeric column,none on matched books
+F04,legacy labels arithmetic,double precision and scalar conversion differed,exact production float32 arithmetic and exchange eligibility,none on certification scope
+F05,pdf browser backend,timed out,Matplotlib TrueType layout and Poppler inspection,no content change
+F06,original WRDS reconstructions,complete historical version and as-reported data unavailable,record authorization and version requirements,R5 BLOCKED
+F07,production K9 cold input,k9 historical re-estimation inputs and trials not fully reconstructed,replay PB and Reg T frozen exposures,R4 PARTIAL PASS

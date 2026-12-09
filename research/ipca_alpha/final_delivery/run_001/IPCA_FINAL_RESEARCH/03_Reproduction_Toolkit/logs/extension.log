@@ -1,0 +1,9 @@
+3.11.9 exact locked dependency versions verified
+identity cases removed 4
+October validation 2599
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+December eligible 2569 formation 2570
+December bootstrap block 6
+December bootstrap block 12
+December bootstrap block 24

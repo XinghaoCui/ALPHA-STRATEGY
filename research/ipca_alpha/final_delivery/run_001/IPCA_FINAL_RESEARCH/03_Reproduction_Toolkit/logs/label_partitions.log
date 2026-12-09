@@ -1,0 +1,76 @@
+3.11.9 exact locked dependency versions verified
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2001 16965
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2002 33657
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2003 34279
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2004 33899
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2005 33543
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2006 33800
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2007 33467
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2008 32446
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2009 30185
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2010 32319
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2011 32138
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2012 31300
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2013 32279
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2014 32510
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2015 32747
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2016 32249
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2017 31927
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2018 31547
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2019 30600
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2020 30514
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2021 30339
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2022 32155
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2023 32233
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2024 31496
+C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py:123: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+  terminal=(x.terminal_count.eq(1) & x.event_count.eq(1) & timing & ~x.embedded_imputed.fillna(False).astype(bool)
+clean labels 2025 25506

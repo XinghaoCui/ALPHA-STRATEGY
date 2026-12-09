@@ -1,0 +1,25 @@
+Traceback (most recent call last):
+  File "C:\Users\Han\AppData\Local\Programs\Python\Python311\Lib\importlib\metadata\__init__.py", line 563, in from_name
+    return next(cls.discover(name=name))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+StopIteration
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\scripts\reproduce.py", line 281, in <module>
+    main()
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\scripts\reproduce.py", line 222, in main
+    env()
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\scripts\reproduce.py", line 34, in env
+    assert md.version(k)==v,(k,md.version(k),v)
+           ^^^^^^^^^^^^^
+  File "C:\Users\Han\AppData\Local\Programs\Python\Python311\Lib\importlib\metadata\__init__.py", line 1009, in version
+    return distribution(distribution_name).version
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Han\AppData\Local\Programs\Python\Python311\Lib\importlib\metadata\__init__.py", line 982, in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Han\AppData\Local\Programs\Python\Python311\Lib\importlib\metadata\__init__.py", line 565, in from_name
+    raise PackageNotFoundError(name)
+importlib.metadata.PackageNotFoundError: No package metadata was found for ipca

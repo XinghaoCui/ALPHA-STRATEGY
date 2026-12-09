@@ -1,0 +1,50 @@
+{
+  "K_primary": 5,
+  "K_secondary": 6,
+  "restricted": true,
+  "instruments": [
+    "constant",
+    "size",
+    "mom",
+    "rev",
+    "bm",
+    "gp",
+    "ag",
+    "accr",
+    "lev",
+    "ep",
+    "roe",
+    "roa",
+    "cfo_at",
+    "ato",
+    "pm",
+    "capx_at",
+    "issuance",
+    "accr_bs",
+    "rd_at"
+  ],
+  "seeds": [
+    0,
+    101,
+    202
+  ],
+  "tol": 1e-08,
+  "max_iter": 2000,
+  "regularization": 0,
+  "training_from": "2001-08",
+  "training_through": "2015-01",
+  "training_months": 162,
+  "training_stock_months": 442272,
+  "formation_through": "2014-12",
+  "common_eval": 130,
+  "evaluation_from": "2015-02",
+  "evaluation_through": "2025-11",
+  "factor_rule": "frozen Gamma per month cross-sectional OLS",
+  "hac_lags": [
+    4,
+    6,
+    12
+  ],
+  "small_sample_correction": false,
+  "rf_deducted_again": false
+}

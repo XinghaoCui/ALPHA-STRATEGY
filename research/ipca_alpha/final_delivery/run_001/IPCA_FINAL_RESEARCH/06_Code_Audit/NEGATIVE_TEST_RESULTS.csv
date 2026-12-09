@@ -1,0 +1,4 @@
+group,test_id,status,actual
+NEGATIVE,rank_deficient,PASS,raised AssertionError
+NEGATIVE,nonfinite,PASS,raised AssertionError
+NEGATIVE,missing_input,PASS,raised FileNotFoundError

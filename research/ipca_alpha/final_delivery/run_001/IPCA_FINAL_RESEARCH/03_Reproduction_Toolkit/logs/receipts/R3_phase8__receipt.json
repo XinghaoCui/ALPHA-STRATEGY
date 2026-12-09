@@ -1,0 +1,10 @@
+{
+  "scope": "frozen same-version natural-month and P03 authorized inputs",
+  "cf2_fit_recomputed": true,
+  "rebuilt_input_run": "research\\ipca_alpha\\final_delivery\\run_001\\clean_run\\R3_natural",
+  "source": {
+    "exclusion.py": "3c7ed41e62d7f0eaeb47d86d579e16a7a4c6420278d315f2095d835b5c645b1c",
+    "crossfit.py": "352d1518571a1a07c994a7ebb26f79efde468e05b085c4510ad84f444e3d3950",
+    "common.py": "e376542a04ae15896ede7b57b19099403e0b370abf2ae00625107af5127b1b14"
+  }
+}

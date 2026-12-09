@@ -1,0 +1,12 @@
+phase,question,status,evidence,remaining
+8.0,Historical baseline and protocol,PASS,BASELINE_HASH_MANIFEST.json; PHASE8_EXECUTION_PLAN.md,Git ancestry unavailable in this checkout
+8.1,Historical Gate D,FAIL,FINAL_GATE_D_DECISION.md; RETURN_ELIGIBILITY_AUDIT.csv,Unfiltered same-vintage events as-reported data and execution anchors
+8.1,Original November formation and supplemental December,PARTIAL PASS,DECEMBER_FORMATION_OCTOBER_PARITY.csv; DECEMBER_2025_HISTORY_EXTENSION.csv; DECEMBER_BOOTSTRAP_INFERENCE.csv,Inherited event and accounting certification limits
+8.1,Natural-month materiality on frozen capital path,PARTIAL PASS,BEFORE_AFTER_MODEL_COMPARISON.csv; DATA_MATERIALITY_ASSESSMENT.md,Corrected full P03 and old-window characteristic claims not identified
+8.2,Independent replication of original deletion points,PASS,ORIGINAL_SENSITIVITY_REPLICATION.csv,
+8.2,Extended partial deletion through 90 percent,PARTIAL PASS,EXTENDED_EXCLUSION_RESULTS.csv; MATCHED_SAMPLE_COMPARISON.csv; EXCLUSION_BOOTSTRAP_RESULTS.csv,Ex-post exposure sorting and magnitudes vary
+8.2,Complete holdings exclusion,BLOCKED,FACTOR_IDENTIFICATION_DIAGNOSTICS.csv,0 of 130 months eligible for both scope definitions
+8.3,CF1 and CF2 stock contribution,PARTIAL PASS,CF1_RESULTS.csv; CF2_RESULTS.csv; CROSS_FITTING_INFERENCE.csv,Historical transforms and replay gaps condition inference
+8.3,Capitalized independent cross-fit,BLOCKED,FOLD_RETURN_RECONCILIATION.csv; CROSS_FITTING_FEASIBILITY_REPORT.md,No unique shared capital transaction and hedge allocation
+8.4,Historical fifth-leg risk and Sharpe rationale,PASS,SHARPE_VOLATILITY_VERIFICATION.csv; FOUR_VS_FIVE_LEG_MATCHED_COMPARISON.csv,Matched modeled PB with reallocated comparison and no matched four-leg detailed costs
+8.5,Overall independent historical model acceptance,WARNING,PHASE8_MODEL_ACCEPTANCE_REPORT.md,Historical evidence with unresolved data certification and complete independent capital benchmark

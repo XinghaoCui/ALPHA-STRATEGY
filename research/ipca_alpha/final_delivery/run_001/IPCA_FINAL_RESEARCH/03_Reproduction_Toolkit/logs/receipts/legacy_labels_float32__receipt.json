@@ -1,0 +1,12 @@
+{
+  "keys": 784100,
+  "matches_original_A": true,
+  "B_policy": "apply explicitly registered A/B label-eligibility mask",
+  "window": "(next-close entry, next-close exit]",
+  "verified": {
+    "results/independent_ipca_alpha/phase2_5_missing_data/final_return_eligibility_20261204/M1_candidate_A.parquet": "bf198bdb246b8a612fb1955889f7f606e6b52f20f64954376ad2926da4c04302",
+    "results/independent_ipca_alpha/phase2_5_missing_data/final_return_eligibility_20261204/M1_candidate_B.parquet": "78b02ad0a2247910c9b8d6d813a9e4b1025094aa1c341f67a252cfd4dbb6097a",
+    "CRSP/ff_factors_daily.parquet": "403c0721b228e3105fab4ce11c9ccf7df88953d1ee57087b2e5a59af013ef995",
+    "CRSP/crsp_clean_daily.parquet": "2ba30be0926a41c45b380f2368f9a931313a5eb4cc6a76560cc6a1c063e1f44a"
+  }
+}

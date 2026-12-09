@@ -1,0 +1,24 @@
+3.11.9 exact locked dependency versions verified
+Traceback (most recent call last):
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\scripts\reproduce.py", line 308, in <module>
+    if a.command in {"reproduce_full","resume","reestimate_bootstrap"}:
+^^
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\scripts\reproduce.py", line 286, in main
+    for rel in a.data_hashes:
+    ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\scripts\render_paper.py", line 153, in generate
+    produce_pdf(htmlfile,out/f"{name}.pdf",out)
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\scripts\render_paper.py", line 72, in produce_pdf
+    subprocess.run(args,stdout=log,stderr=log,check=True,timeout=90,creationflags=flags)
+  File "C:\Users\Han\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Han\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 1228, in communicate
+    sts = self.wait(timeout=self._remaining_time(endtime))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Han\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Han\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 1593, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-component-update', '--no-pdf-header-footer', '--user-data-dir=C:\\Users\\Han\\Projects\\ALPHA-STRATEGY\\research\\ipca_alpha\\final_delivery\\run_001\\clean_run\\paper\\pdf_profile', '--print-to-pdf=C:\\Users\\Han\\Projects\\ALPHA-STRATEGY\\research\\ipca_alpha\\final_delivery\\run_001\\clean_run\\paper\\FINAL_IPCA_RESEARCH_REPORT_CN.pdf', 'file:///C:/Users/Han/Projects/ALPHA-STRATEGY/research/ipca_alpha/final_delivery/run_001/clean_run/paper/FINAL_IPCA_RESEARCH_REPORT_CN.html']' timed out after 90.0 seconds

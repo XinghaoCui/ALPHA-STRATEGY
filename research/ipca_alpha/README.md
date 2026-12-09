@@ -1,3 +1,13 @@
+# IPCA Final Research Delivery V2.0 — Phase 8 & Phase 9 Completed
+
+**最新正式交付** · [交付首页](final_delivery/run_001/IPCA_FINAL_RESEARCH/README_CN.md) · [中文研究论文 PDF](final_delivery/run_001/IPCA_FINAL_RESEARCH/01_Research_Report/FINAL_IPCA_RESEARCH_REPORT_CN.pdf) · [最终验收](final_delivery/run_001/IPCA_FINAL_RESEARCH/09_Project_Manifest/FINAL_PROJECT_ACCEPTANCE_REPORT_CN.md)
+
+总评 **PASS WITH DISCLOSED LIMITATIONS**。核心研究复现 R0–R3 通过，R4 为 **PARTIAL PASS**，R5 为 **BLOCKED**。历史数据认证 Gate D 维持 **FAIL**，完整持仓删除和完整净资本交叉拟合仍受识别条件限制。受限输入及合法获取要求见新版交付内的数据访问说明。
+
+## 历史研究归档
+
+下方为此前发布的研究归档及原有入口。
+
 # IPCA Alpha
 
 IPCA Alpha uses instrumented principal component analysis to estimate characteristic-driven risk loadings and latent factors. Its restricted model constrains the characteristic-alpha term to zero. The unrestricted model adds a constant factor to estimate that term. The stock-level inference and the later five-leg portfolio time-series alpha analysis use different response variables and hypotheses.

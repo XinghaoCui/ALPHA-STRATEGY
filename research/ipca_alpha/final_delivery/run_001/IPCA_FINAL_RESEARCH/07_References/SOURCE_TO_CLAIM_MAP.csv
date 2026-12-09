@@ -1,0 +1,42 @@
+claim_id,definition,source,function,line,tests,result,reference,reference_section,status
+QWN,月矩、逐股目标,03_Reproduction_Toolkit/src/authoritative/research/ipca_alpha/estimate_panel_ipca.py,estimate,30,test_core.py moment_case,model_fit_summary.csv,KPS,§3,VERIFIED
+ALS,Gamma 联立更新,03_Reproduction_Toolkit/src/authoritative/research/ipca_alpha/l18_core.py,gamma_solve,21,test_core.py moment_case,model_starts.csv,KPS,§3,VERIFIED
+QR,正交、投影、拟合值不变,03_Reproduction_Toolkit/src/authoritative/research/ipca_alpha/l18_core.py,identify,8,test_core.py ident,model_starts.csv,KPS,§3,VERIFIED
+HAC,Bartlett 协方差,03_Reproduction_Toolkit/scripts/reproduce.py,independent_hac,121,QR 与 Statsmodels,HAC_FULL_COVARIANCE.csv,Newey–West,§2,VERIFIED
+KPSIID,联合零假设 t5 月份抽样,03_Reproduction_Toolkit/src/authoritative/research/ipca_alpha/run_phase41_kps.py,run_draw,62,characteristic_inference.py,characteristic_iid.csv,KPS,§3.1,VERIFIED
+KPSBLOCK,中心化循环区块,03_Reproduction_Toolkit/src/authoritative/research/ipca_alpha/run_phase42_block.py,generate,63,R3_characteristic_block,characteristic_block.csv,Politis–Romano 与项目协议,项目 §6,VERIFIED
+PBOOT,训练及评价两阶段,03_Reproduction_Toolkit/src/authoritative/research/ipca_alpha/phase7_4_to_7_6/bootstrap.py,run_draw,55,bootstrap_formal,bootstrap_formal_bootstrap_pvalues.csv,Politis–Romano 与项目协议,项目 §6,VERIFIED
+CAP,P03 资本契约,03_Reproduction_Toolkit/src/authoritative/results/fiveleg_improvement_20261201/p03_capital_ledger.py,build_ledger,318,p03_capital_replay.py,SHARED_P03_SOURCE_MANIFEST.csv,项目定义,资本口径,VERIFIED
+EXCLUSION,持仓留出,03_Reproduction_Toolkit/src/research_core/exclusion.py,identify,24,Phase 8 replay,EXTENDED_EXCLUSION_RESULTS.csv,项目定义,Phase 8.2,VERIFIED
+CF,折外时序与截距和,03_Reproduction_Toolkit/src/research_core/crossfit.py,sum_hac,105,Phase 8 replay,CROSS_FITTING_INFERENCE.csv,项目定义,Phase 8.3,VERIFIED
+LABELS,自然月股票标签,03_Reproduction_Toolkit/src/research_core/natural_month.py,labels,75,独立重建 784100 形成键,clean_daily_to_labels/receipt.json,项目定义,Phase 7.2,VERIFIED
+L18-constant,1,03_Reproduction_Toolkit/scripts/rebuild_features.py,prepare_year,11,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-size,log(mvel1),03_Reproduction_Toolkit/src/authoritative/characteristics.py,price_chars,102,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-mom,close[t-21]/close[t-252]-1,03_Reproduction_Toolkit/src/authoritative/characteristics.py,price_chars,102,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-rev,close[t]/close[t-21]-1,03_Reproduction_Toolkit/src/authoritative/characteristics.py,price_chars,102,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-bm,(coalesce(ceq|seq)+zero(txditc)-zero(pstk))/ME for positive BE and ME,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars,74,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-gp,(sale-cogs)/at,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars,74,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-ag,at/at_lag-1,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars,74,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-accr,(ni-oancf)/at,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars,74,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-lev,lt/at,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars,74,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-ep,ib/ME,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-roe,ib/ceq_lag,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-roa,ib/at_lag,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-cfo_at,oancf/at,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-ato,sale/at,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-pm,ib/sale,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-capx_at,capx/at,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-issuance,(csho*ajex)/(csho_lag*ajex_lag)-1,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-accr_bs,((delta act-delta che)-(delta lct-delta dlc-delta txp)-dp)/at_lag,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-rd_at,zero(xrd)/at,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-formation_date,month-end session,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-execution_date,next trading session,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-realization_date,next formation plus one session,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-permno,stock identity,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-gvkey,valid linked company,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-raw_stock_return,product(1+tot_ret)-1,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-matched_rf_return,product(1+rf)-1,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-excess_return,raw_stock_return-matched_rf_return,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-natural_excess,natural month total return minus natural month RF,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-excess_total,total_net-rf,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED
+L18-trading_pnl_ratio,(stock plus hedge less order costs)/opening capital when inputs in USD,03_Reproduction_Toolkit/src/authoritative/characteristics.py,fundamental_chars_ext,113,25 年数据重建及合成夹具,clean_feature_reconstruction.csv,项目适配,L18 字典,VERIFIED

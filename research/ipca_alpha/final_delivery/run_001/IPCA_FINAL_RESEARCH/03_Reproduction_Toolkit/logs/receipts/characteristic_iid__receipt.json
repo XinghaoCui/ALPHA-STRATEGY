@@ -1,0 +1,17 @@
+{
+  "reestimated_slots": 1000,
+  "method": "iid",
+  "groups": [
+    {
+      "panel": "A",
+      "K": 5,
+      "L": 0,
+      "method": "iid",
+      "draws": 1000,
+      "observed_W_alpha": 2.490562625093195e-05,
+      "p_plus_one": 0.000999000999000999,
+      "exceedances": 0,
+      "failed_attempts": 2
+    }
+  ]
+}

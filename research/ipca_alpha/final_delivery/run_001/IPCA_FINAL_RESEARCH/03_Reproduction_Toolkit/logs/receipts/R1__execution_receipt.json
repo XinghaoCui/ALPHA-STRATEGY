@@ -1,0 +1,42 @@
+{
+  "command": "reproduce_statistics",
+  "seconds": 11.218999999999141,
+  "python": "C:\\Users\\Han\\Projects\\ALPHA-STRATEGY\\research\\ipca_alpha\\final_delivery\\run_001\\clean_env\\Scripts\\python.exe",
+  "code": "9af0752d263879193240230bcc2834a39aadf5d964bfb8d298820f1b546f2f4a",
+  "verified": {
+    "results/independent_ipca_alpha/phase2_5_missing_data/final_return_eligibility_20261204/M1_candidate_A.parquet": "bf198bdb246b8a612fb1955889f7f606e6b52f20f64954376ad2926da4c04302",
+    "results/portfolio_alpha_phase7_2_20261208/run_003/natural_month_label_audit.parquet": "fdbf8510f34835f08a48b0b8a55f8ec55832745db8a6d86cb096e912ef6af06e",
+    "results/fiveleg_improvement_20261201/p03_pb/p03_ledger_monthly.csv": "c6f34503e45f84bd3410cfc5e5e2221303d22c71d8acbca6738460d92bc55c0d",
+    "results/portfolio_alpha_phase7_2_20261208/run_003/natural_month_K5_restricted_training_fit.npz": "13016c6189556bafe42b10ca3e5478e078609b6d04a6fbd5fb71b15dcf97c61b",
+    "results/portfolio_alpha_phase7_2_20261208/run_003/natural_month_K6_restricted_training_fit.npz": "f4e49c875d2245b5b4322bce0c4035d1f3d441313d640a57e8c6fe72288ac22d",
+    "results/portfolio_alpha_phase7_2_20261208/run_003/portfolio_alpha_B.csv": "71767a8875de423e4c994232861356631d27a5fde921a935e8a10c0b27bfef53",
+    "CRSP/ff_factors_daily.parquet": "403c0721b228e3105fab4ce11c9ccf7df88953d1ee57087b2e5a59af013ef995",
+    "results/independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_4/bootstrap_replications.parquet": "81c1f70fe5145bda54e755211edaa551089373d943cb728de06c7d488c55f2e7",
+    "results/independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_4/bootstrap_pvalues.csv": "d681606fb6ab8b2f0001b2ffd242993207575738b092e05aa46ac3069346af42",
+    "results/independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_4/bootstrap_confidence_intervals.csv": "5fec1881d6f752bb8124b7a6c52a33c21eab048bccd3cf5dba2d0dd35913a0fe",
+    "results/independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_6/rolling_alpha_36m.csv": "ff2f574ca862cc549433d4b6e1d4ad9796fdae8cef7634303dba5ce5fbf5b120",
+    "results/independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_6/subperiod_alpha.csv": "da9ae0999cd454827634046e52690c79ef467dd8fa3b510bb9b14bda7c6e2a9e",
+    "results/independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_5/five_leg_monthly_contribution_ledger.parquet": "1e57e7456257d771b014d0f36a0c0c5295b1c5cde0eaa072bbac65b47fe3355b",
+    "results/independent_ipca_alpha/phase7_4_to_7_6_20261208/run_001/phase7_5/leg_alpha_attribution.csv": "3a15999efecec680edf7ee318e996b6d733576672565b73a047d2fd34ecc6103",
+    "results/independent_ipca_alpha/phase8_20261209/run_001/FACTOR_IDENTIFICATION_DIAGNOSTICS.csv": "300a2e822c78298eb63c9d59b37d9219c9d8f4e8ba5eac69aef2c0b5ac1c0ae1",
+    "results/independent_ipca_alpha/phase8_20261209/run_001/EXTENDED_EXCLUSION_RESULTS.csv": "8c00ceb88e9702e197f6f614541b5e85d5392ce0992b98ef769bc2f260fdc2bd",
+    "results/independent_ipca_alpha/phase8_20261209/run_001/EXCLUSION_BOOTSTRAP_RESULTS.csv": "114084c1869167a6e28bb5da98b0b6000bab74929a8a0ca569e6232540018087",
+    "results/independent_ipca_alpha/phase8_20261209/run_001/FOLD_RETURN_RECONCILIATION.csv": "75e817dd22d1f40c197bfa182d3416546f61f05eae4f2e826a54a27abc5697ba",
+    "results/independent_ipca_alpha/phase8_20261209/run_001/FOLD_ASSIGNMENT_MANIFEST.csv": "da72696a0d5c001dcc7e82710a0cae3bed0883a436e37caec2053f55612a56fb",
+    "results/independent_ipca_alpha/phase8_20261209/run_001/CF1_RESULTS.csv": "4c15c060ad08c84b9273d8b886500fbb4707f9fd657abf496161f20fe9139653",
+    "results/independent_ipca_alpha/phase8_20261209/run_001/FOLD_EVALUATION_DIAGNOSTICS.csv": "b67efd5b26c07990a88cd6b0b1b86e73c26f3b99ab65b360323d141a0b077057",
+    "results/independent_ipca_alpha/phase8_20261209/run_001/CF2_RESULTS.csv": "e91e1d03c8ce721244eb0f0efd4e97db4aa5397aca539d7c573bd40bbeef0f8a",
+    "results/independent_ipca_alpha/phase8_20261209/run_001/DECEMBER_BOOTSTRAP_DRAWS.csv": "f5fd5d55c5654b0ff49c03f1eef7b1a362b65b501cf6597a08714a275b4e6402",
+    "results/independent_ipca_alpha/phase8_20261209/run_001/DECEMBER_BOOTSTRAP_INFERENCE.csv": "579353e8f70a6a27893c5e878c400643132d95616154e1f2fc1e561c7b9fef24",
+    "results/independent_ipca_alpha/phase8_20261209/run_001/DECEMBER_2025_HISTORY_EXTENSION.csv": "1b1fd7dde7ec5bd060c8af8e171ed9b35612155abbc8d40523590f81b084fea5"
+  },
+  "argv": [
+    "reproduce_statistics",
+    "--evidence-root",
+    ".",
+    "--data-root",
+    "E:/Alpha lab data/Data/Data",
+    "--output",
+    "research/ipca_alpha/final_delivery/run_001/clean_run/R1"
+  ]
+}

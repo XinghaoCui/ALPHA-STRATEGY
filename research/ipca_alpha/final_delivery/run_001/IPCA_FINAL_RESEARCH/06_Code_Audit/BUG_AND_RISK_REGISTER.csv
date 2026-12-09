@@ -1,0 +1,9 @@
+id,level,kind,state,symptom,evidence,impact
+H90507,P1,历史数据资格,FAIL,退市分量跨旧持有期附着,Phase8 DELISTING_RECONCILIATION.csv,仍影响旧窗口标签认证
+HRESTATED,P1,数据版本,BLOCKED,缺 as-reported 报表及部分事件版本,DATA_ACCESS_LIMITATIONS_CN.md,不能认证完整历史可用性
+HCAP,P1,经济识别,BLOCKED,共享资本和对冲无法逐折唯一分配,CROSS_FITTING_INFERENCE.csv,只接受股票损益贡献的独立评价
+P9MEM,P2,工程,RESOLVED,全窗 DuckDB 连接超内存,logs/reproduce_full_clean.log; logs/label_partitions.log,分年度后以逐键状态和数值核对
+P9FLOAT,P2,数值精度,RETESTED,双精度旧标签与冻结 float32 有舍入差,logs/legacy_labels.log; logs/legacy_labels_float32.log,使用生产运算精度而不修改历史值
+P9LEDGER,P2,数据结构,RESOLVED,冻结账本缺后补违规利差列,logs/p03_capital.log; logs/p03_capital_verified.log,新列恒零且无违规
+P9ENV,P2,工程,RESOLVED,包索引不可用和离线 wheel 标签,logs/install_offline_final.log; logs/pip_check.log,新 venv 版本已验证
+P9PDF,P3,交付,RESOLVED,浏览器后端未稳定产生 PDF,logs/paper_final.log,使用嵌入中文字体分页输出

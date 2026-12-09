@@ -1,0 +1,5 @@
+name,role,source
+CRSP CIZ,official guide,https://indexes.morningstar.com/research-data-products/document-library
+CRSP_Daily_Manual_v10.pdf,project manual,DATA_HASH_MANIFEST.csv
+Compustat / WRDS,licensed archive,https://wrds-www.wharton.upenn.edu/
+CRSP event SQL,observed eligibility filter,Supplement_data_IPCA/crsp_stkdelists_allpermno_2000_2025.sql

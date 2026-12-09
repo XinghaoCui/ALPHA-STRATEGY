@@ -1,0 +1,201 @@
+{
+  "result": "PASS WITH DISCLOSED LIMITATIONS",
+  "measurements": 33,
+  "stages": [
+    [
+      "R0",
+      "PASS",
+      "中文资料、模型和结果证据映射",
+      "源码、结果和文献登记完整可定位"
+    ],
+    [
+      "R1",
+      "PASS",
+      "独立工作目录；76 项统计、资本与推断",
+      "TA_R1；冻结证据重新计算"
+    ],
+    [
+      "R2",
+      "PASS",
+      "8 个历史模型与自然月 K5/K6；主股级 IID/循环；6,000 组合重训；留出/CF/扩展",
+      "其他股票端次规格正式分布经冻结验证"
+    ],
+    [
+      "R3",
+      "PASS",
+      "从清洗层重构 784,100 旧窗及自然月形成键，重建全部 L18；主股级、组合正式 Bootstrap、留出/CF、历史扩展",
+      "P03 为冻结资本输入，单列 R4；非核心 M0–M5 不全量启动"
+    ],
+    [
+      "R4",
+      "PARTIAL PASS",
+      "PB/Reg T 各 131 月资本公式；四份跨项目哈希一致",
+      "完整生产 K9 参数及上游持仓冷启动缺充分证据"
+    ],
+    [
+      "R5",
+      "BLOCKED",
+      "原始库及项目清洗数据血缘登记",
+      "原始历史 WRDS/CIZ 同版全量事件及 as-reported 财报缺失"
+    ]
+  ],
+  "receipts": [
+    {
+      "local_origin": "clean_run/bootstrap_formal/bootstrap/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/bootstrap_formal__bootstrap__receipt.json",
+      "sha256": "4d495986af5bf8dfddff317fcd334ba37ce3ada9d5d083eb5ada35e18470aaa2"
+    },
+    {
+      "local_origin": "clean_run/bootstrap_formal/execution_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/bootstrap_formal__execution_receipt.json",
+      "sha256": "79486b5df8e1b82a23a0b6faaf29ee657b3f1ffb11ad44a6520cb8a9386c9a1a"
+    },
+    {
+      "local_origin": "clean_run/characteristic_block/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/characteristic_block__receipt.json",
+      "sha256": "cdc23f7d85c06070bc4703246cc138ba6723a0787ff38c4c8fdbecc3d20638df"
+    },
+    {
+      "local_origin": "clean_run/characteristic_iid/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/characteristic_iid__receipt.json",
+      "sha256": "e6c3ad1a7f28e33573b061d9a3493f65b899cdac6b0aa6c5944a4d7efeb421de"
+    },
+    {
+      "local_origin": "clean_run/checkpoint_test/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/checkpoint_test__receipt.json",
+      "sha256": "f8ac7fbd2aa9b9a598020f6e89b1f9b24c537d8894d23f14498abf254cef18ed"
+    },
+    {
+      "local_origin": "clean_run/checkpoint_test_verified/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/checkpoint_test_verified__receipt.json",
+      "sha256": "f8ac7fbd2aa9b9a598020f6e89b1f9b24c537d8894d23f14498abf254cef18ed"
+    },
+    {
+      "local_origin": "clean_run/extension/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/extension__receipt.json",
+      "sha256": "71da97f89e25deb2296d052948ba16dccc1e722e603e314fc27034de783c146d"
+    },
+    {
+      "local_origin": "clean_run/label_partitions/clean_daily_to_labels/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/label_partitions__clean_daily_to_labels__receipt.json",
+      "sha256": "7d6b82ac2b32e8df0a4fd57cbf4280f715e6882f1f3b03401c0c553cf2efc525"
+    },
+    {
+      "local_origin": "clean_run/label_partitions/execution_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/label_partitions__execution_receipt.json",
+      "sha256": "a3eff6460c89006c3e08fcd61b7b275411e4cd81f3302feb853d7205b7f8047e"
+    },
+    {
+      "local_origin": "clean_run/legacy_labels/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/legacy_labels__receipt.json",
+      "sha256": "263439ef290c8447eb6c1e096d95e723adb942ad40e9ef6818f1495a692f53b1"
+    },
+    {
+      "local_origin": "clean_run/legacy_labels_exact/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/legacy_labels_exact__receipt.json",
+      "sha256": "263439ef290c8447eb6c1e096d95e723adb942ad40e9ef6818f1495a692f53b1"
+    },
+    {
+      "local_origin": "clean_run/legacy_labels_float32/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/legacy_labels_float32__receipt.json",
+      "sha256": "e7a63ae5171666c8a04162f872d4ca34e1ceb075dca737ebe637c218ae83a2b7"
+    },
+    {
+      "local_origin": "clean_run/p03_capital_verified/capital_kernels_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/p03_capital_verified__capital_kernels_receipt.json",
+      "sha256": "ea51dabd96c84c51d2953a82a81b5f78b0379338128f16204dd62bfd75405782"
+    },
+    {
+      "local_origin": "clean_run/paper_final/execution_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/paper_final__execution_receipt.json",
+      "sha256": "25774a882eb3fc2c81960a121221e3d3c910ad7a931e57f072e03e7994d21cfc"
+    },
+    {
+      "local_origin": "clean_run/paper_pdf/execution_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/paper_pdf__execution_receipt.json",
+      "sha256": "0670055aa75824cc0d6e107b5c3e17e0121fdfe514f7064ad258ca7bd20b53c7"
+    },
+    {
+      "local_origin": "clean_run/paper_release/execution_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/paper_release__execution_receipt.json",
+      "sha256": "f7e9acda10343ac283a78305af559ff89fbeae91dcee958bdb11089eb47624b7"
+    },
+    {
+      "local_origin": "clean_run/phase8/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/phase8__receipt.json",
+      "sha256": "076d27195f481647684e4d6735c3354c8729ebd74a1cad1b5dba56c2cf176e04"
+    },
+    {
+      "local_origin": "clean_run/R1/execution_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/R1__execution_receipt.json",
+      "sha256": "a3ddeb1acf522bf4d50f10b7932c8151606743ee2bb61c36c2e25208011c2fc3"
+    },
+    {
+      "local_origin": "clean_run/R3_characteristic_block/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/R3_characteristic_block__receipt.json",
+      "sha256": "ed80b7945981091ae5278b38a5ac142efd63fed387d6286c90ccb7731bef941f"
+    },
+    {
+      "local_origin": "clean_run/R3_characteristic_iid/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/R3_characteristic_iid__receipt.json",
+      "sha256": "1c4ad62be7b10c9590f91a657f23790de053a237f3e1d72ccd0544eec30e1333"
+    },
+    {
+      "local_origin": "clean_run/R3_extension/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/R3_extension__receipt.json",
+      "sha256": "36ee7d77bd033c15a153436fb06c48724bc8001dfd31a1d98c4d8110b64c35bf"
+    },
+    {
+      "local_origin": "clean_run/R3_natural/bootstrap/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/R3_natural__bootstrap__receipt.json",
+      "sha256": "a4301ced94099d0ca16d15047cfcc6ef1cc026f0760b7186f2a4f8573eacdab7"
+    },
+    {
+      "local_origin": "clean_run/R3_natural/clean_daily_to_labels/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/R3_natural__clean_daily_to_labels__receipt.json",
+      "sha256": "ed7b39435c6baf6aad34a4c1cf61dc652a966ace75471a03c9fb84521fac6b1d"
+    },
+    {
+      "local_origin": "clean_run/R3_natural/execution_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/R3_natural__execution_receipt.json",
+      "sha256": "46f1203e04fe850680a1871a4eb6598eaacafa7cc3faf81d4fbba564b912d076"
+    },
+    {
+      "local_origin": "clean_run/R3_phase8/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/R3_phase8__receipt.json",
+      "sha256": "c86a2d9a02e49167ffedeab31ca5aa01f5aa698556afb1b24b42ff4726a9843b"
+    },
+    {
+      "local_origin": "clean_run/rebuild_features/receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/rebuild_features__receipt.json",
+      "sha256": "b058d8a9a1fbb49d8870163b3d38c6519f67c40d6a6c32c98d4ae95545a5c776"
+    },
+    {
+      "local_origin": "clean_run/reproduce_models/execution_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/reproduce_models__execution_receipt.json",
+      "sha256": "caacb5d19b252e991be4a82d75bf6909bdd71b14e0b58bc74994b04b03bcec83"
+    },
+    {
+      "local_origin": "clean_run/TA_R1/execution_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/TA_R1__execution_receipt.json",
+      "sha256": "82730639a400c9546a6844185731441d08dc35600a1f3d8bf0b2212f31631677"
+    },
+    {
+      "local_origin": "clean_run/unit/execution_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/unit__execution_receipt.json",
+      "sha256": "799291afaa61fe2e6431f762c1737d581428f1ec62fdfa97b91643c5bc0e6a78"
+    },
+    {
+      "local_origin": "clean_run/validate_data/execution_receipt.json",
+      "package_copy": "03_Reproduction_Toolkit/logs/receipts/validate_data__execution_receipt.json",
+      "sha256": "d907b0f30ef1dd0a5fd1ad40fcc1c5a3e9665479490f95f2ff69a0c0fd717ade"
+    }
+  ],
+  "pdf_pages": {
+    "FINAL_IPCA_RESEARCH_REPORT_CN.pdf": 4,
+    "EXECUTIVE_SUMMARY_CN.pdf": 1
+  },
+  "baseline_files": 2950,
+  "baseline_mismatches": 0,
+  "git": "fatal: not a git repository (or any of the parent directories): .git"
+}

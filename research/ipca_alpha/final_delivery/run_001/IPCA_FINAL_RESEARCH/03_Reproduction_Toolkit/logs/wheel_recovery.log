@@ -1,0 +1,33 @@
+pytz-2026.6-py2-none-any.whl
+fonttools-4.69.1-cp311-cp311-win_amd64.whl
+threadpoolctl-3.8.0-py3-none-any.whl
+pypdf-5.1.0-py3-none-any.whl
+python_dateutil-4.0.0-py3-none-any.whl
+contourpy-1.3.3-cp311-cp311-win_amd64.whl
+scipy-1.13.1-cp311-cp311-win_amd64.whl
+pyarrow-18.1.0-cp311-cp311-win_amd64.whl
+duckdb-1.1.3-cp311-cp311-win_amd64.whl
+cycler-0.12.1-py3-none-any.whl
+tzdata-2026.6-py2-none-any.whl
+joblib-1.4.2-py3-none-any.whl
+ipca-0.6.7-py3-none-any.whl
+statsmodels-0.14.4-cp311-cp311-win_amd64.whl
+packaging-26.4-py3-none-any.whl
+kiwisolver-1.5.1-cp311-cp311-win_amd64.whl
+matplotlib-3.9.4-cp311-cp311-win_amd64.whl
+scikit_learn-1.5.2-cp311-cp311-win_amd64.whl
+numpy-1.26.4-cp311-cp311-win_amd64.whl
+patsy-1.0.3-py2-none-any.whl
+pandas-2.2.3-cp311-cp311-win_amd64.whl
+numba-0.61.2-cp311-cp311-win_amd64.whl
+pillow-13.0.0-cp311-cp311-win_amd64.whl
+llvmlite-0.44.0-cp311-cp311-win_amd64.whl
+pyparsing-3.3.3-py3-none-any.whl
+Traceback (most recent call last):
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\environment\recover_offline_wheels.py", line 14, in <module>
+    with zipfile.ZipFile(p) as f:
+         ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Han\AppData\Local\Programs\Python\Python311\Lib\zipfile.py", line 1294, in __init__
+    self.fp = io.open(file, filemode)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\Han\\AppData\\Local\\pip\\Cache\\wheels\\2d\\2f\\71\\b3d0040a34711301eba6154281563ea5ff2aafd8e8023836ff\\pandas-2.2.3-cp314-cp314-win_amd64.whl'

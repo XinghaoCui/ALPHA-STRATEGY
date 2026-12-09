@@ -1,0 +1,12 @@
+{
+  "command": "generate_report",
+  "seconds": 14.264999999999418,
+  "python": "C:\\Users\\Han\\Projects\\ALPHA-STRATEGY\\research\\ipca_alpha\\final_delivery\\run_001\\clean_env\\Scripts\\python.exe",
+  "code": "bcdba9d60f6017805b01b78cf8f9734f5278746e089a54628849553f29aa5ad7",
+  "verified": {},
+  "argv": [
+    "generate_report",
+    "--output",
+    "research/ipca_alpha/final_delivery/run_001/clean_run/paper_final"
+  ]
+}

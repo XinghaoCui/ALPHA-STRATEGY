@@ -1,0 +1,39 @@
+{
+  "reestimated_slots": 3000,
+  "method": "block",
+  "groups": [
+    {
+      "panel": "A",
+      "K": 5,
+      "L": 6,
+      "method": "block",
+      "draws": 1000,
+      "observed_W_alpha": 2.490562625093195e-05,
+      "p_plus_one": 0.000999000999000999,
+      "exceedances": 0,
+      "failed_attempts": 0
+    },
+    {
+      "panel": "A",
+      "K": 5,
+      "L": 12,
+      "method": "block",
+      "draws": 1000,
+      "observed_W_alpha": 2.490562625093195e-05,
+      "p_plus_one": 0.001998001998001998,
+      "exceedances": 1,
+      "failed_attempts": 1
+    },
+    {
+      "panel": "A",
+      "K": 5,
+      "L": 24,
+      "method": "block",
+      "draws": 1000,
+      "observed_W_alpha": 2.490562625093195e-05,
+      "p_plus_one": 0.001998001998001998,
+      "exceedances": 1,
+      "failed_attempts": 0
+    }
+  ]
+}

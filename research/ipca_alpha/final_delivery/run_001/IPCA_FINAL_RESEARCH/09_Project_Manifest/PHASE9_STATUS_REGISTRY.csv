@@ -1,0 +1,11 @@
+gate,status,basis,remaining,result,log
+DEL-GATE 01,PARTIAL PASS,签名核对；历史 Gate D FAIL,23 条历史引文同哈希找回，95 条未充分认证,09_Project_Manifest/BASELINE_INPUT_HASH_MANIFEST.json,09_Project_Manifest/frozen_reference_verification.log
+DEL-GATE 02,PASS,逐股票拟合、矩及识别的独立测试,19 列含常数；文献与项目定义分离,06_Code_Audit/FORMULA_CODE_MAPPING.csv,03_Reproduction_Toolkit/logs/unit.log
+DEL-GATE 03,PASS,相同 PB/Reg T 配置、RF、费用、NAV 独立重算,完整生产信号在 R4 验收,06_Code_Audit/SHARED_P03_SOURCE_MANIFEST.csv,03_Reproduction_Toolkit/logs/p03_capital_verified.log
+DEL-GATE 04,PASS,主 HAC 与主正式推断重新计算,次规格旧分布已核验,06_Code_Audit/BOOTSTRAP_EXECUTION_RECEIPTS.csv,03_Reproduction_Toolkit/logs/bootstrap_formal.log
+DEL-GATE 05,PARTIAL PASS,可识别留出/CF、第五腿和 131 月复算,完全留出及全资本 CF 维持 BLOCKED,05_Final_Results/phase8/PHASE8_COMPLETE_RESULT_MATRIX.csv,03_Reproduction_Toolkit/logs/phase8_clean.log
+DEL-GATE 06,PASS,定向数值、错误输入和检查点测试,保留未经冷启动的非核心历史路径,06_Code_Audit/BUG_AND_RISK_REGISTER.csv,03_Reproduction_Toolkit/logs/checkpoint_test_verified.log
+DEL-GATE 07,PASS,R0–R3 主研究流水线,R4 部分通过，R5 阻断,09_Project_Manifest/REPRODUCIBILITY_LEVELS.csv,03_Reproduction_Toolkit/logs/R3_natural.log
+DEL-GATE 08,PASS,PDF 4+1 页逐页检查和数据驱动表,中文附录、参照文献和复现手册,01_Research_Report/FINAL_IPCA_RESEARCH_REPORT_CN.pdf,03_Reproduction_Toolkit/logs/paper_release.log
+DEL-GATE 09,PASS,新环境离线 wheel 安装并在分离工作目录执行,Windows 3.11.9；需独立取得签名授权数据,03_Reproduction_Toolkit/docs/THIRD_PARTY_REPRODUCTION_CHECKLIST_CN.md,03_Reproduction_Toolkit/logs/TA_R1.log
+DEL-GATE 10,PASS,前后 SHA-256 核对 2950 项,当前目录无 Git 工作树,09_Project_Manifest/BASELINE_INPUT_HASH_MANIFEST.json,09_Project_Manifest/frozen_reference_verification.log

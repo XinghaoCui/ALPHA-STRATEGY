@@ -1,0 +1,3 @@
+gate,status,basis,remaining,result,log
+DEL-GATE 01,PARTIAL PASS,签名核对；历史 Gate D FAIL,23 条历史引文同哈希找回，95 条未充分认证,09_Project_Manifest/BASELINE_INPUT_HASH_MANIFEST.json,09_Project_Manifest/frozen_reference_verification.log
+DEL-GATE 05,PARTIAL PASS,可识别留出/CF、第五腿和 131 月复算,完全留出及全资本 CF 维持 BLOCKED,05_Final_Results/phase8/PHASE8_COMPLETE_RESULT_MATRIX.csv,03_Reproduction_Toolkit/logs/phase8_clean.log

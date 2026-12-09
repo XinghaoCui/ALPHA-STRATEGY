@@ -1,0 +1,26 @@
+3.11.9 exact locked dependency versions verified
+{'year': 2001, 'n': 16965, 'a_labels': 16933, 'b_labels': 16926, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2002, 'n': 33657, 'a_labels': 33623, 'b_labels': 33610, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2003, 'n': 34279, 'a_labels': 34254, 'b_labels': 34238, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2004, 'n': 33899, 'a_labels': 33858, 'b_labels': 33852, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2005, 'n': 33543, 'a_labels': 33513, 'b_labels': 33500, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2006, 'n': 33800, 'a_labels': 33748, 'b_labels': 33738, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2007, 'n': 33467, 'a_labels': 33398, 'b_labels': 33391, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2008, 'n': 32446, 'a_labels': 32413, 'b_labels': 32402, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2009, 'n': 30185, 'a_labels': 30171, 'b_labels': 30153, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2010, 'n': 32319, 'a_labels': 32291, 'b_labels': 32282, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2011, 'n': 32138, 'a_labels': 32102, 'b_labels': 32089, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2012, 'n': 31300, 'a_labels': 31256, 'b_labels': 31239, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2013, 'n': 32279, 'a_labels': 32252, 'b_labels': 32240, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2014, 'n': 32510, 'a_labels': 32476, 'b_labels': 32462, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2015, 'n': 32747, 'a_labels': 32710, 'b_labels': 32700, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2016, 'n': 32249, 'a_labels': 32198, 'b_labels': 32180, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2017, 'n': 31927, 'a_labels': 31890, 'b_labels': 31879, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2018, 'n': 31547, 'a_labels': 31515, 'b_labels': 31497, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2019, 'n': 30600, 'a_labels': 30563, 'b_labels': 30559, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2020, 'n': 30514, 'a_labels': 30488, 'b_labels': 30482, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2021, 'n': 30339, 'a_labels': 30314, 'b_labels': 30312, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2022, 'n': 32155, 'a_labels': 32125, 'b_labels': 32122, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2023, 'n': 32233, 'a_labels': 32205, 'b_labels': 32196, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2024, 'n': 31496, 'a_labels': 31463, 'b_labels': 31455, 'max_return_abs_difference': 0.0, 'availability_differences': 0}
+{'year': 2025, 'n': 25506, 'a_labels': 25469, 'b_labels': 25467, 'max_return_abs_difference': 0.0, 'availability_differences': 0}

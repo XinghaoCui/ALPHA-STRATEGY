@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1385" height="285" viewBox="0 0 1385 285">
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 Z" fill="#5f7886"/></marker></defs>
+<rect width="1385" height="285" fill="#fff"/>
+<path d="M272,93 C283.0,93 283.0,48 294,48" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M272,93 C283.0,93 283.0,138 294,138" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M149,121 C149.0,121 149.0,199 149,199" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M544,48 C555.0,48 555.0,93 566,93" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M544,138 C555.0,138 555.0,93 566,93" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M816,93 C827.0,93 827.0,93 838,93" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1088,93 C1099.0,93 1099.0,48 1110,48" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M965,121 C829.0,121 829.0,199 693,199" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M272,230 C419.0,230 419.0,230 566,230" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M816,230 C827.0,230 827.0,230 838,230" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M272,230 C555.0,230 555.0,230 838,230" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1237,76 C1237.0,76 1237.0,199 1237,199" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M1088,230 C1099.0,230 1099.0,230 1110,230" fill="none" stroke="#5f7886" stroke-width="1.5" marker-end="url(#arrow)"/>
+<rect x="25" y="65" width="247" height="56" rx="7" fill="#eef5f4" stroke="#94b9b8"/>
+<text x="148.5" y="98" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#193950">CRSP、Compustat、有效期 Link、RF 与事件源</text>
+<rect x="297" y="20" width="247" height="56" rx="7" fill="#eef5f4" stroke="#94b9b8"/>
+<text x="420.5" y="53" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#193950">L18 构建与报告可用期</text>
+<rect x="297" y="110" width="247" height="56" rx="7" fill="#eef5f4" stroke="#94b9b8"/>
+<text x="420.5" y="143" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#193950">自然月和旧交易窗标签</text>
+<rect x="569" y="65" width="247" height="56" rx="7" fill="#eef5f4" stroke="#94b9b8"/>
+<text x="692.5" y="98" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#193950">A/B 面板与 Q/W/N</text>
+<rect x="841" y="65" width="247" height="56" rx="7" fill="#eef5f4" stroke="#94b9b8"/>
+<text x="964.5" y="98" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#193950">Restricted、Unrestricted 估计</text>
+<rect x="1113" y="20" width="247" height="56" rx="7" fill="#eef5f4" stroke="#94b9b8"/>
+<text x="1236.5" y="53" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#193950">特征 Alpha 联合重抽样</text>
+<rect x="25" y="202" width="247" height="56" rx="7" fill="#eef5f4" stroke="#94b9b8"/>
+<text x="148.5" y="235" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#193950">冻结 P03 信号、执行与资本账本</text>
+<rect x="569" y="202" width="247" height="56" rx="7" fill="#eef5f4" stroke="#94b9b8"/>
+<text x="692.5" y="235" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#193950">自然月实现因子与 OLS/HAC</text>
+<rect x="841" y="202" width="247" height="56" rx="7" fill="#eef5f4" stroke="#94b9b8"/>
+<text x="964.5" y="235" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#193950">两阶段 Bootstrap、留出、交叉拟合和归因</text>
+<rect x="1113" y="202" width="247" height="56" rx="7" fill="#eef5f4" stroke="#94b9b8"/>
+<text x="1236.5" y="235" text-anchor="middle" font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#193950">研究图表、论文及接受回执</text>
+</svg>

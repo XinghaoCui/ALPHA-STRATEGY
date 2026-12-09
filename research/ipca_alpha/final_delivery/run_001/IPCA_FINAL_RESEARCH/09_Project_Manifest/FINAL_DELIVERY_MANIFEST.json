@@ -1,0 +1,13 @@
+{
+  "status": "PASS WITH DISCLOSED LIMITATIONS",
+  "root": "IPCA_FINAL_RESEARCH",
+  "version": "Phase 9 v2.0 run_001",
+  "files": 381,
+  "byte_count": 11423813,
+  "file_hashes_csv_sha256": "a62ee160fadad2480d9a064a285bf5019838e4dd51551caa03aa65b6e7be64ec",
+  "protected_files": 2950,
+  "restricted_microdata_in_bundle": false,
+  "checkpoints_external": true,
+  "historical_gate_D": "FAIL",
+  "expected_vs_reproduced_passed": true
+}

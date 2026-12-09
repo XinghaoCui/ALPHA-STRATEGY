@@ -1,0 +1,25 @@
+{
+  "command": "reproduce_models",
+  "seconds": 56.03099999999904,
+  "python": "C:\\Users\\Han\\Projects\\ALPHA-STRATEGY\\research\\ipca_alpha\\final_delivery\\run_001\\clean_env\\Scripts\\python.exe",
+  "code": "9af0752d263879193240230bcc2834a39aadf5d964bfb8d298820f1b546f2f4a",
+  "verified": {
+    "results/independent_ipca_alpha/phase2_5_missing_data/final_return_eligibility_20261204/M1_candidate_A.parquet": "bf198bdb246b8a612fb1955889f7f606e6b52f20f64954376ad2926da4c04302",
+    "results/portfolio_alpha_phase7_2_20261208/run_003/natural_month_label_audit.parquet": "fdbf8510f34835f08a48b0b8a55f8ec55832745db8a6d86cb096e912ef6af06e",
+    "results/fiveleg_improvement_20261201/p03_pb/p03_ledger_monthly.csv": "c6f34503e45f84bd3410cfc5e5e2221303d22c71d8acbca6738460d92bc55c0d",
+    "results/independent_ipca_alpha/phase2_5_missing_data/final_return_eligibility_20261204/M1_candidate_B.parquet": "78b02ad0a2247910c9b8d6d813a9e4b1025094aa1c341f67a252cfd4dbb6097a",
+    "results/portfolio_alpha_phase7_2_20261208/run_003/portfolio_alpha_B.csv": "71767a8875de423e4c994232861356631d27a5fde921a935e8a10c0b27bfef53",
+    "CRSP/ff_factors_daily.parquet": "403c0721b228e3105fab4ce11c9ccf7df88953d1ee57087b2e5a59af013ef995"
+  },
+  "argv": [
+    "reproduce_models",
+    "--evidence-root",
+    ".",
+    "--data-root",
+    "E:/Alpha lab data/Data/Data",
+    "--output",
+    "research/ipca_alpha/final_delivery/run_001/clean_run/reproduce_models",
+    "--workers",
+    "12"
+  ]
+}

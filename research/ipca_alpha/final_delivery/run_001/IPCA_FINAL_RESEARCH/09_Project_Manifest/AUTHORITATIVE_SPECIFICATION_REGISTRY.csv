@@ -1,0 +1,9 @@
+id,role,characteristics,K,model,train_start,train_end,evaluation_start,evaluation_end,months,response
+P03-NM-B-K5,主规格,L18,5,Restricted,2001-08,2015-01,2015-02,2025-11,130,P03 PB 净资本超额
+P03-NM-B-K6,维度敏感性,L18,6,Restricted,2001-08,2015-01,2015-02,2025-11,130,P03 PB 净资本超额
+P03-NM-B-EXT-K5,历史扩展,L18,5,Restricted,2001-08,2015-01,2015-02,2025-12,131,P03 PB 净资本超额
+P03-NM-B-EXT-K6,历史扩展敏感性,L18,6,Restricted,2001-08,2015-01,2015-02,2025-12,131,P03 PB 净资本超额
+CA-A-K5,特征联合主规格,L18,5,Restricted and Unrestricted,2001-07,2025-10,,,292,旧窗口股票超额收益
+CF1-K5-2,当期股票收益隔离,L18,5,Restricted fixed Gamma,2001-08,2015-01,2015-02,2025-11,130,分折股票 PnL 贡献
+CF2-K5-2,训练和当期收益隔离,L18,5,Restricted reestimated by fold,2001-08,2015-01,2015-02,2025-11,130,分折股票 PnL 贡献
+CF1-K5-5,分折敏感性,L18,5,Restricted fixed Gamma,2001-08,2015-01,2015-02,2025-11,130,分折股票 PnL 贡献

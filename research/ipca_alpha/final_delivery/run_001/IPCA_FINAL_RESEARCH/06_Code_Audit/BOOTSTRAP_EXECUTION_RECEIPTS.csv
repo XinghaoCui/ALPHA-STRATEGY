@@ -1,0 +1,11 @@
+stage,refits,accepted_slots,failed_attempts,L,receipt,note
+characteristic_block,3000,3000,1.0,"6,12,24",clean_run/characteristic_block/receipt.json,
+characteristic_iid,1000,1000,2.0,IID,clean_run/characteristic_iid/receipt.json,
+R3_characteristic_block,3000,3000,1.0,"6,12,24",clean_run/R3_characteristic_block/receipt.json,
+R3_characteristic_iid,1000,1000,2.0,IID,clean_run/R3_characteristic_iid/receipt.json,
+bootstrap_formal,6000,6000,0.0,"6,12,24",clean_run/bootstrap_formal/bootstrap/receipt.json,
+R3_natural,6000,6000,0.0,"6,12,24",clean_run/R3_natural/bootstrap/receipt.json,
+phase8,798,399,,12,clean_run/phase8/receipt.json,
+R3_phase8,798,399,,12,clean_run/R3_phase8/receipt.json,
+R3_extension,0,6000,,"6,12,24",clean_run/R3_extension/receipt.json,uses fresh Phase 9 R3 clean training draws
+extension,0,6000,,"6,12,24",clean_run/extension/receipt.json,uses fresh Phase 9 R2 training draws

@@ -1,0 +1,9 @@
+{
+  "scope": "frozen same-version natural-month and P03 authorized inputs",
+  "cf2_fit_recomputed": true,
+  "source": {
+    "exclusion.py": "a0fa3310503037cfebcbffa47e67403b7985c5906c5bcac33d85f13419038fe9",
+    "crossfit.py": "352d1518571a1a07c994a7ebb26f79efde468e05b085c4510ad84f444e3d3950",
+    "common.py": "e376542a04ae15896ede7b57b19099403e0b370abf2ae00625107af5127b1b14"
+  }
+}

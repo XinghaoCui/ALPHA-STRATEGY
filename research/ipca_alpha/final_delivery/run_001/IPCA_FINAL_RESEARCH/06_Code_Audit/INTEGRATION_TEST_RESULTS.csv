@@ -1,0 +1,2 @@
+group,test_id,status,actual
+INTEGRATION,synthetic_restricted_unrestricted,PASS,"{'status': 'PASS', 'true_W_alpha': 0.2025, 'recovered_W_alpha': 0.20249999993042056, 'restricted_SSE': 245.28284717904955, 'unrestricted_SSE': 2.225598648260538e-15}"

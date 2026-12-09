@@ -1,0 +1,12 @@
+{
+  "command": "run_all_tests",
+  "seconds": 25.875,
+  "python": "C:\\Users\\Han\\Projects\\ALPHA-STRATEGY\\research\\ipca_alpha\\final_delivery\\run_001\\clean_env\\Scripts\\python.exe",
+  "code": "41cbcb3936e04180a616982cba8336ed98d622cd80192babf3a734fccb5a9179",
+  "verified": {},
+  "argv": [
+    "run_all_tests",
+    "--output",
+    "research/ipca_alpha/final_delivery/run_001/clean_run/unit"
+  ]
+}

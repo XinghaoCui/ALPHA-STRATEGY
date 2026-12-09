@@ -1,0 +1,14 @@
+3.11.9 exact locked dependency versions verified
+Traceback (most recent call last):
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\scripts\reproduce.py", line 281, in <module>
+    main()
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\scripts\reproduce.py", line 269, in main
+    s=positions(a,rebuild)
+      ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\scripts\reproduce.py", line 70, in positions
+    frame,_=labels(stage,panel,ff,response(a).reset_index(),raw,ev)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Han\Projects\ALPHA-STRATEGY\research\ipca_alpha\final_delivery\run_001\IPCA_FINAL_RESEARCH\03_Reproduction_Toolkit\src\research_core\natural_month.py", line 92, in labels
+    g=con.execute("""
+      ^^^^^^^^^^^^^^^
+duckdb.duckdb.OutOfMemoryException: Out of Memory Error: Allocation failure

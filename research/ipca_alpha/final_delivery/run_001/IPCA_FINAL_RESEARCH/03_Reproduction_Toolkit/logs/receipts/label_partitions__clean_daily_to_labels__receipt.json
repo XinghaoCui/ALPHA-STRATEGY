@@ -1,0 +1,6 @@
+{
+  "keys": 784100,
+  "status_parity": true,
+  "training_traits": "frozen Panel A",
+  "method": "clean daily return rebuild"
+}

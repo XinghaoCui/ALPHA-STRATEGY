@@ -1,0 +1,23 @@
+{
+  "command": "reproduce_labels",
+  "seconds": 86.88999999999942,
+  "python": "C:\\Users\\Han\\Projects\\ALPHA-STRATEGY\\research\\ipca_alpha\\final_delivery\\run_001\\clean_env\\Scripts\\python.exe",
+  "code": "c5e7fb6dbb9b1f0b44daf99775769c92e178eb19c71bb26a2f42ace2d3cb3ba7",
+  "verified": {
+    "results/independent_ipca_alpha/phase2_5_missing_data/final_return_eligibility_20261204/M1_candidate_A.parquet": "bf198bdb246b8a612fb1955889f7f606e6b52f20f64954376ad2926da4c04302",
+    "CRSP/crsp_clean_daily.parquet": "2ba30be0926a41c45b380f2368f9a931313a5eb4cc6a76560cc6a1c063e1f44a",
+    "CRSP/ff_factors_daily.parquet": "403c0721b228e3105fab4ce11c9ccf7df88953d1ee57087b2e5a59af013ef995",
+    "Supplement_data_IPCA/crsp_stkdelists_allpermno_2000_2025.csv": "13f862a0a0db0e35759288695381d7587a6bdfd5ae2b06d2a49457abd47e51bf",
+    "results/fiveleg_improvement_20261201/p03_pb/p03_ledger_monthly.csv": "c6f34503e45f84bd3410cfc5e5e2221303d22c71d8acbca6738460d92bc55c0d",
+    "results/portfolio_alpha_phase7_2_20261208/run_003/natural_month_label_audit.parquet": "fdbf8510f34835f08a48b0b8a55f8ec55832745db8a6d86cb096e912ef6af06e"
+  },
+  "argv": [
+    "reproduce_labels",
+    "--evidence-root",
+    ".",
+    "--data-root",
+    "E:/Alpha lab data/Data/Data",
+    "--output",
+    "research/ipca_alpha/final_delivery/run_001/clean_run/label_partitions"
+  ]
+}

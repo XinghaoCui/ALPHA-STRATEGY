@@ -1,0 +1,6 @@
+case,expected,returncode,status
+invalid worker count,workers must be positive,2,PASS
+output contamination,output must be empty,2,PASS
+protect authorized root,output overlaps protected inputs,2,PASS
+missing input,AssertionError,1,PASS
+mismatched daily file,SHA256 mismatch,1,PASS

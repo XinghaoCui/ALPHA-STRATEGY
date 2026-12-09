@@ -1,0 +1,10 @@
+id,scope,status,n,evidence,remaining_condition
+D01,90507 old trading window,FAIL,1,301-day event-to-attachment gap and no dated executable exit,Unfiltered same-release event and executable path
+D02,original valid candidate labels,WARNING,257,44 truncation flags and raw evidence by key,Certify return span trade eligibility release and event linkage
+D03,original missing labels,WARNING,872,836 terminal-before-entry 30 ineligible 6 without post-entry old diagnosis,Do not replace missing observations with zero
+D04,raw terminal cohort,PARTIAL PASS,2724,Raw rows and daily return coverage through existing attachment present with zero raw-clean daily return disagreement,30 BA entry flags and same-vintage daily/event linkage plus unfiltered events remain open
+D05,financial statements,FAIL,,RESTATED and date lags cannot establish historical contents,As-reported vintages with dates and initial release values
+D06,security identity and link,WARNING,,Dated link used in November rebuild and PERMCO in cross-fit,Independent historical timestamp vintage remains open
+D07,November formation December natural month,PARTIAL PASS,2570,October parity and 2569 eligible December observations,Supplementary historical extension inherits qualified event and RESTATED caveats
+D08,frozen P03 actual ledger,WARNING,,Replayed 90507 close-clock proxy marks use plain ret and books carry source missing,Full executable return counterfactual unavailable
+D09,historical data provenance,WARNING,,Historical archive recorded 118 unresolved ambiguous or mismatched references,Resolve original missing input references by hashes
