@@ -1,0 +1,67 @@
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+spec         col  gain_share
+  m0     r_vol1m      0.2301
+  m0      r_rev1      0.1040
+  m0 r_zerotrade      0.0763
+  m0    r_indmom      0.0694
+  m0    r_high52      0.0643
+  m0   r_mom12_1      0.0559
+  m0      r_ivol      0.0546
+  m0   r_mom12_7      0.0459
+  m1     r_vol1m      0.1883
+  m1    r_high52      0.1348
+  m1      r_ivol      0.1189
+  m1 r_zerotrade      0.0867
+  m1        r_ep      0.0591
+  m1        r_gp      0.0457
+  m1    r_indmom      0.0429
+  m1   r_mom12_1      0.0399
+ m12    r_high52      0.2567
+ m12        r_ep      0.1081
+ m12 r_zerotrade      0.1074
+ m12   r_mom12_1      0.0550
+ m12        r_gp      0.0484
+ m12      r_turn      0.0475
+ m12        r_ag      0.0447
+ m12    r_indmom      0.0437
+  m2   r_mom12_1      0.1481
+  m2        r_ep      0.1043
+  m2 r_zerotrade      0.0988
+  m2    r_indmom      0.0776
+  m2      r_beta      0.0573
+  m2   r_mom12_7      0.0568
+  m2    r_high52      0.0563
+  m2    r_mom6_1      0.0520
+       预测  月间截面秩自相关
+ ridge_m0    0.6238
+  lgbm_m0    0.5293
+ ridge_m1    0.8415
+  lgbm_m1    0.7739
+ ridge_m2    0.8179
+  lgbm_m2    0.7726
+ridge_m12    0.9276
+ lgbm_m12    0.8724
+变体 组合  年化半价差成本pct  年化冲击成本pct  每成交1美元半价差bp  每成交1美元冲击bp
+V0  a      3.5281    11.8084      11.1329     37.1420
+V0  d      2.6236     7.6446      11.1242     32.3095
+V1  a      2.6463     9.4473      11.4687     40.8112
+V1  d      1.7389     5.4187      11.7177     36.3970
+V2  a      2.5580     8.0999      10.9231     34.4768
+V2  d      1.7602     4.8589      11.0932     30.5233
+V3  a      1.8052     5.3970      11.3009     33.6779
+V4  a      1.1266     3.2291      12.0035     34.2939

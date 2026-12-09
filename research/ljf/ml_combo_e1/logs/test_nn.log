@@ -1,0 +1,28 @@
+/path/to/quant_lab/class/analysis/ml_combo_e1/fit_nn.py:120: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  return torch.as_tensor(np.ascontiguousarray(a, dtype=np.float32), device=DEV)
+[03:12:25] test 2000 train rows 1037318 7s
+[03:12:31] test 2001 train rows 1073282 6s
+[03:12:37] test 2002 train rows 1109227 6s
+[03:12:44] test 2003 train rows 1145199 7s
+[03:12:52] test 2004 train rows 1181177 8s
+[03:12:59] test 2005 train rows 1217137 7s
+[03:13:06] test 2006 train rows 1253119 7s
+[03:13:14] test 2007 train rows 1289084 8s
+[03:13:23] test 2008 train rows 1325040 9s
+[03:13:34] test 2009 train rows 1360260 11s
+[03:13:43] test 2010 train rows 1392063 9s
+[03:13:53] test 2011 train rows 1426672 10s
+[03:14:04] test 2012 train rows 1461264 11s
+[03:14:13] test 2013 train rows 1494718 10s
+[03:14:22] test 2014 train rows 1529250 9s
+[03:14:31] test 2015 train rows 1565212 9s
+[03:14:40] test 2016 train rows 1601042 9s
+[03:14:49] test 2017 train rows 1635563 9s
+[03:14:56] test 2018 train rows 1669789 7s
+[03:15:02] test 2019 train rows 1704255 7s
+[03:15:09] test 2020 train rows 1737469 7s
+[03:15:16] test 2021 train rows 1770699 7s
+[03:15:23] test 2022 train rows 1806678 7s
+[03:15:31] test 2023 train rows 1842650 8s
+[03:15:39] test 2024 train rows 1876938 8s
+[03:15:48] test 2025 train rows 1909918 8s

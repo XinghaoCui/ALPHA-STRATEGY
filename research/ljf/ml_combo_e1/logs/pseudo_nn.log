@@ -1,0 +1,12 @@
+/path/to/quant_lab/class/analysis/ml_combo_e1/fit_nn.py:120: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:213.)
+  return torch.as_tensor(np.ascontiguousarray(a, dtype=np.float32), device=DEV)
+[03:11:01] pseudo 1990 train rows 680096 8s
+[03:11:06] pseudo 1991 train rows 714557 5s
+[03:11:10] pseudo 1992 train rows 749599 5s
+[03:11:15] pseudo 1993 train rows 785580 5s
+[03:11:21] pseudo 1994 train rows 821564 6s
+[03:11:26] pseudo 1995 train rows 857544 6s
+[03:11:32] pseudo 1996 train rows 893512 6s
+[03:11:39] pseudo 1997 train rows 929487 6s
+[03:11:44] pseudo 1998 train rows 965436 5s
+[03:11:49] pseudo 1999 train rows 1001371 5s

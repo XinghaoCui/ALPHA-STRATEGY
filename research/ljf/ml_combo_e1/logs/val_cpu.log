@@ -1,0 +1,21 @@
+[02:24:29] train rows 680096 val rows 357528
+[02:24:29] ridge 1.0 0.06202
+[02:24:29] ridge 10.0 0.06203
+[02:24:29] ridge 100.0 0.06209
+[02:24:29] ridge 1000.0 0.06253
+[02:24:29] ridge 10000.0 0.06344
+[02:24:30] ridge 100000.0 0.0619
+[02:24:30] ridge 1000000.0 0.05371
+[02:24:31] lgbm {'num_leaves': 7, 'min_data_in_leaf': 500, 'feature_fraction': 0.5} iter 49 ic 0.06571 1s
+[02:24:32] lgbm {'num_leaves': 7, 'min_data_in_leaf': 500, 'feature_fraction': 0.9} iter 64 ic 0.06846 1s
+[02:24:33] lgbm {'num_leaves': 7, 'min_data_in_leaf': 5000, 'feature_fraction': 0.5} iter 86 ic 0.06933 1s
+[02:24:34] lgbm {'num_leaves': 7, 'min_data_in_leaf': 5000, 'feature_fraction': 0.9} iter 59 ic 0.06838 1s
+[02:24:35] lgbm {'num_leaves': 31, 'min_data_in_leaf': 500, 'feature_fraction': 0.5} iter 35 ic 0.06824 1s
+[02:24:37] lgbm {'num_leaves': 31, 'min_data_in_leaf': 500, 'feature_fraction': 0.9} iter 35 ic 0.06906 1s
+[02:24:38] lgbm {'num_leaves': 31, 'min_data_in_leaf': 5000, 'feature_fraction': 0.5} iter 35 ic 0.06967 1s
+[02:24:39] lgbm {'num_leaves': 31, 'min_data_in_leaf': 5000, 'feature_fraction': 0.9} iter 33 ic 0.06939 1s
+[02:24:41] lgbm {'num_leaves': 127, 'min_data_in_leaf': 500, 'feature_fraction': 0.5} iter 23 ic 0.06866 2s
+[02:24:43] lgbm {'num_leaves': 127, 'min_data_in_leaf': 500, 'feature_fraction': 0.9} iter 23 ic 0.06991 2s
+[02:24:44] lgbm {'num_leaves': 127, 'min_data_in_leaf': 5000, 'feature_fraction': 0.5} iter 26 ic 0.0692 2s
+[02:24:46] lgbm {'num_leaves': 127, 'min_data_in_leaf': 5000, 'feature_fraction': 0.9} iter 22 ic 0.0698 2s
+[02:24:46] choice {'ridge_alpha': 10000.0, 'ridge_val_ic': 0.06343728130092886, 'lgbm_params': {'num_leaves': 127, 'min_data_in_leaf': 500, 'feature_fraction': 0.9}, 'lgbm_rounds': 23, 'lgbm_val_ic': 0.06991479625293737}

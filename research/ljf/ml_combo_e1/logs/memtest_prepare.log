@@ -1,0 +1,7 @@
+/path/to/quant_lab/class/analysis/ml_combo_e1/logs/memtest_prepare.py:7: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  print("univ per month min/med/max", d.univ.sum(1).min(), d.univ.sum(1).median(), d.univ.sum(1).max())
+/path/to/quant_lab/class/analysis/ml_combo_e1/logs/memtest_prepare.py:7: Pandas4Warning: Starting with pandas version 4.0 all arguments of sum will be keyword-only.
+  print("univ per month min/med/max", d.univ.sum(1).min(), d.univ.sum(1).median(), d.univ.sum(1).max())
+shape (17115, 26499) rebal 816 1958-01-31 00:00:00 2025-12-31 00:00:00 univ cols 18832
+univ per month min/med/max 881 2820.5 3000
+secs 126.49357724189758 maxrss GB 22.409616

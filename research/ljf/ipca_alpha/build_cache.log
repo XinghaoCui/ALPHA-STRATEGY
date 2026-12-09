@@ -1,0 +1,7 @@
+prepare 完成 21s：(6539, 10663)，rebal 2000-01-31..2025-12-31
+rf 与同学 monthly_rf 最大差 0.00e+00
+特征完成 28s：['size', 'mom', 'rev', 'bm', 'gp', 'ag', 'accr', 'lev', 'ep', 'roe', 'roa', 'cfo_at', 'ato', 'pm', 'capx_at', 'issuance', 'accr_bs', 'rd_at']
+panel 902372 股-月 -> complete 788828；ret 覆盖 0.9992
+覆盖率（插补前）: {'size': 1.0, 'mom': 0.89, 'rev': 0.983, 'bm': 0.687, 'gp': 0.707, 'ag': 0.68, 'accr': 0.692, 'lev': 0.706, 'ep': 0.707, 'roe': 0.649, 'roa': 0.68, 'cfo_at': 0.692, 'ato': 0.707, 'pm': 0.696, 'capx_at': 0.69, 'issuance': 0.675, 'accr_bs': 0.516, 'rd_at': 0.708, 'ret': 0.999}
+额外信号覆盖（complete 行内）: {'intra_mom': 0.9983, 'high52w': 1.0}
+全部完成 43s -> /tmp/ljf/scratchpad/ipca_cache；峰值内存 9.3 GB

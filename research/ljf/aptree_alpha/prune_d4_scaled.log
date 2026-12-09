@@ -1,0 +1,23 @@
+             series window  N月  alpha年化%  t(alpha)    R2
+          total_new  2010+ 191     5.563     4.942 0.322
+          total_new  全部可用期 191     5.563     4.942 0.322
+           core_net  2010+ 191     7.182     3.601 0.520
+           core_net  全部可用期 263     8.564     4.555 0.557
+smallcap_on_rev_net  2010+ 191     9.035     2.890 0.333
+smallcap_on_rev_net  全部可用期 263     6.726     2.670 0.311
+           wq40_net  2010+ 191     0.322     0.221 0.211
+           wq40_net  全部可用期 263     0.459     0.406 0.204
+     ipca_olsmu_net  2010+ 191     2.795     5.088 0.161
+     ipca_olsmu_net  全部可用期 191     2.795     5.088 0.161
+[d4_scaled] MOM      A: N=3983 delta=0.75 c2=1e-05 K=30 sr_cv=1.05 SR_est=1.69 SR_2010+=1.98 (26s)
+[d4_scaled] MOM      B: N=3983 delta=0.99 c2=0.1 K=10 sr_val=-0.30 SR_est=0.30 SR_2010+=1.11 (10s)
+[d4_scaled] MOM      Bcv: N=3983 delta=0.9 c2=0.001 K=30 sr_cv=0.59 SR_est=3.06 SR_2010+=1.00 (21s)
+[d4_scaled] NOMOM    A: N=3983 delta=0.9 c2=0.01 K=40 sr_cv=0.75 SR_est=1.25 SR_2010+=1.59 (21s)
+[d4_scaled] NOMOM    B: N=3983 delta=0.99 c2=0.1 K=10 sr_val=-0.25 SR_est=0.34 SR_2010+=1.04 (10s)
+[d4_scaled] NOMOM    Bcv: N=3983 delta=0.0 c2=1e-06 K=40 sr_cv=0.65 SR_est=7.42 SR_2010+=0.22 (19s)
+[d4_scaled] NOMOMREV A: N=2769 delta=0.99 c2=0.0001 K=20 sr_cv=0.76 SR_est=1.01 SR_2010+=1.37 (14s)
+[d4_scaled] NOMOMREV B: N=2769 delta=0.0 c2=0.0001 K=20 sr_val=-0.25 SR_est=3.32 SR_2010+=0.12 (7s)
+[d4_scaled] NOMOMREV Bcv: N=2769 delta=0.99 c2=0.1 K=10 sr_cv=0.26 SR_est=0.32 SR_2010+=1.03 (13s)
+[d4_scaled] ALL      A: N=7005 delta=0.75 c2=1e-06 K=40 sr_cv=1.01 SR_est=1.81 SR_2010+=2.09 (41s)
+[d4_scaled] ALL      B: N=7005 delta=0.0 c2=1e-06 K=40 sr_val=0.10 SR_est=6.59 SR_2010+=0.27 (18s)
+[d4_scaled] ALL      Bcv: N=7005 delta=0.75 c2=0.001 K=40 sr_cv=0.70 SR_est=5.06 SR_2010+=0.83 (47s)

@@ -1,0 +1,7 @@
+同学列,本脚本列,共同月数,最大绝对差
+core_net,three_net,263,0.0
+core_gross_unhedged,three_gross_unhedged,263,0.0
+core_beta,three_beta,263,0.0
+core_lev,three_lev,263,0.0
+core_turnover,three_turnover,263,0.0
+mkt_fwd,mkt_fwd,263,0.0

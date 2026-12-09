@@ -1,0 +1,30 @@
+=== 对齐检查 ===
+策略 index 是否都是 FF 月末交易日: True
+mkt_fwd vs FF mkt (t,t+1]: N=263 最大绝对差 0.0047, 相关 0.9992
+  mkt_fwd vs FF mkt 错位 -1 月 相关 0.0125
+  mkt_fwd vs FF mkt 错位 +1 月 相关 0.0117
+core_gross_unhedged vs mom 特征组合 错位 -1 月 相关 0.0120
+core_gross_unhedged vs mom 特征组合 错位 +0 月 相关 0.8378
+core_gross_unhedged vs mom 特征组合 错位 +1 月 相关 0.0718
+mkt_fwd vs IPCA(含常数,A) K=1 因子 错位 -1 月 相关 0.0450
+mkt_fwd vs IPCA(含常数,A) K=1 因子 错位 +0 月 相关 0.9235
+mkt_fwd vs IPCA(含常数,A) K=1 因子 错位 +1 月 相关 0.0039
+抽查 t=2008-09-30（收益区间到下月末）: 策略 mkt_fwd=-0.1721 FF mkt=-0.1721 IPCA K1_F1=-0.2118 mom 特征组合=0.0165 core_gross=0.0907
+抽查 t=2020-02-28（收益区间到下月末）: 策略 mkt_fwd=-0.1337 FF mkt=-0.1318 IPCA K1_F1=-0.2235 mom 特征组合=0.0161 core_gross=0.0431
+抽查 t=2020-03-31（收益区间到下月末）: 策略 mkt_fwd=0.1362 FF mkt=0.1362 IPCA K1_F1=0.1608 mom 特征组合=0.0011 core_gross=-0.0981
+FF6 复现 total_new 2010+:
+ NW滞后  N月  alpha年化%  t(alpha)    R2
+    3 191     5.563     4.934 0.322
+    4 191     5.563     4.942 0.322
+    5 191     5.563     4.896 0.322
+样本月数:
+                           min  max
+序列                  窗口             
+core_net            2010+  191  191
+                    全期     263  263
+ipca_olsmu_net      2010+  191  191
+smallcap_on_rev_net 2010+  191  191
+                    全期     263  263
+total_new           2010+  191  191
+wq40_net            2010+  191  191
+                    全期     263  263

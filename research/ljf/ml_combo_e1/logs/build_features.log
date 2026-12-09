@@ -1,0 +1,23 @@
+[02:20:08 maxrss=0.2GB] prepare(top_univ=3000) ...
+[02:21:06 maxrss=26.2GB] universe cols 18832 rebal 816
+[02:21:06 maxrss=26.2GB] load turnover/vol/exchcd ...
+[02:21:37 maxrss=26.2GB] pivots done
+[02:21:39 maxrss=26.2GB] daily feats 1963-01-31
+[02:21:41 maxrss=26.2GB] daily feats 1968-01-31
+[02:21:43 maxrss=26.2GB] daily feats 1973-01-31
+[02:21:44 maxrss=26.2GB] daily feats 1978-01-31
+[02:21:46 maxrss=26.2GB] daily feats 1983-01-31
+[02:21:48 maxrss=26.2GB] daily feats 1988-01-29
+[02:21:51 maxrss=26.2GB] daily feats 1993-01-29
+[02:21:54 maxrss=26.2GB] daily feats 1998-01-30
+[02:21:56 maxrss=26.2GB] daily feats 2003-01-31
+[02:21:59 maxrss=26.2GB] daily feats 2008-01-31
+[02:22:01 maxrss=26.2GB] daily feats 2013-01-31
+[02:22:04 maxrss=26.2GB] daily feats 2018-01-31
+[02:22:06 maxrss=26.2GB] daily feats 2023-01-31
+[02:22:08 maxrss=26.2GB] daily window feats done
+[02:22:12 maxrss=26.2GB] monthly feats done
+[02:22:24 maxrss=26.2GB] fundamental feats done
+[02:22:25 maxrss=26.2GB] fwd done
+[02:22:53 maxrss=26.2GB] panel rows 1946075
+[02:23:02 maxrss=26.2GB] done in 174 s

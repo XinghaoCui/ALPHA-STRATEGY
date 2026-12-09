@@ -1,0 +1,37 @@
+{
+ "frozen_at": "2026-11-26 04:19:37 EST",
+ "file_sha256": {
+  "PROTOCOL_E2.md": "cb545b6946a510d215d35c498019f9e998ddaac549e7a0bb545390b56f6dba52",
+  "PROTOCOL_E2.sha256": "380d0f875aec7682b69a1f2eea93a02f3ced9e788a8d36df5caddb4ad905c8cc",
+  "e2_common.py": "5803b4b442ec8fa8ab155551d26fe9ec19da102a393da0f3adbd4d9450876b86",
+  "build_labels3.py": "20deb9429e899854cbb60d79d9a426dcb66bd4b58a92e412a6a0f0a2daef7772",
+  "check_costs.py": "22016dbfe5a1bb04b8f8869c9e85f9eca04c3312be6bef6167b2b4447d0b63a5",
+  "portfolio_e2.py": "e781635abbf083cb610ff1a78753aa458116a1b603d9c96e6deeb5a58680ec26",
+  "fit_e2.py": "221956789349647ca166cccb917f982025019f570888ae4497b48ad1ec06e941",
+  "evaluate_e2.py": "d2eb571e67a19e22952bd9eaeb34da27df341abae3f86a0d8a76d369089702e2",
+  "run_e2.sh": "02cc73c9100e25aae4eaec16695d9b6fa8ea07daa7d9e0f3ee9503006fa1ed7d",
+  "make_freeze_e2.py": "78f64c9b3f7378b7c4ba849c76450a3054f893625cfee648c3d877933132e54e",
+  "data/extra.parquet": "655e455c54a037669c7ec49c2fc32c780392dc5fa6a4773319f922f507e76fbe"
+ },
+ "external_sha256": {
+  "/home/ausar/quant_lab/class/analysis/ml_combo_e1/FREEZE.json": "8a9fd1518ca73bbaaa4435f48b59c8bb8af1fb0089a47499044ecaadbedc56c4",
+  "/home/ausar/quant_lab/class/analysis/ml_combo_e1/e1_common.py": "9ae59170b400484176c1ab7e4806dc4876789152030e70992210066cb9fb2e74",
+  "/home/ausar/quant_lab/class/analysis/ml_combo_e1/fit_linear_gbm.py": "fce737b04a32b094186a290344c42141e8af0fd8159d9d6c91080b4da5ab06ca",
+  "/home/ausar/quant_lab/class/analysis/ml_combo_e1/data/features.parquet": "cbec7c7c4f452de003cd62ba771275772f7c76fa304748d3069a53d142e19a1a",
+  "/home/ausar/quant_lab/class/analysis/ml_combo_e1/data/labels_dev.parquet": "574e6afd5491bc1a412a0b6df574b1806f353fb2c1eda1783b20d2c627fa953a",
+  "/home/ausar/quant_lab/class/analysis/ml_combo_e1/data/labels_test.parquet": "fbb62d37b8725152ea0ac3a57a018b9157e2b7c0116fb64c915e1e73fc579747",
+  "/home/ausar/quant_lab/class/analysis/ml_combo_e1/out/val/selection_cpu.json": "2d11d51f7c5e32ba13b881256421c42046cc997bac2573c001fa226376d80cde",
+  "/home/ausar/quant_lab/class/analysis/ml_combo_e1/out/test/preds_cpu.parquet": "2ddbfa10ffed6501ed40ca7f25b5ed8c34fcb0bdd5deba1e0f2d8f0d1a48155b",
+  "/home/ausar/quant_lab/class/analysis/ml_combo_e1/out/test/ls_lgbm.csv": "1aa682fb73a7243a2a4d910734a5d0414db21f99a39cf0cd37e9529b5399a00b",
+  "/home/ausar/quant_lab/class/analysis/ml_combo_e1/out/test/ls_ridge.csv": "c27e9812358a9f45a8e2cf1981e9e0a37d29e8ddb6323505b88d1c3fe3380aaa",
+  "/home/ausar/quant_lab/class/analysis/capacity/costs.py": "570e5d0276a6a37d484e51121bee1fa1328e688db1f0a845b55a411d9bd58353",
+  "/home/ausar/quant_lab/class/analysis/capacity/borrow.py": "cdcf3d2fe47651f1a61963b10e5f5a6f48ac800ccde87c5644314218f0d29a67",
+  "/home/ausar/quant_lab/class/analysis/capacity/common_cap.py": "f0bde646cc160dd8cb75b2a3bb42f84d74f13f65febecd98bc82f434917074ff",
+  "/tmp/claude-1000/-home-ausar-quant-lab/d23c70c7-cd67-4557-b284-c28ac2d7d595/scratchpad/cap_cache/attrs.pkl": "6910f9550ae08ecf8f7e4734f2d25549def38fa7dd4617025fef1ff7293eb375",
+  "/home/ausar/quant_lab/class/work_full/Data/Compustat/raw/ff_fivefactors.parquet": "37cb4747b03d8eb0fa7138565463f5fd4b9cf5c870aa03aab5c13105d67e41a7",
+  "/home/ausar/quant_lab/class/work_legacy/results/new_baseline_components.csv": "036144dee7508471392e9d9876d73e9c8fc412d56b354a89d42df034d03fcba9",
+  "/home/ausar/quant_lab/class/analysis/ff6_alpha.py": "9d711e16731993ebfb0c53b1fa12890166e96c40ef7d2289b0461a33a1372e03",
+  "/home/ausar/quant_lab/class/work_full/factors.py": "6e6ba396d16fb8e18f00707c802d32403934faf05ae989b244650f5821590519",
+  "/home/ausar/quant_lab/class/work_full/factor_eval.py": "a820288ef99dcd7e34058f7998e1a494994a9ac5d25b79f5e0d650d315a50f29"
+ }
+}

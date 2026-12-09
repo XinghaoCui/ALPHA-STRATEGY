@@ -1,0 +1,29 @@
+diff --git a/rerun_new_baseline.py b/rerun_new_baseline.py
+index 1686400..18b87c9 100644
+--- a/rerun_new_baseline.py
++++ b/rerun_new_baseline.py
+@@ -55,8 +55,7 @@ def main():
+     op = px.pivot(index="date", columns="permno", values="adjopen").sort_index()
+     del px; gc.collect()
+     op = op.reindex(index=d.close.index, columns=d.close.columns)
+-    fos = pd.read_csv(R / "flagship_opt_series_u3000.csv", index_col=0, parse_dates=True)
+-    wm_iv = fos["wm_iv"]; del fos; gc.collect()
++    # (删) 原先读取 flagship_opt_series_u3000.csv 的 wm_iv 列，后文从未使用，只造成对长上游链的依赖
+     zm = zscore_frame(raw_momentum(d), d.univ)
+     zi = zscore_frame(build_intra_mom(d, op, d.close), d.univ)
+     g3 = all_chars_alpha3(d)
+@@ -114,6 +113,14 @@ def main():
+     old_flag, new_flag = old_flag.loc[common], new_flag.loc[common]
+     # 保存序列
+     pd.DataFrame({"旧旗舰": old_flag, "新旗舰_含OLS_IPCA": new_flag}).to_csv(R / "new_baseline_series.csv")
++    # 新增：逐月导出各组成部分（均为净收益，按形成月 t 标注，代表 t→t+1），供 FF6/IPCA alpha 与容量分析
++    comp = pd.DataFrame({
++        "core_net": cb, "smallcap_on_rev_net": gS, "wq40_net": gW, "ipca_olsmu_net": ip,
++        "core_gross_unhedged": al(bh_monthly), "core_beta": al(beta), "core_lev": al(lev),
++        "core_turnover": al(bh_to), "mkt_fwd": al(mk),
++        "total_old": al(old_flag), "total_new": al(new_flag),
++    })
++    comp.to_csv(R / "new_baseline_components.csv")
+ 
+     print("[2/2] 新基线指标 ...", flush=True)
+     rows = []

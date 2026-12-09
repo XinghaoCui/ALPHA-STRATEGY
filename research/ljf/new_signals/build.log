@@ -1,0 +1,13 @@
+protocol sha256 43fbf956311a02cc125342feda01bb604240351faeb9072e68c9910d7bdf85f8
+universe (312, 10663)
+VolumeTrend done
+VolMkt done
+ExchSwitch done, events 413
+AnnouncementReturn done, events 296516
+IntanBM done
+VolumeTrend: first month with >=50 names 2002-06-28, median names 2538.0
+VolMkt: first month with >=50 names 2000-09-29, median names 2812.0
+ExchSwitch: first month with >=50 names 2001-01-31, median names 2960.0
+AnnouncementReturn: first month with >=50 names 2000-02-29, median names 2246.0
+IntanBM: first month with >=50 names 2005-09-30, median names 1518.0
+saved

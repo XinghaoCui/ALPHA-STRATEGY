@@ -1,0 +1,43 @@
+旧面板 z18 + 本目录 fit()，c/A/K=5：本目录因子对 ipca_alpha 因子回归 R² = [1.0, 1.0, 1.0, 1.0, 1.0]
+估计样本 788828 行，294 月
+a/A/K=3: gap 4.3e-11 cond 3.0 1s
+a/A/K=4: gap 3.1e-11 cond 3.8 2s
+a/A/K=5: gap 6.0e-11 cond 4.1 1s
+a/A/K=6: gap 2.4e-11 cond 4.6 2s
+a/B/K=3: gap 2.4e-11 cond 2.6 0s
+a/B/K=4: gap 2.8e-11 cond 3.7 0s
+a/B/K=5: gap 4.8e-11 cond 3.8 0s
+a/B/K=6: gap 1.4e-11 cond 3.9 0s
+b0/A/K=3: gap 6.5e-11 cond 4.1 1s
+b0/A/K=4: gap 5.1e-11 cond 4.5 2s
+b0/A/K=5: gap 4.0e-11 cond 5.1 2s
+b0/A/K=6: gap 8.5e-11 cond 11.6 2s
+b0/B/K=3: gap 2.9e-11 cond 3.5 0s
+b0/B/K=4: gap 3.5e-11 cond 5.0 0s
+b0/B/K=5: gap 3.9e-11 cond 5.2 0s
+b0/B/K=6: gap 2.3e-11 cond 7.5 2s
+b/A/K=3: gap 5.3e-11 cond 4.4 1s
+b/A/K=4: gap 5.6e-11 cond 6.8 2s
+b/A/K=5: gap 6.4e-11 cond 13.5 2s
+b/A/K=6: gap 7.9e-11 cond 13.6 3s
+b/B/K=3: gap 7.9e-11 cond 3.7 0s
+b/B/K=4: gap 2.5e-11 cond 7.3 0s
+b/B/K=5: gap 3.4e-11 cond 7.3 1s
+b/B/K=6: gap 2.5e-11 cond 9.1 0s
+c/A/K=3: gap 5.4e-11 cond 4.4 1s
+c/A/K=4: gap 5.2e-11 cond 6.3 2s
+c/A/K=5: gap 2.8e-11 cond 10.6 2s
+c/A/K=6: gap 4.2e-11 cond 11.0 4s
+c/B/K=3: gap 7.9e-11 cond 4.0 0s
+c/B/K=4: gap 2.8e-11 cond 7.5 1s
+c/B/K=5: gap 3.5e-11 cond 8.2 1s
+c/B/K=6: gap 2.5e-11 cond 9.6 1s
+cb/A/K=3: gap 4.7e-11 cond 3.7 1s
+cb/A/K=4: gap 1.1e-10 cond 7.8 7s
+cb/A/K=5: gap 5.9e-11 cond 11.5 2s
+cb/A/K=6: gap 3.7e-11 cond 13.3 3s
+cb/B/K=3: gap 1.7e-11 cond 2.8 1s
+cb/B/K=4: gap 7.5e-11 cond 9.3 0s
+cb/B/K=5: gap 4.3e-11 cond 9.4 1s
+cb/B/K=6: gap 4.5e-11 cond 11.8 4s
+完成 69s

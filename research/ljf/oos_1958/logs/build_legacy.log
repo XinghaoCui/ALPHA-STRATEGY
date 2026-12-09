@@ -1,0 +1,11 @@
+[      1s | peak   0.2 GB] root=/path/to/quant_lab/class/work_legacy  data=/path/to/quant_lab/class/AlphaLabWS_extract/AlphaLabWS/Data/_legacy/CRSP/crsp_clean_daily.parquet  factors.py=/path/to/quant_lab/class/work_legacy/factors.py
+[     22s | peak   9.4 GB] prepare 完成：(6539, 13006)，2000-01-03..2025-12-31
+[     22s | peak   9.4 GB] 只保留曾入池股票：10663 列
+[     22s | peak   9.4 GB] 动量 z 完成
+    [batch-3] 加载 6 个新日频列（adjopen/adjhigh/adjlow/vol/shrout/cfacshr）...
+[     53s | peak  10.5 GB] 52 周新高 z 完成
+[     59s | peak  10.5 GB] 三信号合成完成
+[     60s | peak  10.5 GB] 组合 two 完成：2001-01-31..2025-11-28，净序列首个非空 2004-01-30
+[     60s | peak  10.5 GB] 组合 mom 完成：2001-01-31..2025-11-28，净序列首个非空 2004-01-30
+[     61s | peak  10.5 GB] 组合 three 完成：2001-01-31..2025-11-28，净序列首个非空 2004-01-30
+[     61s | peak  10.5 GB] 已写 out/series_legacy.csv 等

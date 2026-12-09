@@ -1,0 +1,115 @@
+[04:21:25] rows 938372 months 323
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:28] lgbm V0 a to=1.292 gross SR=1.12 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:28] lgbm V0 b to=1.405 gross SR=0.43 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:29] lgbm V0 c to=1.295 gross SR=0.59 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:30] lgbm V0 d to=0.934 gross SR=1.04 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:31] lgbm V1 a to=0.904 gross SR=0.83 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:32] lgbm V1 b to=0.959 gross SR=0.37 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:33] lgbm V1 c to=0.895 gross SR=0.41 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:34] lgbm V1 d to=0.549 gross SR=0.76 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:35] lgbm V2 a to=0.918 gross SR=0.78 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:35] lgbm V2 b to=1.048 gross SR=0.29 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:36] lgbm V2 c to=0.961 gross SR=0.36 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:37] lgbm V2 d to=0.596 gross SR=0.74 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:38] lgbm V3 a to=0.601 gross SR=0.84 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:39] lgbm V3 b to=0.663 gross SR=0.31 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:40] lgbm V3 c to=0.630 gross SR=0.42 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:41] lgbm V4 a to=0.313 gross SR=0.60 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:42] lgbm V4 b to=0.338 gross SR=0.15 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:43] lgbm V4 c to=0.325 gross SR=0.25 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:44] ridge V0 a to=1.217 gross SR=0.77 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:44] ridge V0 b to=1.334 gross SR=0.38 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:45] ridge V0 c to=1.244 gross SR=0.46 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:46] ridge V0 d to=0.829 gross SR=0.75 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:47] ridge V1 a to=0.808 gross SR=0.66 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:48] ridge V1 b to=0.894 gross SR=0.26 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:48] ridge V1 c to=0.815 gross SR=0.37 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:49] ridge V1 d to=0.466 gross SR=0.66 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:50] ridge V2 a to=0.823 gross SR=0.66 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:51] ridge V2 b to=0.924 gross SR=0.27 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:52] ridge V2 c to=0.871 gross SR=0.37 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:53] ridge V2 d to=0.483 gross SR=0.61 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:54] ridge V3 a to=0.506 gross SR=0.67 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:54] ridge V3 b to=0.545 gross SR=0.17 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:55] ridge V3 c to=0.524 gross SR=0.36 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:56] ridge V4 a to=0.256 gross SR=0.55 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:57] ridge V4 b to=0.288 gross SR=0.17 1s
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1213: RuntimeWarning: Mean of empty slice
+  return np.nanmean(a, axis, out=out, keepdims=keepdims)
+[04:21:58] ridge V4 c to=0.276 gross SR=0.33 1s
+/path/to/quant_lab/class/analysis/ml_combo_e2/evaluate_e2.py:110: Pandas4Warning: The inplace keyword in DataFrame.drop is deprecated and will be removed in a future version (PDEP-8).
+See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#deprecation-inplace for more details.
+  df.drop(columns=["_s"], inplace=True)
+lgbm V0(a) vs E1 test ls：共同月 311；毛收益最大绝对差 3.34e-08；换手（除首月）最大绝对差 4.44e-16；首月换手 E2 1.563 / E1 1.000
+ridge V0(a) vs E1 test ls：共同月 311；毛收益最大绝对差 4.32e-08；换手（除首月）最大绝对差 4.44e-16；首月换手 E2 1.367 / E1 1.000
+[04:22:01] done

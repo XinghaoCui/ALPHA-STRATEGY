@@ -1,0 +1,15 @@
+[      0s, 峰值RSS   0.3GB] prepare(top_univ=3000)
+[     23s, 峰值RSS   9.5GB] 股票数 10663，交易日 6539，调仓月 312
+[     35s, 峰值RSS   9.5GB] 开盘/最高/换手面板就绪
+[     37s, 峰值RSS   9.5GB] compB2 就绪
+[     42s, 峰值RSS   9.5GB] 小盘隔夜反转信号就绪
+[     43s, 峰值RSS   9.5GB] 组合收益就绪
+                重建列                 参照列  参照月数  共同月数  最大绝对误差  相关      重建起始月
+core_gross_unhedged core_gross_unhedged   263   263     0.0 1.0 2001-01-31
+           core_net            core_net   263   263     0.0 1.0 2004-01-30
+          core_beta           core_beta   263   263     0.0 1.0 2004-01-30
+           core_lev            core_lev   263   263     0.0 1.0 2001-01-31
+      core_turnover       core_turnover   263   263     0.0 1.0 2001-01-31
+            mkt_fwd             mkt_fwd   263   263     0.0 1.0 2001-01-31
+       smallcap_net smallcap_on_rev_net   263   263     0.0 1.0 2001-02-28
+[     44s, 峰值RSS   9.5GB] 缓存写完

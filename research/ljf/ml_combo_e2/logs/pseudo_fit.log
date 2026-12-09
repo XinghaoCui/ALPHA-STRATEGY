@@ -1,0 +1,13 @@
+[04:18:24] E1 choice {'ridge_alpha': 10000.0, 'ridge_val_ic': 0.06343728130092886, 'lgbm_params': {'num_leaves': 127, 'min_data_in_leaf': 500, 'feature_fraction': 0.9}, 'lgbm_rounds': 23, 'lgbm_val_ic': 0.06991479625293737}
+[04:18:27] pseudo 1989 pred rows 36000 2s
+[04:18:29] pseudo 1990 pred rows 34201 2s
+[04:18:31] pseudo 1991 pred rows 35327 2s
+[04:18:33] pseudo 1992 pred rows 36000 2s
+[04:18:35] pseudo 1993 pred rows 36000 2s
+[04:18:38] pseudo 1994 pred rows 36000 2s
+[04:18:40] pseudo 1995 pred rows 36000 2s
+[04:18:43] pseudo 1996 pred rows 36000 3s
+[04:18:46] pseudo 1997 pred rows 36000 3s
+[04:18:49] pseudo 1998 pred rows 36000 3s
+[04:18:51] pseudo 1999 pred rows 36000 3s
+[04:18:52] V0 与 E1 pseudo 预测：共同行 357528（E1 357528），Ridge 最大绝对差 0.000e+00，LightGBM 最大绝对差 0.000e+00

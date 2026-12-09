@@ -1,0 +1,4 @@
+[04:16:32 maxrss=26.4GB] prepare done (17115, 26499)
+[04:16:36 maxrss=26.4GB] exchcd done
+[04:16:37 maxrss=26.4GB] fwd1 vs E1 fwd (t<2000): rows 1041028, max|diff| 0.000e+00, NaN mismatches 0
+[04:16:37 maxrss=26.4GB] done 62 s; rows 1946075

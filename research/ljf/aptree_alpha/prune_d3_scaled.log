@@ -1,0 +1,27 @@
+             series window  N月  alpha年化%  t(alpha)    R2
+          total_new  2010+ 191     5.563     4.942 0.322
+          total_new  全部可用期 191     5.563     4.942 0.322
+           core_net  2010+ 191     7.182     3.601 0.520
+           core_net  全部可用期 263     8.564     4.555 0.557
+smallcap_on_rev_net  2010+ 191     9.035     2.890 0.333
+smallcap_on_rev_net  全部可用期 263     6.726     2.670 0.311
+           wq40_net  2010+ 191     0.322     0.221 0.211
+           wq40_net  全部可用期 263     0.459     0.406 0.204
+     ipca_olsmu_net  2010+ 191     2.795     5.088 0.161
+     ipca_olsmu_net  全部可用期 191     2.795     5.088 0.161
+[d3_scaled] MOM      A: N=607 delta=0.99 c2=0.001 K=20 sr_cv=0.87 SR_est=1.03 SR_2010+=1.33 (5s)
+[d3_scaled] MOM      A0: N=607 delta=0.0 c2=0.1 K=10 sr_cv=0.71 SR_est=0.93 SR_2010+=1.14 (3s)
+[d3_scaled] MOM      B: N=607 delta=0.0 c2=0.0001 K=40 sr_val=-0.26 SR_est=4.65 SR_2010+=-0.04 (3s)
+[d3_scaled] MOM      Bcv: N=607 delta=0.25 c2=1e-06 K=40 sr_cv=0.41 SR_est=4.46 SR_2010+=0.07 (8s)
+[d3_scaled] NOMOM    A: N=607 delta=0.9 c2=0.01 K=10 sr_cv=0.75 SR_est=0.91 SR_2010+=1.18 (6s)
+[d3_scaled] NOMOM    A0: N=607 delta=0.0 c2=0.1 K=10 sr_cv=0.64 SR_est=0.90 SR_2010+=1.16 (3s)
+[d3_scaled] NOMOM    B: N=607 delta=0.0 c2=1e-05 K=40 sr_val=0.19 SR_est=5.94 SR_2010+=-0.00 (3s)
+[d3_scaled] NOMOM    Bcv: N=607 delta=0.0 c2=0.0001 K=40 sr_cv=0.94 SR_est=5.90 SR_2010+=-0.01 (6s)
+[d3_scaled] NOMOMREV A: N=433 delta=0.99 c2=0.001 K=15 sr_cv=0.78 SR_est=0.92 SR_2010+=1.24 (5s)
+[d3_scaled] NOMOMREV A0: N=433 delta=0.0 c2=0.1 K=10 sr_cv=0.64 SR_est=0.93 SR_2010+=1.19 (2s)
+[d3_scaled] NOMOMREV B: N=433 delta=0.0 c2=1e-06 K=40 sr_val=-0.16 SR_est=5.55 SR_2010+=0.03 (2s)
+[d3_scaled] NOMOMREV Bcv: N=433 delta=0.0 c2=0.01 K=40 sr_cv=0.38 SR_est=3.57 SR_2010+=-0.01 (5s)
+[d3_scaled] ALL      A: N=989 delta=0.75 c2=1e-06 K=20 sr_cv=0.90 SR_est=1.25 SR_2010+=1.53 (8s)
+[d3_scaled] ALL      A0: N=989 delta=0.0 c2=0.1 K=10 sr_cv=0.71 SR_est=0.94 SR_2010+=1.17 (4s)
+[d3_scaled] ALL      B: N=989 delta=0.25 c2=1e-06 K=40 sr_val=-0.13 SR_est=5.60 SR_2010+=0.18 (4s)
+[d3_scaled] ALL      Bcv: N=989 delta=0.5 c2=1e-06 K=40 sr_cv=0.78 SR_est=5.37 SR_2010+=0.26 (7s)

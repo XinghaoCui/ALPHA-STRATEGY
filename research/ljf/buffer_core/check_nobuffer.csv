@@ -1,0 +1,27 @@
+核对,部分,对象,参照月数,共同月数,最大绝对误差
+官方CSV,core,core_gross_unhedged,263,263,3.504753104399683e-08
+官方CSV,core,core_lev,263,263,2.3485668232403611e-07
+官方CSV,core,core_beta,263,263,6.682082942521816e-08
+官方CSV,core,core_turnover,263,263,0.0
+官方CSV,core,core_net,263,263,2.7654821888652842e-08
+capacity缓存,core,逐月多空名单完全相同,299,299,0.0
+capacity缓存,core,ls,299,299,0.0
+capacity缓存,core,comp,263,263,0.0
+capacity缓存,core,lev,299,299,0.0
+capacity缓存,core,beta,263,263,0.0
+capacity缓存,core,Σ|dw|,263,263,0.0
+capacity结果,core,(i) vs vw_monthly net_flat10,263,263,0.0
+capacity结果,core,(ii) vs cap_net_10m_monthly 主口径1e7,263,263,0.0
+capacity结果,core,中档借券费 vs borrow_fee_monthly,263,263,0.0
+官方CSV,sc,smallcap_on_rev_net,263,263,8.326672684688674e-17
+capacity缓存,sc,逐月多空名单完全相同,298,298,0.0
+capacity缓存,sc,ls,298,298,0.0
+capacity缓存,sc,comp,298,298,0.0
+capacity缓存,sc,lev,298,298,0.0
+capacity缓存,sc,beta,298,298,0.0
+capacity缓存,sc,Σ|dw|,298,298,0.0
+capacity结果,sc,(i) vs vw_monthly net_flat10,298,298,0.0
+capacity结果,sc,(ii) vs cap_net_10m_monthly 主口径1e7,298,298,0.0
+capacity结果,sc,中档借券费 vs borrow_fee_monthly,298,298,0.0
+capacity结果,整体2010+,(i) 夏普 1.5303 vs 1b 1.5303,191,191,0.0
+capacity结果,整体2010+,(i) alpha 5.4467 vs 1b 5.4467,191,191,0.0

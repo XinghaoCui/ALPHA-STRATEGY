@@ -1,0 +1,43 @@
+[04:18:53] rows 390528 months 131
+[04:18:54] lgbm V0 a to=1.378 gross SR=1.74 0s
+[04:18:54] lgbm V0 b to=1.423 gross SR=1.40 0s
+[04:18:54] lgbm V0 c to=1.355 gross SR=1.04 0s
+[04:18:55] lgbm V0 d to=1.009 gross SR=1.42 0s
+[04:18:55] lgbm V1 a to=0.899 gross SR=1.03 0s
+[04:18:55] lgbm V1 b to=0.862 gross SR=0.80 0s
+[04:18:55] lgbm V1 c to=0.838 gross SR=0.46 0s
+[04:18:56] lgbm V1 d to=0.546 gross SR=0.89 0s
+[04:18:56] lgbm V2 a to=0.951 gross SR=1.42 0s
+[04:18:56] lgbm V2 b to=1.098 gross SR=1.08 0s
+[04:18:56] lgbm V2 c to=1.004 gross SR=0.92 0s
+[04:18:57] lgbm V2 d to=0.618 gross SR=1.22 0s
+[04:18:57] lgbm V3 a to=0.638 gross SR=0.84 0s
+[04:18:57] lgbm V3 b to=0.673 gross SR=0.90 0s
+[04:18:58] lgbm V3 c to=0.644 gross SR=0.44 0s
+[04:18:58] lgbm V4 a to=0.319 gross SR=0.86 0s
+[04:18:58] lgbm V4 b to=0.372 gross SR=0.70 0s
+[04:18:58] lgbm V4 c to=0.326 gross SR=0.36 0s
+[04:18:59] ridge V0 a to=1.302 gross SR=1.43 0s
+[04:18:59] ridge V0 b to=1.416 gross SR=1.09 0s
+[04:18:59] ridge V0 c to=1.338 gross SR=0.70 0s
+[04:18:59] ridge V0 d to=0.920 gross SR=1.22 0s
+[04:19:00] ridge V1 a to=0.820 gross SR=1.00 0s
+[04:19:00] ridge V1 b to=0.956 gross SR=0.67 0s
+[04:19:00] ridge V1 c to=0.819 gross SR=0.33 0s
+[04:19:00] ridge V1 d to=0.473 gross SR=0.82 0s
+[04:19:01] ridge V2 a to=0.934 gross SR=1.34 0s
+[04:19:01] ridge V2 b to=1.025 gross SR=0.81 0s
+[04:19:01] ridge V2 c to=0.990 gross SR=0.85 0s
+[04:19:01] ridge V2 d to=0.582 gross SR=1.11 0s
+[04:19:02] ridge V3 a to=0.559 gross SR=0.65 0s
+[04:19:02] ridge V3 b to=0.603 gross SR=0.52 0s
+[04:19:02] ridge V3 c to=0.571 gross SR=0.07 0s
+[04:19:03] ridge V4 a to=0.285 gross SR=0.67 0s
+[04:19:03] ridge V4 b to=0.314 gross SR=0.51 0s
+[04:19:03] ridge V4 c to=0.293 gross SR=0.13 0s
+/path/to/quant_lab/class/analysis/ml_combo_e2/evaluate_e2.py:110: Pandas4Warning: The inplace keyword in DataFrame.drop is deprecated and will be removed in a future version (PDEP-8).
+See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#deprecation-inplace for more details.
+  df.drop(columns=["_s"], inplace=True)
+lgbm V0(a) vs E1 pseudo ls：共同月 119；毛收益最大绝对差 1.87e-08；换手（除首月）最大绝对差 4.44e-16；首月换手 E2 1.487 / E1 1.000
+ridge V0(a) vs E1 pseudo ls：共同月 119；毛收益最大绝对差 2.28e-08；换手（除首月）最大绝对差 4.44e-16；首月换手 E2 1.407 / E1 1.000
+[04:19:04] done

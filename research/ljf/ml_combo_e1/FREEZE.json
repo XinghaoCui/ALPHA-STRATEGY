@@ -1,0 +1,64 @@
+{
+ "frozen_at": "2026-11-26 03:10:44 EST",
+ "choice": {
+  "cpu": {
+   "ridge_alpha": 10000.0,
+   "ridge_val_ic": 0.06343728130092886,
+   "lgbm_params": {
+    "num_leaves": 127,
+    "min_data_in_leaf": 500,
+    "feature_fraction": 0.9
+   },
+   "lgbm_rounds": 23,
+   "lgbm_val_ic": 0.06991479625293737
+  },
+  "nn": {
+   "nn_params": {
+    "lr": 0.01,
+    "l1": 0.0001
+   },
+   "nn_epochs": 3,
+   "nn_val_ic": 0.08083678304155398,
+   "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  }
+ },
+ "file_sha256": {
+  "PROTOCOL.md": "bfc29decc096ffd78722b867927410dc2a4a4e2e05daa94a3a00c4f675054b8a",
+  "PROTOCOL.sha256": "151078b2ee120838614a65873c991c55f742f9786add58b6627ae4f70e88ab9c",
+  "PROTOCOL_AMENDMENTS.md": "f2213059116d684a4020332961c6a3494c0a18f5cae7a2091d435661668d33c8",
+  "build_features.py": "2cfd9d52265fae42313842c6479e4262f2759d7efbd75fb856c44dee32abf97d",
+  "e1_common.py": "9ae59170b400484176c1ab7e4806dc4876789152030e70992210066cb9fb2e74",
+  "fit_linear_gbm.py": "fce737b04a32b094186a290344c42141e8af0fd8159d9d6c91080b4da5ab06ca",
+  "fit_nn.py": "fbc78da572ca0211aa97cd5e5feebe516469e98da33bc96e46b834e5101b6974",
+  "evaluate.py": "00bcd8c382690e62053787fa3fda8cd26ca3a1354941e099613538c53fa23597",
+  "crosscheck.py": "7a1da0f7ae85d9e5972441758834fcf19552f019829555cd42e88529e17404cd",
+  "run_test.sh": "75f3e69dd31964fd9a52335fe9ce36da2275f21ffead07dc7fa74b8cd4548960",
+  "out/val/selection_cpu.json": "2d11d51f7c5e32ba13b881256421c42046cc997bac2573c001fa226376d80cde",
+  "out/val/selection_nn.json": "20ca26554b852c9f56f58be53e765921cb4c8030fd12a6a71750d34a46fe31f6",
+  "data/features.parquet": "cbec7c7c4f452de003cd62ba771275772f7c76fa304748d3069a53d142e19a1a",
+  "data/labels_dev.parquet": "574e6afd5491bc1a412a0b6df574b1806f353fb2c1eda1783b20d2c627fa953a",
+  "data/labels_test.parquet": "fbb62d37b8725152ea0ac3a57a018b9157e2b7c0116fb64c915e1e73fc579747"
+ },
+ "external_sha256_record_only": {
+  "/home/ausar/quant_lab/class/analysis/ff6_alpha.py": "9d711e16731993ebfb0c53b1fa12890166e96c40ef7d2289b0461a33a1372e03",
+  "/home/ausar/quant_lab/class/work_full/factor_eval.py": "a820288ef99dcd7e34058f7998e1a494994a9ac5d25b79f5e0d650d315a50f29",
+  "/home/ausar/quant_lab/class/work_full/factors.py": "6e6ba396d16fb8e18f00707c802d32403934faf05ae989b244650f5821590519",
+  "/home/ausar/quant_lab/class/work_full/characteristics.py": "7c68c2f404064dcf8ba88fe18eb7ff2137aaa44503352840a989e306ef4519c8",
+  "/home/ausar/quant_lab/class/work_full/data_loader.py": "3d88a16a8137a5638eb52c4cebd864024f21d93ae2cefbea1ea3f21afc08c3b4",
+  "/home/ausar/quant_lab/class/work_legacy/results/new_baseline_components.csv": "036144dee7508471392e9d9876d73e9c8fc412d56b354a89d42df034d03fcba9",
+  "/home/ausar/quant_lab/class/work_full/Data/Compustat/raw/ff_fivefactors.parquet": "37cb4747b03d8eb0fa7138565463f5fd4b9cf5c870aa03aab5c13105d67e41a7",
+  "/home/ausar/quant_lab/envs/alpha_class/uv.lock": "9a4afbea93b19b177e24567cf45be1810afbd0a08b67ecc19aabfbce46cadb66",
+  "/home/ausar/quant_lab/envs/alpha_class_gpu/uv.lock": "a482ac01b00657a85f42c1d3c3747d36f8f954fc3e841534da8c76c8928074bf"
+ }
+}

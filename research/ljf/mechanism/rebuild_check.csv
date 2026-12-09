@@ -1,0 +1,8 @@
+重建列,参照列,参照月数,共同月数,最大绝对误差,相关,重建起始月
+core_gross_unhedged,core_gross_unhedged,263,263,0.0,1.0,2001-01-31
+core_net,core_net,263,263,0.0,1.0,2004-01-30
+core_beta,core_beta,263,263,0.0,1.0,2004-01-30
+core_lev,core_lev,263,263,0.0,1.0,2001-01-31
+core_turnover,core_turnover,263,263,0.0,1.0,2001-01-31
+mkt_fwd,mkt_fwd,263,263,0.0,1.0,2001-01-31
+smallcap_net,smallcap_on_rev_net,263,263,0.0,1.0,2001-02-28

@@ -1,0 +1,29 @@
+             series window  N月  alpha年化%  t(alpha)    R2
+          total_new  2010+ 191     5.563     4.942 0.322
+          total_new  全部可用期 191     5.563     4.942 0.322
+           core_net  2010+ 191     7.182     3.601 0.520
+           core_net  全部可用期 263     8.564     4.555 0.557
+smallcap_on_rev_net  2010+ 191     9.035     2.890 0.333
+smallcap_on_rev_net  全部可用期 263     6.726     2.670 0.311
+           wq40_net  2010+ 191     0.322     0.221 0.211
+           wq40_net  全部可用期 263     0.459     0.406 0.204
+     ipca_olsmu_net  2010+ 191     2.795     5.088 0.161
+     ipca_olsmu_net  全部可用期 191     2.795     5.088 0.161
+[d3_scaled_single] size/bm/mom A: N=259 delta=0.99 c2=0.001 K=15 sr_cv=0.92 SR_est=1.00 SR_2010+=1.26 (5s)
+[d3_scaled_single] size/bm/mom B: N=259 delta=0.99 c2=1e-06 K=15 sr_val=-0.17 SR_est=0.69 SR_2010+=1.16 (2s)
+[d3_scaled_single] size/bm/mom Bcv: N=259 delta=0.95 c2=1e-06 K=40 sr_cv=0.73 SR_est=1.90 SR_2010+=0.80 (5s)
+[d3_scaled_single] size/mom/rev A: N=259 delta=0.99 c2=0.01 K=15 sr_cv=0.82 SR_est=0.93 SR_2010+=1.24 (5s)
+[d3_scaled_single] size/mom/rev B: N=259 delta=0.0 c2=0.001 K=30 sr_val=-0.11 SR_est=4.65 SR_2010+=0.09 (2s)
+[d3_scaled_single] size/mom/rev Bcv: N=259 delta=0.0 c2=1e-05 K=40 sr_cv=0.78 SR_est=5.74 SR_2010+=0.05 (4s)
+[d3_scaled_single] size/gp/mom A: N=259 delta=0.9 c2=0.01 K=40 sr_cv=0.91 SR_est=1.26 SR_2010+=1.62 (3s)
+[d3_scaled_single] size/gp/mom B: N=259 delta=0.0 c2=1e-05 K=40 sr_val=0.09 SR_est=4.11 SR_2010+=-0.17 (2s)
+[d3_scaled_single] size/gp/mom Bcv: N=259 delta=0.99 c2=0.1 K=10 sr_cv=0.16 SR_est=0.19 SR_2010+=1.10 (3s)
+[d3_scaled_single] size/bm/gp A: N=259 delta=0.95 c2=1e-06 K=15 sr_cv=0.81 SR_est=0.99 SR_2010+=1.30 (3s)
+[d3_scaled_single] size/bm/gp B: N=259 delta=0.99 c2=0.1 K=10 sr_val=-0.34 SR_est=0.24 SR_2010+=1.03 (2s)
+[d3_scaled_single] size/bm/gp Bcv: N=259 delta=0.0 c2=0.1 K=40 sr_cv=0.36 SR_est=2.05 SR_2010+=-0.05 (3s)
+[d3_scaled_single] size/gp/ag A: N=259 delta=0.99 c2=1e-06 K=10 sr_cv=0.77 SR_est=0.90 SR_2010+=1.22 (4s)
+[d3_scaled_single] size/gp/ag B: N=259 delta=0.0 c2=1e-06 K=40 sr_val=0.11 SR_est=4.24 SR_2010+=0.23 (2s)
+[d3_scaled_single] size/gp/ag Bcv: N=259 delta=0.0 c2=1e-06 K=20 sr_cv=0.34 SR_est=2.84 SR_2010+=0.19 (3s)
+[d3_scaled_single] size/bm/rev A: N=259 delta=0.9 c2=1e-06 K=20 sr_cv=0.74 SR_est=0.98 SR_2010+=1.17 (4s)
+[d3_scaled_single] size/bm/rev B: N=259 delta=0.0 c2=1e-05 K=40 sr_val=0.20 SR_est=5.40 SR_2010+=0.22 (2s)
+[d3_scaled_single] size/bm/rev Bcv: N=259 delta=0.75 c2=0.0001 K=40 sr_cv=0.71 SR_est=4.17 SR_2010+=0.45 (3s)

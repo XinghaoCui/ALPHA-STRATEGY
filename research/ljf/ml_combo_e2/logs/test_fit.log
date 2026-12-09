@@ -1,0 +1,29 @@
+[04:19:39] E1 choice {'ridge_alpha': 10000.0, 'ridge_val_ic': 0.06343728130092886, 'lgbm_params': {'num_leaves': 127, 'min_data_in_leaf': 500, 'feature_fraction': 0.9}, 'lgbm_rounds': 23, 'lgbm_val_ic': 0.06991479625293737}
+[04:19:43] test 1999 pred rows 36000 3s
+[04:19:45] test 2000 pred rows 36000 3s
+[04:19:48] test 2001 pred rows 36000 3s
+[04:19:51] test 2002 pred rows 36000 3s
+[04:19:54] test 2003 pred rows 36000 3s
+[04:19:58] test 2004 pred rows 36000 3s
+[04:20:01] test 2005 pred rows 36000 3s
+[04:20:04] test 2006 pred rows 36000 3s
+[04:20:08] test 2007 pred rows 36000 3s
+[04:20:11] test 2008 pred rows 34856 4s
+[04:20:15] test 2009 pred rows 32065 4s
+[04:20:18] test 2010 pred rows 34755 4s
+[04:20:22] test 2011 pred rows 34390 4s
+[04:20:26] test 2012 pred rows 33498 4s
+[04:20:30] test 2013 pred rows 34783 4s
+[04:20:34] test 2014 pred rows 35991 4s
+[04:20:38] test 2015 pred rows 35803 4s
+[04:20:42] test 2016 pred rows 34512 4s
+[04:20:46] test 2017 pred rows 34221 4s
+[04:20:50] test 2018 pred rows 34365 4s
+[04:20:55] test 2019 pred rows 33283 4s
+[04:20:59] test 2020 pred rows 33479 4s
+[04:21:04] test 2021 pred rows 36000 4s
+[04:21:09] test 2022 pred rows 35932 5s
+[04:21:13] test 2023 pred rows 34186 5s
+[04:21:18] test 2024 pred rows 32916 5s
+[04:21:23] test 2025 pred rows 32012 5s
+[04:21:23] V0 与 E1 test 预测：共同行 905047（E1 905047），Ridge 最大绝对差 0.000e+00，LightGBM 最大绝对差 0.000e+00

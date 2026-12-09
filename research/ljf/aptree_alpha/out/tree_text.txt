@@ -1,0 +1,22 @@
+文字版：三元组 (size, bm, mom)，分裂顺序 size → mom → bm 的一棵深度 3 树
+（每个方框在当月、在上一层组内按该特征中位数对半切；L=低于中位数，H=高于）
+
+[全部股票]
+    [size低]
+        [size低 / mom低]
+            [size低 / mom低 / bm低]
+            [size低 / mom低 / bm高]
+        [size低 / mom高]
+            [size低 / mom高 / bm低]
+            [size低 / mom高 / bm高]
+    [size高]
+        [size高 / mom低]
+            [size高 / mom低 / bm低]
+            [size高 / mom低 / bm高]
+        [size高 / mom高]
+            [size高 / mom高 / bm低]
+            [size高 / mom高 / bm高]
+
+这一棵树有 1+2+4+8 = 15 个节点。三个特征每层任选其一，共 3^3 = 27 种顺序，
+去掉不同树之间重复的节点后，每个三元组有 1+6+36+216 = 259 个不同节点；
+多个三元组再合并去重（例如只按 size 切出来的节点各三元组共有）。

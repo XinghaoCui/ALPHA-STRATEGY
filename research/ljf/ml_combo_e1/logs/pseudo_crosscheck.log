@@ -1,0 +1,2 @@
+/path/to/quant_lab/class/analysis/ml_combo_e1/crosscheck.py:55: Pandas4Warning: The 'lsuffix' and 'rsuffix' keywords in DataFrame.join are deprecated and will be removed in a future version. Use the 'suffixes' keyword instead.
+  j = ref[["ew_gross", "vw_gross", "ew_to"]].join(mine, rsuffix="_np")

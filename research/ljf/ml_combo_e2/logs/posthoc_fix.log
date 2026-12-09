@@ -1,0 +1,60 @@
+/path/to/quant_lab/envs/alpha_class/.venv/lib/python3.13/site-packages/numpy/lib/_nanfunctions_impl.py:1998: RuntimeWarning: Degrees of freedom <= 0 for slice.
+  var = nanvar(a, axis=axis, dtype=dtype, out=out, ddof=ddof,
+σ63 核对 2000-04-28：attrs 有值 4927，两边都有值 4927，一边缺失 0，最大相对差 4.65e-07
+2000-01-31 补出的 σ63 有值 4860 只，截面中位数 0.0376
+      模型            比较               区间      口径  alpha差     t
+LightGBM V1(a) − V0(a) 2000-02..2025-11   gross   -2.03 -1.40
+LightGBM V1(a) − V0(a) 2000-02..2025-11 net_iii    1.21  0.84
+LightGBM V2(a) − V0(a) 2000-02..2025-11   gross   -7.20 -4.64
+LightGBM V2(a) − V0(a) 2000-02..2025-11 net_iii   -2.56 -1.63
+LightGBM V3(a) − V0(a) 2000-02..2025-11   gross   -4.98 -4.36
+LightGBM V3(a) − V0(a) 2000-02..2025-11 net_iii    3.15  2.63
+LightGBM V4(a) − V0(a) 2000-02..2025-11   gross   -9.63 -5.08
+LightGBM V4(a) − V0(a) 2000-02..2025-11 net_iii    1.43  0.76
+LightGBM V0(d) − V0(a) 2000-02..2025-11   gross   -1.96 -3.85
+LightGBM V0(d) − V0(a) 2000-02..2025-11 net_iii    3.12  5.64
+   Ridge V1(a) − V0(a) 2000-02..2025-11   gross    0.00  0.00
+   Ridge V1(a) − V0(a) 2000-02..2025-11 net_iii    3.50  2.80
+   Ridge V2(a) − V0(a) 2000-02..2025-11   gross   -3.46 -2.91
+   Ridge V2(a) − V0(a) 2000-02..2025-11 net_iii    0.15  0.13
+   Ridge V3(a) − V0(a) 2000-02..2025-11   gross   -1.76 -1.70
+   Ridge V3(a) − V0(a) 2000-02..2025-11 net_iii    4.84  4.53
+   Ridge V4(a) − V0(a) 2000-02..2025-11   gross   -4.64 -2.94
+   Ridge V4(a) − V0(a) 2000-02..2025-11 net_iii    4.27  2.77
+   Ridge V0(d) − V0(a) 2000-02..2025-11   gross   -0.65 -1.43
+   Ridge V0(d) − V0(a) 2000-02..2025-11 net_iii    3.62  7.39
+      模型            比较        区间      口径  alpha差     t
+LightGBM V1(a) − V0(a) 2000-2025 net_iii    1.74  1.16
+LightGBM V1(a) − V0(a)     2010+ net_iii    4.37  2.73
+LightGBM V1(b) − V0(b) 2000-2025 net_iii   -0.09 -0.04
+LightGBM V1(b) − V0(b)     2010+ net_iii    3.89  1.30
+LightGBM V1(c) − V0(c) 2000-2025 net_iii   -1.84 -1.12
+LightGBM V1(c) − V0(c)     2010+ net_iii   -1.32 -0.77
+LightGBM V1(d) − V0(d) 2000-2025 net_iii    0.78  0.59
+LightGBM V1(d) − V0(d)     2010+ net_iii    2.50  1.90
+LightGBM V2(a) − V0(a) 2000-2025 net_iii   -1.71 -0.99
+LightGBM V2(a) − V0(a)     2010+ net_iii   -0.54 -0.30
+LightGBM V2(b) − V0(b) 2000-2025 net_iii   -2.80 -1.14
+LightGBM V2(b) − V0(b)     2010+ net_iii   -4.18 -1.24
+LightGBM V2(c) − V0(c) 2000-2025 net_iii   -2.88 -1.50
+LightGBM V2(c) − V0(c)     2010+ net_iii   -5.01 -2.50
+LightGBM V2(d) − V0(d) 2000-2025 net_iii   -2.62 -1.97
+LightGBM V2(d) − V0(d)     2010+ net_iii   -2.37 -1.74
+LightGBM V3(a) − V0(a) 2000-2025 net_iii    2.38  1.75
+LightGBM V3(a) − V0(a)     2010+ net_iii    4.30  3.25
+LightGBM V3(b) − V0(b) 2000-2025 net_iii   -1.56 -0.65
+LightGBM V3(b) − V0(b)     2010+ net_iii   -0.15 -0.04
+LightGBM V3(c) − V0(c) 2000-2025 net_iii   -2.39 -1.68
+LightGBM V3(c) − V0(c)     2010+ net_iii   -0.30 -0.21
+LightGBM V4(a) − V0(a) 2000-2025 net_iii    1.37  0.74
+LightGBM V4(a) − V0(a)     2010+ net_iii    4.37  1.98
+LightGBM V4(b) − V0(b) 2000-2025 net_iii   -3.96 -1.64
+LightGBM V4(b) − V0(b)     2010+ net_iii    0.55  0.18
+LightGBM V4(c) − V0(c) 2000-2025 net_iii   -3.90 -2.07
+LightGBM V4(c) − V0(c)     2010+ net_iii   -1.27 -0.55
+LightGBM V0(d) − V0(a) 2000-2025 net_iii    3.03  5.44
+LightGBM V0(d) − V0(a)     2010+ net_iii    3.54  5.44
+LightGBM V3(a) − V0(d) 2000-2025 net_iii   -0.65 -0.66
+LightGBM V3(a) − V0(d)     2010+ net_iii    0.76  0.85
+LightGBM V4(a) − V0(d) 2000-2025 net_iii   -1.66 -1.07
+LightGBM V4(a) − V0(d)     2010+ net_iii    0.83  0.45
