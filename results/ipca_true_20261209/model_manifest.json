@@ -1,0 +1,114 @@
+{
+  "version": "ipca-true-model-v2",
+  "created_utc": "2026-12-09T08:59:20.832576+00:00",
+  "data_root": "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\DAta.updated",
+  "link_rebuilt_sha256": "cb5ed7d8ecd090574e3303947c1628bf3373566c456e8447b411e9655b5176e2",
+  "link_matches_her_frozen": false,
+  "link_rebuilt_rows": 60987,
+  "her_link_rows": 60987,
+  "panel_rows": 786670,
+  "formations": 293,
+  "finite_labels": 782798,
+  "her_phase2_panel": {
+    "rows": 784100,
+    "formations": 292,
+    "labels": 783228,
+    "note": "M1 gvkey 修复未运行；形成窗扩展至 2025-11；标签接受近似"
+  },
+  "train_windows": {
+    "warmup": [
+      "2001-08",
+      "2009-12",
+      101,
+      278138
+    ],
+    "formal": [
+      "2001-08",
+      "2015-01",
+      162,
+      440602
+    ]
+  },
+  "her_training": {
+    "months": 162,
+    "stock_months": 442272,
+    "SSE": {
+      "5": 5162.409206941794,
+      "6": 5138.023415532898
+    }
+  },
+  "our_SSE": {
+    "warmup_K5": 3604.223492875569,
+    "warmup_K6": 3586.8826749754576,
+    "formal_K5": 5147.718524227499,
+    "formal_K6": 5123.445545667769
+  },
+  "fidelity": {
+    "5": {
+      "min_corr": 0.9986353982131353,
+      "status": "PASS"
+    },
+    "6": {
+      "min_corr": 0.9981478198989663,
+      "status": "PASS"
+    }
+  },
+  "regime_map": {
+    "warmup_formations": [
+      "2010-01",
+      "2014-12"
+    ],
+    "formal_formations": [
+      "2015-01",
+      "2025-11"
+    ]
+  },
+  "risk_inputs": {
+    "covf_win": 60,
+    "covf_min": 36,
+    "D_win": 60,
+    "D_min": 24,
+    "D_floor_stage2": 0.0025,
+    "ridge": 1e-08,
+    "cond_thresh": 10000000000.0
+  },
+  "inputs": {
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\DAta.updated\\CRSP\\CRSP\\crsp_clean_daily.parquet": {
+      "sha256": "2ba30be0926a41c45b380f2368f9a931313a5eb4cc6a76560cc6a1c063e1f44a",
+      "bytes": 3256037419
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\DAta.updated\\CRSP\\CRSP\\ff_factors_daily.parquet": {
+      "sha256": "403c0721b228e3105fab4ce11c9ccf7df88953d1ee57087b2e5a59af013ef995",
+      "bytes": 288018
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\DAta.updated\\Compustat\\clean\\comp_funda.parquet": {
+      "sha256": "657b3cdbcfb6c310b32b8e3545bac99b07510793b11aaedc959d1a5022ac7ccd",
+      "bytes": 46104272
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\DAta.updated\\Compustat\\clean\\comp_fundq.parquet": {
+      "sha256": "6e18670a746c794407c7ad2b7c97acc641b951334b00ecdc83e166a5ffbfbd64",
+      "bytes": 152095215
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\data_prep\\link.parquet": {
+      "sha256": "cb5ed7d8ecd090574e3303947c1628bf3373566c456e8447b411e9655b5176e2",
+      "bytes": 768504
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\research\\ipca_alpha\\source_snapshot\\research\\ipca_alpha\\l18_core.py": {
+      "sha256": "af877fd9e063992612ff7e567a1f7f1df9b500f8559a7ccb9a9cf77e7a2d3b7f",
+      "bytes": 3542
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\research\\ipca_alpha\\final_delivery\\run_001\\IPCA_FINAL_RESEARCH\\05_Final_Results\\portfolio\\ipca_factor_returns.csv": {
+      "sha256": "aab739b2eea165bcf271bca2480910e0e027c8407578aebf1b19df4b7f77284e",
+      "bytes": 82887
+    }
+  },
+  "caveats": [
+    "CRSP/FF/comp_funda/comp_fundq 与同事冻结逐字节一致；link 重建哈希见上",
+    "M1 gvkey 修复链未运行（Panel A bf198bdb 不可直接复现）→ 因子闸门量化差异",
+    "自然月标签接受=全程有限路径+末日非插补退市；无外部事件核验（Gate D 披露延续）",
+    "RESTATED 财报+固定 6mo 滞后；Gamma 为本地重拟合（她的 npz 未入库）",
+    "形成窗扩展 2025-11 一月（训练窗不变）；2025-12 因子为本地新增",
+    "月矩 min-50 过滤为本地近似（她无此过滤）；panel_year_audit.csv 核实是否触发",
+    "accounting_available_at 前视审计已补（future==0 逐年断言）"
+  ]
+}

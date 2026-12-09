@@ -1,0 +1,435 @@
+[0] 阶段1忠实度: {'5': {'min_corr': 0.9986353982131353, 'status': 'PASS'}, '6': {'min_corr': 0.9981478198989663, 'status': 'PASS'}}
+[1] 一次 CRSP 加载；生产信号路径 ...
+    [batch-3] 加载 6 个新日频列（adjopen/adjhigh/adjlow/vol/shrout/cfacshr）...
+    [A1] 年报覆盖：cogs 230808/239331，xsga 191273/239331，两者齐全 191269/239331（0.799）
+    [batch-4] 加载 6 个新日频列（adjopen/adjhigh/adjlow/high/vol/turnover）...
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\ipca_true_experiment.py:451: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  ipca_old_targets[pd.Timestamp(t)] = group.set_index(
+    四腿 EW books + 旧 IPCA book 完成
+[2] μ_4leg 复合（季度信号前向携带）...
+[3] A 族新第五腿目标（191 形成月）...
+    A1_fm_newK5: 191 月目标
+    A2_4leg_newK5: 191 月目标
+    A3_4leg_newK6: 191 月目标
+    C1_frozen_covf: 191 月目标
+    C2_diag_cov: 191 月目标
+[4] B 族四腿风险分散层 ...
+    B1_minvar_K5 完成
+    B2_signalmv_K5 完成
+    B3_rp_K5 完成
+    B4_diag_minvar 完成
+    B5_minvar_K6 完成
+[5] 组装变体 + 外层配置 + PB 资本账本 ...
+    A0_prod5: Sharpe=1.366248
+    F4_ew: Sharpe=0.879425
+    A1_fm_newK5: Sharpe=0.905988
+    A2_4leg_newK5: Sharpe=1.000601
+    A3_4leg_newK6: Sharpe=0.930190
+    B1_minvar_K5: Sharpe=0.485306
+    B2_signalmv_K5: Sharpe=0.741478
+    B3_rp_K5: Sharpe=0.702736
+    B4_diag_minvar: Sharpe=0.863315
+    B5_minvar_K6: Sharpe=0.524627
+    C1_frozen_covf: Sharpe=0.950758
+    C2_diag_cov: Sharpe=1.035126
+[6] 基线同一性硬闸门 ...
+    A0 Sharpe=1.366248382143 与冻结 PB 逐月差≤1e-12  PASS
+[7] 配对推断 + 稳定性 ...
+[8] FF6 / FF6+AP10_B / IPCA 定价 alpha ...
+[9] LOO / DSR / 集中度 ...
+[10] 落盘（staging + 原子发布）...
+[done] 独立复算仍需执行（verify_ipca_true.py）
+       variant  sharpe_rf_excess_STANDARD  port_cagr       mdd
+      A0_prod5                   1.366248   0.062444 -0.035673
+   C2_diag_cov                   1.035126   0.075009 -0.142149
+ A2_4leg_newK5                   0.953589   0.063712 -0.129545
+C1_frozen_covf                   0.950758   0.063747 -0.130307
+ A3_4leg_newK6                   0.930190   0.061946 -0.127982
+   A1_fm_newK5                   0.905988   0.056334 -0.068327
+         F4_ew                   0.879425   0.074459 -0.175119
+B4_diag_minvar                   0.863315   0.075607 -0.174267
+B2_signalmv_K5                   0.817232   0.117746 -0.315229
+      B3_rp_K5                   0.702736   0.083377 -0.330091
+  B1_minvar_K5                   0.541576   0.072794 -0.345073
+  B5_minvar_K6                   0.524627   0.076236 -0.376346
+PYEXIT=0

@@ -1,0 +1,23 @@
+>>> 读取财报、证券属性与历史标识。
+    历史 CUSIP 记录 133,566；静态回退证券记录 0。
+    历史标识交集候选 122,396；已验证主体的表头回退候选 129,591。
+    同等证据指向不同公司的区段：0 段，留空。
+    链接 60,987 段，覆盖 26,791 个 gvkey、27,439 个 PERMNO。重叠区间数为 0。
+    linktype 分布：[{'linktype': 'LU', 'count': 45138}, {'linktype': 'LC', 'count': 15849}]
+    linkprim 分布：[{'linkprim': 'C', 'count': 769}, {'linkprim': 'P', 'count': 60218}]
+    match_method 分布：[{'match_method': 'hdr_cusip8', 'count': 26350}, {'match_method': 'hist_idhist_cusip8', 'count': 34637}]
+
+>>> 财报级匹配率核验（限定 linkprim='P' 避免多类股重复计数，且 datadate 落在 [linkdt, linkenddt] 内）
+    年度财报匹配：309,566 / 464,878 (66.6%)
+    季度财报匹配：1,169,567 / 1,655,260 (70.7%)
+
+    按年代统计季度财报匹配率（USD 非基金全集，含加拿大/OTC 未在三大交易所上市企业为分母）：
+      1960s:   30,129 /   48,178  ( 62.5%)
+      1970s:   93,765 /  114,867  ( 81.6%)
+      1980s:  198,196 /  280,337  ( 70.7%)
+      1990s:  286,551 /  392,404  ( 73.0%)
+      2000s:  242,847 /  355,804  ( 68.3%)
+      2010s:  193,089 /  294,934  ( 65.5%)
+      2020s:  124,990 /  168,736  ( 74.1%)
+
+>>> 完成，用时 2.9 秒。已写入 C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\data_prep\link.parquet 与 C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_true_20261209\data_prep\link_report.txt

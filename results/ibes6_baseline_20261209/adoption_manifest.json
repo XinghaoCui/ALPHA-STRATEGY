@@ -1,0 +1,37 @@
+{
+  "version": "ibes6-baseline-adoption-v2",
+  "created_utc": "2026-12-09T15:10:39.680536+00:00",
+  "decision": "负责人2026-12-09拍板ibes6替代小盘（成本真实性驱动，非验证alpha升级）",
+  "new_baseline": "core/ibes6/wq40Q/neissQ/ipca，H8冻结预算转移，PB实测借券，10bp",
+  "window": "2015-02..2025-11 (130月，IBES无2025-12)",
+  "caliber": "PB实测借券/130月2015-02..2025-11/total_net−实现月rf",
+  "sharpe": {
+    "ibes6": 1.57505,
+    "base5": 1.285491,
+    "four_leg": 1.471481
+  },
+  "old_formal_131_unified": 1.3662483821428273,
+  "key_ablation_ibes6_vs_four_leg": {
+    "d_sharpe": 0.10356912879205793,
+    "ci": [
+      -0.24964389043315258,
+      0.2933745217070499
+    ],
+    "significant": false
+  },
+  "bootstrap_method": "core_window.block_bootstrap seed20261209（H8用c1实现，CI略异，点估同）",
+  "inputs": {
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\new_data_alpha_20261208\\h8_replacement_monthly.csv": "40f054cc68ea3ef3c3dbea365f208c08d4033b70de381f8d8fcc377b2453f163",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\new_data_alpha_20261208\\h8_replacement_summary.csv": "fc22e8161fa7d49d3cac7e68286e1e1ec3fb07627ef4f61f83f92f441f3c9d8b",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\new_data_alpha_20261208\\h8_replacement_reconciliation.csv": "39d6a9bc0ebca77da7a9ec91d1088888834ded67154efb1012c3c59933bdfbfb",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\research\\ipca_alpha\\final_delivery\\run_001\\IPCA_FINAL_RESEARCH\\05_Final_Results\\portfolio\\ipca_factor_returns.csv": "aab739b2eea165bcf271bca2480910e0e027c8407578aebf1b19df4b7f77284e",
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\research\\aptree_alpha\\final_research_delivery\\run_001\\results\\LEVEL3_REBUILT_AP_FACTORS.csv": "76a4ebae02bec2e37887198167062a7d0b537aeb9b2fe4d8298bd30728f9c195"
+  },
+  "caveats": [
+    "IBES增量CI跨零/早负晚正/2021+2024驱动/增益主要靠删小盘",
+    "130月非131（IBES覆盖）",
+    "借券估计/10bp flat非实测冲击",
+    "IBES链接版本严格PIT待终验/81月借券fallback待查",
+    "2015+伪OOS/容量未验证"
+  ]
+}
