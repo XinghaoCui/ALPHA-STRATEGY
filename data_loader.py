@@ -293,6 +293,111 @@ def merge_comp_crsp(comp: pd.DataFrame, me: pd.DataFrame, freq: str = "a",
     return out
 
 
+# ---------------------------------------------------------------------------
+# Bounded-memory inspection of newly supplied Parquet datasets
+# ---------------------------------------------------------------------------
+def parquet_metadata(path: str | Path) -> dict:
+    """Read footer only: shape, schema and available date ranges; no data rows."""
+    file_path = Path(path)
+    if not file_path.is_absolute():
+        file_path = ROOT / file_path
+    pf = pq.ParquetFile(file_path)
+    meta = pf.metadata
+    ranges = {}
+    for field in pf.schema_arrow:
+        if not (pa.types.is_date(field.type) or pa.types.is_timestamp(field.type)):
+            continue
+        idx = meta.schema.names.index(field.name)
+        stats = [meta.row_group(i).column(idx).statistics
+                 for i in range(meta.num_row_groups)]
+        valid = [s for s in stats if s is not None and s.has_min_max]
+        if valid:
+            ranges[field.name] = (min(s.min for s in valid),
+                                  max(s.max for s in valid))
+    return {"rows": meta.num_rows, "row_groups": meta.num_row_groups,
+            "schema": {f.name: str(f.type) for f in pf.schema_arrow},
+            "date_ranges": ranges}
+
+
+def iter_parquet_slice(
+    path: str | Path,
+    *,
+    columns: Sequence[str],
+    date_column: str | None = None,
+    start=None,
+    end=None,
+    permnos: Sequence[int] | None = None,
+    batch_size: int = 100_000,
+) -> Iterator[pd.DataFrame]:
+    """Scan selected columns in bounded batches with optional pushed-down filters.
+
+    Relative paths are resolved from this project. For example::
+
+        for part in iter_parquet_slice(
+            "AlphaLAB_US_Data/IBES/ibes_eps.parquet",
+            columns=["permno", "statpers", "meanest", "numest"],
+            date_column="statpers", start="2020-01-01", end="2020-12-31"):
+            process(part)
+
+    Choose the *availability* date for PIT research: IBES snapshots use
+    statpers; IBES actuals require announcement/activation checks; insider
+    records require filing/ingestion checks (fdate may be much later than
+    secdate). Some IBES snapshot rows contain future actual values: selecting
+    those columns does not make them historically available.
+    """
+    if not columns:
+        raise ValueError("Specify the columns to read; avoid an all-column scan")
+    if batch_size < 1:
+        raise ValueError("batch_size must be positive")
+    if (start is not None or end is not None) and date_column is None:
+        raise ValueError("date_column is required for date filters")
+    if start is not None and end is not None and pd.Timestamp(start) > pd.Timestamp(end):
+        raise ValueError("start must not exceed end")
+    file_path = Path(path)
+    if not file_path.is_absolute():
+        file_path = ROOT / file_path
+    dataset = ds.dataset(file_path, format="parquet")
+    schema = dataset.schema
+    needed = set(columns)
+    if date_column is not None:
+        needed.add(date_column)
+    if permnos is not None:
+        needed.add("permno")
+    absent = needed - set(schema.names)
+    if absent:
+        raise ValueError(f"Unknown Parquet columns: {sorted(absent)}")
+
+    expr = None
+    if start is not None or end is not None:
+        kind = schema.field(date_column).type
+        if pa.types.is_date(kind):
+            convert = lambda x: pa.scalar(pd.Timestamp(x).date(), type=kind)
+        elif pa.types.is_timestamp(kind):
+            convert = lambda x: pa.scalar(pd.Timestamp(x).to_pydatetime(), type=kind)
+        else:
+            raise ValueError(f"{date_column} must be a date or timestamp field")
+        if start is not None:
+            expr = pc.field(date_column) >= convert(start)
+        if end is not None:
+            end_ts = pd.Timestamp(end)
+            if pa.types.is_timestamp(kind) and end_ts == end_ts.normalize():
+                # A calendar-date bound includes all observations on that day.
+                bound = pc.field(date_column) < convert(end_ts + pd.Timedelta(days=1))
+            else:
+                bound = pc.field(date_column) <= convert(end)
+            expr = bound if expr is None else expr & bound
+    if permnos is not None:
+        ids = pc.field("permno").isin(list(permnos))
+        expr = ids if expr is None else expr & ids
+    scanner = dataset.scanner(
+        columns=list(columns), filter=expr, batch_size=batch_size,
+        use_threads=False, batch_readahead=1, fragment_readahead=1,
+    )
+    for batch in scanner.to_batches():
+        if batch.num_rows:
+            yield batch.to_pandas()
+
+
 if __name__ == "__main__":
     import time
 

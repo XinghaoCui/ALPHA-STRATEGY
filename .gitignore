@@ -1,6 +1,8 @@
 # Local data — licensed CRSP / TAQ, never commit (also exceeds GitHub size limits)
 Data/
 DAta.updated/
+AlphaLAB_US_Data/
+_legacy/
 Data.zip
 TAQ Level1 Data/
 *.parquet

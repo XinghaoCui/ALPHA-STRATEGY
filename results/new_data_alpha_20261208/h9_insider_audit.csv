@@ -1,0 +1,12 @@
+metric,value
+rows_scanned,8377810
+form4_ps_rows,2839145
+stale_excluded,1612607
+qualifying_unique_trades,1145425
+amended_excluded,56111
+outside_decisions,3258
+duplicates_excluded,21172
+amount_invalid,569
+direction_invalid,1
+date_inconsistent,2
+events_by_year,"{2010: 27640, 2011: 43649, 2012: 54321, 2013: 39051, 2014: 58480, 2015: 67979, 2016: 72079, 2017: 75983, 2018: 74509, 2019: 78260, 2020: 90375, 2021: 126432, 2022: 78713, 2023: 75005, 2024: 93758, 2025: 89191}"

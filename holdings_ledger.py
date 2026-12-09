@@ -203,6 +203,25 @@ def scaled_core(book, lev, beta, market, market_carry=None):
     return out
 
 
+def _canonical_ledger_positions(positions):
+    """Normalize ledger keys before alignment across sleeves and months."""
+    if not isinstance(positions.index, pd.MultiIndex):
+        if len(positions):
+            raise ValueError("Ledger positions must use (execution clock, permno) keys")
+        positions = pd.Series(
+            dtype=positions.dtype,
+            index=pd.MultiIndex.from_arrays([[], []],
+                                            names=["execution_clock", "permno"]),
+        )
+    if positions.index.nlevels != 2:
+        raise ValueError("Ledger positions must use (execution clock, permno) keys")
+    if not positions.index.is_unique:
+        raise ValueError("Ledger positions contain duplicate execution-clock/permno keys")
+    out = positions.copy()
+    out.index = out.index.set_names(["execution_clock", "permno"])
+    return out
+
+
 def combined_net(books, weights, cost=0.001, order_cost=None, details=False):
     """Combine stock orders within each execution session; hedge is its own instrument."""
     previous = pd.Series(dtype=float)
@@ -235,6 +254,10 @@ def combined_net(books, weights, cost=0.001, order_cost=None, details=False):
             else:
                 start = previous * 0.
                 end = start
+            start = _canonical_ledger_positions(start)
+            end = _canonical_ledger_positions(end)
+            if len(previous):
+                previous = _canonical_ledger_positions(previous)
             orders = start.subtract(previous, fill_value=0.) if len(previous) else start
             orders = orders[orders != 0.]
             volume = float(orders.abs().sum())

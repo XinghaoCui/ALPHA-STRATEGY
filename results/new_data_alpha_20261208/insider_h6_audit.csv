@@ -1,0 +1,3 @@
+lag_days,rows_scanned,form4_ps_rows,stale_excluded,qualifying_unique_trades,amended_excluded,outside_decisions,duplicates_excluded,amount_invalid,direction_invalid,date_inconsistent
+30,8377810,2839145,1612607,1145425,56111,3258,21172,569,1,2
+7,8350650,2828488,1701368,1052419,55622,556,18042,478,1,2

@@ -1,0 +1,11 @@
+,0
+rows_scanned,8377810
+form4_ps_rows,2839145
+stale_excluded,1612607
+qualifying_unique_trades,1145425
+amended_excluded,56111
+outside_decisions,3258
+duplicates_excluded,21172
+amount_invalid,569
+direction_invalid,1
+date_inconsistent,2

@@ -271,13 +271,16 @@ def ledger_month(ls_net: float, long_notional: float, short_notional: float,
 # 从生产账本提取敞口（只读，独立重构 netted 期初持仓）
 # ----------------------------------------------------------------------
 def exposure_from_books(books: dict, weights: pd.DataFrame,
-                        cost: float = COST) -> pd.DataFrame:
+                        cost: float = COST, *,
+                        return_details: bool = False
+                        ) -> pd.DataFrame | tuple[pd.DataFrame, pd.DataFrame]:
     """逐形成月提取 L/S/F 与 ls_net。
 
     期初持仓按 (clock, name) 跨腿净额化（与 combined_net 同一持仓约定，独立
     第二实现）。index_future 单列为期货对冲名义，其余正/负分列多/空。
-    ls_net 直接取 combined_net（避免分歧）。short_mix/不可借比例不在 books 中，
-    由配置或逐月列另行提供（需实测）。
+    ls_net 直接取 combined_net（避免分歧）。``return_details=True`` 时同时返回
+    已算出的 combined_net 明细，供调用方复用，避免重复计算月度账本。
+    short_mix/不可借比例不在 books 中，由配置或逐月列另行提供（需实测）。
     """
     det = combined_net(books, weights, cost=cost, details=True)
     rows = []
@@ -309,7 +312,10 @@ def exposure_from_books(books: dict, weights: pd.DataFrame,
         rows.append({"date": t, "ls_net": float(det.loc[t, "net"]),
                      "long_notional": L, "short_notional": S,
                      "futures_notional": F})
-    return pd.DataFrame(rows).set_index("date")
+    exposures = pd.DataFrame(rows).set_index("date")
+    if return_details:
+        return exposures, det
+    return exposures
 
 
 # ----------------------------------------------------------------------

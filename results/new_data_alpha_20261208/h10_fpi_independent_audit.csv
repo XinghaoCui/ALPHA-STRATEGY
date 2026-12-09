@@ -1,0 +1,9 @@
+check,passed,detail
+monthly_variants_130_months,True,7 variants; 130 aligned months each
+summary_independent_recalculation,True,max_abs_error=2.66e-14; 21 period/variant rows
+paired_bootstrap_and_holm_recalculation,True,max_abs_error=4.93e-15; 12 comparisons
+yearly_recalculation,True,max_abs_error=1.29e-15; 77 rows
+target_count_calendar,True,950 rows; exact 190-month H7 calendar; frozen IBES6 counts match
+PB_identity_and_margin,True,max_residual=2.22e-16; finite; no margin violations
+frozen_H8_C1_reconciliation,True,H8 three fixed paths and C1 PB base5 match from saved monthly outputs
+exclude_2021_2024_diagnostic,True,106 retained months per path; saved H10-only diagnostic

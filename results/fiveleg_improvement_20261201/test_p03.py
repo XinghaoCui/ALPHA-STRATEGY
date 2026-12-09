@@ -339,9 +339,14 @@ class TestExposureFromBooks(unittest.TestCase):
         A = {t: Month(0.012, pd.Series({"x": 1.0}), pd.Series({"x": 1.012}),
                       0.0, 0.0, 0.002, "close")}
         W = pd.DataFrame({"A": 1.0}, index=[t])
-        exp = p03.exposure_from_books({"A": A}, W)
-        cn = combined_net({"A": A}, W, cost=0.001)
-        self.assertAlmostEqual(exp.loc[t, "ls_net"], float(cn.iloc[0]), places=12)
+        books = {"A": A}
+        exp, details = p03.exposure_from_books(
+            books, W, cost=0.001, return_details=True)
+        cn = combined_net(books, W, cost=0.001, details=True)
+        pd.testing.assert_frame_equal(details, cn, check_exact=True)
+        self.assertAlmostEqual(exp.loc[t, "ls_net"], float(cn.loc[t, "net"]), places=12)
+        legacy = p03.exposure_from_books(books, W, cost=0.001)
+        pd.testing.assert_frame_equal(exp, legacy, check_exact=True)
 
 
 class TestSharpe(unittest.TestCase):

@@ -1,0 +1,14 @@
+metric,value
+rows_scanned,13020655
+form4_ps_rows,4277096
+stale_excluded,2803479
+amended_excluded,105016
+qualifying_unique_trades,1343268
+history_only_or_outside_decisions,197843
+duplicates_excluded,24704
+amount_invalid,623
+direction_invalid,1
+date_missing_or_inconsistent,5
+scan_start,2007-01-01
+distinct_personids,82827
+personids_across_firms,12698
