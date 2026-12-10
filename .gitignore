@@ -16,3 +16,8 @@ __pycache__/
 *.py[cod]
 .venv/
 .ipynb_checkpoints/
+
+# licensed-data junctions & office lock files (never commit)
+results/ipca_true_20261209/data_prep/raw/
+results/ipca_true_20261209/data_prep/clean/
+~$*
