@@ -1,0 +1,2 @@
+engine_arm,frozen_reference,months,max_abs_monthly_gap,mean_monthly_gap,sharpe_gap,cagr_gap,p03_daily_margin_violations,interpretation
+production_clocks_unlimited,adopted_monthly_v0,130,0.0005918761694332503,-4.519671452536375e-06,-0.0015972921101772286,-5.711553388620949e-05,0,actual next-session open/close fills vs frozen monthly P03 reference; includes timing and daily compounding

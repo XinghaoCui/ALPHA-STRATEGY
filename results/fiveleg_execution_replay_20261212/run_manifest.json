@@ -1,0 +1,135 @@
+{
+  "crsp_sha256": "1b2441f20aee3e56ae9df6eb3170361964bfc7d8eaebda38d7b546ae58d7f7b9",
+  "n_sessions": 6539,
+  "n_active_permnos": 10663,
+  "n_formations": 130,
+  "realized_start": "2015-02",
+  "realized_end": "2025-11",
+  "cost_one_way": 0.001,
+  "pb_config": {
+    "margin_long": 0.15,
+    "margin_short": 0.15,
+    "margin_futures": 0.1,
+    "financing_spread_bp": 50.0,
+    "borrow_tiers_bp": {
+      "large": 50.0,
+      "mid": 150.0,
+      "small": 350.0
+    },
+    "short_mix": {
+      "large": 0.4,
+      "mid": 0.3,
+      "small": 0.3
+    },
+    "unborrowable_frac": 0.02,
+    "unborrowable_penalty_bp": 200.0,
+    "futures_basis_roll_bp": 20.0
+  },
+  "daily_rate_basis": 252,
+  "p03_calls_per_session": 2,
+  "half_session_annual_rate_multiplier": 0.023809523809523808,
+  "mktrf_split": "two geometric half-session returns; compounds to daily mktrf",
+  "adv_window": 20,
+  "adv_min_observations": 10,
+  "arms": [
+    {
+      "name": "production_clocks_unlimited",
+      "combine_clocks": false,
+      "cap_fraction": null,
+      "aum": 100000000.0
+    },
+    {
+      "name": "production_clocks_5pct_100m",
+      "combine_clocks": false,
+      "cap_fraction": 0.05,
+      "aum": 100000000.0
+    },
+    {
+      "name": "common_close_unlimited_100m",
+      "combine_clocks": true,
+      "cap_fraction": null,
+      "aum": 100000000.0
+    },
+    {
+      "name": "common_close_1pct_100m",
+      "combine_clocks": true,
+      "cap_fraction": 0.01,
+      "aum": 100000000.0
+    },
+    {
+      "name": "common_close_2_5pct_100m",
+      "combine_clocks": true,
+      "cap_fraction": 0.025,
+      "aum": 100000000.0
+    },
+    {
+      "name": "common_close_5pct_100m",
+      "combine_clocks": true,
+      "cap_fraction": 0.05,
+      "aum": 100000000.0
+    },
+    {
+      "name": "common_close_10pct_100m",
+      "combine_clocks": true,
+      "cap_fraction": 0.1,
+      "aum": 100000000.0
+    },
+    {
+      "name": "common_close_5pct_10m",
+      "combine_clocks": true,
+      "cap_fraction": 0.05,
+      "aum": 10000000.0
+    },
+    {
+      "name": "common_close_5pct_1bn",
+      "combine_clocks": true,
+      "cap_fraction": 0.05,
+      "aum": 1000000000.0
+    }
+  ],
+  "baseline_p03_checks": {
+    "max_resid_identity": 0.0,
+    "max_resid_cash": 1.6653345369377348e-16,
+    "max_resid_equity": 2.220446049250313e-16,
+    "n_months": 130,
+    "n_margin_violations": 0,
+    "tolerance": 1e-10
+  },
+  "baseline_max_reconciliation": [
+    {
+      "reference": "adoption",
+      "n_months": 130,
+      "max_abs_diff_total_net": 9.855397747893235e-17,
+      "max_abs_diff_rf": 9.8879238130678e-17,
+      "max_abs_diff_borrow_fee": 9.920449878242366e-17,
+      "max_abs_diff_long_notional": 5.551115123125783e-17,
+      "max_abs_diff_short_notional": 5.551115123125783e-17
+    },
+    {
+      "reference": "h8",
+      "n_months": 130,
+      "max_abs_diff_total_net": 9.855397747893235e-17,
+      "max_abs_diff_rf": 9.8879238130678e-17,
+      "max_abs_diff_borrow_fee": 9.920449878242366e-17,
+      "max_abs_diff_long_notional": 5.551115123125783e-17,
+      "max_abs_diff_short_notional": 5.551115123125783e-17
+    }
+  ],
+  "cross_clock": {
+    "n_crossed_formation_permnos": 0,
+    "mean_fee_saved_bp_annual_static": 0.0
+  },
+  "review_completed_before_run": true,
+  "data_notional_units": "abs(raw CRSP PRC) * raw CRSP VOL shares = USD",
+  "review_reference": "independent subagent code review and follow-up confirmation",
+  "delisting_event_count": 2748,
+  "delisting_event_sha256": "6b4d9105fa4eb56c99889ad77d92f079e9be965cfa1913d1b36ad7fb3df286cf",
+  "delisting_policy": "apply CRSP tot_ret through delisting date, skip same-close fills, then settle net PERMNO position to cash without a trade",
+  "return_missing_policy": "non-delisting CRSP tot_ret NaN is treated as zero; unpriced holdings remain until a later executable target or sample end",
+  "code_sha256": {
+    "run_replay.py": "4fb01eaf4ed1cd4a6a33c5eeeb272d83fc9706cd7e181a37dc5692608a659abe",
+    "rolling_execution.py": "6c626acb94aa5d2ee41ab5484ebe7e93a17690645aadfee06946cfa36df02645",
+    "audit_saved.py": "58b750f375fbaf5502f60a488b3e670354dd103a923684c8980c7462e4ab94c9",
+    "test_replay.py": "9eae26c2adef4fd128197ca7c6dc79884fa8d0276cfb1a9a0d47374f384af104"
+  }
+}

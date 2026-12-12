@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "months_per_arm": 130,
+  "arms_checked": 20,
+  "daily_event_arms_checked": 9,
+  "summary_metrics_recomputed": 1620,
+  "paired_bootstrap_pairs_checked": 12,
+  "paired_draws_recomputed": 2000,
+  "daily_exposure_rows_checked": 24525,
+  "terminal_residual_rows_checked": 9,
+  "cross_clock_formations_checked": 130,
+  "max_engine_vs_frozen_monthly_gap": 0.0012824401326321372,
+  "engine_timing_gap_is_separately_reported": true
+}

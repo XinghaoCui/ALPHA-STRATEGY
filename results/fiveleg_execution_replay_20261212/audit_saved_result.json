@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "saved_audit_sha256": "520abe626b5984613f0fc81413666753982f7d306b71ac7fbac7349c58199c5a",
+  "months_per_arm": 130,
+  "arms_checked": 20,
+  "daily_event_arms_checked": 9,
+  "summary_metrics_recomputed": 1620,
+  "paired_bootstrap_pairs_checked": 12,
+  "paired_draws_recomputed": 2000,
+  "daily_exposure_rows_checked": 24525,
+  "terminal_residual_rows_checked": 9,
+  "delisting_settlement_rows_checked": 24732,
+  "cross_clock_formations_checked": 130,
+  "max_engine_vs_frozen_monthly_gap": 0.0005918761694332503,
+  "engine_timing_gap_is_separately_reported": true
+}
