@@ -1,0 +1,18 @@
+{
+  "through": "2009-12",
+  "choices": {
+    "mih": "mih_12_15",
+    "ih": "ih_b24"
+  },
+  "training_sha256": "686b2dfa4f4502986dbe75e89f2e486439c765936582f824d68b61cdd671fa55",
+  "protocol": "57e1ac3e96bac819e6ea6a523f4c756acf156a6828f1406fe8ab669208c231c2",
+  "hedge_suffixes": [
+    "12_15",
+    "nohedge",
+    "half",
+    "b12",
+    "b24",
+    "hold",
+    "blend"
+  ]
+}
