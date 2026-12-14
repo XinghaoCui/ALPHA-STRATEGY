@@ -1,0 +1,13 @@
+{
+  "name": "Core V2",
+  "status": "formal_challenger",
+  "registered_on": "2026-12-14",
+  "production_spec": "mih_12_15",
+  "challenger_spec": "ih_12_15",
+  "selection_through": "2009-12",
+  "selection_channel": "signal",
+  "primary_comparison": {"mode": "fixed", "portfolio": "V10", "period": "full"},
+  "development_months": ["2015-02", "2025-11"],
+  "auto_promote": false,
+  "source_manifest_sha256": "94069acd7345315bae7d2a55506b341a78730aa7dc251868de4c16bdfc1f348f"
+}
