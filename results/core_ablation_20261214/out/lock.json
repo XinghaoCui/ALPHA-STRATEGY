@@ -1,0 +1,16 @@
+{
+  "choices": {
+    "primary": "mih_12_15",
+    "signal": "ih_12_15",
+    "risk": "mih_8_15",
+    "joint": "ih_8_20"
+  },
+  "through": "2009-12",
+  "protocol": "1b708c79319d0747926ceace43bf2a844124c049fbc915ddee5bc6924e00e074",
+  "sha256": {
+    "training.csv": "4c4a625f693324f10cb2701ea47df266e91b5a840dcda583c037861a2c708109",
+    "training_grid.csv": "09f7cba65715868b28fa6b7101f6d1c8ec671cc6e31169c297bcc5e467c1e0e5",
+    "registry.csv": "ed21abe5cc9449e5270f57ee1c90ea982afde31bfa72e6ef5564667bcca26366",
+    "selection.csv": "75bc3c958835d5b5304a2a936d7042f6961c61ec1bf8c00b6695583c17792c1f"
+  }
+}

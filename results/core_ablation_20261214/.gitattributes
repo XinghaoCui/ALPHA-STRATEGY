@@ -1,0 +1,5 @@
+# The protocol, scripts and audit outputs are hashed byte-for-byte.
+*.py -text
+PREREG.md -text
+SUPPLEMENT.md -text
+out/** -text whitespace=cr-at-eol
