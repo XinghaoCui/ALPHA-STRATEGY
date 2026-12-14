@@ -1,0 +1,24 @@
+leg,spec,signal,description,method,freq,q,offset,side,rule,selectable,mult
+wq40Q,pit,pit,双秩负相关，10日，当时已知月末池,equal,3,10,0,both,plain,True,1.0
+wq40Q,original,original,论文原式，10日原值负相关乘最高价标准差分位,equal,3,10,0,both,plain,True,1.0
+wq40Q,raw,raw,10日原值负相关,equal,3,10,0,both,plain,True,1.0
+wq40Q,weighted,weighted,10日双秩负相关乘最高价标准差分位,equal,3,10,0,both,plain,True,1.0
+wq40Q,pit5,pit5,5日双秩负相关,equal,3,10,0,both,plain,True,1.0
+wq40Q,pit21,pit21,21日双秩负相关,equal,3,10,0,both,plain,True,1.0
+wq40Q,pit42,pit42,42日双秩负相关,equal,3,10,0,both,plain,True,1.0
+core,mih,mih,价格＋日内＋高点,equal,1,10,0,both,plain,True,1.0
+core,mi,mi,价格＋日内,equal,1,10,0,both,plain,True,1.0
+core,mh,mh,价格＋高点,equal,1,10,0,both,plain,True,1.0
+core,ih,ih,日内＋高点,equal,1,10,0,both,plain,True,1.0
+core,m,m,价格,equal,1,10,0,both,plain,True,1.0
+core,i,i,日内,equal,1,10,0,both,plain,True,1.0
+core,h,h,高点,equal,1,10,0,both,plain,True,1.0
+ibes,base,base,H8 六个月上修广度，至少三期且当月有效,equal,1,20,0,both,plain,True,1.0
+ibes,m3,m3,三个月上修广度，至少两期且当月有效,equal,1,20,0,both,plain,True,1.0
+ibes,m12,m12,十二个月上修广度，至少六期且当月有效,equal,1,20,0,both,plain,True,1.0
+ibes,front,front,六个月广度，线性加重近期,equal,1,20,0,both,plain,True,1.0
+neissQ,base,base,252日净发行,equal,3,10,0,both,plain,True,1.0
+neissQ,n63,n63,63日净发行,equal,3,10,0,both,plain,True,1.0
+neissQ,n126,n126,126日净发行,equal,3,10,0,both,plain,True,1.0
+neissQ,n504,n504,504日净发行,equal,3,10,0,both,plain,True,1.0
+neissQ,skip,skip,252日整体滞后21日,equal,3,10,0,both,plain,True,1.0

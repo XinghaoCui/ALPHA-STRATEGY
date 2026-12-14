@@ -1,0 +1,24 @@
+{
+  "lock_sha256": "a19bdb0cd88f7249028845276a2472788d865e6a812d8ae673cdd335e4159693",
+  "max_gap": 3.469446951953614e-18,
+  "outputs": {
+    "attribution.csv": "6f23f4fd24a3cd4c1923e41bbd8063b822f57c6ac486ea91e63719a4cc78eb32",
+    "candidates.csv": "0bb33ad0538d2bf03b21708da1bb93b4d2bd319c7439e6bc9869d2ee7249bbca",
+    "checks.csv": "be438d13ecdb5180cec65c96cb842c9d796596133b9dd96bd9ecfb14c36ee255",
+    "decay.csv": "1d6c6ca82343ffc1cd0f41d1cd6052d9b6c0e596845dddf2320cba96e3fbcc2b",
+    "ibes_coverage.csv": "7a193c2b24f1092117eeee91a101ccef1503eb94e172f7530e05463e31ee21b8",
+    "ibes_coverage_full.csv": "f9fbef9443112611abb0f43b2b071932c6702df854c7f3514d0d701af90dc08f",
+    "interactions.csv": "a441c304d3e845c651d53bc4ed526e36bdcc0a70c8463aecd9b6b2eba3d837ed",
+    "leave_year.csv": "36c87087f7d2c07071a7747c0e4444096cc12ac294726f4bd7dd2e7f23befe36",
+    "monthly.csv": "d773f853621674ae9c09479c2eeed5abb46cbe48296eb488e4aa663dd7377d66",
+    "pairs.csv": "f179210ea06e814c4d6f16532d1ffb36d678dfd53fa004bf7350998d97826724",
+    "profile.csv": "cae9740a56d085fb232a414143a581b093f13d3ba1064c0ae01939638f33ee44",
+    "registry.csv": "ddcdf3f8bbd5cd7ac02c7e99f3d0e48faa3eeb5e00b69ecd47edaa1d1dc5eb07",
+    "selection.csv": "a456c3a15c53664fad4236c94c753174a48221c8d92c8272631b5a2cadbd3cd8",
+    "states.csv": "5dbbfcbbdde9986c9d48ceea5976c36f123a0b75c53a32596e0373967b5c815a",
+    "summary.csv": "a4f633e4f5444e969d9dcadf7cafe6602054fc45eb2be1db5dd103a747da5713",
+    "training.csv": "77be3ca911a0f956a46c58408040fd4ae43387054ae9c5b5a5935c2142e762bb",
+    "wealth.csv": "29248609415301f928d21357a46b011e8596fba4eb4126bf285e91540650bbd7",
+    "yearly.csv": "0bf6f4b7c7eac408a8d69bede4c0404dda082e05a79c28c1ba98621564703d54"
+  }
+}

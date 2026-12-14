@@ -1,0 +1,6 @@
+# Preserve the source and evidence hashes across checkouts.
+*.py -text
+PREREG.md -text
+flow.md -text
+revision.md -text
+out/** -text whitespace=cr-at-eol
