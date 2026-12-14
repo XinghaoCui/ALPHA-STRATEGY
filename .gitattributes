@@ -1,0 +1,2 @@
+# Keep the active budget module identical to its archived audit hash.
+/fiveleg_ibes_allocation.py text eol=lf

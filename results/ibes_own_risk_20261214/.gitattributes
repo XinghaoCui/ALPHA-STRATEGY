@@ -1,0 +1,4 @@
+# Preserve the byte-level audit fingerprints on Windows.
+*.py -text
+PREREG.md -text
+out/** -text whitespace=cr-at-eol
