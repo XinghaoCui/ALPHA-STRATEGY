@@ -1,0 +1,26 @@
+{
+  "paths": [
+    "S0 DATA01 and FINAL no fit",
+    "S0R F0 refit",
+    "S1 F1 refit",
+    "S2 F1+Apple at ni refit",
+    "S3 F1+Apple+five at refit diagnostics only"
+  ],
+  "K": 9,
+  "max_iter": 100,
+  "iter_tol": 1e-05,
+  "init": "IPCA portfolio SVD, no random draw or seed in original fit",
+  "train_end": "2006-11-30",
+  "cutoff": "2007-01-31",
+  "tol": 1e-12,
+  "execution_tol": 1e-10,
+  "account": "only S2 if S0R reproducible and attributable executable difference beyond tolerances. Fixed FINAL budget. 2015-02 to 2025-11, 1e6",
+  "zip_sha256": "df6afb15403822e43d3c2e2b30eae0e065a09a3494d6e28fab0d3d3d070778df",
+  "numpy": "1.26.4",
+  "pandas": "2.2.3",
+  "protocol_sha": "2c15bf5a0e21d62f5b44af7673f61b9faddd9d8b52f45a46d9bc8991f4b3386a",
+  "files": 86,
+  "hashes": 120,
+  "tests": 57,
+  "python": "3.11.9"
+}

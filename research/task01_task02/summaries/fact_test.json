@@ -1,0 +1,14 @@
+{
+  "scope": "D04-B selected fact overlay only",
+  "sha256": "282e262d0f8a3dca8a1a1c41a64a54656ada38516a9a7ff3ac6baec64d9037bf",
+  "facts": 93,
+  "amounts": 91,
+  "strict_pairs": 32,
+  "changed_pairs": 5,
+  "series": 7,
+  "prefix_and_future_checks": 620,
+  "apple_and_atlas_boundaries": "PASS",
+  "panel_rebuild": "NOT_RUN",
+  "model_refit": "NOT_RUN",
+  "ledger": "NOT_RUN"
+}
