@@ -1,0 +1,9 @@
+stage,group,year,keys,missing_p,missing_f,missing_both,missing_raw,known,late,late6
+training,total,1.0,14702,14702,14689,14689,3,9104,26,29
+formation,total,1.0,46095,15180,9,9,9,29428,0,55
+main,total,1.0,33744,9173,4,4,4,21823,0,40
+held,total,1.0,33084,8867,4,4,4,21390,0,39
+full_panel,total,1.0,64498,32202,15198,15159,16,40736,42,120
+pre_fill,total,1.0,64915,32543,15352,15312,16,40951,45,127
+train_outside,total,1.0,1647,1647,1647,1647,1,919,5,5
+formation_outside,total,1.0,4340,2460,4,4,4,2337,0,9

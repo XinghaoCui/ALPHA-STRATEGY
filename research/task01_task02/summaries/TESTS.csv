@@ -1,0 +1,58 @@
+test,result,detail
+inputs_hash,PASS,
+S0_hash,PASS,
+S0R_hash,PASS,
+S1_hash,PASS,
+S2_hash,PASS,
+S3_hash,PASS,
+compare_hash,PASS,
+account_hash,PASS,
+reconciliation_hash,PASS,
+hold_hash,PASS,
+events,PASS,"93 facts, 91 amounts, 620 comparisons"
+D04 prior checks,PASS,
+S0 frozen maximum,PASS,
+reproduction,PASS,
+K9,PASS,
+35 settled validation months,PASS,
+eligible reports,PASS,
+SEC clock,PASS,
+candidate keys,PASS,
+early,PASS,
+F1_selection_replay,PASS,
+asof_replay_S1,PASS,25124
+labels_S1,PASS,
+asof_replay_S2,PASS,25124
+labels_S2,PASS,
+asof_replay_S3,PASS,25124
+labels_S3,PASS,
+ALS_S0R,PASS,9.603404145554217e-06
+OLS_S0R,PASS,
+covariance_S0R,PASS,
+independent_LS_S0R,PASS,8.283304597789254e-17
+ALS_S1,PASS,9.36016334709966e-06
+OLS_S1,PASS,
+covariance_S1,PASS,
+independent_LS_S1,PASS,8.326672684688674e-17
+ALS_S2,PASS,9.503249279105286e-06
+OLS_S2,PASS,
+covariance_S2,PASS,
+independent_LS_S2,PASS,8.565197162635485e-17
+ALS_S3,PASS,9.515007679934684e-06
+OLS_S3,PASS,
+covariance_S3,PASS,
+independent_LS_S3,PASS,7.632783294297951e-17
+190 and 130 months,PASS,
+no member difference,PASS,
+fixed_channel,PASS,
+repro_target,PASS,
+trigger,PASS,339758
+funded flips,PASS,
+close positions,PASS,
+independent_reconciliation,PASS,
+settlement unit,PASS,
+19_session_truncation,PASS,
+FINAL_anchors,PASS,
+NAV bridge,PASS,2291.236907149542
+paired_alpha,PASS,
+hashes,PASS,120

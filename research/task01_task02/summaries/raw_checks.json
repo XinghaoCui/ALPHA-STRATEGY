@@ -1,0 +1,11 @@
+{
+  "raw_matched": 1682,
+  "events": 1695,
+  "loss_open": 316.8931459537402,
+  "loss_pnl": -316.8932935575028,
+  "ordinary_distribution": -0.00014760376257072494,
+  "claim": 0.0,
+  "split_conservation": 0.0,
+  "resumed_mark": true,
+  "duplicate_vendor_rejected": true
+}
