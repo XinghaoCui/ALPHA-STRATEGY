@@ -1,0 +1,5 @@
+# Replays and reports use file hashes. Preserve the original bytes.
+*.py -text
+*.md -text
+*.json -text
+*.csv -text

@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "manifest_hash": "ff30eb5e0003d654675362118da8676520c7cbbacc5671b7371bf6f30b7afb25",
+  "daily_market_max_error": 0.0,
+  "risk_history_error": 0.0,
+  "blocked_total": 23370,
+  "settled_total": 9406,
+  "blocked_trade_max_error": 0.0,
+  "settled_inventory_max_error": 0.0,
+  "checks_rows": 1040,
+  "native_max_error": 1.6653345369377348e-16,
+  "benchmark_max_error": 1.0130785099704553e-15,
+  "max_pb_error": 4.440892098500626e-15,
+  "margin_violations": 0,
+  "baseline_max_error": 0.0,
+  "monthly_rows": 1040,
+  "rebalances": 22,
+  "summary_rows": 48,
+  "pairs_rows": 72,
+  "leave_year_rows": 184,
+  "attribution_rows": 16,
+  "summary_max_error": 6.661338147750939e-16,
+  "pairs_max_error": 3.1086244689504383e-15,
+  "leave_year_max_error": 1.9984014443252818e-15,
+  "attribution_max_error": 2.55351295663786e-15,
+  "diagnostics": {
+    "risk.csv": "ccdefa9e4b511289b479622b40948c1b2e96dfca4553b023306bd4f7f851b7b1",
+    "marginal.csv": "3c74f9c2f6198851838a314619c1250b5d61d41953283a1728abda56e1fc1a45"
+  }
+}
