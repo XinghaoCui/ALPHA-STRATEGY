@@ -1,0 +1,16 @@
+topic,input,key,fields,clock,transformation,consumer,limitation
+D01,private2 and GA03,date+permno,high vol mvel1 prc,latest known month end,10d paired ranks min 8 exclude constant,stages.latest_wq,vintage unknown
+D02,IBES EPS and links,statpers+fpedats+ticker,statpers fpi meanest and link validity,quarter 0-120d,remove expired conflicting or tied mapping then six snapshots window,ibes_dates.select_snapshots,received_at missing
+D03,V1 shares,date+permno,shrout cfacshr,t and t-252,negative log ratio adjusted shares,run_data01.quarter_signals,issuer cause unknown
+D04,V1 annual and SEC metadata,gvkey+datadate and dated link,at ni ib seq pdate fdate filing,latest valid annual plus safety day,prior year separate clock then fill winsorize standardize,annual_k9.snapshot and D04B inputs.build,unmatched keep proxy
+D05,window_layer and V10_FROZEN_BUDGET,date+permno,core core_leverage core_beta,formation close,three original signals frozen risk,assemble.core,source signal panel missing
+D06,K9_FIT and S2 pred,t+permno,weight score risk b0-b8,realized training by 2007-01-31,OLS18 then IPCA K9 with locked coefficients,account.mapping,no refit this round
+L01,REFINE02_V10_TARGET_INSTRUCTIONS and S2_instructions,date+leg+permno,new action formation,t close then next close,scale by own NAV then split and carry,engine.account,first inventory inherited
+L02,private2 DAILY-02,date+permno,vol prc flags cfacshr,execution close,positive TR and volume excluding event then internal match,ledger.net_orders,no locate proof
+L03,Raw/crsp_daily_raw monthly,date+permno,ret delflg,N ordinary Y delist,project into CIZ_RET and CIZ_FLAG,raw_market.session_components,missing RET falls back to mark
+L03,Raw/crsp_daily_raw/_delist,permno+delistingdt,delret delactiontype delreasontype delpaymenttype delstatustype,first session on or after event,separate claim with signed shares,FinalSettlement.recognize,no automatic successor conversion
+L03,StkDelists,permno+delistingdt,delamtdt deldlydt deldivamt deldtprc delnextprcflg deldistype delpermno delnextdt,latest required date then session,positive final cash with two penny crosschecks,final_settlement.cash_evidence,broker date unavailable
+L04,d02/calendar.csv,date,rf mkt mktrf,opening balances,daily gross interest and MTM,audit.capital,shared account
+L04,private2,formation+permno,mvel1 prc adjclose,formation close,cap terciles of eligible top 3000 then carry event rate,inputs.Market.borrow_rate,simulated
+L05,OWN_RISK_W5.csv,date,core ibes wq40Q neissQ ipca,realized through t,60 warmup 36 volatility 6 reset,stages.budget,no new optimization
+L06,d02/monthly_factors.csv,realization month,mktrf smb hml rmw cma umd rf,2015-02 to 2025-11,one RF deduction on levels zero on pairs,audit.regression,overlapping research window

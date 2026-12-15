@@ -1,0 +1,248 @@
+{
+  "task": "ALPHA-T12-FINAL",
+  "inputs": "1290f647d740bf588db0b33f13f40965ec059adf5ea53e47be60c3b2c988d356",
+  "before": "126945c5464fdfefacc9dff7b1684a9fa9bab64f3eef71c107fa79cf310f8517",
+  "exceptions": "9f0d1c05aa94d37fe5f923c5d4208d18d72dae164f397aefedfc870d44718ca2",
+  "d04b": [
+    120,
+    57
+  ],
+  "candidate": "S2-R",
+  "control": "FINAL-R",
+  "cash": 1000000,
+  "clock": "2015-02/2025-11 next close",
+  "budget": "OWN_RISK_W5",
+  "engine": "dual H Q and signed hedge turnover",
+  "core": "original",
+  "train": false,
+  "optimize": false,
+  "task03": "HOLD_PENDING_USER_REVIEW",
+  "baseline": "61ffb72740acdaed3efea864c7c6537060846f2e",
+  "execution": "b9622dfcc2cc836b0ffee1117b655f11263b9df3",
+  "source_count": 1266,
+  "non_input_changes": {
+    "DATA01_REPORT_CN.md": {
+      "current": "bcc90c3519f37808d45d29a1cfdb033917086600b996c45a1a53cc3dc2c46add",
+      "prior": "b3e84bccb86a1a6ee8276d154522dcfb642588f9bc2291dd1f308fda9d29fb51"
+    },
+    "DATA01_STATUS.csv": {
+      "current": "6923a047bd72c79a340feb637bcd31bb51d2d828e991bbbf003b63fdec0cca6b",
+      "prior": "e88401afab6bb889e82a0b5dde792c3e86835d7fba6519228f49b03779305f7e"
+    }
+  },
+  "receipts": [
+    {
+      "account": "FINAL-R",
+      "task": "full",
+      "rows": 2724,
+      "terminal": 1988106.0924047704,
+      "seconds": 38.73399999999674,
+      "utc": "2026-12-15T09:24:27.731568+00:00",
+      "python": "3.11.9",
+      "platform": "Windows-10-10.0.26300-SP0",
+      "threads": 1,
+      "packages": {
+        "numpy": "1.26.4",
+        "pandas": "2.2.3",
+        "pyarrow": "18.1.0"
+      },
+      "files": {
+        "admission.csv": "0e5a53cf59a84e3725d2f95b849795d23cca312ed0664697ff065db3c6b6b5c1",
+        "FINAL_V10_ACCOUNT_DAILY.parquet": "0ec23fe2319613022605b745c03ff952e522e26a972448a2fafcc262d99d9581",
+        "FINAL_V10_ACCOUNT_EVENTS.parquet": "2d02cbe77e7aa9abb50b244824ae6a0928751e10c6cfd323252e1791bdc6e460",
+        "FINAL_V10_ACCOUNT_INVENTORY.parquet": "e25bd8eb0c0cb0715b246ba3596b8f9cb99a180ffbb8653abe260f60b78f7d72",
+        "FINAL_V10_ACCOUNT_ORDERS.parquet": "03d989a371b672d2fa1879746cb55d16395a4afc24712b17422c414b959868c4"
+      },
+      "code": {
+        "inputs.py": "19f60fdfca2e3f5de8ab18176181c293d385284ffa9b747ad12caa1741271f5c",
+        "ledger.py": "4ba837dd5de9d11404ef2b1623f059da28cc84ee0b9e61f19c13a9cdfcddc642",
+        "admission.py": "af5c8a3ccc3d0ec9c23d304eda4be5ceb3ecc0f737a838117406d7d8d7d86b5c",
+        "engine.py": "0aa130640d9d786c45248e411309f88ffffb21ab8db9fab2c05d26e466b092ff",
+        "raw_market.py": "5e8fcb00d71baa9efbe6dbef9b5e7bd058ebc97c4d53a0a830c0de4fa8c9461d",
+        "events.py": "aa509bd36988e2203e51e963d6fa5b7fe154fb84d2ebc860e12eb42fee92fe5c",
+        "final_settlement.py": "f77804d797ffeaafbfc3330c48a18250720ef6e66a4d3fa30d693400fbdd85d8",
+        "required.json": "2ce1c740165cdc087eb8b2cd9a153888a0ab876cd2514cf93801e33e141b9550",
+        "t12.py": "8b378172b538c891b3bd2196456ae978b988ebe78fcb6e559b2adeaa83399e84"
+      }
+    },
+    {
+      "account": "FINAL-R",
+      "task": "prefix",
+      "rows": 19,
+      "terminal": 1007706.0861726822,
+      "seconds": 0.639999999984866,
+      "utc": "2026-12-15T09:24:28.738227+00:00",
+      "python": "3.11.9",
+      "platform": "Windows-10-10.0.26300-SP0",
+      "threads": 1,
+      "packages": {
+        "numpy": "1.26.4",
+        "pandas": "2.2.3",
+        "pyarrow": "18.1.0"
+      },
+      "files": {
+        "admission.csv": "7b38d170f35c92ddfd0bff8d1f653b8c5a6065fecc0aa64eb4991c15270d175b",
+        "FINAL_V10_ACCOUNT_DAILY.parquet": "88938d4e32cdf950da5b9483bf28a33820a4eec7abb3403baaf9d0f7e5ce4518",
+        "FINAL_V10_ACCOUNT_EVENTS.parquet": "29789cfe6cd0f02e2d9f50e1044fd48deade85484156e4e8625d8b85c4858fde",
+        "FINAL_V10_ACCOUNT_INVENTORY.parquet": "338836ca347829a9cd9e737b752ae41a7d676a09020e00045831a4bd7d26a057",
+        "FINAL_V10_ACCOUNT_ORDERS.parquet": "495b4a64edfc24d767027186ec06c9c3e0748db1fba8e96b2d7f582a8f7e4d59"
+      },
+      "code": {
+        "inputs.py": "19f60fdfca2e3f5de8ab18176181c293d385284ffa9b747ad12caa1741271f5c",
+        "ledger.py": "4ba837dd5de9d11404ef2b1623f059da28cc84ee0b9e61f19c13a9cdfcddc642",
+        "admission.py": "af5c8a3ccc3d0ec9c23d304eda4be5ceb3ecc0f737a838117406d7d8d7d86b5c",
+        "engine.py": "0aa130640d9d786c45248e411309f88ffffb21ab8db9fab2c05d26e466b092ff",
+        "raw_market.py": "5e8fcb00d71baa9efbe6dbef9b5e7bd058ebc97c4d53a0a830c0de4fa8c9461d",
+        "events.py": "aa509bd36988e2203e51e963d6fa5b7fe154fb84d2ebc860e12eb42fee92fe5c",
+        "final_settlement.py": "f77804d797ffeaafbfc3330c48a18250720ef6e66a4d3fa30d693400fbdd85d8",
+        "required.json": "2ce1c740165cdc087eb8b2cd9a153888a0ab876cd2514cf93801e33e141b9550",
+        "t12.py": "8b378172b538c891b3bd2196456ae978b988ebe78fcb6e559b2adeaa83399e84"
+      }
+    },
+    {
+      "account": "FINAL-R",
+      "task": "static",
+      "rows": 1,
+      "terminal": 100068409.40118569,
+      "seconds": 0.25,
+      "utc": "2026-12-15T09:24:28.071611+00:00",
+      "python": "3.11.9",
+      "platform": "Windows-10-10.0.26300-SP0",
+      "threads": 1,
+      "packages": {
+        "numpy": "1.26.4",
+        "pandas": "2.2.3",
+        "pyarrow": "18.1.0"
+      },
+      "files": {
+        "admission.csv": "404a66a72d8ecf9b87a4958f91205a78a6ac4bc0010190cfab1186ca7d757586",
+        "FINAL_V10_ACCOUNT_DAILY.parquet": "f4eca4c6473a585cc3b2b75a0e9808c713263a8bb123c65dfd867d85dc016add",
+        "FINAL_V10_ACCOUNT_EVENTS.parquet": "4eb18ec1359bc837a9702b2d819c79452396767a4378ba803ff395488c5760fb",
+        "FINAL_V10_ACCOUNT_INVENTORY.parquet": "d80eb0e8967c662fb979ce77b66256fb1c390849b63d19a49bc958c572df7160",
+        "FINAL_V10_ACCOUNT_ORDERS.parquet": "8b2c8f708374dbd3a13338807e53cfc7930d4e9f67b9a774ee162571b9889e18"
+      },
+      "code": {
+        "inputs.py": "19f60fdfca2e3f5de8ab18176181c293d385284ffa9b747ad12caa1741271f5c",
+        "ledger.py": "4ba837dd5de9d11404ef2b1623f059da28cc84ee0b9e61f19c13a9cdfcddc642",
+        "admission.py": "af5c8a3ccc3d0ec9c23d304eda4be5ceb3ecc0f737a838117406d7d8d7d86b5c",
+        "engine.py": "0aa130640d9d786c45248e411309f88ffffb21ab8db9fab2c05d26e466b092ff",
+        "raw_market.py": "5e8fcb00d71baa9efbe6dbef9b5e7bd058ebc97c4d53a0a830c0de4fa8c9461d",
+        "events.py": "aa509bd36988e2203e51e963d6fa5b7fe154fb84d2ebc860e12eb42fee92fe5c",
+        "final_settlement.py": "f77804d797ffeaafbfc3330c48a18250720ef6e66a4d3fa30d693400fbdd85d8",
+        "required.json": "2ce1c740165cdc087eb8b2cd9a153888a0ab876cd2514cf93801e33e141b9550",
+        "t12.py": "8b378172b538c891b3bd2196456ae978b988ebe78fcb6e559b2adeaa83399e84"
+      }
+    },
+    {
+      "account": "S2-R",
+      "task": "full",
+      "rows": 2724,
+      "terminal": 1990397.3293119248,
+      "seconds": 36.437000000005355,
+      "utc": "2026-12-15T09:25:05.185393+00:00",
+      "python": "3.11.9",
+      "platform": "Windows-10-10.0.26300-SP0",
+      "threads": 1,
+      "packages": {
+        "numpy": "1.26.4",
+        "pandas": "2.2.3",
+        "pyarrow": "18.1.0"
+      },
+      "files": {
+        "admission.csv": "59790f6e0d53e5f2766a4cf0465aa2473bcab348c770558530adc1769c14815d",
+        "FINAL_V10_ACCOUNT_DAILY.parquet": "71023c0384a165ab4035709f4b859b7b8323546877af1d11950a90efdc6155ca",
+        "FINAL_V10_ACCOUNT_EVENTS.parquet": "fdfd5e8307253215092a90ca40ecfffe76460bf94117e4d9e07275a123f286c6",
+        "FINAL_V10_ACCOUNT_INVENTORY.parquet": "a8fbdc0a470ae38c8915590a39475b61bd4cb972b0d988d4b628ade3cf848274",
+        "FINAL_V10_ACCOUNT_ORDERS.parquet": "b6bb8eb6faa3b709b4a1b87addcb6db0423635f0f3a18b94167657c7d92004c0"
+      },
+      "code": {
+        "inputs.py": "19f60fdfca2e3f5de8ab18176181c293d385284ffa9b747ad12caa1741271f5c",
+        "ledger.py": "4ba837dd5de9d11404ef2b1623f059da28cc84ee0b9e61f19c13a9cdfcddc642",
+        "admission.py": "af5c8a3ccc3d0ec9c23d304eda4be5ceb3ecc0f737a838117406d7d8d7d86b5c",
+        "engine.py": "0aa130640d9d786c45248e411309f88ffffb21ab8db9fab2c05d26e466b092ff",
+        "raw_market.py": "5e8fcb00d71baa9efbe6dbef9b5e7bd058ebc97c4d53a0a830c0de4fa8c9461d",
+        "events.py": "aa509bd36988e2203e51e963d6fa5b7fe154fb84d2ebc860e12eb42fee92fe5c",
+        "final_settlement.py": "f77804d797ffeaafbfc3330c48a18250720ef6e66a4d3fa30d693400fbdd85d8",
+        "required.json": "2ce1c740165cdc087eb8b2cd9a153888a0ab876cd2514cf93801e33e141b9550",
+        "t12.py": "8b378172b538c891b3bd2196456ae978b988ebe78fcb6e559b2adeaa83399e84"
+      }
+    },
+    {
+      "account": "S2-R",
+      "task": "prefix",
+      "rows": 19,
+      "terminal": 1007671.0201261999,
+      "seconds": 0.5780000000086147,
+      "utc": "2026-12-15T09:25:06.009645+00:00",
+      "python": "3.11.9",
+      "platform": "Windows-10-10.0.26300-SP0",
+      "threads": 1,
+      "packages": {
+        "numpy": "1.26.4",
+        "pandas": "2.2.3",
+        "pyarrow": "18.1.0"
+      },
+      "files": {
+        "admission.csv": "3e6eff3d8bf8caf75e9e9a5947b81834fc01bb2f8504306205fc17f63b9d6e59",
+        "FINAL_V10_ACCOUNT_DAILY.parquet": "4261eaecce30d532e7e5a26b8e7a36c4dee3eba99617158c89fabc2b39f6add9",
+        "FINAL_V10_ACCOUNT_EVENTS.parquet": "3714b33e4868fa7edd508db691b40340dc9862989b5e2f141a4132f9f55ebf29",
+        "FINAL_V10_ACCOUNT_INVENTORY.parquet": "7648d023f8656a937c894cd573c56c38ad124ba82b1d7090bf11833b0d75e9e9",
+        "FINAL_V10_ACCOUNT_ORDERS.parquet": "b913e927d394a273ae4c6ca608b9837b243f3f1d00b330b5bfcbe3470d6bbd12"
+      },
+      "code": {
+        "inputs.py": "19f60fdfca2e3f5de8ab18176181c293d385284ffa9b747ad12caa1741271f5c",
+        "ledger.py": "4ba837dd5de9d11404ef2b1623f059da28cc84ee0b9e61f19c13a9cdfcddc642",
+        "admission.py": "af5c8a3ccc3d0ec9c23d304eda4be5ceb3ecc0f737a838117406d7d8d7d86b5c",
+        "engine.py": "0aa130640d9d786c45248e411309f88ffffb21ab8db9fab2c05d26e466b092ff",
+        "raw_market.py": "5e8fcb00d71baa9efbe6dbef9b5e7bd058ebc97c4d53a0a830c0de4fa8c9461d",
+        "events.py": "aa509bd36988e2203e51e963d6fa5b7fe154fb84d2ebc860e12eb42fee92fe5c",
+        "final_settlement.py": "f77804d797ffeaafbfc3330c48a18250720ef6e66a4d3fa30d693400fbdd85d8",
+        "required.json": "2ce1c740165cdc087eb8b2cd9a153888a0ab876cd2514cf93801e33e141b9550",
+        "t12.py": "8b378172b538c891b3bd2196456ae978b988ebe78fcb6e559b2adeaa83399e84"
+      }
+    },
+    {
+      "account": "S2-R",
+      "task": "static",
+      "rows": 1,
+      "terminal": 100068437.23399669,
+      "seconds": 0.20300000000861473,
+      "utc": "2026-12-15T09:25:05.409904+00:00",
+      "python": "3.11.9",
+      "platform": "Windows-10-10.0.26300-SP0",
+      "threads": 1,
+      "packages": {
+        "numpy": "1.26.4",
+        "pandas": "2.2.3",
+        "pyarrow": "18.1.0"
+      },
+      "files": {
+        "admission.csv": "e858805e7a7bba7b3b258579e5ff576785db78d493d642a71e8dd33893fc3022",
+        "FINAL_V10_ACCOUNT_DAILY.parquet": "cfb50a9ff6cd71d28f1b04a85631755e09a1d716b9e83544cc0438954686d46b",
+        "FINAL_V10_ACCOUNT_EVENTS.parquet": "4eb18ec1359bc837a9702b2d819c79452396767a4378ba803ff395488c5760fb",
+        "FINAL_V10_ACCOUNT_INVENTORY.parquet": "dfaf5752c2b3f136272aec3130b953d323a04d6197c5f7f6c71cad82d868372b",
+        "FINAL_V10_ACCOUNT_ORDERS.parquet": "7d2373ccfc196ae957bebf30738274082b99e977fedbe508f9dd4ec07270457b"
+      },
+      "code": {
+        "inputs.py": "19f60fdfca2e3f5de8ab18176181c293d385284ffa9b747ad12caa1741271f5c",
+        "ledger.py": "4ba837dd5de9d11404ef2b1623f059da28cc84ee0b9e61f19c13a9cdfcddc642",
+        "admission.py": "af5c8a3ccc3d0ec9c23d304eda4be5ceb3ecc0f737a838117406d7d8d7d86b5c",
+        "engine.py": "0aa130640d9d786c45248e411309f88ffffb21ab8db9fab2c05d26e466b092ff",
+        "raw_market.py": "5e8fcb00d71baa9efbe6dbef9b5e7bd058ebc97c4d53a0a830c0de4fa8c9461d",
+        "events.py": "aa509bd36988e2203e51e963d6fa5b7fe154fb84d2ebc860e12eb42fee92fe5c",
+        "final_settlement.py": "f77804d797ffeaafbfc3330c48a18250720ef6e66a4d3fa30d693400fbdd85d8",
+        "required.json": "2ce1c740165cdc087eb8b2cd9a153888a0ab876cd2514cf93801e33e141b9550",
+        "t12.py": "8b378172b538c891b3bd2196456ae978b988ebe78fcb6e559b2adeaa83399e84"
+      }
+    }
+  ],
+  "historical": {
+    "ALPHA-D04-PUBLIC-PIT/D04_MANIFEST.json": "0dd915907e4370b437c7fc0259ab9f792bc0233f71680bb063b597799c945c97",
+    "ALPHA-D04-SHADOW-REFIT/MANIFEST.json": "2dc739e848e8c841a53a05a1d7f8bc860ac0391253958d61e08815f6f2b79f17",
+    "ALPHA-DATA-01/VERSION_MANIFEST.json": "432d7f467546b1220e6cab3e508374902c15e8bc8c61f52c19800f29e9e857e9",
+    "ALPHA-DATA-LEDGER-FINAL/FINAL_FREEZE_MANIFEST.json": "cd032a31e0a0e345e10b22444b2ec26ec49de51666c51d1649bb60c5c6741cfd",
+    "ALPHA-DATA-LEDGER-FINAL-REVIEW/REVIEW_ACCEPTANCE_MANIFEST.json": "3ce76eabec866d2e2be4d29cb2ede19998228b7a734d39b592772d464b111899",
+    "ALPHA-DATA-LEDGER-REFINE-PHASE2/REFINE02_FREEZE_MANIFEST.json": "d6382cf51f13be80453786147165cca1c27427afc7d3de50db8ad02a26755e13",
+    "ALPHA-LEDGER-02/VERSION_MANIFEST.json": "9be4993f3a8fbe81e035fa2e963e400e0551f9016aa0321acd39150a272ae811"
+  }
+}

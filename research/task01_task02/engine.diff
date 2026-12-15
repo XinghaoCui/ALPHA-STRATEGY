@@ -1,0 +1,102 @@
+--- FINAL/final_account.py
++++ engine.py
+@@ -1,10 +1,12 @@
+ """Phase 2 derivative of the frozen LEDGER02 stock/PB account."""
+ from final_settlement import FinalSettlement
+-from run_ledger02 import (np, pd, BASE, LEGS, BUDGET, INITIAL, TOL, csv, Writer,
+-                          stock_mark, net_orders, pb, margin, execute, MARKET_FEE, HEDGE_FEE)
++from admission import execute, limits, tools
++from inputs import (np, pd, BASE, LEGS, BUDGET, INITIAL, TOL, csv, Writer,
++                          stock_mark, net_orders, pb, margin, MARKET_FEE, HEDGE_FEE)
+ 
+ 
+-def account(path, mode, market, instructions, fixed, w5, out, vendor, limit=None):
++def account(path, mode, market, instructions, fixed, w5, out, vendor, limit=None, capital=INITIAL, static=False):
++    audit=[]
+     mix = .1 if mode=="V10_ACCOUNT" else 0.
+     names = market.ids.to_numpy()
+     n=len(names)
+@@ -14,8 +16,8 @@
+     budget_values=w5[BUDGET]
+     calendar=csv(BASE/"d02/calendar.csv",index_col=0,parse_dates=True)
+     marks=np.zeros(n); factor=np.zeros(n)
+-    cash=INITIAL; events=FinalSettlement(path,dates,vendor)
+-    market_value=0.; future=0.; rows=[]; close_equity=INITIAL
++    cash=capital; events=FinalSettlement(path,dates,vendor)
++    market_value=0.; future=0.; rows=[]; close_equity=capital
+     current_rate=np.zeros(n); rate_unknown=np.zeros(n,bool)
+     first=dates.get_loc(fixed.index[0])
+     marks=np.nan_to_num(abs(market.prc[first,market.pos]).astype(float))
+@@ -31,7 +33,7 @@
+             weight=budget_values.loc[t].to_numpy()
+             ratio=weight/original_budget.loc[t].to_numpy()
+             if m==0:
+-                close_equity=INITIAL
++                close_equity=capital
+             active=(1-mix)*close_equity
+             current_rate,rate_unknown=market.borrow_rate(i)
+             rb_market=close_equity*mix
+@@ -54,6 +56,7 @@
+                     goal[l]=position[l]*k
+                     carry_ratio[l]=k
+             goal[:,marks<=0]=position[:,marks<=0]
++            if static: last=i+1
+             month_inventory=[]
+             for day in range(i+1,last+1):
+                 date=dates[day]
+@@ -95,22 +98,18 @@
+                     unsized=(last_marks<=0)&(np.abs(targets).sum(axis=0)>0)
+                     req_share,internal,external=net_orders(desired,position)
+                     position+=internal
+-                    margin_equity=cash+np.dot(position.sum(axis=0),marks)+events.collateral_claim()-loan_margin
++                    rec=dict(date=date)
++                    audit.append(rec)
+                     mark_val=position.sum(axis=0)*marks
+                     desired_mkt=rb_market-market_value
+-                    # Market transfers and added hedge margin may only consume free collateral.
+-                    avail=max(0.,margin_equity-margin(mark_val,future))
+-                    market_transfer=min(desired_mkt,avail/(1+MARKET_FEE)) if desired_mkt>0 else desired_mkt
+-                    market_fee=MARKET_FEE*abs(market_transfer)
++                    due=sum(max(0.,-row["claim"]) for row in events.receipts.get(day,[]))
++                    basis,payable=events.loan_basis,-events.claim_neg
++                    market_transfer,market_fee,fut_goal,hedge_fee=tools(
++                        cash,mark_val,future,basis,payable,due,desired_mkt,rb_future,rec)
+                     market_value+=market_transfer;cash-=market_transfer+market_fee
+-                    available_hedge=max(0., (margin_equity-market_transfer-market_fee-.15*abs(mark_val).sum())/(.1+HEDGE_FEE))
+-                    max_hedge=max(abs(future),available_hedge)
+-                    fut_goal=np.clip(rb_future,-max_hedge,max_hedge)
+-                    hedge_fee=HEDGE_FEE*abs(fut_goal-future)
+                     future=fut_goal;cash-=hedge_fee
+                     blocked_tools=abs(desired_mkt-market_transfer)+abs(rb_future-fut_goal)
+-                    margin_equity-=market_transfer+market_fee+hedge_fee
+-                    alloc,fees=execute(position,external,marks,eligible,margin_equity,future)
++                    alloc,fees=execute(position,external,marks,eligible,cash,future,basis,payable,due,rec)
+                     position+=alloc
+                     net_fill=alloc.sum(axis=0)
+                     cash-=np.dot(net_fill,marks)+fees.sum()
+@@ -136,10 +135,17 @@
+                                        ("requested",req_share),("internal",internal),("filled",alloc)]:
+                             ords[f"{label}_{what}"]=v[l,keep]
+                     orders.append(pd.DataFrame(ords))
++                    h,q0=limits(cash,position.sum(axis=0)*marks,future,basis,payable)
++                    rec.update(H_fill=h,Q_fill=q0,Q_after_debit=q0-due)
++                    assert abs(h-rec["H_project"])<1e-6 and abs(q0-rec["Q_project"])<1e-6
++                    assert min(h,q0-due)>=rec["inherited_deficit"]-1e-6
+                 settlement=events.pay_and_release_at_close(day)
+                 cash+=settlement
+                 loan_margin=.15*events.loan_basis
+                 val=position.sum(axis=0)*marks
++                if day==i+1:
++                    h,q0=limits(cash,val,future,events.loan_basis,-events.claim_neg)
++                    rec.update(H_close=h,Q_close=q0,settlement=settlement,released=events.released_basis)
+                 closing_long=np.maximum(val,0).sum()
+                 closing_short=np.maximum(-val,0).sum()
+                 net_claim=events.net
+@@ -190,6 +196,7 @@
+             prior_budget=weight
+             if m%30==29:
+                 print(path,mode,m+1,flush=True)
++    pd.DataFrame(audit).to_csv(out/"admission.csv",index=False)
+     df=pd.DataFrame(rows)
+     assert df.date.equals(pd.Series(calendar.index[:len(df)]))
+     assert df.month.nunique()==(limit or 130)

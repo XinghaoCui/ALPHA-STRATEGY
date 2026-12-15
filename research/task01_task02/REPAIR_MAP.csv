@@ -1,0 +1,13 @@
+task,original_issue,implemented_fix,verified_evidence,remaining_limitations,final_status,fix,old_site,test_id,evidence,current
+D01,历史排名可纳入未来股票池且常数秩异常,仅用已知月末股池并排除近常数秩且保留Modified WQ40公式,64形成日对照及冻结季度目标与FINAL订单逐券核对,价量供应商历史版本未补齐,本地修复完成,stages.latest_wq,WQ universe before rank,WQ64,64期，最近月末池与 DATA01 目标平均 L1 0.9194,本地修复完成
+D02,IBES快照时点及证券链接冲突,约束统计日期FPI财期及链接且隔离冲突并保留六个月规则,实际H8调用且冻结目标与指令按键验证,真实接收时间供应商修订快照及链接发布时间缺失,外部证据缺失,ibes_dates.select_snapshots,forecast dedup / link,IBES120,旧目标 170387，重排 191951 行，0–120 日,外部证据缺失
+D03,净发行间隔实际为251交易日,采用252交易日及SHROUT乘CFACSHR,64形成日及正反向拆股真实案例核验,股本历史供应商版本与发行归因仍有限,本地修复完成,run_data01.quarter_signals,issuance lag,NEISS252,251 改 252，64 季,本地修复完成
+D04,年报可得日期迟报分母权益扣减及重述风险,六个月滞后底线与可用报告日期结合并修复分母和权益口径,修正特征实际消费追溯且旧训练消费年报14689条缺两个日期,负责人等待Compustat历史版本且本轮冻结,外部证据缺失,annual_k9.snapshot / timing.py / inputs.build,annual clock and denominator,D04B620,早用 83 行，苹果 4 行 32 单元,申报时钟与苹果两字段条件修复，未覆盖全市场
+D05,原Core原始信号面板及独立风险输入缺档,保留原Core冻结目标内层配权风险缩放和对冲,190个重合月逐券目标及130期冻结对冲核对且FINAL未接入Core V2,原始逐券信号及独立风险输入档缺失,条件完成,assemble.core,window_layer_core_signal_panel,CORE190,190 个月重合，130 次对冲,条件完成
+D06,K9财务输入时点调整影响原持仓,复用修正后的OLS18及原规格K9工件且本轮未重新训练,冻结目标归因中生产目标到原数据复拟合无方向翻转及修正数据解释37556个翻转,生产分数和完整风险矩阵缺档且财务版本仍为条件数据,条件完成,annual_k9.fit / refit.estimate,production model score,S0R,A/B 无翻转，B/C 37556,条件完成
+L01,库存归一化和季度延续可产生伪交易,按实际股数续接拆股分配和预算调节,两账户股数及资金独立对账且五腿执行目标按指令与预算重建,起步持仓沿用冻结约定,本地修复完成,engine.account,holdings_ledger.target_book,share.conservation,初始净库存 242.397595，日股数守恒,本地修复完成
+L02,清仓漏单和内部抵消可造成错误费用,新旧证券并集净额下单且外部按单边10bp计费,唯一母单与五腿需求抵消成交费用逐键核对,报价执行和实际可成交性仍是模型口径,本地修复完成,ledger.net_orders / admission.execute,holdings_ledger.combined_net,internal,360373 净母单，10 bp,本地修复完成
+L03,普通收益不可逆反推及未来退市回写与现金化问题,原始普通回报与退市经济值分列且仅交叉验证的纯现金事件按模型日期收盘后结算,补件22字段逐键核对且846笔结算9笔现金候选继续挂账,真实到账时间换股比例与对价拆分缺失,条件完成,raw_market.RawInputs / FinalSettlement.recognize,run_ledger02.Market.session,claim.value,L2 1696 → FINAL 1695，846 结算,条件完成
+L04,抵押混算和退市借券义务及利息口径不清,正应收排除抵押且负债只计一次并独立解除借券和核对互斥利息池,逐日净值现金抵押及利息复核通过原容差并验证551笔窗内解除,五工作日为模型代理且缺真实借券解除费率回扣和券源,条件完成,admission.tools / execute / ledger.pb,ledger.execute + FINAL hedge,basket.left,旧缺口 10.10 / 0.10，新为零,双约束与反向费用通过。券商条件未验证
+L05,配权必须限已实现收益且Small历史转拨不再匹配新版规则,复用五条独立自然月净损益的36月逆波动60月预热及6月更新,130期冻结预算验签且逐腿订单尺度按月核对并继承既有前视扰动证明,自然腿收益和市场对冲保留原模型假设,本地修复完成,stages.budget,H8 small budget,ipca.budget,60 预热 / 36 波动 / 6 更新,本地修复完成
+L06,旧账本收益分母费用及留仓影响历史回测,只采用冻结对照加既有唯一FINAL完整资金账户,两条账户的日度净值与订单分别独立读回且冻结比较表保留全部指标,市场代理及实际交易凭证仍有限且须负责人审查,条件完成,audit.capital / regression,V10 formula,NW5.alpha,130 月 2724 日，两个重放对照均零差,条件完成
