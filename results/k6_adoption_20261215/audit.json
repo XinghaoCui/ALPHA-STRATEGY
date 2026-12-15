@@ -1,0 +1,16 @@
+{
+  "evidence": {
+    "bootstrap.csv": "398ec1732f833d52bb9f0755e14be6198f17edb8ebc679b15321b6aedaf8af63",
+    "gate.json": "52a43b2ba588d1a871daf3425401e99c5eafa355c5d0bd3c48e0e645a7e72819",
+    "omit.csv": "a95854191b228493d6e5c9f2a3c0ae3b1c033e4d15b7789164fefe0781709ace",
+    "pre_omit_year.csv": "69773815c11d075edcbcc9c6369d3d4a1f4ac28558c094942a6450dd06cbf220"
+  },
+  "outputs": {
+    "current_monthly.csv": "3523e045e279e5c434b45de32a1bf8f779fe581a439b05e435ad83a1eb899ca9",
+    "current_summary.csv": "a06ff59c5001a615617344158251bb712a6b820797f15ac687b9ee43698f7e28",
+    "decision.json": "f29fb701cc456b217333f6625c10c5c107180bacc84c9340a4628a384ac90218",
+    "risk_history.csv": "a0a90abb2dd12b05671f2adeb3e5d5d96d873e84e806646fa2a56cc53cb4bd81",
+    "stress_monthly.csv": "f17adfd338b733789d73459cca282afe3ee19c69ede15d345d17f79e1ba50002"
+  },
+  "status": "PASS"
+}

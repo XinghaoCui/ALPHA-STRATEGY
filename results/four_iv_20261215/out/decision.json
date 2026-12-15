@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-15",
+  "spec": "four_iv",
+  "primary": "v10",
+  "mode": "fixed",
+  "cost_bp": 10,
+  "sources": [
+    "ih",
+    "ibes",
+    "neissQ",
+    "ipca"
+  ],
+  "reason": "interpretability",
+  "manifest_hash": "b561436c22b2346685b74e7a02515244a4722718b9b1bf6db1d9edb218059a92",
+  "outputs": {
+    "current_monthly.csv": "678a5beed7bde17f2443a1dfdb0fae09d2ffd9208d7e293bb33644e3e758c758",
+    "current_summary.csv": "e6b82191c2c6f6c47e0d7876958cf0ed38202ea16a0dff6711d9c26e3f55b3db",
+    "risk_history.csv": "12642b33fc34cfdafa52b3e009c5080097d83f98dfed61aa8df35ea1e75215bd"
+  }
+}

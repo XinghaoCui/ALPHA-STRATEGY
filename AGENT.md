@@ -1,5 +1,7 @@
 # AGENT.md — ALPHA STRATEGY 项目指南
 
+**当前正式研究基准 · 2026-12-15**　V0、V10 均采用[四腿 K6 重配版](四腿交易策略完整说明.md) `four_iv_k6`，默认 V10。已移除 WQ40，第四腿为本地财报修订版冻结 OLS18 + IPCA6。使用 [strategy_current.py](strategy_current.py)、[正式月账](results/k6_adoption_20261215/out/current_monthly.csv)及[汇总](results/k6_adoption_20261215/out/current_summary.csv)。原四腿 four_iv 为 K9 对照。
+
 任何 agent 接手本项目前先读完本文件。它说明目标、数据、已完成的工作和必须遵守的规则。
 
 ## 1. 我们要做什么
@@ -70,6 +72,8 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
 - 坑：RESTATED 非真 PIT；手册称池覆盖 89.5% 股-月、金融(SIC6000-6499)占池 19.5%、2025H2 覆盖低（手册数字，未重算合并）；`crsp_dsi` 缺 2025（旧格式只到 2024-12-31）。
 
 ## 3. 已经做了什么（2026-11-13）
+
+**2026-12-15 四腿切换 K6**　[复核及升级记录](results/k6_adoption_20261215/README.md)含 20,000 次配对区块重抽、全 K 对 K9 同时带、删窗、独立复核和七项评分链接。相同财报与 OLS 下，K6 在 35 期验证最高，删连续半年仍 30/30 胜 K9。58 期单腿相对修正 K9 增加 0.170，相对原 K9 仅 +0.0007。多重校正后不显著。复用了已核验的成交回放，重新核验两档 260 个月账和 190 月风险史。
 
 **2026-12-15 OLS 与 IPCA 五项实验**　[研究报告](results/ipca_channels_20261215/README.md)及[11 组评分](results/ipca_channels_20261215/SCORING.md)已完成。财报采用可核验修正，未完整复现 S2。2007–2009 年验证期按实际 OLS 与全额 PB 超额夏普选 K6。3,120 行组合月账独立复核通过。开发历史上删掉估值、投资研发两组的 V10 夏普分别降低 0.743、0.208，均通过 Holm 校正。
 
@@ -344,11 +348,13 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 
 ## 7. 当前状态 / 下一步
 
-- **2026-12-15 四腿模型研究**　[冻结 OLS18 与 K6](results/ipca_channels_20261215/README.md)进入候选。现行 four_iv 仍是对照。动态 D 覆盖改善但 V0 走弱，扩展 OLS 早期验证不足。重建 S2 尚缺原 SEC 逐报告映射与事件快照，链接末日须按本地报告日语义核对。2015 年之后仅评价。
+- **2026-12-15 正式四腿 K6**　[选择记录](results/k6_adoption_20261215/README.md)及[独立审计](results/k6_adoption_20261215/audit.json)。使用上轮 ipca_channels 的 selected；原腿表的 ipca 仍为 K9。动态 D 和扩展 OLS 保留研究。优先用可核验的 SEC 逐报告映射与事件原件复核输入对早期排名的影响。2015 年以后仅评价。
+
+- **2026-12-15 历史四腿 K9**　保留[原始对照](results/four_iv_20261215/out/current_monthly.csv)。2015 年至 2025 年 10 月形成的目标绝对权重平均 40.92% 使用训练期特异方差中位数。详见[研究与七项展示](results/ipca_four_review_20261215/README.md)。
 
 - **2026-12-15 五腿预算复核**：维持 36 月逆波动、每 6 月重估。[风险平价研究](results/fiveleg_erc_20261215/REPORT.md)未支持改用等风险贡献。60 月逆波动的 V10 夏普差 +0.0155，区间跨零，不据此改窗口。未见月份继续跟踪各腿风险贡献误差。
 
-- **2026-12-15 当前正式研究口径（取代以下旧版本指引）**：[五腿完整说明](五腿交易策略完整说明.md) · [正式月账](results/core_choice_20261215/out/current_monthly.csv) · [正式汇总](results/core_choice_20261215/out/current_summary.csv)。V0、V10 均用 `ih_pit_ibes_10`，新研究从 [fiveleg_current](fiveleg_current.py) 接入。历史条目中的三项 Core、small 转拨和全期名单只作复现。2015 年及以后不得选参。新月份重点对照仅高点、双秩乘波动的费前与借券贡献，以及核心和分析师共同风险。缺报价退出仍需成交记录核查，不能用历史月账代替成交验证。
+- **2026-12-15 现行四腿**　[四腿说明](四腿交易策略完整说明.md) · [正式月账](results/k6_adoption_20261215/out/current_monthly.csv) · [正式汇总](results/k6_adoption_20261215/out/current_summary.csv)。新研究从 [strategy_current](strategy_current.py) 接入。只对 IH、IBES6 自身风险、季度净发行和冻结 OLS+IPCA6 做 36 月逆波动归一，60 月预热，半年更新。按修复成交规则重建净订单。旧 fiveleg_current.py 受历史审计哈希保护，仅复用其 Core 评分或复现当时五腿。2015 年及以后不得选参。
 
 - **2026-12-14 IBES 配权更新**（第 3 节 49）：新五腿调用 [own_risk_weights](fiveleg_ibes_allocation.py)，只能传现役腿的已实现月净损益。[新版完整回测入口](results/ibes_own_risk_20261214/README.md)。small 转拨仅用于旧 H8 对照。只改配权 V10 为 1.771；同时按时点修正 WQ40 的研究主对照为 1.695，正式挑战者 Core V2 为 1.744。上一条的 1.680 使用旧预算来源。后续按新口径跟踪未见月份，历史增量区间跨零。
 

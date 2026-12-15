@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-15",
+  "spec": "four_iv_k6",
+  "previous": "four_iv",
+  "primary": "v10",
+  "mode": "fixed",
+  "cost_bp": 10,
+  "stress_bp": 20,
+  "sources": [
+    "ih",
+    "ibes",
+    "neissQ",
+    "ipca"
+  ],
+  "ipca_k": 6,
+  "features": 18,
+  "ols_months": 65,
+  "annual_inputs": "DATA01_local_partial_S2",
+  "s2_reproduction_verified": false,
+  "source_arm": "selected",
+  "manifest_hash": "e1774be0a4abfb56464868af511a97deae7f4834e815d4bb990b01fff44f0f62",
+  "source_audit": "7ae43181e71a90c8ca6ec611402ddd2ba41b72f5c7110e03ca44eb71452c5a67",
+  "gate_sha256": "52a43b2ba588d1a871daf3425401e99c5eafa355c5d0bd3c48e0e645a7e72819",
+  "source_run": "results/ipca_channels_20261215/run.py",
+  "reason": "按冻结 OLS 的单腿扣费后超额夏普选 K，2015 年前复核通过。仅用于研究。",
+  "outputs": {
+    "current_monthly.csv": "3523e045e279e5c434b45de32a1bf8f779fe581a439b05e435ad83a1eb899ca9",
+    "current_summary.csv": "a06ff59c5001a615617344158251bb712a6b820797f15ac687b9ee43698f7e28",
+    "risk_history.csv": "a0a90abb2dd12b05671f2adeb3e5d5d96d873e84e806646fa2a56cc53cb4bd81",
+    "stress_monthly.csv": "f17adfd338b733789d73459cca282afe3ee19c69ede15d345d17f79e1ba50002"
+  }
+}
