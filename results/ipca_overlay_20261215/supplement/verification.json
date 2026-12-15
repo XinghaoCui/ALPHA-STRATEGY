@@ -1,0 +1,17 @@
+{
+  "ipca_budget_20261215": {
+    "rows": 2100,
+    "max_error": 1.4765966227514582e-13,
+    "manifest": "be049bcad132a4b7ac0445cd1126d65eee0c7a387303dc735dc0c3a381e3b2f5",
+    "report": "007a51513dc5b064f9d018d61fe71239500d620dc612d08ae8bb0b0fe6040ccd"
+  },
+  "ipca_overlay_20261215": {
+    "rows": 1596,
+    "max_error": 1.6586731987899839e-13,
+    "manifest": "94d8cf5a6132f7328021e1774573d1adc370b937ac29affa7bf17ad2c0cd7263",
+    "report": "4036d54b9133806ccea9a0824e033edd5b50e948f2072aaea97e4bbe140efcf6"
+  },
+  "status": "PASS",
+  "risk_sha256": "165784713d37cf068acc1158eec99970e48f73d1b3feb5e8b74b99ed8553778c",
+  "code_sha256": "13022aba92dbe99647aaf801c68eb52e03e180b07260ff7381ddd04d79a14690"
+}

@@ -1,0 +1,35 @@
+{
+  "manifest_hash": "94d8cf5a6132f7328021e1774573d1adc370b937ac29affa7bf17ad2c0cd7263",
+  "budget_manifest_hash": "be049bcad132a4b7ac0445cd1126d65eee0c7a387303dc735dc0c3a381e3b2f5",
+  "local_cache_sha256": "16ed971c716886b9094926aaa98c6a6aa97f06f075a5e9d6458ad2dcc49aefa9",
+  "outputs_checked": 8,
+  "report_inputs": {
+    "manifest": "94d8cf5a6132f7328021e1774573d1adc370b937ac29affa7bf17ad2c0cd7263",
+    "audit": "c6bb1cb77d0b7a3c6e7b35a9badf9a07e3d6668e8e68ca305a9cfff6b155179a",
+    "dependencies": {
+      "results/ipca_overlay_20261215/PREREG.md": "936aab081a62c2deb9256b5931595d5fa4c430e15b6c2b76405b735ee45307c4",
+      "compare_strategy.py": "d10209717197b2eb5c4024794ed2f466ba06f9cef2189add6323946508141723",
+      "results/corrected_research_20261215/audit.py": "9952926dd621f8a34c4d968cb1594260768c62ae8bbefbad0a72a6ed0c16304c",
+      "DAta.updated/Compustat/raw/ff_fivefactors.parquet": "37cb4747b03d8eb0fa7138565463f5fd4b9cf5c870aa03aab5c13105d67e41a7",
+      "Data/ff_factors_daily.parquet": "88f99bb0be283670e584445d715485ff9a9006132b0b90e9c9ac5da60b7024a7",
+      "results/ipca_channels_20261215/publish.py": "8200df1d75ab031c5b5eb3d4045686a6d527df8f47eb85a81bc8022fa9b8743d",
+      "report_ibes_h9_scoring.py": "129d92a124c1144aff5c5fd3e8a1da51c68ce895cebd6d4b5f1f7a15aa51d553",
+      "strategy_current.py": "b551623b7dc7fad090cb906c28e945e00af7fc4a00213843016c0897ec414f81",
+      "results/ipca_overlay_20261215/run.py": "4bdd4a8a310a91970612b0234d1f60a3b1063b1e5b57043c5792104fe7db2467",
+      "results/ipca_overlay_20261215/verify.py": "b23601044742246e45fe13aa45908c788a493fc49ecb02a95f0fbac249404bf9"
+    },
+    "publisher": "dbe165657db2d4a26125990b09781b3c83e4d08db426ab4c052904c7a9b3b9f2",
+    "publisher_at_replay": "dbe165657db2d4a26125990b09781b3c83e4d08db426ab4c052904c7a9b3b9f2"
+  },
+  "publisher": "8f59bc00b2920f1d02e301d553d5e303029259ee1de217d75627edaf3849ea84",
+  "outputs": {
+    "SCORING.md": "dbd13717b52b957e250dc392459bf46afa751e5b482e740c622c7589c6ec48c9",
+    "scoring/benchmarks.png": "574d7652619f77e6a837920598cef40f6081d0ad58606983b686c4f3bee037b4",
+    "scoring/ff6.csv": "87e8d4535c86a6021664546c2a221ddd4ec52475c24c3c752c03e0267deb7ca6",
+    "scoring/metrics.csv": "1037eada97e2c7010178b957a72f6622397b9e6ff24716a0e8f704878bb6b518",
+    "scoring/primary.png": "b662041a4854952ead4c93593f1979b1602f0dad10a40518191ac6f20b486f7e",
+    "scoring/risk.csv": "1b61fd1df784b5f134d679ae049c75649e0a0f755275e0bb20a4ca1683a42dad",
+    "scoring/wealth.csv": "68b20690e592b0dcebe82131f0aab9978c5ba461f52320e71588e56781359e13",
+    "scoring/wealth.png": "3da50bfe984d87f5c09617c91c97f73cc1c06189978672072a228c388e8777fa"
+  }
+}

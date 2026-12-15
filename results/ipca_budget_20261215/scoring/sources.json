@@ -1,0 +1,28 @@
+{
+  "manifest": "be049bcad132a4b7ac0445cd1126d65eee0c7a387303dc735dc0c3a381e3b2f5",
+  "audit": "83d8ef2df314854dfcd04a4406039d524bcc8e25711f9939183a20985a6ddf58",
+  "dependencies": {
+    "results/ipca_budget_20261215/PREREG.md": "0425288b8d3b60b0f4605aed07dd7f22f02de0867ebfbface76095223fb0d7e9",
+    "compare_strategy.py": "d10209717197b2eb5c4024794ed2f466ba06f9cef2189add6323946508141723",
+    "results/corrected_research_20261215/audit.py": "9952926dd621f8a34c4d968cb1594260768c62ae8bbefbad0a72a6ed0c16304c",
+    "DAta.updated/Compustat/raw/ff_fivefactors.parquet": "37cb4747b03d8eb0fa7138565463f5fd4b9cf5c870aa03aab5c13105d67e41a7",
+    "Data/ff_factors_daily.parquet": "88f99bb0be283670e584445d715485ff9a9006132b0b90e9c9ac5da60b7024a7",
+    "results/ipca_channels_20261215/publish.py": "8200df1d75ab031c5b5eb3d4045686a6d527df8f47eb85a81bc8022fa9b8743d",
+    "report_ibes_h9_scoring.py": "129d92a124c1144aff5c5fd3e8a1da51c68ce895cebd6d4b5f1f7a15aa51d553",
+    "strategy_current.py": "b551623b7dc7fad090cb906c28e945e00af7fc4a00213843016c0897ec414f81",
+    "results/ipca_budget_20261215/run.py": "7411b8446446f55a7151370c94931023e32d6f9daaa5eb767d8acf6138190f6f",
+    "results/ipca_budget_20261215/verify.py": "82a3f18b5202611f4a3e4c824be78f09fa19c9671669042de2e597e43be0175f"
+  },
+  "publisher": "dbe165657db2d4a26125990b09781b3c83e4d08db426ab4c052904c7a9b3b9f2",
+  "publisher_at_replay": "a42d5bf21c740467eb1bcff60d236712ace46041d494598b31378750a9e94d09",
+  "outputs": {
+    "SCORING.md": "77b200b55795e84ac994cc8eb371f8c92bbda7af43ff963a9bea0a684d511ce3",
+    "scoring/capital.csv": "0a9411fca57b6613ed4455bdb9e8bf6ecabcc30f6e73544686560071bb5e5d60",
+    "scoring/ff6.csv": "a342d3d9200156e6f13fdd5da07622934d543d16bdb668217123f27d7e85291f",
+    "scoring/intervals.png": "659a8cc540805a6637d5f0ff9ed7437d7624ad30a5d18fd435fd8a833cb0a74b",
+    "scoring/metrics.csv": "938b69a81ed53b40543b4d86e8257512eef8a12e7dad03805816b6f4305de583",
+    "scoring/primary.png": "020c41420d497e8f5ff708e6e61c6413a7b12161a3a763dbcef0e65f5ebecc33",
+    "scoring/wealth.csv": "31e14daea01c1ce3d0ccf394ff4b6655cc8dafefa612820fb498fe67405151e0",
+    "scoring/wealth.png": "7cefe263cf6e5153183822ddd5c95ef9bdd07f1b8f34d4ad0b57be2d692cf1a0"
+  }
+}
