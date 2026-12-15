@@ -1,0 +1,12 @@
+{
+  "financial.json": "7c95d0b56eb5ddf9fba8f994869a271821c6669a4f68e14c69ae08e0f64e365a",
+  "fits.csv": "67262ac6af58e4ddac3f483fa369fa0e9ce5dee254cea5c70e03684f2176edf3",
+  "grid.csv": "0b7a51d39dd473d8a28fd96a8be8d92d850a9b0ddd9bd1ce1dbbb639901a6c49",
+  "groups.json": "fe0c73f4b3a40972a089e20909f3c5dc14c721e7daee5f0dc7d5d76fc3fe7241",
+  "pre.csv": "4ce8bbd77679db4ec30c0e2c40306f8dd51691bb83ce78f4b312d9dd3e9254f9",
+  "pre_summary.csv": "a65ea2a091dcdff015fc4e6b1595507503038e19ccae98adddd7312922713ce1",
+  "selection.json": "2b3871c7e1ed874cf74cc9c8859880454f9fc4f74da245face1eb4912b936b32",
+  "tolerance.csv": "444b0b28cc794b6266ff3091741a39d66954369d7f4b8deb2078b77651591225",
+  "tolerance_fits.csv": "286d2ce5b5bc4407999097c9c95017a475b71f2c7f4cee749cb10b5ab19db8a9",
+  "validation.csv": "4d5553783d386fae442ced5167d1920a1173c9c3d2f7369a009f13ed62f27354"
+}

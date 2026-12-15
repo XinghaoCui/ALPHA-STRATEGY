@@ -1,0 +1,30 @@
+{
+  "price": [
+    "size",
+    "mom",
+    "rev"
+  ],
+  "value": [
+    "bm",
+    "ep"
+  ],
+  "profit": [
+    "gp",
+    "accr",
+    "roe",
+    "roa",
+    "cfo_at",
+    "ato",
+    "pm",
+    "accr_bs"
+  ],
+  "invest": [
+    "ag",
+    "capx_at",
+    "rd_at"
+  ],
+  "issue": [
+    "issuance",
+    "lev"
+  ]
+}

@@ -1,0 +1,484 @@
+{
+  "scope": "按 DATA01 重建年报特征。取报告期末加六个月、有效的 pdate 和 fdate 中最晚的一天，再等一个自然日。检查报告日的证券链接，排除超过 549 天和归属有歧义的报告。本地链接截止日是最后匹配的报告日，故不套用同事的决策日截止条件。上期分母须财年连续且已可用。仅用股东权益总额替代普通股权益时扣优先股。缺少可核验的 D04 逐条申报映射，未执行全表 F1 迟报筛选，属于 S2 部分重建。苹果 2005 财年总资产和净利润自 2006 年 8 月 7 日起置缺，自 2007 年 1 月 3 日起采用更正值。上期总资产同步处理，ib 保留原值。事件依据同事源码重建，未取得原始事件表。重述数据仍有前视风险，未验证与同事 S2 全面板逐值一致。",
+  "limitations": [
+    "V1 年报含事后重述，缺少供应商历史快照和真实接收时刻。",
+    "本地日期取自 V2 原始年报。未逐值核验同事的 GA03 全面板和训练输入。",
+    "缺少经原清单核验的 F1，不能从同事汇总的 83 个训练股票月反推迟报键。",
+    "苹果两字段由 facts.py 和核准事件脚本重建，原始 93 行事件表未核验。"
+  ],
+  "s2_reproduction_verified": false,
+  "reference": {
+    "commit": "7de3c74ac2e12447b10511548fa6b6ee7f210808",
+    "path": "research/task01_task02/history_src/.local/research",
+    "code": [
+      "ALPHA-DATA-01/annual_k9.py",
+      "ALPHA-D04-PUBLIC-PIT/local.py",
+      "ALPHA-D04-PUBLIC-PIT/timing.py",
+      "ALPHA-D04-PUBLIC-PIT/facts.py",
+      "ALPHA-D04-SHADOW-REFIT/inputs.py",
+      "ALPHA-D04-SHADOW-REFIT/approved/d04b_events.py"
+    ],
+    "expected_manifest_sha256": "0dd915907e4370b437c7fc0259ab9f792bc0233f71680bb063b597799c945c97",
+    "expected_facts_sha256": "282e262d0f8a3dca8a1a1c41a64a54656ada38516a9a7ff3ac6baec64d9037bf"
+  },
+  "sources": {
+    "Data/Compustat/clean/comp_funda.parquet": "62001667f636f72c49cb801aa2104b18d2998fe0dcd5cce53f84a6abc3645789",
+    "Data/Compustat/link.parquet": "34e2a45797a092b510516e10fc955763738d1a9491ff4a9ee68fbbcc78880d76",
+    "_legacy/_legacy/V2/Compustat/raw/comp_funda.parquet": "bf4d75937ed84d3f021b8ef73c81081fd1366be3cd82a3d4b909bc568b126eba"
+  },
+  "source_hash_algorithm": "SHA-256",
+  "d04_location": "ALPHA_LOCAL/research/ALPHA-D04-PUBLIC-PIT (default .local/research/ALPHA-D04-PUBLIC-PIT)",
+  "market": {
+    "source": "data_loader.crsp_monthend_me, Data/crsp_clean_daily.parquet",
+    "fields": [
+      "date",
+      "permno",
+      "ME"
+    ],
+    "rows": 1250793,
+    "sorted_pandas_row_hashes_sha256": "cbbaa491630492674ce7535e4bd05ad93d8ace69e475818cfdf556954ed17685",
+    "pandas": "3.0.3"
+  },
+  "clock": {
+    "annual_reports": 239331,
+    "conflicting_rows": 0,
+    "dates_after_six_month_proxy": 21038,
+    "no_pdate_or_fdate": 94607
+  },
+  "filing": {
+    "applied": false,
+    "missing": [
+      "D04_MANIFEST.json",
+      "D04_FILING_LINKS.parquet"
+    ]
+  },
+  "selection_all_columns": {
+    "ambiguous_security_months": 24,
+    "current": 792025,
+    "prior": 756314,
+    "prior_late": 28,
+    "prior_gap": 96,
+    "decision_link_differences": 16192
+  },
+  "apple": {
+    "gvkey": "001690",
+    "datadate": "2005-09-30",
+    "facts_file_verified": false,
+    "events": [
+      {
+        "filing": "2005-12-01",
+        "available": "2005-12-02",
+        "accession": "0001104659-05-058421",
+        "at": 11551,
+        "ni": 1335
+      },
+      {
+        "filing": "2006-08-04",
+        "available": "2006-08-07",
+        "accession": "0001104659-06-051302",
+        "at": null,
+        "ni": null
+      },
+      {
+        "filing": "2006-12-29",
+        "available": "2007-01-03",
+        "accession": "0001104659-06-084288",
+        "at": 11516,
+        "ni": 1328
+      }
+    ],
+    "training_window_universe_before_imputation": {
+      "changed_rows": 4,
+      "changed_cells": 32
+    },
+    "overlay_all_columns": [
+      {
+        "date": "2006-08-31",
+        "event": "void",
+        "current": 1,
+        "prior": 0,
+        "raw_cells": 8,
+        "features": [
+          "gp",
+          "ag",
+          "accr",
+          "lev",
+          "cfo_at",
+          "ato",
+          "capx_at",
+          "rd_at"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 8
+      },
+      {
+        "date": "2006-09-29",
+        "event": "void",
+        "current": 1,
+        "prior": 0,
+        "raw_cells": 8,
+        "features": [
+          "gp",
+          "ag",
+          "accr",
+          "lev",
+          "cfo_at",
+          "ato",
+          "capx_at",
+          "rd_at"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 8
+      },
+      {
+        "date": "2006-10-31",
+        "event": "void",
+        "current": 1,
+        "prior": 0,
+        "raw_cells": 8,
+        "features": [
+          "gp",
+          "ag",
+          "accr",
+          "lev",
+          "cfo_at",
+          "ato",
+          "capx_at",
+          "rd_at"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 8
+      },
+      {
+        "date": "2006-11-30",
+        "event": "void",
+        "current": 1,
+        "prior": 0,
+        "raw_cells": 8,
+        "features": [
+          "gp",
+          "ag",
+          "accr",
+          "lev",
+          "cfo_at",
+          "ato",
+          "capx_at",
+          "rd_at"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 8
+      },
+      {
+        "date": "2006-12-29",
+        "event": "void",
+        "current": 1,
+        "prior": 0,
+        "raw_cells": 8,
+        "features": [
+          "gp",
+          "ag",
+          "accr",
+          "lev",
+          "cfo_at",
+          "ato",
+          "capx_at",
+          "rd_at"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 8
+      },
+      {
+        "date": "2007-01-31",
+        "event": "updated",
+        "current": 1,
+        "prior": 0,
+        "raw_cells": 8,
+        "features": [
+          "gp",
+          "ag",
+          "accr",
+          "lev",
+          "cfo_at",
+          "ato",
+          "capx_at",
+          "rd_at"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 8
+      },
+      {
+        "date": "2007-02-28",
+        "event": "updated",
+        "current": 1,
+        "prior": 0,
+        "raw_cells": 8,
+        "features": [
+          "gp",
+          "ag",
+          "accr",
+          "lev",
+          "cfo_at",
+          "ato",
+          "capx_at",
+          "rd_at"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 8
+      },
+      {
+        "date": "2007-03-30",
+        "event": "updated",
+        "current": 1,
+        "prior": 0,
+        "raw_cells": 8,
+        "features": [
+          "gp",
+          "ag",
+          "accr",
+          "lev",
+          "cfo_at",
+          "ato",
+          "capx_at",
+          "rd_at"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 8
+      },
+      {
+        "date": "2007-04-30",
+        "event": "updated",
+        "current": 0,
+        "prior": 1,
+        "raw_cells": 3,
+        "features": [
+          "ag",
+          "roa",
+          "accr_bs"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 3
+      },
+      {
+        "date": "2007-05-31",
+        "event": "updated",
+        "current": 0,
+        "prior": 1,
+        "raw_cells": 3,
+        "features": [
+          "ag",
+          "roa",
+          "accr_bs"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 3
+      },
+      {
+        "date": "2007-06-29",
+        "event": "updated",
+        "current": 0,
+        "prior": 1,
+        "raw_cells": 3,
+        "features": [
+          "ag",
+          "roa",
+          "accr_bs"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 3
+      },
+      {
+        "date": "2007-07-31",
+        "event": "updated",
+        "current": 0,
+        "prior": 1,
+        "raw_cells": 3,
+        "features": [
+          "ag",
+          "roa",
+          "accr_bs"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 3
+      },
+      {
+        "date": "2007-08-31",
+        "event": "updated",
+        "current": 0,
+        "prior": 1,
+        "raw_cells": 3,
+        "features": [
+          "ag",
+          "roa",
+          "accr_bs"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 3
+      },
+      {
+        "date": "2007-09-28",
+        "event": "updated",
+        "current": 0,
+        "prior": 1,
+        "raw_cells": 3,
+        "features": [
+          "ag",
+          "roa",
+          "accr_bs"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 3
+      },
+      {
+        "date": "2007-10-31",
+        "event": "updated",
+        "current": 0,
+        "prior": 1,
+        "raw_cells": 3,
+        "features": [
+          "ag",
+          "roa",
+          "accr_bs"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 3
+      },
+      {
+        "date": "2007-11-30",
+        "event": "updated",
+        "current": 0,
+        "prior": 1,
+        "raw_cells": 3,
+        "features": [
+          "ag",
+          "roa",
+          "accr_bs"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 3
+      },
+      {
+        "date": "2007-12-31",
+        "event": "updated",
+        "current": 0,
+        "prior": 1,
+        "raw_cells": 3,
+        "features": [
+          "ag",
+          "roa",
+          "accr_bs"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 3
+      },
+      {
+        "date": "2008-01-31",
+        "event": "updated",
+        "current": 0,
+        "prior": 1,
+        "raw_cells": 3,
+        "features": [
+          "ag",
+          "roa",
+          "accr_bs"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 3
+      },
+      {
+        "date": "2008-02-29",
+        "event": "updated",
+        "current": 0,
+        "prior": 1,
+        "raw_cells": 3,
+        "features": [
+          "ag",
+          "roa",
+          "accr_bs"
+        ],
+        "universe_changed_rows": 1,
+        "universe_changed_cells": 3
+      }
+    ]
+  },
+  "raw_universe_changes_vs_original": {
+    "bm": {
+      "to_missing": 3662,
+      "from_missing": 1960,
+      "changed_value": 615618
+    },
+    "gp": {
+      "to_missing": 3630,
+      "from_missing": 6,
+      "changed_value": 31309
+    },
+    "ag": {
+      "to_missing": 3396,
+      "from_missing": 21,
+      "changed_value": 31384
+    },
+    "accr": {
+      "to_missing": 3814,
+      "from_missing": 19,
+      "changed_value": 30893
+    },
+    "lev": {
+      "to_missing": 3670,
+      "from_missing": 32,
+      "changed_value": 31583
+    },
+    "ep": {
+      "to_missing": 3625,
+      "from_missing": 6,
+      "changed_value": 31643
+    },
+    "roe": {
+      "to_missing": 3363,
+      "from_missing": 271,
+      "changed_value": 29633
+    },
+    "roa": {
+      "to_missing": 3391,
+      "from_missing": 22,
+      "changed_value": 31378
+    },
+    "cfo_at": {
+      "to_missing": 3815,
+      "from_missing": 19,
+      "changed_value": 30884
+    },
+    "ato": {
+      "to_missing": 3630,
+      "from_missing": 6,
+      "changed_value": 31292
+    },
+    "pm": {
+      "to_missing": 3449,
+      "from_missing": 49,
+      "changed_value": 31120
+    },
+    "capx_at": {
+      "to_missing": 3852,
+      "from_missing": 50,
+      "changed_value": 30160
+    },
+    "issuance": {
+      "to_missing": 3360,
+      "from_missing": 26,
+      "changed_value": 30839
+    },
+    "accr_bs": {
+      "to_missing": 2919,
+      "from_missing": 217,
+      "changed_value": 23234
+    },
+    "rd_at": {
+      "to_missing": 3652,
+      "from_missing": 3,
+      "changed_value": 13012
+    }
+  },
+  "original_target_n": 501859,
+  "original_target_max_error": 1.3162214373974024e-16,
+  "train_z_rows": 183127,
+  "post_z_rows": 501859
+}

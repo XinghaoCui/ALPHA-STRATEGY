@@ -1,0 +1,17 @@
+{
+  "inputs": {
+    "direct.py": "e52412b9e675c22f0633634b6a94ee2bc42181c8d1c0d2426e1f9e2e2eea65c6",
+    "selected.json": "ccc65340f8a93a4043167cf31c31e5fcf3464bcb94e9368fbde084cd1af114a1",
+    "audit.json": "7ae43181e71a90c8ca6ec611402ddd2ba41b72f5c7110e03ca44eb71452c5a67",
+    "manifest.json": "e1774be0a4abfb56464868af511a97deae7f4834e815d4bb990b01fff44f0f62",
+    "compare_strategy.py": "d10209717197b2eb5c4024794ed2f466ba06f9cef2189add6323946508141723"
+  },
+  "outputs": {
+    "ff6.csv": "69879ffbf60517cc117d6f5c9c00a2ea2ec7f5972ef253b68be2a785b3307cfd",
+    "intervals.csv": "80ccd1d533bd0b80bad4aa9ea4296ef89f2c2c9f35c421a6b2f01a4ef1d3fc0b",
+    "metrics.csv": "df19c6d6791f09aff3cab7c0bb2b661e7bd16f0d4082f9b48fdf0518d87f959f",
+    "REPORT.md": "577c78d8ebee8141d570115516a9f160e48c38939e0dd7448432f8bda13c6011",
+    "wealth.csv": "3500f698a9cf57e2c98b14ce0c8c580a968403efb292932a53016d261256253f",
+    "wealth.png": "544a2de6734b6ee1f5b5a1f65b22d0138482ce8d173f9144c660d629d1ac0ca2"
+  }
+}

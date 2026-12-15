@@ -1,0 +1,15 @@
+{
+  "case": "7f26ac67657d7aab1099f57bd83882913afcb701f02cac3910fdeb30592be549",
+  "runner": "d10209717197b2eb5c4024794ed2f466ba06f9cef2189add6323946508141723",
+  "ff6": "129d92a124c1144aff5c5fd3e8a1da51c68ce895cebd6d4b5f1f7a15aa51d553",
+  "audit": "7ae43181e71a90c8ca6ec611402ddd2ba41b72f5c7110e03ca44eb71452c5a67",
+  "manifest": "e1774be0a4abfb56464868af511a97deae7f4834e815d4bb990b01fff44f0f62",
+  "outputs": {
+    "ff6.csv": "3e5f7b2650bf6f5b200faaeaaf2fd0e6ecaad1f6cb9fc8b2cfac8d7b4fdb38e4",
+    "intervals.csv": "53f6ce99c8cd7a453e5b3ee44ca14920bb9a8c1dd8097a2fe659bcc3a89ed16a",
+    "metrics.csv": "44d1c732d3d3fe2f1634f967ece68aeee35c7e45773ea1d4d78f2ebd83c311de",
+    "REPORT.md": "94ccb6deaea184d81104bcedca1b456ef7d3da0853171f009f748a4c7375a739",
+    "wealth.csv": "6de811c07bb8b3c2b9f6c827a35c65763b99a575b3477c5553f75e284c32ffcd",
+    "wealth.png": "7ff0c663fb1b76d033b9825cbc0613f417c0f5457918d2593c7b70c2f775dd00"
+  }
+}
