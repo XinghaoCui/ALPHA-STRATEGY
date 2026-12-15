@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "outputs": {
+    "decision.json": "aff294a00d04d5fc7570278d3189650d472cbae63e2cd0bffa4db937cff96aeb",
+    "summary.csv": "36eabe66c8c50851fcb9f700326c4cefd5dada20da7f31c431cf88f16987fd56",
+    "pairs.csv": "1492621e7feabd6595074a60badef76aa7a98ac8d48bbb972da737085c556f59",
+    "years.csv": "529ca18425a70ffd4b09de5893995fae9b49ccd5e74bf0d6b51671da72f642e0",
+    "months.csv": "834da6189b52cbcb0c53c406f049591a487fc97de33b074da52b3a21bd869402",
+    "correlation.csv": "932d6c4ff7042a145d203c0eff6308241bf00ddc421b932fc641ff6efa01328a",
+    "switches.csv": "4630c0c7f7a2a7da9b4590d87f8089bb3fb78c21236ca4c4aa065308d9e43a26",
+    "current_monthly.csv": "5c9bba753e4b0f250c08303b74eb987fa0bfd271aa8c9504366caa699e6e29b1",
+    "current_summary.csv": "bd5713fbdc513aaa06b902386c553c1163e23900dc561dac59f2df9c937f734d"
+  },
+  "summary": 35,
+  "pairs": 51,
+  "leave_year": 117,
+  "leave_month": 60,
+  "book_sides": 120,
+  "draws": 5000
+}

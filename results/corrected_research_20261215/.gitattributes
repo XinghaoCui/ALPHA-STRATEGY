@@ -1,0 +1,4 @@
+*.py -text
+PREREG.md -text
+FLOW.md -text
+out/** -text whitespace=cr-at-eol

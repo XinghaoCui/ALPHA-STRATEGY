@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "monthly_rows": 7680,
+  "summary_rows": 288,
+  "pair_rows": 144,
+  "max_abs_error": 8.326672684688674e-16,
+  "tolerance": 1e-10,
+  "sha256": {
+    "flow_monthly.csv": "19b21a317f5851fc1a02f8140ca0a12e2b6b5c55ff1a485203394867550c38e1",
+    "flow_summary.csv": "3e13ea6f24825582c788e5c4d95c8a44ea2bd22ea13cf7f348f059da9cf4ca97",
+    "flow_pairs.csv": "a2bf69c3d1e211b8ba5a007bda5e123c1ac514ecd4a04524d601e0a959eab195"
+  }
+}

@@ -1,5 +1,7 @@
 # 五腿策略｜IBES6 自身风险配权
 
+> **版本指引（2026-12-15）**：本实验保留不同口径供复核。当前 V0/V10 均使用 `ih_pit_ibes_10`；汇报请查[正式结果](../core_choice_20261215/REPORT.md)。
+
 [完整结果](REPORT.md) · [预登记](PREREG.md) · [可复用配权函数](../../fiveleg_ibes_allocation.py) · [完整回测](backtest.py) · [逐月重建审计](audit.py)
 
 ## 哪个是当前配权入口

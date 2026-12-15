@@ -1,0 +1,16 @@
+{
+  "as_of": "2026-12-15",
+  "scope": "research_default",
+  "spec": "ih_12_15",
+  "control": "mih_12_15",
+  "channel": "signal",
+  "original_primary": "mih_12_15",
+  "through": "2009-12",
+  "months": 60,
+  "delta": 0.1904998881404778,
+  "simultaneous_lower": -0.43351254673803674,
+  "worst_leave_year": -0.12570443145807075,
+  "combination": "ih_pit_ibes_10",
+  "training_lock": "e1c8d13e5103d1b910d09428a69e50ff3a54b1c21dcd81329acc4ddb000e9c0b",
+  "second_lock": "a19bdb0cd88f7249028845276a2472788d865e6a812d8ae673cdd335e4159693"
+}

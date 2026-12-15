@@ -1,0 +1,3 @@
+*.py -text
+PROTOCOL.md -text
+out/** -text whitespace=cr-at-eol
