@@ -1,0 +1,5 @@
+reference,mode,spec,n,max_abs
+P03_C1,fixed,base,130,1.887379141862766e-15
+P03_C1,fixed,four_iv,130,1.4432899320127035e-15
+P03_C1,stress,base,130,1.887379141862766e-15
+P03_C1,stress,four_iv,130,1.4432899320127035e-15

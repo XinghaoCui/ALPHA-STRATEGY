@@ -1,3 +1,6 @@
 # Keep the active budget module identical to its archived audit hash.
 /fiveleg_ibes_allocation.py text eol=lf
 /fiveleg_current.py text eol=lf
+/compare_strategy.py text eol=lf
+/strategy_current.py text eol=lf
+/results/ols_window_audit_20261215/out/*.csv -text whitespace=cr-at-eol

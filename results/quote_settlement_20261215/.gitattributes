@@ -1,0 +1,6 @@
+*.py -text
+PREREG.md -text
+out/** -text whitespace=cr-at-eol
+comparison/* -text whitespace=cr-at-eol
+adoption/* -text whitespace=cr-at-eol
+*.json -text
