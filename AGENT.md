@@ -1,6 +1,8 @@
 # AGENT.md — ALPHA STRATEGY 项目指南
 
-**当前正式研究基准 · 2026-12-15**　V0、V10 均采用[四腿 K6 重配版](四腿交易策略完整说明.md) `four_iv_k6`，默认 V10。已移除 WQ40，第四腿为本地财报修订版冻结 OLS18 + IPCA6。使用 [strategy_current.py](strategy_current.py)、[正式月账](results/k6_adoption_20261215/out/current_monthly.csv)及[汇总](results/k6_adoption_20261215/out/current_summary.csv)。原四腿 four_iv 为 K9 对照。
+**当前正式研究基准 · 2026-12-16**　V0、V10 均采用[四腿 K6 R1](四腿交易策略完整说明.md) `four_iv_k6_r1`，默认 V10。无 WQ40，冻结 OLS18 使用 64 个满秩月，IPCA6 使用 65 个月。使用 [strategy_current.py](strategy_current.py)、[正式月账](results/k6_repair_20261216/release/current_monthly.csv)与[汇总](results/k6_repair_20261216/release/current_summary.csv)。数据和结算限制见[修复报告](results/k6_repair_20261216/README.md)。旧 four_iv_k6 和 four_iv 分别是历史 K6 和 K9。
+
+**历史说明**　下文各期的“正式”“当前”均指各自当时的版本。后续对照按[展示规范](STRATEGY_COMPARISON.md)执行。
 
 任何 agent 接手本项目前先读完本文件。它说明目标、数据、已完成的工作和必须遵守的规则。
 
@@ -72,6 +74,10 @@ prc, open, high, low, close, cfacpr, cfacshr, adjprc, adjopen, adjhigh, adjlow, 
 - 坑：RESTATED 非真 PIT；手册称池覆盖 89.5% 股-月、金融(SIC6000-6499)占池 19.5%、2025H2 覆盖低（手册数字，未重算合并）；`crsp_dsi` 缺 2025（旧格式只到 2024-12-31）。
 
 ## 3. 已经做了什么（2026-11-13）
+
+**2026-12-16 四腿 K6 R1 修复落地**　[研究与七项对照](results/k6_repair_20261216/README.md) · [复算](results/k6_repair_20261216/out/audit.json)。复原原始退市日，修正成交资格、跨期权益、季中续仓和 Core 风险时钟；先标准化再过滤训练标签，剔除 OLS 秩亏月。两版早期网格 K6 均第一。130 月 10bp V10 超额夏普 1.8034、复合年化 7.664%、月末回撤 −1.514%，与原 K6 夏普差 −0.0096，区间含零。780 条月账与 10,896 条日账独立复核通过。未按开发历史择参。
+
+**2026-12-16 四腿 K6 全链路审计**　[报告](results/current_audit_20261216/README.md) · [复算](results/current_audit_20261216/out/audit.json)。复现原账，核对 190 期单位腿，重建 OLS 和 IPCA，四种验证口径均为 K6 第一。修正跨月资本分母、季度持仓、Core 风险估计和未成交统计，V10 10bp 夏普 1.8130 → 1.8061；再剔除 479 条开仓无价训练行重拟合为 1.8071。1,300 条组合月账及 1,820 条验证记录独立对账。保持原版签名，未用开发历史选参。
 
 **2026-12-16 四腿战略权重约束**　[研究结论](results/strategic_weights_20261215/README.md)及[七项对照](results/strategic_weights_20261215/SCORING.md)。七个新方案和三个已核验对照，2,600 行月账、154 次最优性和 15 组配对通过独立复算。V10 战略约束将 OLS＋IPCA6 平均预算降到 48.98%，超额夏普 1.515，低于正式版 1.813 和同上限逆波动 1.804。
 
@@ -351,6 +357,8 @@ m  = merge_comp_crsp(fa, me, freq="a")        # 月末 as-of：每个 (permno,�
 - **因子评估从宽挖掘**（负责人 2026-11-17）：探索因子时不必对每一关都太苛刻——因子确在某一方面表现好即有可取之处，应深入挖掘；**不因单一缺陷或历史长样本表现差直接抛弃**（很多因子古早年份差但近年市场好，须分时段/近 10-15 年窗口重估并找不契合原因）。经济性关卡（稀释/成本/容量/单一缺陷）从「一票否决」降为「记录缺陷+深挖重估」；**无前视/代码正确性/数据完整性底线仍零容忍**。权重优化别以过拟合为由拒试（负责人：「你对于过拟合看的太重了」）——ML/风险平价/动态载荷都可试，用滚动 OOS 保可信。**容量从宽**：资金体量小，10bp 滑点合理，若提升表现可大胆提高小盘腿配比。
 
 ## 7. 当前状态 / 下一步
+
+- **2026-12-16 当前为四腿 K6 R1**　[逐券复核](results/k6_repair_20261216/supplement/trace.json)：旧账期末 25 只中，13 只有退市收益，2 只退市金额未知，10 只无事件仍留仓。逐日资金压力账 10bp V10 夏普 1.7220。优先补齐退市付款与换股、借券解除、IBES 历史链接和全量申报及财报历史金额，再核对未决余额。使用[正式入口](strategy_current.py)的 evidence() 查看边界。以下为历史进度，旧预算实验不能和 R1 直接比较。
 
 - **2026-12-16 战略权重**　保留正式 K6。若要求 V10 单一模型至多占总本金 50%，优先考虑按原比例重分的 half_nav。战略约束缩减 Core，IBES 和净发行合计承担 69.34% 的四腿事前风险。新月份重点比较相同资金上限下的实际风险与净收益。见[复核记录](results/strategic_weights_20261215/out/audit.json)。
 

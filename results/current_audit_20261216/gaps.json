@@ -1,0 +1,29 @@
+{
+  "manifest": "aa8fd391f4ef097a969d66fa396d74e20bf3266f1a186a82a376f98a36e41af0",
+  "script": "d8df6779dbd125afd10f8a444153bee04883802a7db2f39af3afdce4896a74a8",
+  "months": 130,
+  "sessions": 2724,
+  "missing": 49847,
+  "absent_rows": 49847,
+  "securities": 94,
+  "recovered_days": 7738,
+  "no_later_return_days": 42109,
+  "no_later_return_securities": 25,
+  "peak": 0.007712480719239902,
+  "longest": 2705,
+  "end": {
+    "n": 25,
+    "long": 0.0006041382261076425,
+    "short": 0.004465384723993057
+  },
+  "end_21": {
+    "n": 24,
+    "long": 0.0005897097328717814,
+    "short": 0.0044653847239930575
+  },
+  "end_252": {
+    "n": 23,
+    "long": 0.0005897097328717814,
+    "short": 0.0037595452542583158
+  }
+}

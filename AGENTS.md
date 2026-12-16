@@ -1,7 +1,9 @@
 # AlphaLab 项目入口
 
-V0 和 V10 的正式研究基准是 [四腿重配 four_iv_k6](四腿交易策略完整说明.md)，默认 V10，入口 [strategy_current.py](strategy_current.py)。使用 Core V2、IBES6、季度净发行和冻结 OLS18 + IPCA6 的独立净损益逆波动重配，不含 WQ40。[正式月账](results/k6_adoption_20261215/out/current_monthly.csv)采用成交修复版、单边 10bp。[选 K 记录](results/k6_adoption_20261215/README.md)说明年报修订与 S2 证据缺口。旧 four_iv 是原财报 K9 对照。历史回放中 selected 才是新版，原 ipca 列仍是 K9。
+V0 和 V10 的正式研究基准是[四腿重配 four_iv_k6_r1](四腿交易策略完整说明.md)，默认 V10，入口 [strategy_current.py](strategy_current.py)。Core V2、IBES6、季度净发行和冻结 OLS18 + IPCA6 独立净损益逆波动重配，无 WQ40。[正式月账](results/k6_repair_20261216/release/current_monthly.csv)单边 10bp。[R1 登记及复核](results/k6_repair_20261216/README.md)包含 OLS 64 期、IPCA 65 期、原始退市日、跨月资本和逐日压力。仅限研究，结算、借券解除、年报版本、IBES 链接未完全核验。旧 four_iv_k6 为 12 月 15 日 K6，four_iv 为 K9，旧渠道 selected 也不是 R1。
 
 接手项目先读 [项目指南](AGENT.md)。执行跑赢美股大盘、高夏普、指数增强或主动收益研究时，按 [大盘超额研究提示词](MARKET_OUTPERFORMANCE.md) 执行。用户最新指示决定当前任务及是否开始回测。
 
 代码写完后，必须先由一个独立子智能体做针对性代码审查；修复确认有效的 P0/P1 后，才运行轻量测试和全量回测。全量回测结束后，再由独立路径从保存的月度输出复算结果。高内存 CRSP 任务严格串行，同一时间最多一个进程；不要堆积无必要的后台子智能体或重复数据加载。
+
+每次比较新旧策略，独立复核后按[展示对照规范](STRATEGY_COMPARISON.md)交付负责人分工的第 1、3、4、5、7、9、10 项。先解释交易机会、机制及反例，列明规则差异、同窗累计收益曲线、FF6 全部暴露与 Newey–West 3/4/5 阶显著性、新减旧的配对差、结论局限和答辩附录。正式 V0/V10 优先复用 compare_strategy.py 和[R1 回放](results/k6_repair_20261216/run.py)，对照与候选同时重算同口径，禁止拿旧执行假设直接比较。2015 年及以后只作开发历史评估，不选参。其他样本先适配再复核，不能静默截短或搬用旧数字。

@@ -1,0 +1,26 @@
+{
+  "manifest": "aa8fd391f4ef097a969d66fa396d74e20bf3266f1a186a82a376f98a36e41af0",
+  "audit": "284627d6166b14fb0dbed8c3a6482ede81c67316b58fadd914f976646c93157b",
+  "dependencies": {
+    "results/current_audit_20261216/PREREG.md": "442714d8312106503dbb215fd74e82e0bec933bd486208d4cd54366b4c0f42df",
+    "compare_strategy.py": "d10209717197b2eb5c4024794ed2f466ba06f9cef2189add6323946508141723",
+    "results/corrected_research_20261215/audit.py": "9952926dd621f8a34c4d968cb1594260768c62ae8bbefbad0a72a6ed0c16304c",
+    "DAta.updated/Compustat/raw/ff_fivefactors.parquet": "37cb4747b03d8eb0fa7138565463f5fd4b9cf5c870aa03aab5c13105d67e41a7",
+    "Data/ff_factors_daily.parquet": "88f99bb0be283670e584445d715485ff9a9006132b0b90e9c9ac5da60b7024a7",
+    "results/ipca_channels_20261215/publish.py": "8200df1d75ab031c5b5eb3d4045686a6d527df8f47eb85a81bc8022fa9b8743d",
+    "report_ibes_h9_scoring.py": "129d92a124c1144aff5c5fd3e8a1da51c68ce895cebd6d4b5f1f7a15aa51d553",
+    "strategy_current.py": "b551623b7dc7fad090cb906c28e945e00af7fc4a00213843016c0897ec414f81",
+    "results/current_audit_20261216/run.py": "40129db00c729f3a8ee06eb47f8465dd32013df4dffce167d71b4aead95ff2dc",
+    "results/current_audit_20261216/verify.py": "a9aca32a7777f0e8c448e9eb733c33b70d8b3489c969344d8eaacb4dbba3d77c"
+  },
+  "publisher": "dbe165657db2d4a26125990b09781b3c83e4d08db426ab4c052904c7a9b3b9f2",
+  "publisher_at_replay": "dbe165657db2d4a26125990b09781b3c83e4d08db426ab4c052904c7a9b3b9f2",
+  "outputs": {
+    "ff6.csv": "aa40bbbf7a9cf9f848cf5957f42369339558651694b6d4953f776d16d9d99292",
+    "grid.csv": "a0a5049bcdab85b09571ca9e0944ecb854b28166d3cfc865b2d62883d19a3d44",
+    "metrics.csv": "58688fd5fcb4f04e74bc363adadb7c9868723f846959c01f906a8432d435688c",
+    "wealth.csv": "e7e27da93d9515fb0128d863ed9f77c706c67b5afeb6d0aeefc8803b8d525dc2",
+    "wealth.png": "ca8ba6bed1bb6ff93fc1c9bfd599c047d96194d1e68e22df12d703144bf2c350"
+  },
+  "local_publisher": "bbdebdc275097e6607cfca26c075dda5072a125be27689a296d46155ef30c28f"
+}
