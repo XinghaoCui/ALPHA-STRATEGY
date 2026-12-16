@@ -11,6 +11,7 @@ P1-5 base_new对冻结采纳复算闸门；P1-6 breakeven用FF6 alpha双口径�
 """
 from __future__ import annotations
 import gc
+import argparse
 import sys
 from pathlib import Path
 import numpy as np
@@ -36,6 +37,7 @@ from overnight_smallcap_leg import rank_band
 from holdings_ledger import target_book
 from ipca_portfolio import tangency_ls
 from ipca_true_model import NAMES
+from capacity_trade_utils import trade_deltas
 import p01_baseline as p01
 import p03_capital_ledger as p03
 import c1_capital_efficient as c1
@@ -116,37 +118,197 @@ def build_mu4_zib(d):
 
 
 def leg_participation(book, wgt, adv20, dates):
-    prev, rows = {}, []
+    prev, rows, skipped, trade_count = {}, [], 0, 0
     for t in dates:
         m = book.get(t)
         if m is None: continue
         cur = {p: v * wgt.loc[t] for p, v in m.target.items()}
         a = adv20.loc[t]
-        for p, cv in cur.items():
-            trade = abs(cv - prev.get(p, 0.0))
+        for p, delta in trade_deltas(cur, prev).items():
+            trade = abs(delta)
             if trade <= 1e-9: continue
+            trade_count += 1
             av = a.get(p, np.nan)
             if np.isfinite(av) and av > 0:
                 rows.append(trade / av)
+            else:
+                skipped += 1
         prev = cur
-    return np.array(rows)
+    if trade_count == 0:
+        raise RuntimeError("leg capacity calculation produced no trades")
+    if not rows:
+        raise RuntimeError("leg capacity calculation has no trades with valid ADV20")
+    return np.array(rows), skipped / trade_count
+
+
+def _capacity_weights(legs_all, old_books):
+    books4 = {lg: old_books[lg] for lg in ("core", "small", "wq40Q", "neissQ")}
+    small_book = old_books["small"]
+    ipca_old_book = old_books["ipca"]
+    l5 = legs_all[list(LEGS)].loc[p01.LEG_START:].dropna()
+    w5 = ecm.rolling_alloc(l5, "iv", warmup=p01.WARMUP, reest=p01.REEST, vol_win=36).loc[BEGIN:END]
+    if len(w5) != 130 or w5.isna().any().any():
+        raise RuntimeError("invalid 130-month weights")
+    W = w5.assign(ibes=w5["small"]).assign(small=0.0)
+    if list(W.columns) != list(LEGS) + ["ibes"]:
+        raise AssertionError("capacity weight columns changed")
+    if not (W.sum(axis=1) <= 1 + 1e-10).all() or not (W >= -1e-12).all().all():
+        raise AssertionError("invalid capacity budget weights")
+    for lg in LEGS:
+        if lg != "small" and not np.array_equal(W[lg].values, w5[lg].values):
+            raise AssertionError(f"non-small allocation changed: {lg}")
+    return W, books4, small_book, ipca_old_book, w5["small"].copy()
+
+
+def _capacity_adv20(d, W, use_base, small_book, ibes6_book):
+    target_names = set()
+    for t in W.index:
+        for book in (*use_base.values(), small_book, ibes6_book):
+            m = book.get(t)
+            if m is not None:
+                target_names.update(m.target.index)
+    crsp_names = set(d.close.columns)
+    names = sorted(target_names & crsp_names)
+    if not names:
+        raise RuntimeError("capacity books contain no CRSP securities")
+    dv = d.dollarvol.reindex(columns=names)
+    adv20 = dv.rolling(20, min_periods=10).median().reindex(index=W.index)
+    del dv
+    return adv20
+
+
+def _write_capacity(W, small_book, small_wgt, ibes6_book, use_base, adv20, net, rf):
+    if len(net) != len(W) or len(rf) != len(W):
+        raise RuntimeError("capacity returns do not match the 130-month weight window")
+    if isinstance(net, pd.Series) and isinstance(rf, pd.Series) and not net.index.equals(rf.index):
+        raise RuntimeError("capacity net and RF return dates do not align")
+    if not np.isfinite(np.asarray(net, dtype=float)).all() or not np.isfinite(np.asarray(rf, dtype=float)).all():
+        raise RuntimeError("capacity return series contains non-finite values")
+    adv_names = set(adv20.columns)
+    prev, rows = {}, []
+    skipped_count, equity_trade_count = 0, 0
+    all_trade, non_adv_trade, equity_trade, skipped_trade = 0.0, 0.0, 0.0, 0.0
+    for t in W.index:
+        cur = {}
+        for lg, wgt in W.loc[t].items():
+            if wgt == 0 or lg not in use_base: continue
+            m = use_base[lg].get(t)
+            if m is None: continue
+            for p, v in (m.target * wgt).items(): cur[p] = cur.get(p, 0.0) + v
+        a = adv20.loc[t]
+        for p, delta in trade_deltas(cur, prev).items():
+            trade = abs(delta)
+            if trade <= 1e-9: continue
+            all_trade += trade
+            if p not in adv_names:
+                non_adv_trade += trade
+                continue
+            equity_trade_count += 1
+            equity_trade += trade
+            av = a.get(p, np.nan)
+            if np.isfinite(av) and av > 0: rows.append(dict(date=t, trade_frac=trade, part=trade / av))
+            else:
+                skipped_count += 1
+                skipped_trade += trade
+        prev = cur
+    part = pd.DataFrame(rows)
+    if part.empty:
+        raise RuntimeError("capacity calculation produced no priced trades")
+    adv_med = float(np.nanmedian(adv20.values))
+    ff6a = pd.read_csv(ADOPT_FF6)
+    alpha_ff6 = float(ff6a[(ff6a.variant == "ibes6") & (ff6a.lag == 5)].iloc[0]["alpha_annual_arith"])
+    asu = pd.read_csv(ADOPT_SUM)
+    asu = asu[asu.variant == "ibes6"].iloc[0]
+    alpha_tot = float(asu["arith_excess_annual"]) if "arith_excess_annual" in asu else cagr(net) - cagr(rf)
+    summary = dict(
+        skipped_trade_count_frac=skipped_count / max(equity_trade_count, 1),
+        skipped_trade_notional_frac=skipped_trade / max(equity_trade, 1e-12),
+        non_adv_instrument_trade_notional_frac=non_adv_trade / max(all_trade, 1e-12),
+        adv_median=adv_med,
+    )
+    curves = []
+    for c in (10, 20, 30):
+        imp = part.trade_frac * (c * np.sqrt(part.part)) / 1e4
+        imp0 = float(imp.groupby(part.date).sum().mean() * 12)
+        aum_star_ff6 = (alpha_ff6 / imp0) ** 2 if imp0 > 0 else np.inf
+        aum_star_tot = (alpha_tot / imp0) ** 2 if imp0 > 0 else np.inf
+        summary[f"c{c}_imp0"] = imp0
+        summary[f"c{c}_AUMstar_ff6"] = aum_star_ff6
+        summary[f"c{c}_AUMstar_tot"] = aum_star_tot
+        for A in (1e7, 5e7, 1e8, 3e8, 1e9, aum_star_ff6):
+            drag = imp0 * np.sqrt(A) / 12
+            eA = net.values - rf.values - drag
+            curves.append(dict(c=c, AUM=A, sharpe_after=sh(eA)))
+    for A in (1e8, summary["c20_AUMstar_ff6"]):
+        parts = part.part * A
+        summary[f"part_mean_A{A:.0e}"] = float(parts.mean())
+        summary[f"part_p95_A{A:.0e}"] = float(parts.quantile(.95))
+        summary[f"part_max_A{A:.0e}"] = float(parts.max())
+    sp, sp_skipped = leg_participation(small_book, small_wgt, adv20, W.index)
+    ip, ip_skipped = leg_participation(ibes6_book, W["ibes"], adv20, W.index)
+    summary["small_skipped_trade_frac"] = sp_skipped
+    summary["ibes6_skipped_trade_frac"] = ip_skipped
+    summary["small_part_mean_A1e8"] = float(sp.mean() * 1e8)
+    summary["ibes6_part_mean_A1e8"] = float(ip.mean() * 1e8)
+    summary["small_part_p95_A1e8"] = float(np.quantile(sp, .95) * 1e8)
+    summary["ibes6_part_p95_A1e8"] = float(np.quantile(ip, .95) * 1e8)
+    summary["small_part_max_A1e8"] = float(np.max(sp) * 1e8)
+    summary["ibes6_part_max_A1e8"] = float(np.max(ip) * 1e8)
+    pd.DataFrame([summary]).to_csv(HERE / "capacity_summary.csv", index=False)
+    pd.DataFrame(curves).to_csv(HERE / "capacity_aum_sharpe.csv", index=False)
+    print("=== C 容量 ===", {k: round(v, 4) if isinstance(v, float) else v for k, v in summary.items()}, flush=True)
+
+
+def _capacity_only():
+    print("[capacity-only] 生产五腿 books + 冻结权重 ...", flush=True)
+    legs_all, _, old_books = ecm.build_legs(books=True)
+    W, books4, small_book, ipca_old_book, small_wgt = _capacity_weights(legs_all, old_books)
+    del legs_all, old_books
+    gc.collect()
+    print("[capacity-only] IBES6 book + ADV20 ...", flush=True)
+    d = prepare(start="2010-01-01", end="2025-12-31", top_univ=3000)
+    ibes_books, _ = signal_books(d)
+    ibes6_book = ibes_books["ibes6"]
+    use_base = {**books4, "ibes": ibes6_book, "ipca": ipca_old_book}
+    adv20 = _capacity_adv20(d, W, use_base, small_book, ibes6_book)
+    rf_m = p01.rf_monthly(p01.load_rf_daily())
+    cfg = c1.load_cap_configs()["PB"]
+    exp, details = p03.exposure_from_books(use_base, W, cost=COST, return_details=True)
+    if not exp.index.equals(W.index):
+        raise RuntimeError("capacity ledger formation dates do not match frozen weights")
+    mix = c1.measured_short_mix(use_base, W, d.mcap, d.univ, dates=exp.index)
+    exp = c1.attach_measured_mix(exp, mix)
+    led_base, checks = p03.build_ledger(exp, rf_m, cfg)
+    if checks["n_margin_violations"] != 0:
+        raise RuntimeError("capacity ledger has margin violations")
+    if not np.allclose(details.net, led_base.ls_net, rtol=0, atol=1e-12):
+        raise RuntimeError("capacity ledger long-short P&L does not reconcile")
+    monthly = pd.read_csv(ADOPT_MON, parse_dates=["formation_date", "realized_month"])
+    monthly = monthly.sort_values("realized_month").reset_index(drop=True)
+    if len(monthly) != len(led_base):
+        raise RuntimeError("adoption monthly returns do not match rebuilt capacity ledger length")
+    formation_months = pd.PeriodIndex(monthly["formation_date"].dt.to_period("M"))
+    realized_months = pd.PeriodIndex(monthly["realized_month"].dt.to_period("M"))
+    if not formation_months.equals(W.index.to_period("M")):
+        raise RuntimeError("adoption formation months do not match rebuilt capacity weights")
+    if not realized_months.equals(W.index.to_period("M") + 1):
+        raise RuntimeError("adoption realized months do not follow rebuilt capacity weights")
+    if not np.array_equal(led_base["total_net"].to_numpy(), monthly["net"].to_numpy()):
+        if not np.allclose(led_base["total_net"], monthly["net"], rtol=0, atol=1e-10):
+            raise RuntimeError("rebuilt capacity ledger net does not match adoption monthly output")
+    if not np.allclose(led_base["rf"], monthly["rf"], rtol=0, atol=1e-12):
+        raise RuntimeError("rebuilt capacity ledger RF does not match adoption monthly output")
+    del d, ibes_books
+    gc.collect()
+    _write_capacity(W, small_book, small_wgt, ibes6_book, use_base, adv20,
+                    led_base["total_net"], led_base["rf"])
 
 
 def main():
     print("[1] 生产四腿+旧ipca books + 冻结权重 ...", flush=True)
     legs_all, _, old_books = ecm.build_legs(books=True)
-    books4 = {lg: old_books[lg] for lg in ("core", "small", "wq40Q", "neissQ")}
-    small_book = old_books["small"]; ipca_old_book = old_books["ipca"]
-    l5 = legs_all[list(LEGS)].loc[p01.LEG_START:].dropna()
-    w5 = ecm.rolling_alloc(l5, "iv", warmup=p01.WARMUP, reest=p01.REEST, vol_win=36).loc[BEGIN:END]
-    if len(w5) != 130 or w5.isna().any().any(): raise RuntimeError("invalid 130-month weights")
-    W = w5.assign(ibes=w5["small"]).assign(small=0.0)
-    # P2-6 防御断言
-    assert list(W.columns) == list(LEGS) + ["ibes"]
-    assert (W.sum(axis=1) <= 1 + 1e-10).all() and (W >= -1e-12).all().all()
-    for lg in LEGS:
-        if lg != "small": assert np.array_equal(W[lg].values, w5[lg].values)
-    del legs_all, l5, old_books
+    W, books4, small_book, ipca_old_book, small_wgt = _capacity_weights(legs_all, old_books)
+    del legs_all, old_books
     gc.collect()
 
     print("[2] 2010-2025面板: ibes6 book + base_new 闸门 ...", flush=True)
@@ -262,58 +424,16 @@ def main():
     print(f"    orth sharpe={sh(eo):.4f} vs base {sh(eb):.4f}; ΔCI[{bt['d_sharpe_ci_lo']:+.3f},{bt['d_sharpe_ci_hi']:+.3f}]", flush=True)
 
     print("[5] C 容量 ...", flush=True)
-    from data_loader import load_crsp
-    vpx = load_crsp(columns=["permno", "date", "vol", "prc"], start="2009-12-01", float32=True)
-    dv = vpx["vol"] * vpx["prc"].abs()
-    advw = dv.groupby([vpx["permno"], vpx["date"]]).sum().unstack(0).reindex(index=dB.close.index, columns=dB.close.columns)
-    adv20 = advw.rolling(20, min_periods=10).median()
-    del vpx, dv, advw
-    gc.collect()
-    prev, rows, skipped = {}, [], 0
-    for t in W.index:
-        cur = {}
-        for lg, wgt in W.loc[t].items():
-            if wgt == 0 or lg not in use_base: continue
-            m = use_base[lg].get(t)
-            if m is None: continue
-            for p, v in (m.target * wgt).items(): cur[p] = cur.get(p, 0.0) + v
-        a = adv20.loc[t]
-        for p, cv in cur.items():
-            trade = abs(cv - prev.get(p, 0.0))
-            if trade <= 1e-9: continue
-            av = a.get(p, np.nan)
-            if np.isfinite(av) and av > 0: rows.append(dict(date=t, trade_frac=trade, part=trade / av))
-            else: skipped += 1
-        prev = cur
-    part = pd.DataFrame(rows)
-    adv_med = float(np.nanmedian(adv20.values))
-    ff6a = pd.read_csv(ADOPT_FF6); alpha_ff6 = float(ff6a[(ff6a.variant == "ibes6") & (ff6a.lag == 5)].iloc[0]["alpha_annual_arith"])
-    alpha_tot = float(asu["arith_excess_annual"]) if "arith_excess_annual" in asu else cagr(led_base["total_net"]) - float(rf_m.loc[W.index.to_period("M") + 1].mean()) * 12
-    summary = dict(skipped_frac=skipped / max(len(part) + skipped, 1), adv_median=adv_med)
-    curves = []
-    for c in (10, 20, 30):
-        imp = part.trade_frac * (c * np.sqrt(part.part)) / 1e4
-        imp0 = float(imp.groupby(part.date).sum().mean() * 12)
-        aum_star_ff6 = (alpha_ff6 / imp0) ** 2 if imp0 > 0 else np.inf
-        aum_star_tot = (alpha_tot / imp0) ** 2 if imp0 > 0 else np.inf
-        summary[f"c{c}_imp0"] = imp0; summary[f"c{c}_AUMstar_ff6"] = aum_star_ff6; summary[f"c{c}_AUMstar_tot"] = aum_star_tot
-        for A in (1e7, 5e7, 1e8, 3e8, 1e9, aum_star_ff6):
-            drag = imp0 * np.sqrt(A) / 12
-            eA = eb.values - drag
-            curves.append(dict(c=c, AUM=A, sharpe_after=sh(eA)))
-    # 参与率标AUM + 小盘vs ibes6对照
-    for A in (1e8, summary["c20_AUMstar_ff6"]):
-        summary[f"part_mean_A{A:.0e}"] = float(part.part.mean() * A)
-        summary[f"part_p95_A{A:.0e}"] = float(part.part.quantile(.95) * A)
-    sp = leg_participation(small_book, w5["small"], adv20, W.index)
-    ip = leg_participation(ibes6_book, W["ibes"], adv20, W.index)
-    summary["small_part_mean_A1e8"] = float(sp.mean() * 1e8); summary["ibes6_part_mean_A1e8"] = float(ip.mean() * 1e8)
-    summary["small_part_p95_A1e8"] = float(np.quantile(sp, .95) * 1e8); summary["ibes6_part_p95_A1e8"] = float(np.quantile(ip, .95) * 1e8)
-    pd.DataFrame([summary]).to_csv(HERE / "capacity_summary.csv", index=False)
-    pd.DataFrame(curves).to_csv(HERE / "capacity_aum_sharpe.csv", index=False)
-    print("=== C 容量 ===", {k: round(v, 4) if isinstance(v, float) else v for k, v in summary.items()}, flush=True)
+    adv20 = _capacity_adv20(dB, W, use_base, small_book, ibes6_book)
+    _write_capacity(W, small_book, small_wgt, ibes6_book, use_base, adv20, led_base["total_net"], led_base["rf"])
     return 0
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--capacity-only", action="store_true")
+    args = parser.parse_args()
+    if args.capacity_only:
+        _capacity_only()
+        raise SystemExit(0)
     raise SystemExit(main())

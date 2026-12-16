@@ -37,7 +37,7 @@ V10 的 IPCA alpha 更高（市场溢价不被 IPCA 特征因子解释）但 FF6
 | 5 | FF6 | ff6_fiveleg_exposure.py(regress_ff6 NW3/4/5)；blend_analysis.py | DAta.updated/Compustat/raw/ff_fivefactors.parquet(日度→月) | adoption_ff6.csv；blend_ff6.csv | ✅ |
 | 6 | IPCA/AP-tree alpha | ipca_true_experiment.py(hac_regression)；colleague_code_alpha.py(同事baseline.regression)；blend_pricing_alpha.csv | 同事归档 ipca_factor_returns.csv / LEVEL3_REBUILT_AP_FACTORS.csv | adoption_ipca_alpha.csv；colleague_code_alpha.csv；blend_pricing_alpha.csv | ✅ |
 | 7 | 机制与理论 | ANALYSIS.md §4；五腿说明§12 | — | 相关孪生/误差最大化/风险引擎叙事 | ⚠️ IBES修正机制需成文 |
-| 8 | 容量/AUM | orth_ibes_capacity.py(§C) | CRSP vol/prc→ADV20 | capacity_summary.csv；capacity_aum_sharpe.csv | ✅ 容量大(盈亏平衡~$25B@c20)；ibes6参与率0.39%ADV vs 小盘51.5% |
+| 8 | 容量/AUM | orth_ibes_capacity.py(§C, `--capacity-only`) | CRSP dollarvol→20日中位ADV | capacity_summary.csv；capacity_aum_sharpe.csv | ⚠️ 模型外推：c=20时FF6 alpha耗尽AUM约$18.17B；尾部成交远超ADV，不能称为可执行容量 |
 | 9 | 结论与局限 | PARAMETERS.md；ANALYSIS.md；code_review*_fixes.md | — | 过拟合分层/口径/CI跨零/危机条件性 | ✅ |
 | 10 | 附录 | PARAMETERS.md(参数+选择窗)；PREREG*.md；manifest | — | 变量定义/数据处理/稳健性 | ✅ |
 
@@ -64,7 +64,7 @@ V10 的 IPCA alpha 更高（市场溢价不被 IPCA 特征因子解释）但 FF6
 - 市场混合：`blend_analysis.py` → blend_*。
 - 同事代码alpha：`colleague_code_alpha.py` → colleague_code_alpha.csv。
 - 真IPCA模型/工件：`results/ipca_true_20261209/ipca_true_model.py` → z_panel/gamma/covf/D/realized_factors。
-- B正交μ+C容量：`orth_ibes_capacity.py` → orth_*/capacity_*（运行中）。
+- B正交μ：`orth_ibes_capacity.py` → orth_*；C容量已修复退出成交漏计并重算 → capacity_*。
 - 审查/修复：code_review.md/_fixes.md、code_review_ext.md/_fixes.md、code_review_r1.md/_fixes.md。
 
 ## 4. 排查问题清单（已知/待查）
@@ -75,7 +75,7 @@ V10 的 IPCA alpha 更高（市场溢价不被 IPCA 特征因子解释）但 FF6
 4. **IBES PIT 待终验**：原始链接/调整版本未终验；81/130月借券市值档 fallback 标记待查。
 5. **wq40Q 非原式**：Modified（删波动乘子+改秩相关），来源忠实度已披露（F-H10）。
 6. **ipca 第五腿 K9 选择偏差**：验证网格择优+65月训练；真IPCA重建未跑赢（相关孪生）。
-7. **容量未定**：B/C 运行中；平方根冲击为一阶模型，参与率标AUM。
+7. **容量仍未验证**：退出卖单已计入并重算；平方根冲击仍是一阶外推。$100M组合平均/95分位参与率为31.3%/14.4% ADV，但最大单笔为15,714倍ADV；因此模型给出的AUM阈值不能当成可执行容量。约0.64%的股票成交名义缺有效ADV，另约0.65%总成交名义属于无股票ADV的工具（如指数期货），未估其冲击。
 8. **FF6 vintage**：本地日度复利 vs 同事官方月频zip，alpha 微差披露。
 9. **pandas3 陷阱**：Series.equals(Index)恒假、tuple作列键、us/ns索引——已修（见fixes日志），新代码须防。
 10. **MCP断开**：扩展批次修复后无法派独立复审；以内置闸门(base_new对冻结采纳逐位)自证，已披露。
@@ -83,7 +83,7 @@ V10 的 IPCA alpha 更高（市场溢价不被 IPCA 特征因子解释）但 FF6
 ## 5. 汇报建议
 
 - **B/C 结论（2026-12-10）**：IBES正交μ第五腿 **无alpha且显著更差**（Sharpe 1.0346 vs 1.5751，ΔCI[−0.996,−0.183]，早/晚全负）→ 不采纳；**主策略=V10（新五腿+10%市场）**。
-- 容量：平方根冲击(c=20bp)下 $100M→Sharpe1.495、$1B→1.321、盈亏平衡~$25B；**容量非约束**。ibes6腿参与率0.39%ADV($100M) vs 原小盘51.5%→换腿改善流动性（采纳的成本真实性论据成立）。
+- 容量：修复退出成交漏计后，c=20bp 模型在 $100M/$1B 下 Sharpe 为1.481/1.277；若把成本外推到耗尽 FF6 alpha，对应 AUM约$18.17B（耗尽总算术超额的模型值约$27.94B）。这些只是平方根冲击外推，不是可执行容量：$100M 下组合参与率均值/95分位/最大值为31.3%/14.4%/15,714倍ADV；均值被极端右尾拉高。原小盘腿为69.2%/87.2%/8,387倍，IBES6腿为0.58%/1.51%/16.5倍。IBES6的典型成交流动性较好，但尾部订单与未计的期货冲击仍需单独处理，当前不能称容量非约束。
 - 主策略=**V10**：高夏普1.75+绝对收益7.24%，但须披露CI跨零/危机条件性/纯alpha稀释/伪OOS。
 - 备选 V0（纯市场中性高alpha）作对照页。
 - 第7项IBES机制成文待补（IBES修正=信息缓慢扩散，但增量不显著，叙事须诚实）。

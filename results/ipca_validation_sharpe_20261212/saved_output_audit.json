@@ -1,0 +1,187 @@
+{
+  "status": "PASS",
+  "n_months_each": 130,
+  "validation_grid_replay": [
+    {
+      "K": 5,
+      "mu_provider": "ols_fm",
+      "validation_excess_sharpe": 0.4562489559424012,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251563e-16,
+      "max_resid_equity": 1.1102230246251563e-16,
+      "min_resid_margin_req": 0.400987336534622,
+      "margin_violations": 0
+    },
+    {
+      "K": 5,
+      "mu_provider": "four_equal",
+      "validation_excess_sharpe": 0.939783412513713,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 5.551115123125783e-17,
+      "max_resid_equity": 0.0,
+      "min_resid_margin_req": 0.4218111032029182,
+      "margin_violations": 0
+    },
+    {
+      "K": 5,
+      "mu_provider": "core",
+      "validation_excess_sharpe": 0.03743672239056526,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251563e-16,
+      "max_resid_equity": 1.1102230246251563e-16,
+      "min_resid_margin_req": 0.4090539826935243,
+      "margin_violations": 0
+    },
+    {
+      "K": 5,
+      "mu_provider": "ibes6",
+      "validation_excess_sharpe": 0.22733961195129263,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251563e-16,
+      "max_resid_equity": 1.1102230246251563e-16,
+      "min_resid_margin_req": 0.0,
+      "margin_violations": 0
+    },
+    {
+      "K": 5,
+      "mu_provider": "wq40Q",
+      "validation_excess_sharpe": -0.8998952820862923,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251563e-16,
+      "max_resid_equity": 1.1102230246251563e-16,
+      "min_resid_margin_req": 0.4215925275945342,
+      "margin_violations": 0
+    },
+    {
+      "K": 5,
+      "mu_provider": "neissQ",
+      "validation_excess_sharpe": 1.309490563063156,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 5.551115123125783e-17,
+      "max_resid_equity": 0.0,
+      "min_resid_margin_req": 0.4243584794869594,
+      "margin_violations": 0
+    },
+    {
+      "K": 6,
+      "mu_provider": "ols_fm",
+      "validation_excess_sharpe": 1.1650037329776106,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 5.551115123125783e-17,
+      "max_resid_equity": 0.0,
+      "min_resid_margin_req": 0.4336626406931818,
+      "margin_violations": 0
+    },
+    {
+      "K": 6,
+      "mu_provider": "four_equal",
+      "validation_excess_sharpe": 0.8137047189494666,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251563e-16,
+      "max_resid_equity": 0.0,
+      "min_resid_margin_req": 0.4245702297912342,
+      "margin_violations": 0
+    },
+    {
+      "K": 6,
+      "mu_provider": "core",
+      "validation_excess_sharpe": 0.007087611930749311,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 5.551115123125783e-17,
+      "max_resid_equity": 0.0,
+      "min_resid_margin_req": 0.4105712406634124,
+      "margin_violations": 0
+    },
+    {
+      "K": 6,
+      "mu_provider": "ibes6",
+      "validation_excess_sharpe": 0.14642171135987736,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251563e-16,
+      "max_resid_equity": 1.1102230246251563e-16,
+      "min_resid_margin_req": 0.0,
+      "margin_violations": 0
+    },
+    {
+      "K": 6,
+      "mu_provider": "wq40Q",
+      "validation_excess_sharpe": -1.2224558681299709,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251563e-16,
+      "max_resid_equity": 1.1102230246251563e-16,
+      "min_resid_margin_req": 0.4201657182218447,
+      "margin_violations": 0
+    },
+    {
+      "K": 6,
+      "mu_provider": "neissQ",
+      "validation_excess_sharpe": 1.2541177515540785,
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 5.551115123125783e-17,
+      "max_resid_equity": 0.0,
+      "min_resid_margin_req": 0.4314776113752495,
+      "margin_violations": 0
+    }
+  ],
+  "validation_selected": {
+    "K": 5,
+    "mu_provider": "neissQ",
+    "validation_excess_sharpe": 1.309490563063156
+  },
+  "baseline_max_abs_diff_adoption_net": 0.0,
+  "baseline_diffs_h8": {
+    "net": 0.0,
+    "rf": 0.0,
+    "borrow_fee": 0.0,
+    "long_notional": 0.0,
+    "short_notional": 0.0
+  },
+  "bootstrap_replay": {
+    "d_sharpe": -0.2838454790112619,
+    "d_sharpe_ci_lo": -0.7255003849587994,
+    "d_sharpe_ci_hi": 0.15480157622730864,
+    "d_cagr": 0.011733942970488576,
+    "d_cagr_ci_lo": -0.009189760856896817,
+    "d_cagr_ci_hi": 0.031660854788859036,
+    "valid_sharpe_draws": 2000,
+    "valid_cagr_draws": 2000
+  },
+  "summary_replay": [
+    {
+      "variant": "ibes6_current_ipca_baseline",
+      "n_months": 130,
+      "sharpe_rf_excess": 1.57505001926931,
+      "net_cagr": 0.06384347942256041,
+      "rf_cagr": 0.020070925248003135,
+      "cagr_minus_rf_pp": 0.04377255417455728,
+      "excess_arith_ann": 0.0425014913276977,
+      "net_vol_ann": 0.02705490739604677,
+      "mdd": -0.023548673302892675,
+      "avg_turnover": 0.27871482001066905,
+      "avg_trade_cost": 0.0005574296400212838,
+      "sum_borrow_fee": 0.10407777156855422,
+      "avg_borrow_fee": 0.0008005982428350325,
+      "margin_violations": 0,
+      "max_ledger_identity_resid": 0.0,
+      "max_ledger_equity_resid": 2.220446049250313e-16
+    },
+    {
+      "variant": "selected_ipca_replacement",
+      "n_months": 130,
+      "sharpe_rf_excess": 1.291204540258048,
+      "net_cagr": 0.07557742239304899,
+      "rf_cagr": 0.020070925248003135,
+      "cagr_minus_rf_pp": 0.05550649714504585,
+      "excess_arith_ann": 0.05405765441057231,
+      "net_vol_ann": 0.04245563008938221,
+      "mdd": -0.07233156570865051,
+      "avg_turnover": 0.2948682459085083,
+      "avg_trade_cost": 0.0005897364918169646,
+      "sum_borrow_fee": 0.1211509228976424,
+      "avg_borrow_fee": 0.0009319301761357108,
+      "margin_violations": 0,
+      "max_ledger_identity_resid": 0.0,
+      "max_ledger_equity_resid": 1.1102230246251563e-16
+    }
+  ]
+}

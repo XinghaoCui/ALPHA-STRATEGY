@@ -1,0 +1,9 @@
+[1] Rebuild adopted five legs on one shared CRSP panel
+    [batch-3] 加载 6 个新日频列（adjopen/adjhigh/adjlow/vol/shrout/cfacshr）...
+    [A1] 年报覆盖：cogs 230808/239331，xsga 191273/239331，两者齐全 191269/239331（0.799）
+    [batch-4] 加载 6 个新日频列（adjopen/adjhigh/adjlow/high/vol/turnover）...
+[2] Audit combined next-close orders and capacity
+{"n_months": 130, "sharpe": 1.5750500192692996, "cagr": 0.06384347942256063, "months_with_crossing": 130, "crossed_security_sessions": 149568, "canceled_share_of_child": 0.18589046045111382, "fee_saved_bp_annual": 15.273745964468151, "max_order_error": 2.710505431213761e-18, "max_fee_error": 0.0, "equity_orders": 362310, "max_order_adv": 15714.13460031802, "above_adv_count": 4611, "above_adv_notional_fraction": 0.029947103135853803, "no_adv_notional_fraction": 0.006381810573176493, "unfilled_1d_notional_fraction": 0.1262509504975574, "unfilled_3d_notional_fraction": 0.07007543376759945, "whole_month_tier_fallback": 0, "months_missing_short_cap": 81, "missing_short_cap_notional_fraction": 0.002505919694131565, "margin_violations": 0}
+[3] Match disclosed Insider buy events within adopted net shorts
+[4] Replay one full-L18 risk guard around the production K9 targets
+IPCA paired results: {'d_sharpe': 0.0001897418330008005, 'd_sharpe_ci_lo': -0.00010520735683021143, 'd_sharpe_ci_hi': 0.000503718665035363, 'd_cagr': -3.122803714727951e-06, 'd_cagr_ci_lo': -1.0688633776340106e-05, 'd_cagr_ci_hi': 5.149343021088046e-06, 'valid_sharpe_draws': 2000, 'valid_cagr_draws': 2000}

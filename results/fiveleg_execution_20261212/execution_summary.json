@@ -1,0 +1,22 @@
+{
+  "n_months": 130,
+  "sharpe": 1.5750500192692996,
+  "cagr": 0.06384347942256063,
+  "months_with_crossing": 130,
+  "crossed_security_sessions": 149568,
+  "canceled_share_of_child": 0.18589046045111382,
+  "fee_saved_bp_annual": 15.273745964468151,
+  "max_order_error": 2.710505431213761e-18,
+  "max_fee_error": 0.0,
+  "equity_orders": 362310,
+  "max_order_adv": 15714.13460031802,
+  "above_adv_count": 4611,
+  "above_adv_notional_fraction": 0.029947103135853803,
+  "no_adv_notional_fraction": 0.006381810573176493,
+  "unfilled_1d_notional_fraction": 0.1262509504975574,
+  "unfilled_3d_notional_fraction": 0.07007543376759945,
+  "whole_month_tier_fallback": 0,
+  "months_missing_short_cap": 81,
+  "missing_short_cap_notional_fraction": 0.002505919694131565,
+  "margin_violations": 0
+}

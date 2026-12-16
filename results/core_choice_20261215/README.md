@@ -1,4 +1,6 @@
-# Core V2｜研究默认版本，2026 年 12 月 15 日
+# Core V2｜五腿时期的版本记录，2026 年 12 月 15 日
+
+> Core V2 继续使用。以下账户和五腿接口供复现。现行策略见[四腿说明](../../四腿交易策略完整说明.md)与[正式入口](../../strategy_current.py)。
 
 [正式汇总](out/current_summary.csv) · [正式月账](out/current_monthly.csv) · [选择和解释](REPORT.md) · [本次决策口径](PROTOCOL.md) · [版本记录](out/decision.json) · [研究入口](../../fiveleg_current.py)
 

@@ -1,0 +1,1446 @@
+{
+  "version": "ipca-validation-sharpe-full-l18-v1",
+  "created_utc": "2026-12-12T06:48:36.508966+00:00",
+  "selection": {
+    "metric": "PB total_net - realized_month rf; sample sd ddof=1; annualized sqrt(12)",
+    "selected_K": 5,
+    "selected_mu_provider": "neissQ",
+    "selected_validation_excess_sharpe": 1.3094905630631595,
+    "all_12_grid_rows": 12,
+    "tie_tolerance": 1e-12,
+    "K_tie_rule": "smaller K",
+    "provider_tie_order": [
+      "ols_fm",
+      "four_equal",
+      "core",
+      "ibes6",
+      "wq40Q",
+      "neissQ"
+    ]
+  },
+  "time_boundary": {
+    "warmup_last_label_month": "2009-12 (formation 2009-11; observed by 2010-01 decision)",
+    "validation_first_formation": "2010-01; validation outcomes begin 2010-02",
+    "formal_last_training_label_month": "2015-01 (formation 2014-12; observed by 2015-01-30 close)",
+    "formal_first_formation": "2015-01-30 close; execution begins next trading session",
+    "assertion": "every realized month equals formation month plus one; no current/future realized return enters a target"
+  },
+  "windows": {
+    "validation_formation": [
+      "2010-01",
+      "2014-12",
+      60
+    ],
+    "validation_realization": [
+      "2010-02",
+      "2015-01",
+      60
+    ],
+    "formal_formation": [
+      "2015-01",
+      "2025-10",
+      130
+    ],
+    "formal_realization": [
+      "2015-02",
+      "2025-11",
+      130
+    ]
+  },
+  "capital_ledger": {
+    "engine": "P03 PB + C1 measured short mix",
+    "trade_cost": 0.001,
+    "margin_violations_validation": 0,
+    "margin_violations_formal": 0,
+    "baseline_reconciliation": [
+      {
+        "reference": "adoption",
+        "n_months": 130,
+        "max_abs_diff_total_net": 9.855397747893235e-17,
+        "max_abs_diff_rf": 9.8879238130678e-17,
+        "max_abs_diff_borrow_fee": 9.920449878242366e-17,
+        "max_abs_diff_long_notional": 5.551115123125783e-17,
+        "max_abs_diff_short_notional": 5.551115123125783e-17
+      },
+      {
+        "reference": "h8",
+        "n_months": 130,
+        "max_abs_diff_total_net": 9.855397747893235e-17,
+        "max_abs_diff_rf": 9.8879238130678e-17,
+        "max_abs_diff_borrow_fee": 9.920449878242366e-17,
+        "max_abs_diff_long_notional": 5.551115123125783e-17,
+        "max_abs_diff_short_notional": 5.551115123125783e-17
+      }
+    ],
+    "baseline_p03_reconciliation": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.6653345369377348e-16,
+      "max_resid_equity": 2.220446049250313e-16,
+      "n_months": 130,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    },
+    "challenger_p03_reconciliation": {
+      "max_resid_identity": 0.0,
+      "max_resid_cash": 1.1102230246251565e-16,
+      "max_resid_equity": 1.1102230246251565e-16,
+      "n_months": 130,
+      "n_margin_violations": 0,
+      "tolerance": 1e-10
+    }
+  },
+  "ipca": {
+    "specification": "complete colleague L18 restricted KPS; K5/K6; no feature reduction",
+    "model_fidelity": {
+      "5": {
+        "min_corr": 0.9986353982131353,
+        "status": "PASS"
+      },
+      "6": {
+        "min_corr": 0.9981478198989663,
+        "status": "PASS"
+      }
+    },
+    "risk_windows": {
+      "covf_win": 60,
+      "covf_min": 36,
+      "D_win": 60,
+      "D_min": 24,
+      "D_floor_stage2": 0.0025,
+      "ridge": 1e-08,
+      "cond_thresh": 10000000000.0
+    },
+    "frozen_input_sha256": {
+      "model_manifest.json": "764956696fe3fb8cca1369f9afdaee46305f225cf9207e3c126d93a0b75675b7",
+      "z_panel.parquet": "86dfccf29eb3d3192ed13164ff26f067f7430c0132c386fcb8fcb2e8a78799cc",
+      "covf_per_formation.csv": "ded9657e8a9385a1ce14f0c89fff6630870c602e093d59dfb068fa0672a6f352",
+      "D_median_per_formation.csv": "b40d340beaf94fa24f9abf1c7bb1fff434bb790ab8f5764ccf6c7bcfb00f2242",
+      "D_raw_long.parquet": "49f39448aae6d67b5ac694a28ddcd3e0aa643f44a22e786f117dfbec07fcae2d",
+      "fm_b_regime.csv": "e2b60edff49001c75ca1f6c1d1b266dd9417d1787f9f32fbdd89b293e75b836b",
+      "fidelity_report.csv": "712db8d4014108a91649bd2d8a119c1614d0c4ebfcc71e2a1f7bf7ab3706f5c1",
+      "gamma_warmup_K5.npz": "3bdaa419c6bfd66d7040e6ed1abfa2331c7d81d6918dd4bcc13cd91c04abe3d5",
+      "gamma_warmup_K6.npz": "2b2f08c421867811c15f4d3563840e76ebc721b2f8fcca790f8211bf01cf5dba",
+      "gamma_formal_K5.npz": "3edeb3d7e532e89104382bc3d64827126535647a99687aa77cb3de2dc43f1d4c",
+      "gamma_formal_K6.npz": "5cb70a861b58b3d11b0fcda85be4c9aa13df0130d092697bde6a13346ccacaf1",
+      "ipca_true_model.py": "bce4016e8d5c2478626ad4451ee29ecc2facc0388178a4b663bbfb34c75f195a",
+      "ipca_true_experiment.py": "a99c93079395ce5c416e90b2cb50bb6f39743a9adf6e720e35121e0d45a3b956",
+      "l18_core.py": "af877fd9e063992612ff7e567a1f7f1df9b500f8559a7ccb9a9cf77e7a2d3b7f"
+    }
+  },
+  "ibes_signal_availability": [
+    {
+      "formation_date": "2010-01-29",
+      "universe_source_n": 0,
+      "score_available": false,
+      "cash_exception": true
+    },
+    {
+      "formation_date": "2010-02-26",
+      "universe_source_n": 0,
+      "score_available": false,
+      "cash_exception": true
+    },
+    {
+      "formation_date": "2010-03-31",
+      "universe_source_n": 2117,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2010-04-30",
+      "universe_source_n": 2254,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2010-05-28",
+      "universe_source_n": 2268,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2010-06-30",
+      "universe_source_n": 2228,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2010-07-30",
+      "universe_source_n": 2237,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2010-08-31",
+      "universe_source_n": 2215,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2010-09-30",
+      "universe_source_n": 2297,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2010-10-29",
+      "universe_source_n": 2298,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2010-11-30",
+      "universe_source_n": 2305,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2010-12-31",
+      "universe_source_n": 2320,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-01-31",
+      "universe_source_n": 2204,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-02-28",
+      "universe_source_n": 2252,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-03-31",
+      "universe_source_n": 2308,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-04-29",
+      "universe_source_n": 2292,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-05-31",
+      "universe_source_n": 2298,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-06-30",
+      "universe_source_n": 2268,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-07-29",
+      "universe_source_n": 2245,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-08-31",
+      "universe_source_n": 2209,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-09-30",
+      "universe_source_n": 2133,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-10-31",
+      "universe_source_n": 2183,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-11-30",
+      "universe_source_n": 2180,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2011-12-30",
+      "universe_source_n": 2184,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-01-31",
+      "universe_source_n": 2133,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-02-29",
+      "universe_source_n": 2154,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-03-30",
+      "universe_source_n": 2197,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-04-30",
+      "universe_source_n": 2190,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-05-31",
+      "universe_source_n": 2151,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-06-29",
+      "universe_source_n": 2197,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-07-31",
+      "universe_source_n": 2182,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-08-31",
+      "universe_source_n": 2196,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-09-28",
+      "universe_source_n": 2209,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-10-31",
+      "universe_source_n": 2177,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-11-30",
+      "universe_source_n": 2185,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2012-12-31",
+      "universe_source_n": 2197,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-01-31",
+      "universe_source_n": 2174,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-02-28",
+      "universe_source_n": 2188,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-03-28",
+      "universe_source_n": 2237,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-04-30",
+      "universe_source_n": 2241,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-05-31",
+      "universe_source_n": 2274,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-06-28",
+      "universe_source_n": 2271,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-07-31",
+      "universe_source_n": 2286,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-08-30",
+      "universe_source_n": 2298,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-09-30",
+      "universe_source_n": 2321,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-10-31",
+      "universe_source_n": 2301,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-11-29",
+      "universe_source_n": 2332,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2013-12-31",
+      "universe_source_n": 2352,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-01-31",
+      "universe_source_n": 2289,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-02-28",
+      "universe_source_n": 2334,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-03-31",
+      "universe_source_n": 2362,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-04-30",
+      "universe_source_n": 2351,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-05-30",
+      "universe_source_n": 2350,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-06-30",
+      "universe_source_n": 2387,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-07-31",
+      "universe_source_n": 2394,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-08-29",
+      "universe_source_n": 2417,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-09-30",
+      "universe_source_n": 2401,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-10-31",
+      "universe_source_n": 2399,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-11-28",
+      "universe_source_n": 2404,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2014-12-31",
+      "universe_source_n": 2427,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-01-30",
+      "universe_source_n": 2326,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-02-27",
+      "universe_source_n": 2369,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-03-31",
+      "universe_source_n": 2408,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-04-30",
+      "universe_source_n": 2410,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-05-29",
+      "universe_source_n": 2413,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-06-30",
+      "universe_source_n": 2413,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-07-31",
+      "universe_source_n": 2374,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-08-31",
+      "universe_source_n": 2384,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-09-30",
+      "universe_source_n": 2356,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-10-30",
+      "universe_source_n": 2365,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-11-30",
+      "universe_source_n": 2379,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2015-12-31",
+      "universe_source_n": 2367,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-01-29",
+      "universe_source_n": 2213,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-02-29",
+      "universe_source_n": 2239,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-03-31",
+      "universe_source_n": 2312,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-04-29",
+      "universe_source_n": 2318,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-05-31",
+      "universe_source_n": 2305,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-06-30",
+      "universe_source_n": 2306,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-07-29",
+      "universe_source_n": 2308,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-08-31",
+      "universe_source_n": 2300,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-09-30",
+      "universe_source_n": 2332,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-10-31",
+      "universe_source_n": 2284,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-11-30",
+      "universe_source_n": 2310,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2016-12-30",
+      "universe_source_n": 2311,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-01-31",
+      "universe_source_n": 2232,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-02-28",
+      "universe_source_n": 2234,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-03-31",
+      "universe_source_n": 2278,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-04-28",
+      "universe_source_n": 2264,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-05-31",
+      "universe_source_n": 2239,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-06-30",
+      "universe_source_n": 2275,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-07-31",
+      "universe_source_n": 2265,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-08-31",
+      "universe_source_n": 2266,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-09-29",
+      "universe_source_n": 2274,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-10-31",
+      "universe_source_n": 2249,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-11-30",
+      "universe_source_n": 2260,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2017-12-29",
+      "universe_source_n": 2264,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-01-31",
+      "universe_source_n": 2194,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-02-28",
+      "universe_source_n": 2215,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-03-29",
+      "universe_source_n": 2240,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-04-30",
+      "universe_source_n": 2260,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-05-31",
+      "universe_source_n": 2282,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-06-29",
+      "universe_source_n": 2288,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-07-31",
+      "universe_source_n": 2280,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-08-31",
+      "universe_source_n": 2318,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-09-28",
+      "universe_source_n": 2338,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-10-31",
+      "universe_source_n": 2266,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-11-30",
+      "universe_source_n": 2269,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2018-12-31",
+      "universe_source_n": 2202,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-01-31",
+      "universe_source_n": 2196,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-02-28",
+      "universe_source_n": 2216,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-03-29",
+      "universe_source_n": 2255,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-04-30",
+      "universe_source_n": 2261,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-05-31",
+      "universe_source_n": 2221,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-06-28",
+      "universe_source_n": 2251,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-07-31",
+      "universe_source_n": 2227,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-08-30",
+      "universe_source_n": 2223,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-09-30",
+      "universe_source_n": 2234,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-10-31",
+      "universe_source_n": 2230,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-11-29",
+      "universe_source_n": 2229,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2019-12-31",
+      "universe_source_n": 2251,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-01-31",
+      "universe_source_n": 2140,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-02-28",
+      "universe_source_n": 2169,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-03-31",
+      "universe_source_n": 2075,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-04-30",
+      "universe_source_n": 2156,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-05-29",
+      "universe_source_n": 2191,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-06-30",
+      "universe_source_n": 2202,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-07-31",
+      "universe_source_n": 2210,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-08-31",
+      "universe_source_n": 2246,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-09-30",
+      "universe_source_n": 2250,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-10-30",
+      "universe_source_n": 2239,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-11-30",
+      "universe_source_n": 2345,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2020-12-31",
+      "universe_source_n": 2378,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-01-29",
+      "universe_source_n": 2300,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-02-26",
+      "universe_source_n": 2341,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-03-31",
+      "universe_source_n": 2384,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-04-30",
+      "universe_source_n": 2385,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-05-28",
+      "universe_source_n": 2414,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-06-30",
+      "universe_source_n": 2412,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-07-30",
+      "universe_source_n": 2427,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-08-31",
+      "universe_source_n": 2437,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-09-30",
+      "universe_source_n": 2431,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-10-29",
+      "universe_source_n": 2461,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-11-30",
+      "universe_source_n": 2460,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2021-12-31",
+      "universe_source_n": 2456,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-01-31",
+      "universe_source_n": 2343,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-02-28",
+      "universe_source_n": 2375,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-03-31",
+      "universe_source_n": 2453,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-04-29",
+      "universe_source_n": 2408,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-05-31",
+      "universe_source_n": 2381,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-06-30",
+      "universe_source_n": 2323,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-07-29",
+      "universe_source_n": 2376,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-08-31",
+      "universe_source_n": 2381,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-09-30",
+      "universe_source_n": 2333,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-10-31",
+      "universe_source_n": 2347,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-11-30",
+      "universe_source_n": 2339,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2022-12-30",
+      "universe_source_n": 2322,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-01-31",
+      "universe_source_n": 2268,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-02-28",
+      "universe_source_n": 2255,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-03-31",
+      "universe_source_n": 2253,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-04-28",
+      "universe_source_n": 2259,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-05-31",
+      "universe_source_n": 2261,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-06-30",
+      "universe_source_n": 2279,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-07-31",
+      "universe_source_n": 2299,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-08-31",
+      "universe_source_n": 2264,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-09-29",
+      "universe_source_n": 2236,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-10-31",
+      "universe_source_n": 2167,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-11-30",
+      "universe_source_n": 2188,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2023-12-29",
+      "universe_source_n": 2258,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-01-31",
+      "universe_source_n": 2157,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-02-29",
+      "universe_source_n": 2183,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-03-28",
+      "universe_source_n": 2231,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-04-30",
+      "universe_source_n": 2195,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-05-31",
+      "universe_source_n": 2214,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-06-28",
+      "universe_source_n": 2193,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-07-31",
+      "universe_source_n": 2234,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-08-30",
+      "universe_source_n": 2238,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-09-30",
+      "universe_source_n": 2229,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-10-31",
+      "universe_source_n": 2227,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-11-29",
+      "universe_source_n": 2263,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2024-12-31",
+      "universe_source_n": 2248,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2025-01-31",
+      "universe_source_n": 2160,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2025-02-28",
+      "universe_source_n": 2144,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2025-03-31",
+      "universe_source_n": 2153,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2025-04-30",
+      "universe_source_n": 2141,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2025-05-30",
+      "universe_source_n": 2170,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2025-06-30",
+      "universe_source_n": 2185,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2025-07-31",
+      "universe_source_n": 2183,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2025-08-29",
+      "universe_source_n": 2224,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2025-09-30",
+      "universe_source_n": 2239,
+      "score_available": true,
+      "cash_exception": false
+    },
+    {
+      "formation_date": "2025-10-31",
+      "universe_source_n": 2225,
+      "score_available": true,
+      "cash_exception": false
+    }
+  ],
+  "bootstrap": {
+    "method": "paired circular block",
+    "reps": 2000,
+    "block_months": 12,
+    "seed": 20261209
+  },
+  "inputs": {
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\model_manifest.json": {
+      "bytes": 4156,
+      "sha256": "764956696fe3fb8cca1369f9afdaee46305f225cf9207e3c126d93a0b75675b7"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\z_panel.parquet": {
+      "bytes": 114099152,
+      "sha256": "86dfccf29eb3d3192ed13164ff26f067f7430c0132c386fcb8fcb2e8a78799cc"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\covf_per_formation.csv": {
+      "bytes": 279577,
+      "sha256": "ded9657e8a9385a1ce14f0c89fff6630870c602e093d59dfb068fa0672a6f352"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\D_median_per_formation.csv": {
+      "bytes": 17966,
+      "sha256": "b40d340beaf94fa24f9abf1c7bb1fff434bb790ab8f5764ccf6c7bcfb00f2242"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\D_raw_long.parquet": {
+      "bytes": 15896771,
+      "sha256": "49f39448aae6d67b5ac694a28ddcd3e0aa643f44a22e786f117dfbec07fcae2d"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\fm_b_regime.csv": {
+      "bytes": 933,
+      "sha256": "e2b60edff49001c75ca1f6c1d1b266dd9417d1787f9f32fbdd89b293e75b836b"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\fidelity_report.csv": {
+      "bytes": 1796,
+      "sha256": "712db8d4014108a91649bd2d8a119c1614d0c4ebfcc71e2a1f7bf7ab3706f5c1"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\ipca_true_model.py": {
+      "bytes": 34474,
+      "sha256": "bce4016e8d5c2478626ad4451ee29ecc2facc0388178a4b663bbfb34c75f195a"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\ipca_true_experiment.py": {
+      "bytes": 43685,
+      "sha256": "a99c93079395ce5c416e90b2cb50bb6f39743a9adf6e720e35121e0d45a3b956"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\gamma_warmup_K5.npz": {
+      "bytes": 5931,
+      "sha256": "3bdaa419c6bfd66d7040e6ed1abfa2331c7d81d6918dd4bcc13cd91c04abe3d5"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\gamma_warmup_K6.npz": {
+      "bytes": 6836,
+      "sha256": "2b2f08c421867811c15f4d3563840e76ebc721b2f8fcca790f8211bf01cf5dba"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\gamma_formal_K5.npz": {
+      "bytes": 8393,
+      "sha256": "3edeb3d7e532e89104382bc3d64827126535647a99687aa77cb3de2dc43f1d4c"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_true_20261209\\gamma_formal_K6.npz": {
+      "bytes": 9759,
+      "sha256": "5cb70a861b58b3d11b0fcda85be4c9aa13df0130d092697bde6a13346ccacaf1"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_full_ols_holdings_20100101.csv": {
+      "bytes": 32106843,
+      "sha256": "57b8507ae8e36621766aa8ae3a03da1a82e625ec8d391a175dc551b0a6a125d2"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\new_data_alpha_20261208\\h8_replacement_monthly.csv": {
+      "bytes": 136303,
+      "sha256": "40f054cc68ea3ef3c3dbea365f208c08d4033b70de381f8d8fcc377b2453f163"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\new_data_alpha_20261208\\h7_target_counts.csv": {
+      "bytes": 137452,
+      "sha256": "856a15906fbf74050fa4ab715ea50a05d34c2b11ffc56d78aec114beaa9e766f"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ibes6_baseline_20261209\\adoption_monthly_ibes6.csv": {
+      "bytes": 40044,
+      "sha256": "3c786aab8eaf0a8445c7a526b0fbe39526ebb446345765bc2eca5805dd8190ff"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p03_capital_ledger.py": {
+      "bytes": 35789,
+      "sha256": "87ccb554519d48bdc328ca7e6e6e75978615785b502da385d99a8d93a59e64fc"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\c1_capital_efficient.py": {
+      "bytes": 39342,
+      "sha256": "f35d204a27c96468b336fd2c9e871b8356e08cf61f1ed04fe3e8a29926eeabb6"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p03_config_pb.json": {
+      "bytes": 181,
+      "sha256": "09675ed42909d9b23cc1a2eeb8ab1fa354c8b38ad72677bc68c54e8ef003859a"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\exp_combo_methods.py": {
+      "bytes": 30937,
+      "sha256": "250f39fb6ca9979d57df8d522b702d8a337e4269852ba3d37b64d8d3d720d526"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\research_ibes_small_replacement_h8.py": {
+      "bytes": 13854,
+      "sha256": "fc57c22a7270af9f2fcae5b02571f6eef98369a07108c4f1b54b348aa5bea3e0"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\research_ibes_alpha.py": {
+      "bytes": 7999,
+      "sha256": "0f9fbb6ec247011253fa5768e1818ed658381267e042ef91e5afe1a719fc89ab"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\research_ibes_fiveleg_ablation.py": {
+      "bytes": 12838,
+      "sha256": "a0421fe08f4ae3c9eadb4b5afd703c505d14a2d76a36d463ee93609aafcdff95"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\research_new_data_alpha.py": {
+      "bytes": 10526,
+      "sha256": "53b614d1f781c05099b73a872b2b885d3825a4c1a83da3137c4feb4980e14a9f"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\characteristics_alpha.py": {
+      "bytes": 8339,
+      "sha256": "a8fbff4006284c03b8c14bebe648253359a4f691bfec0e3f19f547462afe2c69"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\characteristics_alpha3.py": {
+      "bytes": 17297,
+      "sha256": "82116c49df1a41e7dd91bbbb4a3f0265cd8eee2ca891d473e67280c9a88f53f1"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\characteristics_alpha4.py": {
+      "bytes": 21154,
+      "sha256": "8f4699067d521d32bae9349c720827c203fe6dda595426144ae873778a78b20f"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\portfolio_multifactor.py": {
+      "bytes": 12453,
+      "sha256": "2c6bdd3bd44b883a992f18b2f3a2e3642ffd88a19cb92a62c235fbfe9b5aa698"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\portfolio_multifactor_strategy.py": {
+      "bytes": 17075,
+      "sha256": "19d0c3680712293b021f70cfd54fbffb1aefd798c89bf237d9be4bcecc8d23be"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\factors.py": {
+      "bytes": 13611,
+      "sha256": "6e6ba396d16fb8e18f00707c802d32403934faf05ae989b244650f5821590519"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\data_loader.py": {
+      "bytes": 18424,
+      "sha256": "6046dfb07e24977a0b340afb37ee0d443d2f23c853467cb153fea574773a6f3b"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\ipca_portfolio.py": {
+      "bytes": 14140,
+      "sha256": "8909a337aa1f05f2aeb9fb165b87e00dead765e5389e8ea3106fe6ce64da7090"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\holdings_ledger.py": {
+      "bytes": 12992,
+      "sha256": "d7a62096b2c7bfb13b763e40ce663f96ae256081293d492bb7f4ae70712f13a3"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\fiveleg_improvement_20261201\\p01_baseline.py": {
+      "bytes": 30613,
+      "sha256": "7d86eb9679a3ead2f95efd099df2192dded09a7152fcd65c21779fcedbaa13f9"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\ff_factors_daily.parquet": {
+      "bytes": 120632,
+      "sha256": "88f99bb0be283670e584445d715485ff9a9006132b0b90e9c9ac5da60b7024a7"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_validation_sharpe_20261212\\PREREG.md": {
+      "bytes": 8191,
+      "sha256": "69dcc267b620f4a5b20ea086f7c0c12305d110aae95ef6e6309f9a980a82f4fc"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\results\\ipca_validation_sharpe_20261212\\ipca_validation_experiment.py": {
+      "bytes": 49714,
+      "sha256": "9a3ae0cc12da2fd7ed71f4df157696c0b1604f43c675fe063df2343826ec8c3a"
+    },
+    "C:\\Users\\21696\\Desktop\\ALphalab Trading Strategy\\Data\\crsp_clean_daily.parquet": {
+      "bytes": 1684111140,
+      "sha256": "1b2441f20aee3e56ae9df6eb3170361964bfc7d8eaebda38d7b546ae58d7f7b9"
+    }
+  },
+  "elapsed_seconds": 430.1,
+  "caveats": [
+    "2010-2014 is an already-viewed development validation window, not pristine holdout",
+    "2015-2025 is repeatedly used development history; full backtest is pseudo-OOS",
+    "RESTATED fundamentals and local colleague-data/link reconstruction caveats are inherited from model_manifest",
+    "2025-12 is excluded to preserve the 130-month H8 common window",
+    "IBES score availability is checked separately from H8 tail-list counts; only genuinely unavailable continuous scores map to cash",
+    "IBES snapshot-date PIT is checked; IBES-permno link-history PIT is inherited from H8 and remains unverified",
+    "WQ40 uses the production wiring: raw wq_alpha40 high values long despite EXPECT_SIGN=-1 not being applied"
+  ]
+}

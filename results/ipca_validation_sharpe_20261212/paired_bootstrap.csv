@@ -1,0 +1,2 @@
+comparison,n_months,bootstrap_reps,block_months,seed,d_sharpe,d_sharpe_ci_lo,d_sharpe_ci_hi,d_cagr,d_cagr_ci_lo,d_cagr_ci_hi,valid_sharpe_draws,valid_cagr_draws
+selected_IPCA_vs_current_IBES6_baseline,130,2000,12,20261209,-0.2838454790112577,-0.7255003849587937,0.15480157622731175,0.011733942970488576,-0.009189760856896606,0.03166085478885926,2000,2000
