@@ -57,7 +57,12 @@ CALIBER = "PB实测借券/130月2015-02..2025-11/total_net−实现月rf"
 
 def sharpe(e):
     e = np.asarray(e, float)
-    return float(np.sqrt(12) * e.mean() / e.std(ddof=1))
+    if e.ndim != 1 or e.size < 2 or not np.isfinite(e).all():
+        raise ValueError("Sharpe requires at least two finite monthly excess returns")
+    sd = e.std(ddof=1)
+    if not np.isfinite(sd) or sd <= 0:
+        raise ValueError("Sharpe requires positive finite sample volatility")
+    return float(np.sqrt(12) * e.mean() / sd)
 
 
 def cagr(r):
@@ -76,6 +81,8 @@ def load_variant(h8name: str) -> pd.DataFrame:
     g["per"] = g["realized_month"].dt.to_period("M")
     g["idx"] = g["per"].dt.to_timestamp(how="end")
     g["excess"] = g["net"] - g["rf"]
+    if not np.isfinite(g[["net", "rf", "excess"]].to_numpy(dtype=float)).all():
+        raise RuntimeError(f"{h8name}: non-finite net/rf/excess input")
     if len(g) != EXPECTED_N:
         raise RuntimeError(f"{h8name}: {len(g)} months != {EXPECTED_N}")
     # P0-1 修复：Index 对 Index（pandas3 Series.equals(Index) 恒假）
@@ -96,7 +103,7 @@ def gate(data: dict) -> None:
                   "net_cagr": (cagr(g["net"]), row["net_cagr"]),
                   "mdd": (mdd(g["net"]), row["mdd"])}
         for k, (got, exp) in checks.items():
-            if abs(got - float(exp)) > 1e-6:
+            if not np.isfinite([got, exp]).all() or not np.isclose(got, exp, rtol=0.0, atol=1e-6):
                 raise RuntimeError(f"闸门不符 {label}.{k}: {got} vs {exp}")
         rc = recon.loc[h8name]
         if float(rc["max_resid_identity"]) > 1e-10 or int(rc["n_margin_violations"]) != 0:

@@ -1,0 +1,17 @@
+{
+  "orders_capacity_borrow": {
+    "status": "PASS",
+    "metrics_recomputed": 19,
+    "months_checked": 130
+  },
+  "insider": {
+    "status": "PASS",
+    "months_checked": 130,
+    "common_pair_months": 130
+  },
+  "ipca": {
+    "status": "PASS",
+    "months_checked": 130,
+    "bootstrap_draws_checked": 2000
+  }
+}

@@ -1,0 +1,401 @@
+[1/7] Load frozen full-L18 IPCA artifacts and one shared CRSP panel
+    CRSP panel: 6,539 sessions �� 10,663 active permnos
+[2/7] Build four production-aligned mu signals and verify IBES6 counts
+    [batch-3] ���� 6 ������Ƶ�У�adjopen/adjhigh/adjlow/vol/shrout/cfacshr��...
+    [A1] �걨���ǣ�cogs 230808/239331��xsga 191273/239331��������ȫ 191269/239331��0.799��
+    [batch-4] ���� 6 ������Ƶ�У�adjopen/adjhigh/adjlow/high/vol/turnover��...
+    H8 empty IBES6 target months: 2; verified raw-source-missing cash months: 2
+[3/7] Run the 12 pre-registered K��mu validation ledgers
+    Selected K5/neissQ; validation excess Sharpe=1.30949056
+[4/7] Rebuild frozen H8 base weights and six-month IBES book
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212\ipca_validation_experiment.py:382: Pandas4Warning: The 'verify_integrity' keyword in DataFrame.set_index is deprecated and will be removed in a future version. Directly check the result.index.is_unique instead.
+  old_targets = {pd.Timestamp(t): g.set_index("permno", verify_integrity=True)["target_weight"].astype(float)
+    H8 baseline exact reconstruction PASS; Sharpe=1.57505002
+[5/7] Replace only the IPCA sleeve with the selected full-L18 specification
+[6/7] Save input manifest and report
+[7/7] Complete in 430s. Results: C:\Users\21696\Desktop\ALphalab Trading Strategy\results\ipca_validation_sharpe_20261212
+                    variant  sharpe_rf_excess  net_cagr       mdd
+ibes6_current_ipca_baseline          1.575050  0.063843 -0.023549
+  selected_ipca_replacement          1.291205  0.075577 -0.072332
+                             comparison  n_months  bootstrap_reps  block_months     seed  d_sharpe  d_sharpe_ci_lo  d_sharpe_ci_hi   d_cagr  d_cagr_ci_lo  d_cagr_ci_hi  valid_sharpe_draws  valid_cagr_draws
+selected_IPCA_vs_current_IBES6_baseline       130            2000            12 20261209 -0.283845         -0.7255        0.154802 0.011734      -0.00919      0.031661                2000              2000

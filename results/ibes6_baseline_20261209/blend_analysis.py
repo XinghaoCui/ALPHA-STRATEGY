@@ -22,7 +22,14 @@ SEED, NBOOT, BLOCK = 20261209, 2000, 12
 WS = [0.0, 0.10, 0.20, 0.30]
 
 
-def sh(e): return float(np.sqrt(12) * e.mean() / e.std(ddof=1))
+def sh(e):
+    e = np.asarray(e, dtype=float)
+    if e.ndim != 1 or e.size < 2 or not np.isfinite(e).all():
+        raise ValueError("Sharpe requires at least two finite monthly excess returns")
+    sd = e.std(ddof=1)
+    if not np.isfinite(sd) or sd <= 0:
+        raise ValueError("Sharpe requires positive finite sample volatility")
+    return float(np.sqrt(12) * e.mean() / sd)
 def cagr(r): return float(np.prod(1 + r) ** (12 / len(r)) - 1)
 def mdd(r):
     nav = np.concatenate([[1.0], np.cumprod(1 + r)]); return float((nav / np.maximum.accumulate(nav) - 1).min())
@@ -36,6 +43,9 @@ def main():
     if not pd.PeriodIndex(per.values).equals(pd.period_range("2015-02", "2025-11", freq="M")):
         raise RuntimeError("blend input window != 2015-02..2025-11 (130)")
     net, mkt, rf = g["net"].values, g["mkt"].values, g["rf"].values
+    if not np.isfinite(np.column_stack([net, mkt, rf])).all():
+        raise RuntimeError("blend input contains non-finite net/mkt/rf values")
+    mkt_excess = mkt - rf
     idx = per.dt.to_timestamp(how="end")
     ff = ff6_monthly()
 
@@ -45,7 +55,7 @@ def main():
         p = (1 - w) * net + w * mkt
         blends[w] = p
         e = p - rf
-        beta = float(np.cov(p, mkt)[0, 1] / np.var(mkt, ddof=1))
+        beta = float(np.cov(e, mkt_excess)[0, 1] / np.var(mkt_excess, ddof=1))
         te = float((p - mkt).std(ddof=1) * np.sqrt(12))
         rows.append(dict(w_mkt=w, n=len(p), cagr=cagr(p), sharpe=sh(e), vol=float(p.std(ddof=1) * np.sqrt(12)),
                          mdd=mdd(p), cvar95=cvar(p), beta=beta, te=te, cagr_gap_mkt=cagr(p) - cagr(mkt)))

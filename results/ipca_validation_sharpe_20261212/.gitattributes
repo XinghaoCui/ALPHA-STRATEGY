@@ -1,0 +1,6 @@
+# Preserve byte-level hashes in the historical run manifest.
+*.py -text whitespace=cr-at-eol
+*.md -text whitespace=cr-at-eol
+*.json -text whitespace=cr-at-eol
+*.csv -text whitespace=cr-at-eol
+*.log -text whitespace=cr-at-eol

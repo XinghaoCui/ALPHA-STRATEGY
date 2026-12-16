@@ -10,6 +10,10 @@ TAQ Level1 Data/
 *.xlsx
 *.pkl
 output/
+# Per-security quotes and turnover from the licensed execution study
+/results/fiveleg_execution_20261212/capacity_tail.csv
+# Local extraction scratch, not a research artifact
+/tmp_crsp_manual_page_6.txt
 
 # Python
 __pycache__/
