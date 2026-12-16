@@ -1,4 +1,4 @@
-"""Official four-sleeve research baseline. Frozen OLS18, local DATA01, IPCA6."""
+"""Official four-sleeve research baseline. Frozen OLS18, 64 identified OLS cross sections, IPCA6; research only."""
 import hashlib
 import json
 from pathlib import Path
@@ -10,16 +10,18 @@ from exp_combo_methods import rolling_alloc
 from fiveleg_current import CORE, SPEC, core_scores
 from fiveleg_ibes_allocation import START, WARMUP, LOOKBACK, STEP
 
-BASELINE = "four_iv_k6"
+BASELINE = "four_iv_k6_r1"
+RELEASE_HASH = "9e58f3630c370777d3f264adea42d2856039f61f05eb61069c0eface9172707a"
+IPCA_MONTHS = 65
 IPCA_K = 6
-OLS_MONTHS = 65
+OLS_MONTHS = 64
 IPCA_FEATURES = 18
 IPCA_INPUTS = "DATA01_local_partial_S2"
 SOURCES = (CORE, "ibes", "neissQ", "ipca")
 LEGS = ("core", "ibes", "neissQ", "ipca")
 WEIGHTS = ("core_weight", "weight_ibes", "weight_neissQ", "weight_ipca")
 DEFAULT_PORTFOLIO = "v10"
-OUT = Path(__file__).resolve().parent / "results/k6_adoption_20261215/out"
+OUT = Path(__file__).resolve().parent / "results/k6_repair_20261216/release"
 
 
 def sleeve_weights(realized_net: pd.DataFrame) -> pd.DataFrame:
@@ -43,21 +45,33 @@ def sleeve_weights(realized_net: pd.DataFrame) -> pd.DataFrame:
     return w
 
 
+def _sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def evidence():
+    """Return the limitations of this signed research account. Never certify execution."""
+    archive = OUT.parent / "out"
+    if _sha(OUT/"decision.json") != RELEASE_HASH:
+        raise ValueError("Wrong research release")
+    doc = json.loads((OUT/"decision.json").read_bytes())
+    stamp = json.loads((archive/"audit.json").read_bytes())
+    if (doc["scope"] != "research_only" or stamp["status"] != "PASS"
+            or doc["manifest"] != stamp["manifest_hash"] or doc["audit"] != _sha(archive/"audit.json")
+            or doc["manifest"] != _sha(archive/"manifest.json")
+            or doc["unresolved"] != stamp["unresolved"] or not stamp["early"]["eligible"]
+            or doc["spec"] != BASELINE or tuple(doc["sources"]) != SOURCES
+            or doc["features"] != IPCA_FEATURES or doc["ipca_k"] != IPCA_K
+            or doc["ols_months"] != OLS_MONTHS or doc["ipca_months"] != IPCA_MONTHS
+            or doc["annual_inputs"] != IPCA_INPUTS or doc["primary"] != DEFAULT_PORTFOLIO
+            or doc["cost_bp"] != 10 or doc["stress_bp"] != 20):
+        raise ValueError("Invalid K6 R1 research release")
+    return doc
+
+
 def _read(name):
-    audit = json.loads((OUT.parent/"audit.json").read_bytes())
-    decision = json.loads((OUT/"decision.json").read_bytes())
-    if (audit["status"] != "PASS" or decision["spec"] != BASELINE
-            or decision["ipca_k"] != IPCA_K or decision["source_arm"] != "selected"
-            or decision["annual_inputs"] != IPCA_INPUTS
-            or decision["ols_months"] != OLS_MONTHS or decision["features"] != IPCA_FEATURES
-            or decision["cost_bp"] != 10 or decision["primary"] != DEFAULT_PORTFOLIO
-            or tuple(decision["sources"]) != SOURCES
-            or decision["gate_sha256"] != audit["evidence"]["gate.json"]
-            or hashlib.sha256((OUT/"decision.json").read_bytes()).hexdigest()
-                != audit["outputs"]["decision.json"]
-            or hashlib.sha256((OUT/name).read_bytes()).hexdigest()
-                != audit["outputs"][name] or decision["outputs"][name] != audit["outputs"][name]):
-        raise ValueError("Unverified four-sleeve release")
+    if _sha(OUT/name) != evidence()["outputs"][name]:
+        raise ValueError("Unverified K6 release table")
     return pd.read_csv(OUT/name, float_precision="round_trip")
 
 
@@ -71,13 +85,13 @@ def risk_history() -> pd.DataFrame:
     return history
 
 
-def monthly() -> pd.DataFrame:
-    """Audited 10bp accounts, both V0 and V10, with V0 sleeve weights."""
-    frame = _read("current_monthly.csv")
+def monthly(*, stress=False) -> pd.DataFrame:
+    """Audited 10bp (stress: 20bp) monthly research accounts, both V0 and V10, with V0 sleeve weights."""
+    frame = _read("stress_monthly.csv" if stress else "current_monthly.csv")
     frame["formation_date"] = pd.to_datetime(frame.formation_date)
     frame.index = pd.PeriodIndex(frame.pop("month"), freq="M")
     if (not frame.index.equals(pd.period_range("2015-02", "2025-11", freq="M"))
-            or not frame.spec.eq(BASELINE).all() or not frame["mode"].eq("fixed").all()
+            or not frame.spec.eq(BASELINE).all() or not frame["mode"].eq("stress" if stress else "fixed").all()
             or not (frame.formation_date.dt.to_period("M") + 1 == frame.index).all()
             or "weight_wq40Q" in frame or not (frame[list(WEIGHTS)] > 0).all().all()
             or not np.allclose(frame[list(WEIGHTS)].sum(axis=1), 1., atol=1e-12, rtol=0.)
@@ -87,4 +101,5 @@ def monthly() -> pd.DataFrame:
     if (not (weights.index+1).equals(frame.index) or not np.allclose(
             frame[list(WEIGHTS)], weights, atol=1e-12, rtol=0.)):
         raise ValueError("Weights do not use the K6 sleeve history")
+    frame.attrs.update(scope="research_only", unresolved=evidence()["unresolved"])
     return frame

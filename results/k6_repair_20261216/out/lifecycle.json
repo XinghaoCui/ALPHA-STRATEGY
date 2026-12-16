@@ -1,0 +1,17 @@
+{
+  "missing": 34289,
+  "securities": 95,
+  "longest": 2533,
+  "end": 10,
+  "over252": 9,
+  "long": 0.0004713919425807545,
+  "short": 0.000951191212368875,
+  "events": 1672,
+  "sources": {
+    "raw_stkdelists": 1656,
+    "unknown_last_mark": 12,
+    "same_day_reference_imputation": 4
+  },
+  "missing_hash": "2401812eca9e8a85f9c23f4a956c966a9fb7d1c532580c061e3a57f793a6a718",
+  "events_hash": "5a960958427034a1557b9cacdcd9f01e6f2d5cb713b41e5984b249613a48117d"
+}

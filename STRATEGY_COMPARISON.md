@@ -1,13 +1,13 @@
 # 新旧策略展示对照规范
 
-**当前对照为四腿重配 `four_iv_k6`。** [正式说明](四腿交易策略完整说明.md) · [升级记录](results/k6_adoption_20261215/README.md) · [旧四腿与 K6 对照](results/ipca_channels_20261215/direct/REPORT.md)。从 [strategy_current.py](strategy_current.py) 读取四条腿及其实现月风险历史。历史回放中的 `base` 指旧五腿，`drop_wq` 表示留现金，`four_iv` 是原财报 K9，`ipca_channels_20261215` 中的 `selected` 对应当前 K6。
+**当前对照为四腿重配 `four_iv_k6_r1`。** [正式说明](四腿交易策略完整说明.md) · [修复与完整对照](results/k6_repair_20261216/README.md)。从 [strategy_current.py](strategy_current.py) 读取四条腿及其实现月风险历史。历史回放中的 `base` 指旧五腿，`drop_wq` 表示留现金，`four_iv` 是原财报 K9，`ipca_channels_20261215` 的 `selected` 是前版 `four_iv_k6`。R1 的 `ipca` 列才是修正标签重训后的 K6。
 
 适用于每次策略替换、消融、信号或配权比较。对应《交易策略展示评分说明》第四部分的 1、3、4、5、7、9、10 项，原文未定义数值评分或权重。展示的是证据，不能把七项折算为虚构的总分。其余分工的资料用同一版本、样本与资金口径对接。
 
 ## 怎样运行
 
 1. 在该轮研究目录先固定假说、主要差值、样本及成本口径，独审代码后再轻测和回放。使用修正成交规则重建同一时期的基准与候选，审计通过后再读聚合结果。已有相同版本月账时直接复用。主比较方向是新减旧；2015 年后只做描述，不择优。
-2. 把[历史配置示例](results/quote_settlement_20261215/adoption.json)放到本轮 out 目录的同级。新研究删除示例中的 old、old_label、sleeves 即默认采用四腿 K6。填写候选 new 和 new_label，更新真实定义、论据与相对路径。当次月账需包含 four_iv_k6，配对表需有候选减 four_iv_k6。原四腿的 ipca 列为 K9，应用[正式风险历史](results/k6_adoption_20261215/out/risk_history.csv)或按[完整回放](results/ipca_channels_20261215/run.py)重建 selected 目标和预算。默认预算列为 core_weight、weight_ibes、weight_neissQ、weight_ipca。历史对照显式提供对应的 old 和 old_label。对比五腿时额外提供五项标签及包含 weight_wq40Q 的表。
+2. 把[历史配置示例](results/quote_settlement_20261215/adoption.json)放到本轮 out 目录的同级。新研究删除示例中的 old、old_label、sleeves 即默认采用四腿 K6 R1。填写候选 new 和 new_label，更新真实定义、论据与相对路径。当次月账需含 four_iv_k6_r1，配对表需有候选减 four_iv_k6_r1。使用[正式风险历史](results/k6_repair_20261216/release/risk_history.csv)或按[R1 回放](results/k6_repair_20261216/run.py)重建目标、原始事件时钟和 PB 后跨月库存。默认预算列为 core_weight、weight_ibes、weight_neissQ、weight_ipca。历史对照显式提供对应的 old 和 old_label。对比五腿时额外提供五项标签及包含 weight_wq40Q 的表。
 3. 从仓库根目录执行。示例以本轮目录为准；若比较多个候选，为每组指定不同的 JSON 文件名。默认保护已生成报告，复核可用相同内容的另一个配置文件名。
 
 ```powershell

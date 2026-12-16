@@ -1,0 +1,140 @@
+{
+  "scope": "V0 单边10bp，区间从旧版最后有限收益日到2025-11-28，含首尾。交集可重叠，事件退出不证明已交割。",
+  "first_event_states": {
+    "持仓遇事件": 15,
+    "区间无事件": 10
+  },
+  "first_event_pricing": {
+    "有收益值": 13,
+    "未定价": 2
+  },
+  "first_event_sources": {
+    "raw_stkdelists": 13,
+    "unknown_last_mark": 2
+  },
+  "intersections": {
+    "旧版期末缺价": {
+      "n": 25,
+      "old_long": 0.0006041382261076425,
+      "old_short": 0.004465384723993057,
+      "old_gross": 0.0050695229501007
+    },
+    "截至期末有事件键": {
+      "n": 15,
+      "old_long": 7.409832822576645e-05,
+      "old_short": 0.003378384142091802,
+      "old_gross": 0.003452482470317569
+    },
+    "新版全窗有持仓事件": {
+      "n": 15,
+      "old_long": 7.409832822576645e-05,
+      "old_short": 0.003378384142091802,
+      "old_gross": 0.003452482470317569
+    },
+    "区间有事件": {
+      "n": 15,
+      "old_long": 7.409832822576645e-05,
+      "old_short": 0.003378384142091802,
+      "old_gross": 0.003452482470317569
+    },
+    "区间有未定价事件": {
+      "n": 2,
+      "old_long": 7.409832822576645e-05,
+      "old_short": 0.0007058394697347421,
+      "old_gross": 0.0007799377979605085
+    },
+    "持仓遇事件": {
+      "n": 15,
+      "old_long": 7.409832822576645e-05,
+      "old_short": 0.003378384142091802,
+      "old_gross": 0.003452482470317569
+    },
+    "持仓遇未定价事件": {
+      "n": 2,
+      "old_long": 7.409832822576645e-05,
+      "old_short": 0.0007058394697347421,
+      "old_gross": 0.0007799377979605085
+    },
+    "持仓遇估算事件": {
+      "n": 0,
+      "old_long": 0.0,
+      "old_short": -0.0,
+      "old_gross": 0.0
+    },
+    "首个事件前已平": {
+      "n": 0,
+      "old_long": 0.0,
+      "old_short": -0.0,
+      "old_gross": 0.0
+    },
+    "区间无事件": {
+      "n": 10,
+      "old_long": 0.0005300398978818761,
+      "old_short": 0.0010870005819012551,
+      "old_gross": 0.0016170404797831313
+    },
+    "截至期末从无事件键": {
+      "n": 10,
+      "old_long": 0.0005300398978818761,
+      "old_short": 0.0010870005819012551,
+      "old_gross": 0.0016170404797831313
+    },
+    "仅有早期事件": {
+      "n": 0,
+      "old_long": 0.0,
+      "old_short": -0.0,
+      "old_gross": 0.0
+    },
+    "新版曾缺收益": {
+      "n": 24,
+      "old_long": 0.0006041382261076425,
+      "old_short": 0.003759545254258316,
+      "old_gross": 0.004363683480365959
+    },
+    "新版期末仍缺价": {
+      "n": 10,
+      "old_long": 0.0005300398978818761,
+      "old_short": 0.0010870005819012551,
+      "old_gross": 0.0016170404797831313
+    },
+    "区间无事件且仍缺价": {
+      "n": 10,
+      "old_long": 0.0005300398978818761,
+      "old_short": 0.0010870005819012551,
+      "old_gross": 0.0016170404797831313
+    },
+    "区间有事件且仍缺价": {
+      "n": 0,
+      "old_long": 0.0,
+      "old_short": -0.0,
+      "old_gross": 0.0
+    }
+  },
+  "counts": {
+    "event_rows": 15,
+    "held_event_rows": 15,
+    "earlier_held_event_rows": 0,
+    "missing_days": 26545,
+    "missing_after_last": 26532,
+    "new_end_total": 10,
+    "new_end_outside_old": 0,
+    "new_end_overlap_gross": 0.00142258315494963
+  },
+  "sha256": {
+    "manifest": "87ad2ac92520a0a5ba3164725168d45ffe87f9053dd74d2581792493282ec3eb",
+    "old_manifest": "aa8fd391f4ef097a969d66fa396d74e20bf3266f1a186a82a376f98a36e41af0",
+    "gaps_script": "737b3d9749cbee76077bef0f204785d9ea47d911f96fc8b64449da5f7a2ed5ca",
+    "freeze": "f6db01110e49f9dfdcc8f24ee96f7a39fe47ff34ab12f0cc7af17242a30c292a",
+    "local": {
+      "event_keys.parquet": "8629569f7f03614c618052c59c552f0d004614a79130bf6e7db7f8cbc62f74d0",
+      "axes.npz": "89f7a7b82b610dc90cf87e5ac8e54fcab8083ba84c849ff466c2e81494be8a81",
+      "ordinary.npy": "5fe1fe115edfd0da0aa8bdb3034174116daa5d42c8afe6b651753f3a25707784",
+      "valid.npy": "9bfd5e57348303a91626248a54b93f077fb4d2b9b9c421d1b9bc1e0734ee7583",
+      "orders.npz": "5273d070e84ec099738bccad79e0b17ce7c4cd6f7fdbbf3703f98b4cdbead805",
+      "missing.parquet": "2401812eca9e8a85f9c23f4a956c966a9fb7d1c532580c061e3a57f793a6a718",
+      "held_events.parquet": "5a960958427034a1557b9cacdcd9f01e6f2d5cb713b41e5984b249613a48117d"
+    },
+    "script": "0edf59f6cb062d2442cb976c5f5dc8e2e25ff759ce3745d732f277ec5e378665"
+  },
+  "detail_sha256": "b14194f0d6d0e124e55b25e24ca5fec6a6ddf69901aa3f7637eccc3cda931e66"
+}
