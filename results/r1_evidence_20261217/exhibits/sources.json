@@ -1,0 +1,37 @@
+{
+  "manifest": "f7bddd3e4dae010870a8de242a16a989a7a2d57669555120ba2f5deb3918c581",
+  "audit": "5d8c46dfdfd792833b213de6103aba8df95f4342670248a4c685f6e7241395d0",
+  "dependencies": {
+    "results/r1_evidence_20261217/PREREG.md": "76446aa57f0fab2aab46046862aa118f3cd58d84f7c5a8d85afdd6e7c7457290",
+    "compare_strategy.py": "d10209717197b2eb5c4024794ed2f466ba06f9cef2189add6323946508141723",
+    "results/corrected_research_20261215/audit.py": "9952926dd621f8a34c4d968cb1594260768c62ae8bbefbad0a72a6ed0c16304c",
+    "DAta.updated/Compustat/raw/ff_fivefactors.parquet": "37cb4747b03d8eb0fa7138565463f5fd4b9cf5c870aa03aab5c13105d67e41a7",
+    "Data/ff_factors_daily.parquet": "88f99bb0be283670e584445d715485ff9a9006132b0b90e9c9ac5da60b7024a7",
+    "results/ipca_channels_20261215/publish.py": "8200df1d75ab031c5b5eb3d4045686a6d527df8f47eb85a81bc8022fa9b8743d",
+    "report_ibes_h9_scoring.py": "129d92a124c1144aff5c5fd3e8a1da51c68ce895cebd6d4b5f1f7a15aa51d553",
+    "strategy_current.py": "60be3332c69a40ed021a627701aeda9d7553113d22be3660302a66918c2fe4cd",
+    "results/r1_evidence_20261217/run.py": "aeb93c7e802233a17ca3d992947650e562f4b850285606a6d1093166cf372aa6",
+    "results/r1_evidence_20261217/verify.py": "d4aa59498c7ebc663cc95a6f5f908027b15c5f1779109373b42fd4b16861566c"
+  },
+  "publisher": "dbe165657db2d4a26125990b09781b3c83e4d08db426ab4c052904c7a9b3b9f2",
+  "publisher_at_replay": "dbe165657db2d4a26125990b09781b3c83e4d08db426ab4c052904c7a9b3b9f2",
+  "exhibit_script": "8c06f25a69b497bed6052a571a0290a5892ad6c4ac62f229d52f8039b56ccd54",
+  "outputs": {
+    "attribution_by_period.csv": "bb7c71efd36c8fcb74a2a643e8909cb2d59590448c966bebf2ff9afabe46c025",
+    "benchmark.png": "f47bb7e1987e0c36b9c4f1e4b89e14a124d51e09e059809678717358e580f601",
+    "by_period.csv": "d09d82b00ef051812f686f5a0afb306853b24f5a0838e568490c05ea5e216aee",
+    "cash.png": "f3e591931594086b185cb61c125ca067d5b4c1f308dc9e34bf14d575082ce6b4",
+    "components.csv": "b00c019b3f3f0b58d5403592536886dc5521ae13bab802f8b7e30cc10803a416",
+    "correlations.csv": "596b3184a9cbedb0021da9aa41d8710eb35093b74fa2deb057785a705088879d",
+    "downside.csv": "38beb86c6395e1e81c154c844bea8fec7a22ea17af4d212edfb51a63373c5ac0",
+    "ff6.csv": "9588222a2b39ac81a6256872aaa42639a09c5375c51b83d32beb850285699ad0",
+    "intervals.png": "3a5b9238d63319bf8320173bb1aae7be4d995c1f0faef375a2526ae76a71761b",
+    "iv.png": "7f2a2dddd86b5b9f3de3ad41eff74a70cdb89cf62604af70529bf7e772777a9e",
+    "linked.csv": "2d4e7610709165f30d6119c2187dc1a5f080086928daeb150346641a39e988c5",
+    "metrics.csv": "a398808416ad9dfc9cb6689b94d27539cd3ec45ebe713c3f5b47bca00c4fc862",
+    "overview.csv": "d4ec9b862e0730dc2af9d32ceb243f30cacb24ceabf0b757c7d0bccb7c3c446f",
+    "risk.csv": "a026ff9e82ffafa7bfc3eea8daeafd8d5a6c4f11f54ce953aae1d9c48253ed85",
+    "stock_by_year.csv": "36860b4d6a0660a8c2ef4bb963a2fcebf86dc2200c39548a5534fbf38025c4d9",
+    "wealth.csv": "dcca60da731c29ba08d8732e88aa66b2630bd0b88ca843acbfc693f394808dca"
+  }
+}

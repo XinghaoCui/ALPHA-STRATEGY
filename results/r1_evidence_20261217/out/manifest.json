@@ -1,0 +1,249 @@
+{
+  "sources": {
+    "Data/ff_factors_daily.parquet": "88f99bb0be283670e584445d715485ff9a9006132b0b90e9c9ac5da60b7024a7",
+    "results/fiveleg_improvement_20261201/p03_config_pb.json": "09675ed42909d9b23cc1a2eeb8ab1fa354c8b38ad72677bc68c54e8ef003859a",
+    "DAta.updated/Compustat/raw/ff_fivefactors.parquet": "37cb4747b03d8eb0fa7138565463f5fd4b9cf5c870aa03aab5c13105d67e41a7",
+    "results/sharpe_offensive_20261202/ff6_fiveleg_exposure.py": "adec67554a96953e46d93fee3b41be42aa662bb823be87cdead41c02fabcab80",
+    "factors.py": "6e6ba396d16fb8e18f00707c802d32403934faf05ae989b244650f5821590519",
+    "data_loader.py": "6046dfb07e24977a0b340afb37ee0d443d2f23c853467cb153fea574773a6f3b",
+    "momentum_targetvol.py": "f5a1cec9d7ea3fc0d7fbd699936efbb707d2310be6cace496a955a3bf389ca33",
+    "sota_additions.py": "9942d38a4f7107aacfa6399d6d31affb574dc16f63c467afc75aceb6ed755915",
+    "capped_weights.py": "55a89cdf9beb821eb72fecc3bfd0b901c5d899092262130f7f2516a829f6192e",
+    "portfolio_multifactor.py": "2c6bdd3bd44b883a992f18b2f3a2e3642ffd88a19cb92a62c235fbfe9b5aa698",
+    "research_ibes_alpha.py": "0f9fbb6ec247011253fa5768e1818ed658381267e042ef91e5afe1a719fc89ab",
+    "results/fiveleg_improvement_20261201/p01_baseline.py": "7d86eb9679a3ead2f95efd099df2192dded09a7152fcd65c21779fcedbaa13f9",
+    "holdings_ledger.py": "d7a62096b2c7bfb13b763e40ce663f96ae256081293d492bb7f4ae70712f13a3",
+    "exp_combo_methods.py": "250f39fb6ca9979d57df8d522b702d8a337e4269852ba3d37b64d8d3d720d526",
+    "fiveleg_variant_utils.py": "222d3acee410a276ad2d0a519cd3a24d33b9a8d4c276987a04cb842ec5f290a1",
+    "research_ibes_small_replacement_h8.py": "fc57c22a7270af9f2fcae5b02571f6eef98369a07108c4f1b54b348aa5bea3e0",
+    "results/fiveleg_improvement_20261201/p03_capital_ledger.py": "87ccb554519d48bdc328ca7e6e6e75978615785b502da385d99a8d93a59e64fc",
+    "results/fiveleg_improvement_20261201/c1_capital_efficient.py": "f35d204a27c96468b336fd2c9e871b8356e08cf61f1ed04fe3e8a29926eeabb6",
+    "results/core_ablation_20261214/audit_evidence.py": "3b5dc50cb99cabf580ffd92829d844c1c409aaa02e0150a682a76c2f07cccd46",
+    "results/core_ablation_20261214/audit_extra.py": "fe216377879f9dd5769983ee7935f6e9d13fc3b378d73020246e3204495b79c4",
+    "results/core_ablation_20261214/audit_saved.py": "c1eea62b9b5189e717ff513f672ecbf45be81355588db11124f938bf94cb0916",
+    "results/core_ablation_20261214/design.py": "f6edaf04847cbb218bb2ec2f7394809bf5253b0d4195785a509f07927881c781",
+    "results/core_ablation_20261214/diagnostics.py": "b8edd38ee964c4bd34d96bf7b03aa98ef29537442f495ec6a093926e69528df6",
+    "results/core_ablation_20261214/engine.py": "af02e62938b67ddb3e7b5bf46aaf1831abb4a70eb5fa8787c92b4ab30d8ad3ca",
+    "results/core_ablation_20261214/evidence.py": "ac36a7b07a088f8cb39a37eeef54c25bbf693dc659355f29613b561899680ede",
+    "results/core_ablation_20261214/metrics.py": "a4724bceef7a31f1707ae30631b5193b380bef55fe9d76e0fff7da57b4d5158e",
+    "results/core_ablation_20261214/reconcile_stats.py": "409331e4957beb543f814c1f2b08489cc63b0d0b29a0cec71ec2d245f6f4ee06",
+    "results/core_ablation_20261214/report.py": "b63e83d8327177932a846e080bc373cd207cca26c97596ed588f9074cf99b7c6",
+    "results/core_ablation_20261214/run.py": "2bc66c66b2b5332f9cc59ab2516211815229017db713bf94f24748db7e5affa7",
+    "results/core_ablation_20261214/test_core.py": "dfe7bca4f6f35e6facaf7a2fedb8d84719c14b409170cdba9bea238542c00878",
+    "fiveleg_ibes_allocation.py": "351955ee30f5bb21e7509628d06c880a276aabd0c49902772f73b3a3aafc1f23",
+    "results/ibes_own_risk_20261214/audit.py": "cc0c8eaf25a3faecf60f680aa58671a4f86afd23ebcee1679666ef1b386150d5",
+    "results/ibes_own_risk_20261214/backtest.py": "81d85ecc96455e9e6562efb4d47c396d03953b3aaf2609db0e0aa02ad6e8d664",
+    "results/ibes_own_risk_20261214/plot.py": "d69605a9dd385c87518250df52296264aec2729598ae7d0ab0eacedd7d2915e3",
+    "results/four_sleeves_20261214/analysis4.py": "c44e8eeb361e476ecb4ee62c5c37543c582084370390d1ef0b874848475e6c8c",
+    "results/four_sleeves_20261214/books.py": "b808b18c6c74324d933d978c27374504596e58f0b47897361387d997802f9213",
+    "results/four_sleeves_20261214/display4.py": "5057e264ac1958a60e543cc8484435fa8e86ba685ce5d7a21388563eb14dd367",
+    "results/four_sleeves_20261214/flow.py": "11b94d44b8c60f67b3d953a422c22a0da07fa4ffcec415ff7c075a28341a1253",
+    "results/four_sleeves_20261214/independent.py": "699875539681511efabf00fc0aee1907830cfdabacf66dcf89eb5205f175b434",
+    "results/four_sleeves_20261214/revision.py": "c4f6a7bc23ef174ee81033ff7d5e6fb2fcad7aeebb68625bec4f874cab542051",
+    "results/four_sleeves_20261214/study.py": "ae90197dd9d56d81f79592f58f253fe70930c6cee4942aac7165d2a711baae48",
+    "results/four_sleeves_20261214/synthetic.py": "e07a3397d6fc83844baab5ab59dfb7df441581712da7669959f48deb52f0dc18",
+    "results/four_sleeves_20261214/universe.py": "0d29c201fc3fa9e6221f84f916eebcfaf484d419e1694a5c69e026059cd3c0df",
+    "research_ibes_fiveleg_ablation.py": "a0421fe08f4ae3c9eadb4b5afd703c505d14a2d76a36d463ee93609aafcdff95",
+    "alpha_ops.py": "6389befc7a7f406570b1d25827ba8c5f120fc7d51f8613c0c9c1a381f8030779",
+    "fiveleg_current.py": "54bc7117f30854fd033180fc72f30443db4f01fc41def844d85620ccaaf618a4",
+    "results/corrected_research_20261215/audit.py": "9952926dd621f8a34c4d968cb1594260768c62ae8bbefbad0a72a6ed0c16304c",
+    "results/corrected_research_20261215/flow_audit.py": "d1ec37ca854b1bc6a80171d4c2ce18e4c93ccf33eb4bb205e6affdc46a4effba",
+    "results/corrected_research_20261215/flow_check.py": "95a97d794db8279426af4e279a3562ede93c61f313519f8324798d5eec507023",
+    "results/corrected_research_20261215/plot.py": "f9c90844794ba0c1ce42515657107eeebe7c3360cbfeb81e5581bf88a9027cb5",
+    "results/corrected_research_20261215/replay.py": "fd0ffe6c59dcc94c9c9f58b81b41e3a391f3bbc8e2a058cf9ededc2ca8969191",
+    "results/fiveleg_erc_20261215/audit.py": "70d14b10eff150306598afe46e28a45c83de301b35260305463da78fdd958f2b",
+    "results/fiveleg_erc_20261215/budget.py": "1e64876e4d75cd9db86cbfc76e1e2a7ffd937e45ea28e89a938256a684534b7e",
+    "results/fiveleg_erc_20261215/diagnostics_erc.py": "0a3b4c47fa4267f1b1ce1274ad1de28a96d0b30a3030501e38479e6323a9f6ea",
+    "results/fiveleg_erc_20261215/experiment.py": "33d2b0fe39eae4880faa35074068c1ef99ef6fc9f4ea2cd3ecde732483b5fc5c",
+    "results/four_no_wq_20261215/verify.py": "538a72caeafbf072877b8b7c89992e875c66ecdaa37b71f56bc6288c65f70ccf",
+    "results/four_no_wq_20261215/run.py": "f1257227fa00824e821e75824fac81c3a9ca0690e684783ea54137856013b94e",
+    "results/quote_settlement_20261215/execution.py": "2a7e3052b98412e47c73f7aeb4bfe9ac7bd29586a7f15171e7c28ff5fafd66d2",
+    "results/quote_settlement_20261215/run_fixed.py": "55de6b3c7f07b3a596a9266d70c0f3ad8a319c095e02b3df34487fa5a685d118",
+    "results/quote_settlement_20261215/verify.py": "b82cbe1624132d3d1ff77f4d84d96ac6cd1e53153d5c81a648d6712c56aee88f",
+    "results/ipca_four_review_20261215/run.py": "9637573affdc21a4e73defbf990a1ae42c296b518fd68cdf2e3d477d91d8af02",
+    "results/ipca_channels_20261215/financial.py": "f13d49e2340bfc0567c153f877e57811d1d272fd52c61ee17abeccfbc3e31494",
+    "results/ipca_channels_20261215/model.py": "7ad0081286a5247e2001cb0b28b5ed04d946408ea4b395d9799e22dfa4f7a58d",
+    "results/ipca_channels_20261215/publish.py": "8200df1d75ab031c5b5eb3d4045686a6d527df8f47eb85a81bc8022fa9b8743d",
+    "results/ipca_channels_20261215/run.py": "0047d21c10ada909142d08621b9f6e6065dff169d366edcec9525afd291f22a1",
+    "results/ipca_channels_20261215/verify.py": "b45a6a829304ebdc72b05ce5e1b966f6a47c3bee37e28c19d51910c7f7f5c538",
+    "ipca_full.py": "a0d57aa8a89f2e6f8f4de2e08a1d5d4dfd91d6178ebd6324454d286ddd4b30f0",
+    "ipca_kselect.py": "ed7aae1575018c48221983e409d3f2178724556ac0e66f5dcc46f12ad9aa603f",
+    "ipca_portfolio.py": "8909a337aa1f05f2aeb9fb165b87e00dead765e5389e8ea3106fe6ce64da7090",
+    "characteristics.py": "a30adee5fc9c12dea04aba725371184b8c56980a9d397795ef9655a50f231527",
+    "factor_eval.py": "ecccae0e14ed72bef828a3c5ebb6252a06d1b503999f32397f32fdc9fb36a50f",
+    "walkforward_protocol.py": "840292bdedd2d73bb32d1bbc2026459202ecf6c5d49c2cfe75dfe5d3af4f33d6",
+    "compare_strategy.py": "d10209717197b2eb5c4024794ed2f466ba06f9cef2189add6323946508141723",
+    "results/current_audit_20261216/publish.py": "bbdebdc275097e6607cfca26c075dda5072a125be27689a296d46155ef30c28f",
+    "results/current_audit_20261216/run.py": "40129db00c729f3a8ee06eb47f8465dd32013df4dffce167d71b4aead95ff2dc",
+    "results/current_audit_20261216/signals.py": "edcf23bbcb6b08145d0d92cda07b055f9cc28a51c50fc73b048e535e08230280",
+    "results/current_audit_20261216/training.py": "3b9439568ed2e23ad654263efdd3ea8a2d37874b4a0b1aab3049540618e31395",
+    "results/current_audit_20261216/verify.py": "a9aca32a7777f0e8c448e9eb733c33b70d8b3489c969344d8eaacb4dbba3d77c",
+    "results/ipca_budget_20261215/run.py": "7411b8446446f55a7151370c94931023e32d6f9daaa5eb767d8acf6138190f6f",
+    "results/ipca_overlay_20261215/run.py": "4bdd4a8a310a91970612b0234d1f60a3b1063b1e5b57043c5792104fe7db2467",
+    "results/ipca_budget_20261215/publish.py": "dbe165657db2d4a26125990b09781b3c83e4d08db426ab4c052904c7a9b3b9f2",
+    "results/ipca_budget_20261215/verify.py": "82a3f18b5202611f4a3e4c824be78f09fa19c9671669042de2e597e43be0175f",
+    "portfolio_multifactor_strategy.py": "19d0c3680712293b021f70cfd54fbffb1aefd798c89bf237d9be4bcecc8d23be",
+    "results/k6_repair_20261216/prepare.py": "6f3d9dd8b213906d8ef45775f7feb5548b8da1968f2c113d23267b3dfaa95640",
+    "results/k6_adoption_20261215/gate.py": "28c1367ee12d9a5fa7f3f41952746a9c85e48754477b2468ac9373baee4e70b4",
+    "research/task01_task02/raw_market.py": "bf45409181802a35847459d848825cae7a1c4e203de8b80a93604b885ad55e1d",
+    "research/task01_task02/events.py": "32e320aa81f3791b97caff6968f53e9498b2d511ce282733418d7e1d7484d901",
+    "research/task01_task02/ledger.py": "ea08819d309eed0d300ba67dea62d3087442ba6f39c279608ae4ea895c9be8e2",
+    "results/k6_repair_20261216/check_daily.py": "1b356d6094ccdea63e4dabb7d2623e9000a0aba1d9843340689ea4a8fe954df2",
+    "results/k6_repair_20261216/check_early.py": "f77b0e39fe17ddc43c8b434fbfab3432a36778cfca6a3a342c160cecc7d66992",
+    "results/k6_repair_20261216/daily.py": "bcfb43fb1986a92e7563071125051e48a546009fdc9ceb78265fb0bf7b995308",
+    "results/k6_repair_20261216/orders.py": "7db8ab9cb2367905c3870767f70c6233e2310e0e30ba01bc5bf78e4aa4aa4da0",
+    "results/k6_repair_20261216/run.py": "2df02374820adb4867c4886e5add1c75cd7373d47991154b496c245b0b735fa5",
+    "results/k6_repair_20261216/snapshot.py": "b551623b7dc7fad090cb906c28e945e00af7fc4a00213843016c0897ec414f81",
+    "results/k6_repair_20261216/verify.py": "ef33463612a1976f6c72b102864a42a7ce0b9d0891f554304459c7ff85a41bae",
+    "report_ibes_h9_scoring.py": "129d92a124c1144aff5c5fd3e8a1da51c68ce895cebd6d4b5f1f7a15aa51d553",
+    "output/k6_repair_20261216/orders.json": "e44b723da06ddd29e30933f8fce794fc0f50349b80dc0e9c8e743411df0c1c96",
+    "output/k6_repair_20261216/freeze.json": "f6db01110e49f9dfdcc8f24ee96f7a39fe47ff34ab12f0cc7af17242a30c292a",
+    "results/k6_repair_20261216/release/decision.json": "9e58f3630c370777d3f264adea42d2856039f61f05eb61069c0eface9172707a",
+    "results/k6_repair_20261216/release/risk_history.csv": "2b86476150c4887fe6839fa743492e622c18fa0f237fd7c65cc20e35a38e51e0",
+    "results/k6_repair_20261216/release/current_monthly.csv": "bb89b644a44413078a28881a004b26f9286de964b63569692a9f24a55e50bf63",
+    "results/k6_repair_20261216/release/stress_monthly.csv": "24dd6c69e34f7322d5d18943ac46237fb530aebc51e905ea96849a2539c5e944",
+    "results/k6_adoption_20261215/verify.py": "45098824d997b8cca9a486bfc5905fb9013b442148956bef9e9e383fc7a9ca14",
+    "results/k6_repair_20261216/out/manifest.json": "87ad2ac92520a0a5ba3164725168d45ffe87f9053dd74d2581792493282ec3eb",
+    "results/k6_repair_20261216/out/audit.json": "0e4691abe15b7332bf3b801844ea02b3c074f637e68d2d2efa975fd8468f8b61",
+    "output/k6_repair_20261216/axes.npz": "89f7a7b82b610dc90cf87e5ac8e54fcab8083ba84c849ff466c2e81494be8a81",
+    "output/k6_repair_20261216/valid.npy": "9bfd5e57348303a91626248a54b93f077fb4d2b9b9c421d1b9bc1e0734ee7583",
+    "output/k6_repair_20261216/events.npy": "5999e998d530244cd41a49de4e0cc8fad864f4bb1049b14003a7f3f1b2f76ea8",
+    "output/k6_repair_20261216/terminal.npy": "9f3b4672a6ab59ae5615e6e72c2bd2581c899d148c6c1957dd91146e26e1f660",
+    "output/k6_repair_20261216/ordinary.npy": "5fe1fe115edfd0da0aa8bdb3034174116daa5d42c8afe6b651753f3a25707784",
+    "output/k6_repair_20261216/orders.npz": "5273d070e84ec099738bccad79e0b17ce7c4cd6f7fdbbf3703f98b4cdbead805",
+    "Data/Compustat/raw/crsp_secinfo.parquet": "cb1d432e7fcb92161a969bc548f17a75c35a1726e421c2ae5b0752e1556b19b4",
+    "results/core_hedge_20261214/balance.py": "9125cd97187704c770d5dad30004f65cfb91ddc07d500bc5bc9770d0ccd4b74b",
+    "results/r1_evidence_20261217/PREREG.md": "76446aa57f0fab2aab46046862aa118f3cd58d84f7c5a8d85afdd6e7c7457290",
+    "results/r1_evidence_20261217/run.py": "aeb93c7e802233a17ca3d992947650e562f4b850285606a6d1093166cf372aa6",
+    "results/r1_evidence_20261217/verify.py": "d4aa59498c7ebc663cc95a6f5f908027b15c5f1779109373b42fd4b16861566c",
+    "strategy_current.py": "60be3332c69a40ed021a627701aeda9d7553113d22be3660302a66918c2fe4cd"
+  },
+  "outputs": {
+    "attribution.csv": "bb420a33f8ffab20f67c2b199492511a394ec3df7503341d3c811ec61d7752ad",
+    "bridge.csv": "0591df43fd778ba27710bfe855cf014d5bd904e54688dbebdf8ea80fe2941d77",
+    "checks.csv": "8ad6859697dedf262eebd63846a881cb730e6718a7559b432a3e79ba7c1c7a94",
+    "concentration.csv": "0d4261ceeb7892fcf5769d419a9d4d4b2f0eed0eaf7e3f1ec2be7ce0fded88df",
+    "contribution.csv": "10d5e754aeb85d434c7d51d651a6e47b6e9416e795a2e13782920f98f8549b9b",
+    "leave_year.csv": "171094126c77a0a4dc66c81a05e8a0aa8e160d286f814a3396038635bb7d5e3a",
+    "legs.csv": "701fbc8db626a34e7e5728149cbaf652fa8005d2422cad3eddc00ab4aee65c4a",
+    "monthly.csv": "6cc34d71186e6b7339fc0cf05e580782e6b24ad57f8794cebc416b9a89a48390",
+    "pairs.csv": "ecd89f2a440a24ed8e61ddb51c81f838288ce3f297898f5011a18e278770ab8a",
+    "sides.csv": "48122f579e56e4d8c8e44c8da3d315388ec132bb069bbe03b021760000de1fbb",
+    "summary.csv": "4c018cb171f738241d68edba2d7da2fee85e630a3a6c60349dd976b6c6a0f38f"
+  },
+  "contrasts": [
+    [
+      "four_iv_k6_r1",
+      "cash01"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash02"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash03"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash04"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash05"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash06"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash07"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash08"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash09"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash10"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash11"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash12"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash13"
+    ],
+    [
+      "four_iv_k6_r1",
+      "cash14"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv01"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv02"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv03"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv04"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv05"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv06"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv07"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv08"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv09"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv10"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv11"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv12"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv13"
+    ],
+    [
+      "four_iv_k6_r1",
+      "iv14"
+    ]
+  ],
+  "local_cache_sha256": "5273d070e84ec099738bccad79e0b17ce7c4cd6f7fdbbf3703f98b4cdbead805"
+}
