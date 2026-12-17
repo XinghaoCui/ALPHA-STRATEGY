@@ -2,6 +2,8 @@
 
 **当前正式研究基准 · 2026-12-16**　V0、V10 均采用[四腿 K6 R1](四腿交易策略完整说明.md) `four_iv_k6_r1`，默认 V10。无 WQ40，冻结 OLS18 使用 64 个满秩月，IPCA6 使用 65 个月。使用 [strategy_current.py](strategy_current.py)、[正式月账](results/k6_repair_20261216/release/current_monthly.csv)与[汇总](results/k6_repair_20261216/release/current_summary.csv)。数据和结算限制见[修复报告](results/k6_repair_20261216/README.md)。旧 four_iv_k6 和 four_iv 分别是历史 K6 和 K9。
 
+**答辩阶段 · 2026-12-17**　负责人确定沿用四腿 R1，主讲 V10、对照 V0，保留 IBES6，停止参数优化。后续聚焦答辩，优先复用[消融、归因与答辩附录](results/r1_evidence_20261217/README.md)、[四腿经济机制](results/r1_evidence_20261217/MECHANISMS.md)和[参数依据与反证](results/r1_evidence_20261217/PARAMETERS.md)。本轮 29 条路径、7,540 行月账及 130 月机制统计已独立复核。IBES12 的早期验证结果属于独立腿实验，不能当作 R1 的替换结果。
+
 **历史说明**　下文各期的“正式”“当前”均指各自当时的版本。后续对照按[展示规范](STRATEGY_COMPARISON.md)执行。
 
 任何 agent 接手本项目前先读完本文件。它说明目标、数据、已完成的工作和必须遵守的规则。

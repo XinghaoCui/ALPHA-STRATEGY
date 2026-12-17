@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "manifest_sha256": "1b6e37a3bdc195e1ef0d42900994534ead910706a25f78f93a2dc553458c46bf",
+  "months": 130,
+  "summaries": 141,
+  "missing_or_constant": 0,
+  "scope": "只复核保存的聚合月表、差值和统计，不独立重建逐券信号"
+}
