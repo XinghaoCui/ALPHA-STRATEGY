@@ -1,0 +1,13 @@
+{
+  "paths": 267,
+  "days": 727308,
+  "monthly": 34710,
+  "maxRelative": 1.8984813721090177e-14,
+  "maxDollar": 1.959223300218582e-05,
+  "strict": 0,
+  "earliestDeliveryTooLate": 31,
+  "historicalSolves": 260,
+  "maxSolverError": 4.663699981755087e-13,
+  "callsHere": 0,
+  "version": "3.12.16 (main, Dec 11 2026, 14:20:29) [MSC v.1944 64 bit (AMD64)]"
+}
