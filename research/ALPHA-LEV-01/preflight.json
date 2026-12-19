@@ -1,0 +1,190 @@
+{
+ "fontBits": {
+  "LibertinusSerif-Regular.otf": 0,
+  "LibertinusMath-Regular.otf": 0,
+  "EBGaramond-SemiBold.otf": 0,
+  "SourceHanSerifSC-Regular.otf": 0,
+  "SourceHanSerifSC-SemiBold.otf": 0,
+  "SourceSans3-Regular.ttf": 0,
+  "SourceSans3-Semibold.ttf": 0
+ },
+ "Research_EN": {
+  "fonts": {
+   "SourceSans3-Semibold": true,
+   "EBGaramond-SemiBold-Identity-H": true,
+   "LibertinusSerif-Regular-Identity-H": true,
+   "SourceSans3-Regular": true,
+   "LibertinusMath-Regular-Identity-H": true
+  },
+  "pages": [
+   {
+    "page": 1,
+    "chars": 977,
+    "overlaps": []
+   },
+   {
+    "page": 2,
+    "chars": 1686,
+    "overlaps": []
+   },
+   {
+    "page": 3,
+    "chars": 1528,
+    "overlaps": []
+   },
+   {
+    "page": 4,
+    "chars": 1475,
+    "overlaps": []
+   },
+   {
+    "page": 5,
+    "chars": 1499,
+    "overlaps": []
+   },
+   {
+    "page": 6,
+    "chars": 1516,
+    "overlaps": []
+   },
+   {
+    "page": 7,
+    "chars": 1570,
+    "overlaps": []
+   },
+   {
+    "page": 8,
+    "chars": 1509,
+    "overlaps": []
+   },
+   {
+    "page": 9,
+    "chars": 1913,
+    "overlaps": []
+   },
+   {
+    "page": 10,
+    "chars": 2058,
+    "overlaps": []
+   },
+   {
+    "page": 11,
+    "chars": 2016,
+    "overlaps": []
+   }
+  ]
+ },
+ "Research_CN": {
+  "fonts": {
+   "SourceSans3-Semibold": true,
+   "SourceHanSerifSC-SemiBold-Identity-H": true,
+   "LibertinusSerif-Regular-Identity-H": true,
+   "SourceHanSerifSC-Regular-Identity-H": true,
+   "SourceSans3-Regular": true,
+   "MicrosoftYaHei": true,
+   "MicrosoftYaHei-Bold": true,
+   "LibertinusMath-Regular-Identity-H": true
+  },
+  "pages": [
+   {
+    "page": 1,
+    "chars": 462,
+    "overlaps": []
+   },
+   {
+    "page": 2,
+    "chars": 778,
+    "overlaps": []
+   },
+   {
+    "page": 3,
+    "chars": 832,
+    "overlaps": []
+   },
+   {
+    "page": 4,
+    "chars": 735,
+    "overlaps": []
+   },
+   {
+    "page": 5,
+    "chars": 666,
+    "overlaps": []
+   },
+   {
+    "page": 6,
+    "chars": 680,
+    "overlaps": []
+   },
+   {
+    "page": 7,
+    "chars": 624,
+    "overlaps": []
+   },
+   {
+    "page": 8,
+    "chars": 702,
+    "overlaps": []
+   },
+   {
+    "page": 9,
+    "chars": 979,
+    "overlaps": []
+   },
+   {
+    "page": 10,
+    "chars": 1115,
+    "overlaps": []
+   },
+   {
+    "page": 11,
+    "chars": 964,
+    "overlaps": []
+   }
+  ]
+ },
+ "Brief_CN": {
+  "fonts": {
+   "SourceSans3-Semibold": true,
+   "MicrosoftYaHei-Bold": true,
+   "SourceHanSerifSC-SemiBold-Identity-H": true,
+   "EBGaramond-SemiBold-Identity-H": true,
+   "SourceHanSerifSC-Regular-Identity-H": true,
+   "LibertinusSerif-Regular-Identity-H": true,
+   "MicrosoftYaHei": true,
+   "SourceSans3-Regular": true
+  },
+  "pages": [
+   {
+    "page": 1,
+    "chars": 638,
+    "overlaps": []
+   },
+   {
+    "page": 2,
+    "chars": 631,
+    "overlaps": []
+   },
+   {
+    "page": 3,
+    "chars": 482,
+    "overlaps": []
+   },
+   {
+    "page": 4,
+    "chars": 400,
+    "overlaps": []
+   },
+   {
+    "page": 5,
+    "chars": 398,
+    "overlaps": []
+   },
+   {
+    "page": 6,
+    "chars": 821,
+    "overlaps": []
+   }
+  ]
+ }
+}

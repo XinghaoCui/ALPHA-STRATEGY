@@ -1,0 +1,13 @@
+id,table,description
+01_capital,reference,"R1   /   Monthly mean, % of NAV. Cash and margin overlap the exposure accounts. Futures are notional."
+02_cal,"frontier, metrics","USD 100m   /   Monthly returns, 2015–25. Lines join tested points. High multiples include funding failures."
+03_return,metrics,"USD 100m   /   Five sessions. Monthly returns, 130 observations. Failed accounts remain visible."
+04_sharpe,metrics,"USD 100m   /   Five sessions. Monthly returns, 130 observations. Failed accounts remain visible."
+05_drawdown,metrics,USD 100m   /   Five sessions. Daily peak-to-trough loss.
+06_capacity,metrics,Executed / requested reference dollars (%)   /   Five sessions. No interpolation. Fill alone does not establish capacity.
+07_efficiency,frontier,USD 100m   /   Occupied equity equals NAV less free cash. It saturates when the account borrows.
+08_costs,frontier,"USD 100m   /   Each monthly expense uses opening equity. Other includes futures roll, hedge fees and market fees."
+09_wealth,returns,USD 100m   /   Monthly close. The fixed comparator uses the full-period average for attribution only.
+10_stress,shock_grid,"USD 100m   /   First session. Longs, market and futures −5%, short names +15%. Equity haircut rises to 35%."
+11_sleeves,legs,R1   /   Four active sleeves. Risk share is the Euler variance contribution. Model is OLS18 + IPCA6.
+12_inference,paired,"USD 100m   /   Paired 95% percentile intervals from 4,000 six-month circular block resamples. Development data."

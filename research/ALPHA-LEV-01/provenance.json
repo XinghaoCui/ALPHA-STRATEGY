@@ -1,0 +1,72 @@
+{
+  "git": "8ea0bd0d7e76750d0fc080d3111d857def7e8a7b",
+  "history": [
+    {
+      "dataset_id": "crsp_clean_daily",
+      "release_id": "S1B-V3-D-002",
+      "version_id": "3046513ad23b5a13f932661195054c5c520cdbcd47445e89bbb16924180aba69"
+    },
+    {
+      "dataset_id": "ff_factors_daily",
+      "release_id": "S1B-V3-D-002",
+      "version_id": "a0e902dcb9aed83eaabd8776d22a2b19f0b053dd804441383e60e8834b3e2422"
+    },
+    {
+      "dataset_id": "ibes_eps",
+      "release_id": "S1B-V3-D-002",
+      "version_id": "fa970bcedc08e1d80e46f2606d465f50367d13321ba06b552b43fc7d07f2e7a0"
+    },
+    {
+      "dataset_id": "ff_fivefactors",
+      "release_id": "S1B-V3-D-002",
+      "version_id": "18d837e6e9d735a9a4bf2fdc9d477b0d60e914c63d606b8002019dfd9d406886"
+    },
+    {
+      "dataset_id": "comp_funda",
+      "release_id": "S1B-V3-D-002",
+      "version_id": "fc8389ace74ba9c84c49006fd830efc8cc6568f86066496eda39f6bd571160f7"
+    },
+    {
+      "dataset_id": "link",
+      "release_id": "S1B-V3-D-002",
+      "version_id": "3379d16aea4c2efb93f98debe9e36b16235d01a1f9ee4ca48f74b5c2b7071bd0"
+    },
+    {
+      "dataset_id": "comp_funda_raw",
+      "release_id": "S1B-V3-D-002",
+      "version_id": "bc7465c622a70b9cbfd08361fd1885228d1f30f7235bae9ebc24b52282828a45"
+    },
+    {
+      "dataset_id": "crsp_delist",
+      "release_id": "S1B-V3-D-002",
+      "version_id": "94aee7767bb29fd7cadd17aaf43fd33ddea4a5288db3df2f5f2a3c0def4423c1"
+    }
+  ],
+  "upstream": {
+    ".local/research/Task03/TASK03-M34-OC-20261217/pool/pool_100000000_187500000/weight.npy": "e9ccac088dbd837b4115701f05a7fc0d77ac1b63aba51ad9615ec032c53f4dce",
+    ".local/research/ALPHA-FINAL-01/SYNTH01/Delivery/Data/solver.csv": "26d9f8746898201c40d38eb1e83f87ea32a2c5b3751363d0c9f479f36db8733a",
+    ".local/research/ALPHA-FINAL-01/SYNTH01/Delivery/SHA256SUMS": "03fef672428485a3ef4889a0253b4be07d10d67d28140ee3d428b6da83a92766",
+    ".local/research/ALPHA-FINAL-01/SYNTH01/Delivery/Code/engine/local.py": "8a95f2aa7dce5c3174f41d0bb494f780413d2edf5d0d06244ab07e79f3422dbc",
+    ".local/research/ALPHA-FINAL-01/SYNTH01/Delivery/Code/EXECUTION.md": "88498ed36b02ce3af9599d1c84fc2fae89c4e61d4b5c658a40b43a5a2e581804",
+    ".local/research/ALPHA-FINAL-01/SYNTH01/Delivery/Data/README.md": "2b6b8585b59a79cd7312bc3177627dd8d95e2752d3715c0c9336076c35799e7f",
+    ".local/research/ALPHA-FINAL-01/SYNTH01/Delivery/Pricing/README_CN.md": "954e9736a7be684871a2ac6e08ec9f9824782437681f88986cbe30f7bba2cbb4",
+    ".local/research/ALPHA-FINAL-01/REGISTER_REQUEST.json": "86119bff452f815284b7389c157441f636dbc9c28affcf09cabf8d98b6aca352",
+    ".local/research/ALPHA-FINAL-COLLATERAL-CHECK/COLLATERAL_REVIEW_CN.md": "3ac68de1c9678ac36c14490e13c7618649e0c71623a29af574939b0b0bd5292e",
+    ".local/research/Task03/TASK03-M34-OC-20261217/METHOD_CN.md": "bb35c627cc8d6f969769ccb5a39fdfeb808f187ab13da07f737cd06af01c20ad",
+    ".local/research/Task03/TASK03-ALPHA-DECAY-V1-20261218/FINAL_CN.md": "bd0a7939dd37d264edb62bcfa708d06e567a00309cea05375a41c08b42be8915",
+    ".local/research/Task03/TASK03-CAP-OVERNIGHT-V2-20261218/FINAL_CN.md": "fcbc22c840d239281c7567db1298eccf25e79e55f31724c5cb4941fa3f24c7b5",
+    ".local/ASTRA-Research-Studio/Academic-Publishing-Studio/standards/edition.json": "108ac70ae0ff9c7270b84134f1c4a772defeec1a7b13c3d2cf45bd9ab64d629d"
+  },
+  "original": {
+    "release/current_monthly.csv": "bb89b644a44413078a28881a004b26f9286de964b63569692a9f24a55e50bf63",
+    "release/decision.json": "9e58f3630c370777d3f264adea42d2856039f61f05eb61069c0eface9172707a",
+    "out/manifest.json": "87ad2ac92520a0a5ba3164725168d45ffe87f9053dd74d2581792493282ec3eb",
+    "daily.py": "bcfb43fb1986a92e7563071125051e48a546009fdc9ceb78265fb0bf7b995308",
+    "orders.py": "7db8ab9cb2367905c3870767f70c6233e2310e0e30ba01bc5bf78e4aa4aa4da0",
+    "run.py": "2df02374820adb4867c4886e5add1c75cd7373d47991154b496c245b0b735fa5"
+  },
+  "protocol": "b1cb4aa21b761c6c2df61d3789909bdfb515de4c05d21fce3943b3b899079cd1",
+  "engine": "1e39863cb496c84a66b3bfc71d9cb2d7ea98acbd82fb83b7c804951623cf656f",
+  "direct": "locks.json",
+  "scope": "Licensed upstream, not a fresh raw vendor build"
+}

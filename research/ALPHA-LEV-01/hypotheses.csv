@@ -1,0 +1,9 @@
+id,stage,hypothesis,comparison,result,evidence
+H1,prior,net growth rises after funding,100m 1.5x vs 1x,conditional +236.916 bp without screen pass,paired.csv
+H2,prior,dynamic scaling improves efficiency,EWMA vs matched mean,lower vol and higher debit with uncertain growth disadvantage,placebo.csv
+H3,prior,identical starting orders have different finance paths,50m 2x vs 100m 1x,same initial fills and different debit,metrics.csv
+H4,prior,combined shock breaks apparent diversification,2x price and haircut,0 and 5 separately versus 122 combined,shock_grid.csv
+H5,prior,objective changes historical optimum,CRRA and growth,grid maxima differ and strict set empty,frontier.csv
+H6,exploratory,projection resolves execution constraints,P5 vs formation at 1.5x,improves completion with lower CAGR and persistent recall risk,gates.csv
+H7,audit,recall failure disappears with a valid volume estimate,hardest valid name in seven paths,rejected in stress only,valid_recall.csv
+H8,exploratory,sleeve budgets improve capital efficiency,liquidity and inverse risk vs uniform,no persuasive dominance,legs.csv
