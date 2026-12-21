@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "monthly_rows": 280,
+  "risk_months": 200,
+  "evaluation_rows_per_mode": {
+    "fixed": 9,
+    "stress": 9
+  },
+  "v10_identity_max_error": 0.0,
+  "ff6_rows": 126,
+  "ipca_rows": 42,
+  "residual_df": [
+    2
+  ],
+  "official_evaluation_months": [
+    "2026-01"
+  ],
+  "provisional_evaluation_months": "2026-02..2026-09",
+  "historical_prefix": {
+    "historical_months": 130,
+    "max_abs_error": 1.1102230246251565e-16,
+    "formation_months": 200,
+    "risk_months": 200,
+    "account_months": 140
+  },
+  "independent_recomputation": [
+    "summary",
+    "wealth",
+    "FF6_NW3_4_5",
+    "IPCA6_NW3_4_5",
+    "paired_bootstrap",
+    "capacity",
+    "insider_diagnostics"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "spec": "four_iv_k6_r1_oos_provisional",
+  "outputs": {
+    "audit.json": "a9a0e0ce9596cc8d2c0f5d3d3a1b510c5fa5eb3614897ca67eca253939387a3a",
+    "capacity.csv": "468683627a1975191a8b21ad4e66136225809a79e22218eabed033a96a7154a0",
+    "ff6.csv": "dbba733453118ccb51bd988073a3f523c4c215e5817790370f5b81d3ee1cfa00",
+    "insider_diagnostic_coverage.csv": "2af2a5a561d63a46b0be4a485ae8db0b27886aa2eecfec262a6b0a51396e462b",
+    "insider_diagnostic_monthly.csv": "38a82144d00d1ceafcb51e5df1f07176e568299a7d162a6159d8b5a177315c54",
+    "insider_diagnostic_summary.csv": "8abd1cc905f38da487071027e924547f05fc1defb9564b2e8b4b8a445da6c015",
+    "ipca_factors_monthly.csv": "b57580c0ef47bd9828a539d538666689c1989f9f8a0d24adb342426cd291da9f",
+    "ipca_pricing.csv": "f7055c63d9750b0d0435bb400c6be01bb111f59ab2753f23c45b0daa43329cb2",
+    "mechanism.csv": "652add5ea0854816bf79ca283e93fab079b94e785227512dffda1544d6aff0a9",
+    "paired.csv": "b0342a8ddf04b29a3891801eac5c840cf5b35f0e7fd81c268c3b06d1a94d74bb",
+    "sleeve_correlations.csv": "48afd7b244bedc6d1aa86a52dbc1c39be3df4bbad1332382bd37a3067d25d4b1",
+    "summary.csv": "8b0e034bddadf77d51861320529467a658e5183af91b0a28aba2c16237baf0e7",
+    "wealth.csv": "72d9d5614838a2487e14926615519d88ecca4d8f18c0ccb3dfa9a5a8d61eb4d2",
+    "wealth.png": "77067180b5f1292e69c9bb72f5418b8826678d8519ee99f41b4ba092f3cf7743"
+  },
+  "inputs": {
+    "monthly.csv": "0948948415fc30500ca6a2ac27c3b2ddb1b1d8e1e655518f41f2c2b2d4bad642",
+    "risk_history.csv": "090d7b78eac62951d4c361b3310c2e7c42734315c3bb29bc0a2cd5b4618b8c51",
+    "orders.npz": "785cfea00a163b9d560e31c43be0d91434d7ff3675f2a688f2dd327e0b7adff8",
+    "legs.csv": "0c41198dc7d04609a0a6f739a220f0055d24dff5d1903eba0579618d05d6ba22",
+    "capacity_trades.parquet": "a11c46444c378e4641262274ae297836e01268d0ff7f8f797d9f19d0d84a41d1",
+    "ipca_z_oos.parquet": "e6cf2ed2854333358cf56c7e65146b45613bda7b76fa68a2d46f6d67a38393a0",
+    "model_restore.npz": "addf681643a861670f9cbac2d06dc3347c0a2dad019b0a1e3afa77737e910e02",
+    "tape_oos.npz": "f9d0a3f604bfd94899d3a5f6240c052a7ad405a61c17bae5de5cd1988539baaf",
+    "other_data/insider_features.csv": "51a558b28d41c9e9fa03dc537f949a421668694d491d3d7388221bfb9e0e2215",
+    "PREREG.md": "3a37159c17b671c9c8af5bf9b3c346e20ec84fee39c5efc81a7ce935d982417d"
+  },
+  "generator": "4e4b4c55d9628a9a64ad703c876033d05565a4ace88f54c458bfbd36f605e2c9",
+  "archive_sha256": "67547e5fb9be041c341b364b298804ee0d485e1d61e3a40ac7d99020cda2cb7c"
+}
