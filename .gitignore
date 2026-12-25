@@ -25,3 +25,6 @@ __pycache__/
 results/ipca_true_20261209/data_prep/raw/
 results/ipca_true_20261209/data_prep/clean/
 ~$*
+
+# Keep presentation grading material local
+/交易策略展示评分说明.docx
